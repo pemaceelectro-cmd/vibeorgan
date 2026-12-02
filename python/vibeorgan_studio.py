@@ -175,7 +175,7 @@ class StudioApp:
 
     def send_stop(self):
         try:
-            self.organ.organ.add_stop(self.current_stop())
+            self.organ.organ.add_stop(self.current_stop(), enabled=False)
             self.organ.dirty = True
             self.organ.refresh()
             self.organ.tree.selection_set(str(len(self.organ.organ.registration)-1))

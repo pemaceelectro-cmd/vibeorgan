@@ -285,7 +285,7 @@ class OrganBuilder(AudioWorkspace):
         paths = filedialog.askopenfilenames(parent=self.root, title='Import organ stops', filetypes=[('Organ stop', '*.stop.json')], initialdir=str(ROOT.parent / 'examples'/'stops'))
         try:
             if paths:
-                self.organ.add_stops(Stop.decode(read_json(path)) for path in paths)
+                self.organ.add_stops((Stop.decode(read_json(path)) for path in paths), enabled=False)
                 self.dirty = True
         except Exception as e:
             self.error(e)
@@ -378,6 +378,9 @@ class OrganBuilder(AudioWorkspace):
         if path:
             try:
                 o = Organ.load(path)
+                # The Organ workspace always opens with every stop off.
+                for entry in o.registration:
+                    entry.enabled = False
                 if self.confirm():
                     self.adopt(o)
             except Exception as e:

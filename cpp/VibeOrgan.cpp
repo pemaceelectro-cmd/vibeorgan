@@ -102,6 +102,10 @@ bool VibeOrgan::LoadBank(const char *path) {
         auto bytes = organ::compileDocument(std::filesystem::u8path(path), rate);
         std::istringstream in(bytes);
         auto e = organ::Engine::load(in);
+        // A freshly opened instrument starts with every stop off; host sessions
+        // restore their own registration through UnserializeState instead.
+        for (int stop = 0; stop < static_cast<int>(e->stops().size()); ++stop)
+            e->setStop(stop, false);
         auto wet = e->defaultWetDb();
         const auto width = e->defaultStereoWidth();
         GetParam(StereoWidth)->Set(width);

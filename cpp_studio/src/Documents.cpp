@@ -211,12 +211,12 @@ namespace studio {
         validateStop(copy);
         s=std::move(copy);
     }
-    void addStop(Json& o, Json s, const std::string& d) {
+    void addStop(Json& o, Json s, const std::string& d, bool enabled) {
         require(o.at("compasses").contains(d), "Unknown division");
         s["division_id"]=d;
         validateStop(s);
         require(o.at("stops").size()<64, "Too many stops");
-        o["stops"].push_back({{"enabled", true}, {"stop", s}});
+        o["stops"].push_back({{"enabled", enabled}, {"stop", s}});
     }
     Json emptyOrgan(const Json& reference) {
         auto o=reference;

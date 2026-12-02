@@ -17,7 +17,8 @@ Json newStop(const std::string& name, const std::string& division = "great");
 std::string importVoice(Json& stop, const Json& voice, const std::string& source);
 void addRank(Json& stop, int section, const std::string& id, double gain, double cents);
 void addSection(Json& stop, int start);
-void addStop(Json& organ, Json stop, const std::string& division);
+// Previews need the stop sounding; the Organ workspace adds stops switched off.
+void addStop(Json& organ, Json stop, const std::string& division, bool enabled = true);
 Json previewDocument(const Json& organ, const Json& stop);
 std::unique_ptr<organ::Engine> engine(const Json& organ, int workers = 1);
 Json emptyOrgan(const Json& reference);

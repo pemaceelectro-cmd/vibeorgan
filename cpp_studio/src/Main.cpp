@@ -391,10 +391,12 @@ namespace studio {
                 if(c=="stop_mapping") {int note=integer(k(1));if(note<0||note>127)throw std::runtime_error("Invalid MIDI note");auto& sections=stop.at("sections");int sec=0;for(int i=0;i<int(sections.size());++i)if(sections[i]["start_midi"].get<int>()<=note)sec=i;std::vector<std::string> rows;for(auto& r:sections[sec]["pipes"])for(auto& entry:stop["voices"])if(entry["id"]==r["voice_id"]){auto& v=entry["voice"];double nominal=frequency(v,note);double f=nominal*std::exp2(r["detune_cents"].get<double>()/1200.);auto& names=v["parameters"];auto idx=std::find(names.begin(),names.end(),"outputLevel")-names.begin();double g=r["gain"].get<double>()*r["note_gains"][note].get<double>()*sections[sec]["gain"].get<double>()*stop["master_gain"].get<double>()*v["values"][note][idx].get<double>();rows.push_back(list({str(v["register"]),std::to_string(f),std::to_string(g>0?20*std::log10(g):-160),(f<20||nominal<20)?"Below 20 Hz":(f>=21600||nominal>=21600)?"Nyquist guard":"Playable"}));}return list({std::to_string(sec),list(rows)});}
                 if(c=="dirty")return doc(k(1))==saved.at(k(1))?"0":"1";
                 if(c=="import_voices") {auto draft=stop;for(size_t i=1;i<a.size();++i){auto path=fs::u8path(k(i));importVoice(draft,read(path),path.filename().u8string());}validateStop(draft);stop=std::move(draft);return "Voices imported";}
-                if(c=="import_stops") {auto draft=organ;for(size_t i=2;i<a.size();++i)addStop(draft,read(fs::u8path(k(i))),k(1));engine(draft);organ=std::move(draft);return "Stops imported";}
+                if(c=="import_stops") {auto draft=organ;for(size_t i=2;i<a.size();++i)addStop(draft,read(fs::u8path(k(i))),k(1),false);engine(draft);organ=std::move(draft);return "Stops imported";}
                 if(c=="open") {
                     auto j=read(fs::u8path(k(2)));
                     validate(k(1), j);
+                    // The Organ workspace always opens with every stop off.
+                    if(k(1)=="organ")for(auto& entry:j.at("stops"))entry["enabled"]=false;
                     playback.stop();playbackWorkspace.clear();
                     doc(k(1))=std::move(j);
                     saved[k(1)]=doc(k(1));
@@ -578,11 +580,11 @@ namespace studio {
                     return "Wind settings available";
                 }
                 if(c=="import_stop") {
-                    addStop(organ, read(fs::u8path(k(1))), k(2));
+                    addStop(organ, read(fs::u8path(k(1))), k(2), false);
                     return "Stop added";
                 }
                 if(c=="send_stop") {
-                    addStop(organ, stop, k(1));
+                    addStop(organ, stop, k(1), false);
                     return "Stop copied";
                 }
                 if(c=="edit_stop") {
