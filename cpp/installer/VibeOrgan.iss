@@ -11,6 +11,8 @@
 #define AppName "VibeOrgan"
 #define AppVersion "0.0.1"
 #define AppPublisher "VibeOrgan"
+#define AppGuid "{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}"
+#define PreviousFiles "<app>\VibeOrgan.exe|<cf>\VST3\VibeOrgan.vst3\Contents\x86_64-win\VibeOrgan.vst3|<cf>\CLAP\VibeOrgan.clap"
 #ifndef BuildDir
   #define BuildDir "..\..\build-release\out"
 #endif
@@ -20,7 +22,8 @@
 #endif
 
 [Setup]
-AppId={{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}
+; "{{" escapes the brace of the GUID for Inno Setup.
+AppId={#"{" + AppGuid}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -95,3 +98,5 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Tasks: deskto
 [Run]
 Filename: "{app}\VibeOrgan.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Components: standalone; Flags: nowait postinstall skipifsilent unchecked
 Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Flags: postinstall shellexec skipifsilent unchecked
+
+#include "UninstallPrevious.iss"
