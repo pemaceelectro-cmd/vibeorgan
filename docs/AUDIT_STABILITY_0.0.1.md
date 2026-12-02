@@ -1,0 +1,29 @@
+# VibeOrgan 0.0.1 — Audit de stabilité et performances
+
+## Périmètre
+Archive de départ : VibeOrgan_0.0.1_playable_console.zip. Cœur natif, console iPlug2, interactions UI/audio, chargement/sauvegarde de l'état et tests Python ciblés. Pas de changement du format .organ.json ou .midi.json, ni du nom/version/identifiants du plugin. Pas de dépendance Python ou Boost introduite dans les cibles natives.
+
+## Corrections
+- La console dessinait sous le verrou du moteur, tandis que le callback audio utilisait try_lock et rendait du silence en cas de contention. Les opérations ordinaires de la console (tirants, routage, accouplements, tremblants, notes, Panic) passent maintenant par ConsoleControls, une structure de paramètres désirés atomiques avec métadonnées immuables par instrument. Le moteur applique les changements au début d'un bloc audio. Les écritures du modèle et les allocations de dessin n'ont plus besoin du verrou du moteur. Le chargement et la capture des pointeurs pour sérialisation utilisent encore un verrou court. Les données de l'état sont partagées immuablement afin d'éviter une copie volumineuse sous ce verrou.
+- Les notes de souris sont relâchées hors des touches, au changement de page, à la fermeture de la console et lorsque l'instrument affiché change. Elles restent indépendantes du routage MIDI. Le moteur conserve une note MIDI tenue lorsque le joueur relâche la souris sur la même note. Un clic et relâchement entièrement entre deux callbacks peut être coalescé par le modèle atomique (entrée monophonique souris).
+- La géométrie des touches était dupliquée et les altérations étaient décalées d'une demi-touche blanche. KeyboardLayout.h calcule les positions diatoniques exactes, donne priorité aux touches noires au hit-test et représente le pédalier avec naturelles longues et altérations courtes. L'étendue réelle de chaque division est conservée. Le Grand-Orgue est placé en bas des manuels ; la pédale est déterminée par l'identifiant canonique `pedal`. Suppression du cas de duplication d'un clavier si l'orgue ne possède qu'une pédale.
+- VibeVerb : préparation des délais FDN, des gains de décroissance et de la rotation de base lors du chargement, au lieu de recalculer des constantes tous les 32 échantillons. Le reste de la modulation et les filtres sont inchangés. Un essai de remplacement des modulos par des index circulaires indépendants n'a pas été conservé faute de gain reproductible.
+- Le moteur ne recalcule plus le routage pour les réglages identiques ni pour un compteur de note répété dont l'état actif/inactif ne change pas.
+- `cpp/ui/ConsolePanel.cpp` contient désormais l'interface, `cpp/ui/KeyboardLayout.h` la géométrie indépendante d'iPlug2, `cpp/src/ConsoleControls.h` l'interface de contrôle audio. Le point d'entrée `cpp/VibeOrgan.cpp` se limite au wrapper, chargement, rendu MIDI et état du plugin. Le moteur DSP reste partagé. Les 60 FPS et le runtime MSVC statique sont conservés.
+
+## Validation réellement effectuée
+Sous Linux, g++ 14, C++17, optimisation -O3. Le SDK iPlug2 et l'en-tête nlohmann/json sont absents ; tentative de récupération de l'en-tête non aboutie. Par conséquent les tests C++ du moteur ont été compilés directement avec OrganEngine.cpp, sans le chargeur JSON de cette archive. Fixture interne de coefficients préexistante du Sacré-Cœur du Havre à 48 kHz, issue du précédent portage ; ce n'est pas un format d'instrument à distribuer. Les tests intégrés à CMake utilisent les fichiers .organ.json normaux quand les dépendances sont disponibles.
+
+- Console : 16 512 combinaisons étendue/type (toutes les étendues MIDI contiguës, manuel/pédale) ; vérification des zones de clic des touches ; routage direct, coexistence MIDI/souris, 100 répétitions et Panic : PASS.
+- Régression moteur : 18/18 jeux rendus, déduplication, tremblant, relâchement, accouplement, reset et rejet d'un flux malformé : PASS. Le test existant a été adapté temporairement pour lire la fixture interne directement.
+- AddressSanitizer + UndefinedBehaviorSanitizer : test console et moteur ciblé passé sans diagnostic.
+- Python : `ORGAN_TEST_FILE=... python -m pytest -q python/tests/test_preview_start.py python/tests/test_offline.py` : 11 passed.
+- Comparaison DSP : 40 tuyaux, tous jeux activés, notes 48 et 60 par division, tremblant 5 Hz ±20 %, Wet -6 dB, trois secondes stéréo 48 kHz. Sorties Float32 bit à bit identiques entre moteur avant/après dans ce scénario. SHA-256 commun : 31c45136fd52add3b3671b371ad69e66e126e9d228cbab2fee4080023b26d4fc.
+- Temps en secondes par seconde de signal : avant 0.519068, 0.549559, 0.535095 ; après 0.492930, 0.525483, 0.504092. Médianes 0.535 et 0.504. Mesure ponctuelle, bruit de mesure non quantifié ; ne garantit ni gain universel ni respect des deadlines audio. Le benchmark reproductible est `organ_render_benchmark`.
+
+## Risques et limites restant ouverts
+- SDK réel iPlug2 (CLAP, VST3, APP), nlohmann/json et Visual Studio non compilés ici. L'interface graphique et ses événements réels nécessitent un test sous Windows.
+- Le callback peut encore perdre un bloc pendant le remplacement d'instrument ou une opération de capture d'état concurrente. La reconfiguration complète est synchrone hors callback. Pas de garantie de temps réel dur. Les commandes GUI sont appliquées aux limites de blocs ; les événements MIDI hôte conservent leur position intra-bloc.
+- Polyphonie native non parallélisée ; réverbération FDN multi-zones coûteuse. Une grande registration peut saturer le CPU. Tester plusieurs tailles de buffers et des accords complets sur la machine cible.
+- Les paramètres d'état du DAW conservent les coefficients internes, donc un changement de fréquence d'échantillonnage impose toujours de rouvrir l'orgue. Les .organ.json externes restent le format commun.
+- Pas de contrôle exhaustif des autres contrôleurs MIDI, ni de régression de tous les anciens tests ou de toutes les interfaces Python.

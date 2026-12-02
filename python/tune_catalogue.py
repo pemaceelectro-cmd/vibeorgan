@@ -1,0 +1,175 @@
+"""Measure the tuning of playable pipes at 48 kHz.
+
+Identical parameter sets are deduplicated. Mutations and celestes keep
+their own target pitch, and only validated offset corrections are applied.
+"""
+from concurrent.futures import ProcessPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from bank_io import MODELS
+from continuity import measure
+from json_io import write_json_atomic
+from pitch import frequency_status, midi_freq
+from retune_factory import tune_row
+
+ROOT = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
+REPORT = ROOT.parent.parent / 'docs' / 'CATALOGUE_30_TUNING.json'
+MEASUREMENT_SEED = 20261130
+TOLERANCE_CENTS = 2
+ENGINES = {}
+
+
+def assignments(doc):
+    for entry in doc['stops']:
+        stop = entry['stop']
+        low, high = doc['compasses'][stop['division_id']]
+        voices = {entry['id']: entry['voice'] for entry in stop['voices']}
+        sections = stop['sections']
+        for index, section in enumerate(sections):
+            start = section['start_midi']
+            end = sections[index + 1]['start_midi'] - 1 if index + 1 < len(sections) else 127
+            for pipe in section['pipes']:
+                voice = voices[pipe['voice_id']]
+                for midi in range(max(low, start), min(high, end) + 1):
+                    frequency = (
+                        midi_freq(midi)
+                        * voice['frequency_multiplier']
+                        * 2 ** (pipe['detune_cents'] / 1200)
+                    )
+                    yield stop['name'], voice, midi, frequency
+
+
+def key_for(voice, midi, frequency):
+    parameters = np.asarray(voice['values'][midi], dtype=np.float64)
+    signature = voice['type'].encode() + parameters.tobytes() + np.float64(frequency).tobytes()
+    return hashlib.sha256(signature).hexdigest()
+
+
+def warm_engine(kind, model):
+    engine_type = model.OrganJetDrive if kind == 'flue' else model.OrganReed
+    engine = engine_type()
+    engine.warmup()
+    return engine
+
+
+def offset_parameter(kind):
+    return 'lengthOffset' if kind == 'flue' else 'reedOffset'
+
+
+def needs_correction(error_cents):
+    return error_cents is None or abs(error_cents) > TOLERANCE_CENTS
+
+
+def test_job(job):
+    key, kind, row, frequency, label, midi = job
+    model = MODELS[kind]
+    if kind not in ENGINES:
+        ENGINES[kind] = warm_engine(kind, model)
+    engine = ENGINES[kind]
+    row = np.asarray(row)
+    before, level, _ = measure(engine, model, row, frequency, MEASUREMENT_SEED, True)
+    after = before
+    changed = False
+    if needs_correction(before):
+        candidate, stats, modified, _ = tune_row(engine, model, row, frequency, MEASUREMENT_SEED)
+        candidate_error = stats['error_cents']
+        if candidate_error is not None and abs(candidate_error) <= TOLERANCE_CENTS and modified:
+            row = candidate
+            after = candidate_error
+            changed = True
+
+    offset_index = model.PARAM_INDEX[offset_parameter(kind)]
+    return key, dict(
+        voice=label,
+        midi=midi,
+        frequency=frequency,
+        before=before,
+        after=after,
+        level_db=level,
+        changed=changed,
+        offset=float(row[offset_index]),
+    )
+
+
+def collect_jobs(paths):
+    jobs = {}
+    assignment_count = 0
+    out_of_range = []
+    for path in paths:
+        document = json.loads(path.read_text())
+        for stop, voice, midi, frequency in assignments(document):
+            assignment_count += 1
+            if frequency_status(frequency):
+                out_of_range.append([path.name, stop, midi, frequency])
+                continue
+            key = key_for(voice, midi, frequency)
+            if key not in jobs:
+                jobs[key] = (
+                    key, voice['type'], voice['values'][midi], frequency, voice['register'], midi,
+                )
+    return jobs, assignment_count, out_of_range
+
+
+def apply_fixes(path, fixes):
+    document = json.loads(path.read_text())
+    updates = {}
+    # Defer writes until every lookup has used the original tuning parameters.
+    for _, voice, midi, frequency in assignments(document):
+        if frequency_status(frequency):
+            continue
+        correction = fixes.get(key_for(voice, midi, frequency))
+        if correction:
+            index = voice['parameters'].index(offset_parameter(voice['type']))
+            updates[id(voice), midi] = (voice, midi, index, correction['offset'])
+
+    for voice, midi, index, offset in updates.values():
+        voice['values'][midi][index] = offset
+    if updates:
+        write_json_atomic(path, document)
+
+
+def main():
+    from catalogue_30 import RECIPES
+
+    paths = [ROOT / (recipe.name + '.organ.json') for recipe in RECIPES]
+    jobs, assignment_count, out_of_range = collect_jobs(paths)
+    print(len(paths), assignment_count, len(jobs), len(out_of_range), flush=True)
+    for kind, model in MODELS.items():
+        warm_engine(kind, model)
+
+    results = {}
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        measurements = pool.map(test_job, jobs.values(), chunksize=12)
+        for count, (key, result) in enumerate(measurements, 1):
+            results[key] = result
+            if count % 250 == 0:
+                print(f'{count}/{len(jobs)}', flush=True)
+
+    failures = [result for result in results.values() if needs_correction(result['after'])]
+    fixes = {key: result for key, result in results.items() if result['changed']}
+    for path in paths:
+        apply_fixes(path, fixes)
+
+    write_json_atomic(REPORT, dict(
+        sample_rate=48000,
+        reference='A440 equal temperament; harmonic ratios and intentional detuning preserved',
+        organs=len(paths),
+        assignments=assignment_count,
+        unique_cases=len(jobs),
+        corrected=len(fixes),
+        failures=failures,
+        out_of_range=out_of_range,
+        results=results,
+    ))
+    print(
+        'Corrections', len(fixes), 'failed', len(failures), 'out of range', len(out_of_range),
+        flush=True,
+    )
+
+
+if __name__ == '__main__':
+    main()

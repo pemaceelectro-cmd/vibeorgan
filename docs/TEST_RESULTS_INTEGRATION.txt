@@ -1,0 +1,11 @@
+PASS: compileall
+PASS: compact Studio button, unsaved snapshot, registration, acoustics, master, invalid input, inherited stream, MIDI GUI and routing
+GUI geometry: 760 510 requested: 670 474
+Piano roll geometry: 760 510
+GUI smoke test: PASS
+PASS: pending section/pipe/key/master gains; invalid input rollback; stale same-name voice and division checkouts; exact master; unavailable divisions; descendant wheel; pinned audio controls
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.616s
+
+OK

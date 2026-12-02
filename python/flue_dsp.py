@@ -1,0 +1,272 @@
+import math
+from fast_tanh import fast_tanh
+from functools import lru_cache
+from dsp_workspace import DSPWorkspace
+from pitch import validate_frequency, sounding_freq, check_voice_multiplier, validate_midi_note
+import numpy as np
+from scipy.signal import butter, sosfilt, iirpeak
+from numba import njit
+
+from fractional_delay import delay_coefficients
+from pipe_geometry import BoreRadiation, bore_effects
+from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS
+
+# Five-point Lagrange interpolation; positions[index] is the next write location.
+@njit(cache=True, inline='always')
+def delay_tick_prepared(buffer, positions, index, x, k, c):
+    mask = len(buffer)-1
+    pos = positions[index]
+    buffer[pos] = x
+    y = 0.0
+    for i in range(5):
+        y += c[i]*buffer[(pos-k-i)&mask]
+    positions[index] = (pos+1)&mask
+    return y
+
+# Transposed direct form II biquad; persistent z[i, 0:2] states.
+@njit(cache=True, inline='always')
+def filter_tick(x, b, a, z, i):
+    y = b[i, 0]*x + z[i, 0]
+    z[i, 0] = b[i, 1]*x - a[i, 1]*y + z[i, 1]
+    z[i, 1] = b[i, 2]*x - a[i, 2]*y
+    return y
+
+# Envelope state: level, stage (0..4), previous gate, release step.
+@njit(cache=True, inline='always')
+def adsr_tick(state, i, gate, sr, attack, decay, sustain, release):
+    v, stage, previous, step = state[i]
+    if gate and not previous:
+        stage = 1
+    if not gate and previous:
+        stage = 4
+        step = v/max(1.0, release*sr)
+    if stage == 1:
+        v = min(1.0, v+1.0/max(1.0, attack*sr))
+        if v >= 1.0:
+            stage = 2
+    elif stage == 2:
+        v = max(sustain, v-(1.0-sustain)/max(1.0, decay*sr))
+        if v <= sustain:
+            stage = 3
+    elif stage == 3:
+        v = sustain
+    elif stage == 4:
+        v = max(0.0, v-step)
+        if v <= 0.0:
+            stage = 0
+    state[i, 0] = v
+    state[i, 1] = stage
+    state[i, 2] = gate
+    state[i, 3] = step
+    return v
+
+def oversampling_factor(freq, sr=48000.):
+    scaled = freq * 48000. / sr
+    return 1 if scaled <= 2000. else 4 if scaled <= 7000. else 8 if scaled <= 12544. else 16
+
+
+def delay_bounds(freq, size, sr=48000.):
+    factor = oversampling_factor(freq, sr)
+    return 2. / factor, (size-5.) / factor
+
+@njit(cache=True, inline='always')
+def pipe_period_samples(sr, freq, closed):
+    return sr / (max(1.0, freq) * (2.0 if closed >= .5 else 1.0))
+
+@njit(cache=True, inline='always')
+def pipe_delays(sr, freq, closed, length_ratio, length_offset, jet_ratio, jet_offset, size):
+    p = pipe_period_samples(sr, freq, closed)
+    return (min(max(p * length_ratio + length_offset * sr / 1000., 2.), size-5.),
+            min(max(p * jet_ratio + jet_offset * sr / 1000., 2.), size-5.))
+
+# Numba Jet Drive kernel: out and noise run at internal sample rate sr.
+# buffers/positions/env/z/feedback states survive calls.
+# wind_factors runs at output rate (index n//factor).
+@njit(cache=True, nogil=True)
+def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
+                  drive, boost, level, length_ratio, length_offset, noise_attack, noise_sustain, wind_attack, wind_release, jet_bias, jet_offset, wind_sustain, wind_decay, chiff_attack, chiff_decay, chiff_release, feedback_scale, excitation_scale, closed, buffers, positions, env, b, a, z, feedback, wind_factors=None, factor=1):
+    f = max(1.0, freq)
+    p = 1000.0/f
+    wa = min(30.0, max(3.0, p*2))*0.001 * wind_attack
+    wd = min(60.0, max(5.0, p*3))*0.001 * wind_decay
+    wr = min(200.0, max(30.0, p*8))*0.001 * wind_release
+    ea = min(20.0, max(2.0, p*1.5))*0.001 * chiff_attack
+    er = min(50.0, max(10.0, p*2))*0.001 * chiff_release
+    bore, jet = pipe_delays(sr, f, closed, length_ratio, length_offset, jet_ratio, jet_offset, buffers.shape[1])
+    bk, bc = delay_coefficients(bore, buffers.shape[1])
+    jk, jc = delay_coefficients(jet, buffers.shape[1])
+    bias = fast_tanh(jet_bias)
+    reflection = -1.0 if closed >= .5 else 1.0
+    for n in range(len(out)):
+        wind = adsr_tick(env, 0, gate, sr, wa, wd, wind_sustain, wr)
+        exc = adsr_tick(env, 1, gate, sr, ea, chiff_decay, noise_sustain, er)
+        breath = filter_tick(noise[n], b, a, z, 0)*noise_attack*exc*excitation_scale
+        x = breath + feedback
+        j = delay_tick_prepared(buffers[0], positions, 0, x, jk, jc)
+        j = filter_tick((fast_tanh(drive*j + jet_bias) - bias), b, a, z, 2)
+        y = delay_tick_prepared(buffers[1], positions, 1, j, bk, bc)
+        raw_feedback = reflection*filter_tick(y, b, a, z, 1)*boost*pressure*(1. if wind_factors is None else wind_factors[n//factor])*wind*feedback_scale
+        # Open pipes: the fundamental pressure mode provides selective jet
+        # feedback. Keep the unfiltered return as the radiation source so the
+        # nonlinear excitation still contributes upper partials.
+        if closed < .5:
+            feedback = .10*raw_feedback + .90*filter_tick(raw_feedback, b, a, z, 5)
+            radiation_source = breath + raw_feedback
+        else:
+            feedback = raw_feedback
+            radiation_source = x
+        out[n] = fast_tanh(filter_tick(filter_tick(radiation_source, b, a, z, 3), b, a, z, 4))*level
+    return feedback
+
+@lru_cache(maxsize=8192)
+def filter_coefficients(order, cutoff, kind, sr):
+    return butter(order, cutoff, btype=kind, fs=sr)
+
+
+# Flue pipe preparation and rendering interface; the kernel above
+# remains independent of the GUI.
+class OrganJetDrive:
+    def __init__(self, sr=48000, freq=440.0, seed=None, compact=False):
+        validate_frequency(freq, sr)
+        self.sr, self.freq = sr, freq
+        self.gate = False
+        self.closed = 0.0
+        self.lengthRatio = 1.0
+        self.lengthOffset = 0.0  # Additive offset in milliseconds
+        self.pressure, self.jetRatio, self.lossRatio = 0.6, 0.42, 1.3
+        self.excCutoff, self.driveAmt, self.loopBoost, self.outputLevel = 1000., 1.8, 6., 0.5
+        self.noiseAttack, self.noiseSustain = .8, .15
+        self.windAttack, self.windRelease = 1., 1.
+        self.jetBias, self.jetOffset = 0., 0.
+        self.feedbackHighpassRatio = .1
+        self.windSustain, self.windDecay = .85, 1.
+        self.chiffAttack, self.chiffDecay, self.chiffRelease = 1., .1, 1.
+        self.feedbackScale, self.excitationScale = .33, .33
+        self.outputHighpass = 20.
+        self.lossMaxCutoff = 4000.
+        self.radiationCutoff = 6000.
+        self.boreDiameter, self.boreTaper = 25., 1.
+        self.geometry = BoreRadiation()
+        self.voicing = HarmonicVoicing()
+        for parameter, _, _, _, _, default in VOICING_PARAMS:
+            setattr(self, parameter, default)
+        self.rng = np.random.default_rng(seed)
+        self.workspace = DSPWorkspace()
+        size = 1 << max(14, (math.ceil(sr/2*5.02 + sr*.0625)+8).bit_length())
+        self.max_delay_capacity = size
+        self.buffers = np.zeros((2, 16 if compact else size))
+        self.positions = np.zeros(2, dtype=np.int64)
+        self.env = np.zeros((2, 4))
+        self.b = np.zeros((6, 3))
+        self.a = np.zeros((6, 3))
+        self.z = np.zeros((6, 2))
+        self.feedback = 0.0
+        self.last_cutoffs = None
+        self._bore_key = None
+        self._bore_effects = None
+        self.factor = 1
+        self.dsp_sr = sr
+        self.decimator = None
+        self.decimator_state = None
+        self._filter(2, 2, 20., 'highpass')
+        self._filter(3, 2, 20., 'highpass')
+        self._filter(4, 1, 6000., 'lowpass')
+        self.set_register("Principal")
+        self._update_filters()
+
+    def _filter(self, i, order, cutoff, kind):
+        b, a = filter_coefficients(order, min(max(cutoff, 1.), .499*self.dsp_sr), kind, self.dsp_sr)
+        self.b[i, :] = 0.
+        self.a[i, :] = 0.
+        self.b[i, :len(b)] = b
+        self.a[i, :len(a)] = a
+
+    def _update_filters(self):
+        factor = oversampling_factor(self.freq, self.sr)
+        if factor != self.factor:
+            self.factor = factor
+            self.dsp_sr = self.sr * factor
+            self.last_cutoffs = None
+            self.reset_state()
+            self.decimator = butter(8, .45*self.sr, fs=self.dsp_sr, output='sos') if factor > 1 else None
+            self.decimator_state = np.zeros((len(self.decimator), 2)) if factor > 1 else None
+        floor = min(20., max(1., .625*self.freq))
+        cuts = (self.excCutoff, min(self.lossMaxCutoff, max(1., self.freq)*self.lossRatio),
+                max(floor, self.freq * self.feedbackHighpassRatio), self.radiationCutoff, self.outputHighpass, self.freq, self.boreDiameter, self.boreTaper)
+        if self.last_cutoffs is None or cuts[0] != self.last_cutoffs[0]:
+            self._filter(0, 1, cuts[0], 'lowpass')
+        if self.last_cutoffs is None or cuts[1] != self.last_cutoffs[1]:
+            self._filter(1, 2, cuts[1], 'lowpass')
+        if self.last_cutoffs is None or cuts[2] != self.last_cutoffs[2]:
+            self._filter(2, 2, cuts[2], 'highpass')
+        if self.last_cutoffs is None or cuts[3] != self.last_cutoffs[3]:
+            self._filter(4, 1, cuts[3], 'lowpass')
+        if self.last_cutoffs is None or cuts[4] != self.last_cutoffs[4]:
+            self._filter(3, 2, cuts[4], 'highpass')
+        if self.last_cutoffs is None or cuts[5:] != self.last_cutoffs[5:]:
+            # Geometric resonance selectivity. ka at the inlet and taper
+            # moderate the Q; the peak filter is unity at nominal pitch.
+            ka = 2*math.pi*self.freq*self.boreDiameter*.0005/343.
+            q = max(1.8, min(4., 3.8/(1+2*ka+.4*abs(math.log(self.boreTaper)))))
+            self.b[5], self.a[5] = iirpeak(self.freq, q, fs=self.dsp_sr)
+        self.last_cutoffs = cuts
+
+    def reset_state(self):
+        self.buffers.fill(0.)
+        self.positions.fill(0)
+        self.env.fill(0.)
+        self.z.fill(0.)
+        self.feedback = 0.
+        self.geometry.reset()
+        self.voicing.reset()
+        if self.decimator_state is not None:
+            self.decimator_state.fill(0.)
+
+    def set_register(self, name):
+        from preset_catalog import FLUE_REGISTERS
+        for parameter, _, _, _, _, default in VOICING_PARAMS:
+            setattr(self, parameter, default)
+        for key, value in FLUE_REGISTERS[name].items():
+            setattr(self, key, float(value))
+        self.reset_state()
+
+    def note_on(self, midi_note, velocity=1., frequency_multiplier=1.):
+        midi_note = validate_midi_note(midi_note)
+        target = validate_frequency(sounding_freq(midi_note, check_voice_multiplier(frequency_multiplier)), self.sr)
+        if target != self.freq or not self.gate:
+            self.reset_state()
+        self.freq = target
+        self.gate = True
+
+    def note_off(self):
+        self.gate = False
+
+    def process(self, n):
+        out = np.empty(n, dtype=np.float64)
+        return self.process_into(out)
+
+    def process_into(self, out, wind_factors=None):
+        validate_frequency(self.freq, self.sr)
+        self._update_filters()
+        work, noise = self.workspace.buffers(out, self.factor, self.rng)
+        key = (self.freq, self.boreDiameter, self.boreTaper, bool(self.closed), self.lengthRatio)
+        if key != self._bore_key:
+            self._bore_effects = bore_effects(*key)
+            self._bore_key = key
+        correction, attenuation, _ = self._bore_effects
+        self.feedback = process_block(work, noise, float(self.dsp_sr), float(self.freq), self.gate,
+            self.pressure, self.jetRatio, self.driveAmt, self.loopBoost*attenuation, self.outputLevel,
+            self.lengthRatio, self.lengthOffset+correction, self.noiseAttack, self.noiseSustain, self.windAttack, self.windRelease, self.jetBias, self.jetOffset, self.windSustain, self.windDecay, self.chiffAttack, self.chiffDecay, self.chiffRelease, self.feedbackScale, self.excitationScale, float(self.closed), self.buffers, self.positions, self.env, self.b, self.a, self.z, self.feedback, wind_factors, self.factor)
+        if self.factor > 1 and len(out):
+            filtered, self.decimator_state = sosfilt(self.decimator, work, zi=self.decimator_state)
+            out[:] = filtered[self.factor-1::self.factor]
+        self.geometry.process(out, self.sr, self.freq, self.boreDiameter, self.boreTaper, bool(self.closed), self.lengthRatio)
+        self.voicing.process(out, self)
+        return out
+
+    def process_sample(self):
+        return float(self.process(1)[0])
+
+    def warmup(self):
+        self.process(0)
+

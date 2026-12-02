@@ -1,0 +1,32 @@
+Internal ctest changing into directory: /tmp/vost/build
+Test project /tmp/vost/build
+      Start 12: organ_documents_48k
+      Start  3: studio_editor_operations
+      Start  2: studio_calibration
+ 1/13 Test  #3: studio_editor_operations .........   Passed    3.65 sec
+      Start  7: render_tile_regression
+ 2/13 Test  #2: studio_calibration ...............   Passed    3.94 sec
+      Start 10: organ_core_regression
+ 3/13 Test #10: organ_core_regression ............   Passed    1.17 sec
+      Start  8: pitch_resampler_regression
+ 4/13 Test  #7: render_tile_regression ...........   Passed    2.21 sec
+      Start 13: organ_upgrade_regression
+ 5/13 Test #12: organ_documents_48k ..............   Passed    6.07 sec
+      Start  5: console_layout_regression
+ 6/13 Test #13: organ_upgrade_regression .........   Passed    0.61 sec
+      Start 11: organ_console_regression
+ 7/13 Test  #8: pitch_resampler_regression .......   Passed    1.40 sec
+      Start  4: studio_scope_preferences
+ 8/13 Test  #5: console_layout_regression ........   Passed    0.59 sec
+      Start  1: studio_workflows
+ 9/13 Test  #4: studio_scope_preferences .........   Passed    0.31 sec
+      Start  6: realtime_exchange_regression
+10/13 Test #11: organ_console_regression .........   Passed    0.36 sec
+      Start  9: fast_tanh_regression
+11/13 Test  #9: fast_tanh_regression .............   Passed    0.02 sec
+12/13 Test  #6: realtime_exchange_regression .....   Passed    0.02 sec
+13/13 Test  #1: studio_workflows .................   Passed    0.21 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =   6.88 sec

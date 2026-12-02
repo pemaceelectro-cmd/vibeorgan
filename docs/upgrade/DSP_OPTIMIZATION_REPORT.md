@@ -1,0 +1,7 @@
+# DSP optimization
+
+`cpp/src/dsp/PipeModel.h`: invariant reed integration factors are prepared once rather than recomputed per mechanical substep. `DspPrimitives.h`: fixed cascade unrolling and identity-section elimination avoid redundant work in decimation and voicing. Delay interpolation, nonlinear feedback, mechanical integration order, existing oversampling factors and calibrated coefficients were retained. The change is deliberately conservative; the modest serial benchmark improvement does not justify claiming a major filter redesign.
+
+`cpp/tests/profile_pipe.cpp` measures full pipe tick, physical core, decimator, radiation/voicing, bore delay. `pipe-profile.csv` includes five banks (Principal, Bourdon, Trompette, Bombarde, Vox humana), MIDI 36/60/84/108/120. Full pipe tick examples: Principal MIDI 36 ~59 ns, 120 ~365 ns; Trompette 36 ~459 ns, 60 ~688 ns. Timings are subject to scheduling noise and cannot simply be summed. Reeds and high oversampling factors are expensive. Separate end-to-end timings cover reverb and temperament. Detailed hardware counters, cache misses, independent noise/envelope costs and full aliasing sweep were not measured.
+
+New half-band/polyphase designs, adaptive factors, SIMD, and Eco/High modes were not introduced: preserving loop delay, stability and voicing requires additional validation. There is no automatic reduction in oversampling or active pipes. Pitch resampler tests passed; not an exhaustive independent calibration of the catalogue.

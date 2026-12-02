@@ -1,0 +1,4 @@
+C++ core CTest: 1/1 passed (Release, Le Havre 48 kHz).
+Python compileall: passed.
+Preview tests: 6/6 passed.
+iPlug2 SDK: unavailable (DNS failure); wrappers not compiled.

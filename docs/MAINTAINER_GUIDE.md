@@ -1,0 +1,133 @@
+# VibeOrgan maintainer guide
+
+This is the current source map, following the native Python migration and the maintainability refactor. The earlier audits remain historical evidence, not the current architecture specification. Read this guide and `AGENTS.md` before modifying the engine.
+
+## Design principles
+
+- One production physical DSP implementation in C++17; plugins and Python share `organ_core`.
+- JSON document models are separate from compiled, runtime DSP state.
+- Preparation and validation happen outside the audio callback. Never perform file I/O, allocation, thread creation or instrument compilation inside C++ rendering.
+- Keep audio and GUI responsibilities separate. Native handles belong to one serialized caller at a time; the Python GUI communicates using commands/snapshots and queues.
+- Preserve the shared late FDN, source clock and per-pipe state. Do not duplicate the physical simulation to implement UI functionality.
+- Use English identifiers and comments; describe units and invariants, not obvious syntax. Prefer small named operations and explicit inputs over large anonymous closures or new inheritance layers.
+
+## Native code map
+
+| File | Responsibility |
+| --- | --- |
+| `cpp/src/OrganEngine.h` | Public engine API, no private DSP state. |
+| `cpp/src/OrganEngineState.h` | Private PImpl shared by the engine translation units. |
+| `cpp/src/OrganEngine.cpp` | Lifetime, validated compiled-bank reading, allocation and preparation. |
+| `cpp/src/OrganEngineControls.cpp` | Physical key ownership, routing, stops, couplers, tuning, gain, stereo, wind load and reset. |
+| `cpp/src/OrganEngineRender.cpp` | Source clocks, wind stepping, pipe/block mixing, worker reduction, room rendering and output conversion. |
+| `cpp/src/OrganDocument.cpp` | Instrument graph: divisions, compass, stops, zones, registration and serialization order. |
+| `cpp/src/OrganDocumentInternal.h` | Private compiler interfaces, validated voice view and shared writer. |
+| `cpp/src/OrganDocumentValidation.cpp` | Common type, range and identifier validation, name serialization. |
+| `cpp/src/PipeCompiler.cpp` | Offline preparation of physical pipe coefficients. Both standalone voice compilation and organ compilation use this path. |
+| `cpp/src/RoomCompiler.cpp` | Image-source paths and room parameters. |
+| `cpp/src/OrganSchema.h`, `cpp/src/dsp/NativeParameters.h` | JSON parameter bounds and native coefficient order. |
+| `cpp/src/dsp/PipeModel.h` | Hot individual Flue/Reed simulation and release; inline for optimization. |
+| `cpp/src/dsp/DspPrimitives.h` | Fractional delays, filters and envelopes. |
+| `cpp/src/dsp/RoomAcoustics.h` | Early paths and shared eight-band late field. |
+| `cpp/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
+| `cpp/src/RenderWorkers.h` | Optional persistent worker pool; caller participates. |
+| `cpp/src/NativeApi.h`, `NativeApi.cpp` | Stable C ABI 2 and opaque engine/pipe handles. |
+| `cpp/VibeOrgan.cpp`, `cpp/ui/` | iPlug2 host integration and native console, not physical DSP. |
+
+### Call flow
+
+```text
+.organ.json -> compileDocument -> validated graph / PipeCompiler / RoomCompiler
+    -> compiled internal bank -> Engine::load -> prepared private state
+MIDI -> Engine controls -> held keys -> active physical pipes
+    -> renderInternal -> fillWind -> mixGroup -> mixPipe -> pitch conversion
+    -> early paths -> shared late FDN -> gain -> output-rate conversion
+```
+
+The private bank format is a positional stream. Any change in its write order must be coordinated with `Pipe::read`, the room reader and `Engine::load`, not merely the JSON schema. The compiler comparison tool detects any byte change in the supplied banks.
+
+### Audio invariants
+
+- Internal synthesis and acoustic clock nominally run at 48 kHz. A source clock can be resampled for pitch/temperament. Physical parameters are not silently retuned.
+- Every active pipe has exactly one worker per dispatch. Accumulate in worker-local scratch, then reduce in a fixed order; never add a shared mutable audio accumulator to worker loops.
+- Direct-held and MIDI-held counters remain independent. Couplers must not duplicate a physical pipe. Tail state persists until release completes.
+- Wind pressure is stepped once per relevant clock frame, not once per pipe. The shared late FDN is rendered after per-zone mixing.
+- Do not conflate algorithmic latency with acoustic propagation delay. Retain the existing DAW compensation policy.
+
+## Python code map
+
+| File | Responsibility |
+| --- | --- |
+| `vibeorgan_studio.py` | Studio window, editor navigation and transfers. |
+| `voice_editor.py` | Voice controls, selection, transport orchestration, calibration messages. |
+| `voice_library.py` | Mutable voice banks, independent factory/saved snapshots, imports and dirty tracking; no Tk. |
+| `voice_scope.py` | Pitch consistency check, waveform trigger and canvas drawing. |
+| `stop_editor.py`, `registration_editor.py`, `organ_editor.py` | Stop, registration and acoustics/division UI. |
+| `registration_dialogs.py` | Tk forms for direct couplers, preview audio and tuning, and wind supply. |
+| `audio_controller.py` | Shared PortAudio stream lifecycle. |
+| `stop_audio.py` | Preview command publication, callback dispatch, gain and peak metering. |
+| `native_engine.py` | Stable high-level import facade. |
+| `native_abi.py` | ctypes signatures, shared-library discovery, error decoding and idempotent native handle ownership. |
+| `native_organ.py` | Compiled instrument handle, metadata, native block rendering. |
+| `native_pipe.py` | Single-pipe handle and calibrated-rate block rendering. |
+| `native_monitor.py` | Native external-source/voice mixer and room monitoring. |
+| `native_offline.py` | MIDI note ownership and automation adaptation to the engine. |
+| `midi_score.py`, `midi_render.py` | MIDI documents, event scheduling and export. |
+| `midi_editor_ui.py`, `piano_roll.py` | Sequencer window and independent note/automation editing widget. |
+| `bank_io.py`, `stop_io.py`, `section_stop.py`, `organ_model.py`, `organ_layout.py` | Instrument document models and validation. |
+| `native_calibration.py`, `calibration_worker.py`, `pitch_estimator.py` | Calibration and analysis; workers must not retain Tk widgets. |
+| `flue_dsp.py`, `organ_reed_numba.py`, `vibeverb_dsp.py` | Historical Python/Numba reference DSP, not production authority. |
+
+Paths in this table are under `python/`. Import native adapters through `native_engine` unless working inside the binding implementation. Do not add a new independent physical synthesis implementation to the Python editor.
+
+### Registration settings and the acoustic map
+
+The registration dialogs initialize their fields from the current organ or preview settings. Apply reads the form, validates audio output, tuning or wind settings where applicable, then calls the controller. Cancel closes the dialog. Keep document writes, dirty tracking and transport changes in `OrganBuilder` in `registration_editor.py`. Coupler routes are ordered as (played division, sounding division), and wind reservoir numbers shown in the form start at one while the document indices start at zero.
+
+In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the zone fields exposed by the C++ bridge. Keep the table in document order so that a selected row identifies the correct zone when passing a JSON pointer to `fields_apply`. Both rendering and click handling use `zoneMapGeometry`. Zone positions use metres, while the microphone fields are fractions of room width and depth. The bridge applies document mutations and validation.
+
+## Where to make common changes
+
+| Change | Start here | Relevant regression |
+| --- | --- | --- |
+| Sound of one pipe | `PipeCompiler.cpp`, `dsp/PipeModel.h` | `test_native_migration.py`, tuning audits |
+| Registration or coupler | `OrganEngineControls.cpp`, `organ_model.py` | CTest `organ_console_regression`, Python offline integration |
+| Performance | `OrganEngineRender.cpp`, `RenderWorkers.h` | `organ_stereo_benchmark`, `organ_upgrade_regression` |
+| Acoustics | `RoomCompiler.cpp`, `dsp/RoomAcoustics.h` | `render_tile_regression`, native monitor comparison |
+| Python binding | `NativeApi.h/.cpp`, `native_abi.py` | `test_native_migration.py`, `test_maintenance_refactor.py` |
+| Voice library | `voice_library.py`, `bank_io.py` | `test_maintenance_refactor.py`, GUI bridge test |
+| Piano roll | `piano_roll.py`, `midi_score.py` | `gui_smoke.py`, `test_offline.py` |
+
+## Reproducible validation
+
+From the root (PowerShell or shell, adjust environment variable syntax):
+
+```sh
+cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-core --config Release
+ctest --test-dir build-core -C Release --output-on-failure
+python -m pip install -r python/requirements.txt
+```
+
+From `python/`, set `ORGAN_TEST_FILE` to an existing instrument and, if necessary, set `VIBEORGAN_NATIVE_LIBRARY` to the freshly built library. `pytest` is a development dependency.
+
+```sh
+python -m pytest -q tests/test_native_migration.py tests/test_offline.py \
+    tests/test_preview_start.py tests/test_calibration_worker.py \
+    tests/test_pipe_stereo.py tests/test_pitch_resampler.py tests/test_fast_tanh.py \
+    tests/test_maintenance_refactor.py
+```
+
+On Linux, use Xvfb or a real display for `tests/gui_smoke.py` and `tests/test_bridge.py` (the geometry smoke test assumes 800 x 600). On Windows, validate the actual audio device and all three iPlug2 targets in addition to the core.
+
+For behavior-preserving refactors, retain a build of the preceding revision and run from the root:
+
+```sh
+python python/tests/compare_native_refactor.py --before /path/to/old-build --after /path/to/new-build
+```
+
+This compares all supplied compiled organ banks by SHA-256, then renders reproducible representative pipe, organ and room signals with both libraries. Use the same compiler/toolchain when demanding bit-for-bit identity. The comparison is not a replacement for exhaustive tuning scans when DSP algorithms change.
+
+## Remaining technical debt
+
+The large editor controllers and native console remain candidates for smaller explicit view/controller components. The legacy Python reference engine, positional native bank format, optional realtime worker synchronization and UI-side audio allocations still require attention. Avoid deleting reference code or replacing the native ABI merely to reduce line count. Keep the tests as the authority for safe changes. See `upgrade/MAINTAINABILITY_REPORT.md` for this refactor's results and unverified areas.

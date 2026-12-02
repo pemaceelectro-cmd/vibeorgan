@@ -1,0 +1,105 @@
+# Fonctionnement de VibeOrgan
+
+Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE.md).
+
+VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un même instrument peut être édité dans Studio, joué en temps réel dans une application native ou utilisé pour rendre une partition MIDI en WAV.
+
+## Applications et démarrage
+
+Depuis la racine du dépôt, installez les dépendances Python avec Tkinter disponible, puis lancez l’application voulue.
+
+```powershell
+python -m pip install -r python/requirements.txt
+cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-core --config Release --target vibeorgan_native
+python python/vibeorgan_studio.py
+python python/vibeorgan_midi_offline.py
+```
+
+| Application | Usage | Point d’entrée |
+|---|---|---|
+| **VibeOrgan Studio** | Construire des voix, les assembler en jeux, puis organiser les claviers, la registration et la salle. | [vibeorgan_studio.py](../python/vibeorgan_studio.py) |
+| **MIDI Offline** | Ouvrir une partition MIDI, affecter ses pistes et canaux aux divisions, préécouter et exporter en WAV. | [vibeorgan_midi_offline.py](../python/vibeorgan_midi_offline.py) |
+| **CLAP, VST3 et standalone** | Charger un instrument et jouer depuis un clavier MIDI, un hôte audio ou la console intégrée. | [VibeOrgan.cpp](../cpp/VibeOrgan.cpp) |
+
+Les instructions de compilation Windows et les dépendances iPlug2 figurent dans le [README principal](../README.md).
+
+## Documents de travail
+
+- **Instrument `.organ.json`** (schéma 6). Il contient la registration, les étendues MIDI, les accouplements, les paramètres des tuyaux et l’acoustique. Les banques de voix sont embarquées. Le même fichier s’ouvre dans Studio, MIDI Offline, les plugins et le standalone.
+- **Voix et jeux.** Une voix fournit les paramètres d’un modèle de tuyau. Un jeu possède des sections qui commencent à des notes définies. Chaque section indique les tuyaux actifs, leurs gains et leurs désaccordages. Une mixture peut ainsi changer de rangs au fil du clavier.
+- **Projet `.midi.json`**. Il conserve la partition éditée, une copie de l’orgue, les affectations piste/canal et les réglages du rendu.
+
+Le bouton **MIDI Offline…** de Studio transmet une copie de l’orgue courant, y compris les modifications déjà appliquées à l’orgue et encore non enregistrées sur disque. Les brouillons ouverts dans les éditeurs de voix ou de jeux doivent d’abord être appliqués dans Studio.
+
+[Modèle de l’orgue](../python/organ_model.py) · [Sections de jeux](../python/section_stop.py) · [Projets MIDI](../python/midi_score.py) · [Transfert Studio](../python/offline_bridge.py)
+
+## Trajet d’une note
+
+```text
+Note MIDI ou touche de la console
+  → division jouée et divisions accouplées
+  → jeux tirés et sections correspondant à la note
+  → synthèse des tuyaux à bouche ou à anche
+  → mélange des tuyaux par zone acoustique
+  → son direct et premières réflexions par zone
+  → réverbération tardive partagée, puis sortie stéréo
+```
+
+Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive combine l’énergie issue des zones dans un réseau de délais avec rétroaction.
+
+### Préécoute et rendu Python
+
+Studio utilise [StopAudio](../python/stop_audio.py) pour préparer et préécouter les tuyaux. MIDI Offline convertit les ticks de la partition en secondes à partir de la carte de tempo, puis rend des blocs dont les limites suivent les événements. Ce parcours prend en charge le sustain MIDI, les changements de registration et la queue de réverbération. Le fichier WAV est produit à 48 kHz.
+
+[Chronologie MIDI](../python/midi_score.py) · [Rendu et export WAV](../python/midi_render.py) · [Bus acoustique](../python/zone_audio.py)
+
+### Rendu natif en temps réel
+
+À l’ouverture d’un instrument, `OrganDocument.cpp` lit le JSON et prépare les coefficients en mémoire hors du thread audio. Le callback adopte le moteur préparé en début de bloc. Il applique les commandes de la console et découpe le rendu aux positions des événements MIDI fournis par l’hôte. Le moteur tourne à 48 kHz et convertit la sortie vers la fréquence hôte prise en charge. Les trois applications natives utilisent ce moteur C++ sans lancer Python. L’état sauvegardé par un hôte passe par la sérialisation du plugin.
+
+[Chargement natif](../cpp/src/OrganDocument.cpp) · [Moteur](../cpp/src/OrganEngine.cpp) · [Échange entre threads](../cpp/src/RealtimeExchange.h) · [Conversion de sortie](../cpp/src/OutputRateConverter.h)
+
+## Carte du code
+
+| Pour suivre… | Commencer dans… | Puis lire… |
+|---|---|---|
+| Une action dans Studio | [`StudioApp`](../python/vibeorgan_studio.py), qui installe les éditeurs et le contrôleur audio | [`organ_editor.py`](../python/organ_editor.py), [`registration_editor.py`](../python/registration_editor.py), [`stop_editor.py`](../python/stop_editor.py) ou [`voice_editor.py`](../python/voice_editor.py), selon l'objet modifié |
+| La préécoute d'un jeu ou d'une registration | [`StopAudio.prepare` et `publish_registration`](../python/stop_audio.py), qui préparent les tuyaux à jouer | [`StopAudio.callback`](../python/stop_audio.py) pour les blocs audio et [`ZoneBus`](../python/zone_audio.py) pour la spatialisation |
+| L'export d'une partition | [`MidiScore`](../python/midi_score.py) pour les événements, le tempo et la sauvegarde du projet | [`midi_render.render`](../python/midi_render.py) pour la chronologie, puis `OfflineEngine` pour les notes, la registration et le rendu des blocs |
+| L'ouverture d'un instrument natif | [`VibeOrgan::LoadBank`](../cpp/VibeOrgan.cpp) | [`organ::compileDocument`](../cpp/src/OrganDocument.cpp) pour la lecture et la préparation des coefficients, puis [`Engine::load`](../cpp/src/OrganEngine.cpp) pour l'initialisation du moteur |
+| Une commande de la console native | [`ConsolePanel`](../cpp/ui/ConsolePanel.cpp) pour l'affichage et les interactions | [`ConsoleControls.h`](../cpp/src/ConsoleControls.h) pour l'état des commandes, puis [`ProcessBlock`](../cpp/VibeOrgan.cpp) où cet état est appliqué au moteur |
+
+### Suivre une note dans le code
+
+1. En Python, `Organ.sounding_divisions` détermine quelles divisions peuvent parler pour la note et le clavier joués. Les accouplements sont directs et chaque division doit couvrir la note. `Organ.stops_for_key` retient ensuite les jeux actifs dont le niveau est positif. [Routage et registration](../python/organ_model.py)
+2. Le jeu sélectionne la section correspondant à la note. Cette section détermine les rangs à faire parler. Les paramètres du rang et de sa voix alimentent le modèle du tuyau. [Sections et jeux](../python/section_stop.py)
+3. Le rendu maintient l'état de chaque tuyau pendant l'attaque, la tenue et le relâchement. Les modèles Python se trouvent dans [`flue_dsp.py`](../python/flue_dsp.py) pour les tuyaux à bouche et [`organ_reed_numba.py`](../python/organ_reed_numba.py) pour les anches. Le code DSP natif correspondant se trouve dans [`PipeModel.h`](../cpp/src/dsp/PipeModel.h).
+4. Les signaux se regroupent par zone avant le rendu du son direct, des premières réflexions et de la réverbération tardive. Pour suivre cette étape, lire [`NativeZoneBus`](../python/native_monitor.py) pour le chemin natif Python (et [`ZoneBus.render`](../python/zone_audio.py) pour le moteur de référence) et [`Engine::renderInternal`](../cpp/src/OrganEngineRender.cpp) avec [`RoomAcoustics.h`](../cpp/src/dsp/RoomAcoustics.h) en C++.
+
+Dans le plugin, `ProcessMidiMsg` met en file les événements MIDI. `ProcessBlock` les applique à leur position dans le bloc, en rendant les échantillons entre deux événements. Une touche de la console vise directement une division par l'intermédiaire du moteur. La préparation d'un instrument se fait avant sa publication au thread audio. Toute modification du callback doit préserver l'absence de lecture disque, d'allocation, de journalisation et de verrou bloquant dans ce chemin. [Intégration iPlug2](../cpp/VibeOrgan.cpp) · [Interface du moteur](../cpp/src/OrganEngine.h) · [Échange entre threads](../cpp/src/RealtimeExchange.h)
+
+### Où intervenir et quoi vérifier
+
+| Changement | Points à vérifier dans le code | Régression ciblée |
+|---|---|---|
+| Format de l'instrument | `Organ.encode` et `Organ.decode` côté Python, `compileDocument` et [`OrganSchema.h`](../cpp/src/OrganSchema.h) côté natif | [`test_organ_model.py`](../python/test_organ_model.py) et chargement d'un fichier existant dans les tests natifs |
+| Étendues ou accouplements | `Organ.sounding_divisions` côté Python et `OrganEngineControls.cpp` côté natif | [`test_couplers.py`](../python/test_couplers.py) et [`console_test.cpp`](../cpp/tests/console_test.cpp) |
+| Modèles de tuyaux, filtres ou accord | DSP Python, `PipeModel.h` et [`CoefficientDesign.cpp`](../cpp/src/CoefficientDesign.cpp) | [Comparaison des coefficients](../python/tests/compare_native_coefficients.py) et [test de l'accord natif](../cpp/tests/tuning_engine_test.cpp) |
+| Import, routage ou export MIDI | `midi_score.py` pour les événements et les affectations, `midi_render.py` pour le rendu | Depuis `python/`, lancer `python -m pytest -q tests/test_offline.py` |
+
+La comparaison des coefficients couvre la préparation des paramètres et la réponse des filtres. Pour vérifier le comportement du rendu, utiliser aussi les régressions audio de l'implémentation concernée. [Préparation native des coefficients](NATIVE_COEFFICIENT_PORT.md)
+
+## Exemples et validation
+
+`examples/organs/` contient 30 orgues documentés et un sous-dossier de démonstrations. Les recettes et leurs sources décrivent les dispositions reproduites. L’harmonisation, les reprises de mixtures et les salles peuvent comporter des choix de simulation. Le réglage de référence du catalogue est A440 en tempérament égal. Le diapason et le tempérament sont réglables dans les applications et ne sont pas des champs du document instrument.
+
+[Catalogue et sources historiques](CATALOGUE_30.md) · [Recettes Python](../python/catalogue_30.py) · [Génération des fichiers](../python/export_organs.py)
+
+Depuis la racine, `python python/run_regression.py` lance les régressions Python et `python python/test_catalogue_30.py` compare les instruments livrés aux recettes et au rapport d’accord. Pour le C++, le README principal décrit la configuration du cœur sans iPlug2 et la commande CTest. Une modification du format ou des modèles physiques concerne les deux implémentations. Le guide de maintenance détaille les unités, les contraintes du thread audio et les contrôles par couche.
+
+[Guide de maintenance](MAINTENANCE.md) · [Configuration des tests natifs](../README.md#core-regression-without-iplug2)
+
+## Archives
+
+Les documents [Studio V31](README_STUDIO.md), [MIDI Offline V5](README_MIDI.md) et [audit d’intégration](AUDIT_INTEGRATION.md) décrivent les versions antérieures et leur fusion.

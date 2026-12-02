@@ -1,0 +1,59 @@
+-- Configuring done (0.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/vo-new
+[ 12%] Built target realtime_exchange_test
+[ 12%] Built target pitch_resampler_test
+[ 18%] Built target console_layout_test
+[ 21%] Building CXX object CMakeFiles/organ_core.dir/src/OrganEngine.cpp.o
+[ 25%] Building CXX object CMakeFiles/organ_core.dir/src/OrganDocument.cpp.o
+[ 31%] Built target fast_tanh_test
+[ 34%] Linking CXX static library liborgan_core.a
+[ 37%] Built target organ_core
+[ 50%] Linking CXX executable organ_render_benchmark
+[ 50%] Linking CXX executable organ_core_test
+[ 50%] Linking CXX executable organ_console_test
+[ 50%] Building CXX object CMakeFiles/organ_stereo_benchmark.dir/tests/benchmark_pipe_stereo.cpp.o
+[ 53%] Built target organ_core_test
+[ 56%] Built target organ_console_test
+[ 59%] Built target organ_render_benchmark
+[ 62%] Linking CXX executable organ_document_test
+[ 65%] Linking CXX executable organ_compile_test
+[ 68%] Linking CXX executable render_tile_test
+[ 71%] Built target organ_document_test
+[ 75%] Built target organ_compile_test
+[ 78%] Built target render_tile_test
+[ 81%] Building CXX object CMakeFiles/vibeorgan_native.dir/src/NativeApi.cpp.o
+[ 87%] Building CXX object CMakeFiles/organ_upgrade_test.dir/tests/upgrade_test.cpp.o
+[ 87%] Building CXX object CMakeFiles/organ_pipe_profile.dir/tests/profile_pipe.cpp.o
+[ 90%] Linking CXX executable organ_stereo_benchmark
+[ 90%] Built target organ_stereo_benchmark
+[ 93%] Linking CXX executable organ_upgrade_test
+[ 93%] Built target organ_upgrade_test
+[ 96%] Linking CXX shared library libvibeorgan_native.so
+[ 96%] Built target vibeorgan_native
+[100%] Linking CXX executable organ_pipe_profile
+[100%] Built target organ_pipe_profile
+Internal ctest changing into directory: /tmp/vo-new
+Test project /tmp/vo-new
+    Start 8: organ_documents_48k
+    Start 3: render_tile_regression
+1/9 Test #3: render_tile_regression ...........   Passed    1.37 sec
+    Start 6: organ_core_regression
+2/9 Test #6: organ_core_regression ............   Passed    0.98 sec
+    Start 4: pitch_resampler_regression
+3/9 Test #4: pitch_resampler_regression .......   Passed    0.93 sec
+    Start 1: console_layout_regression
+4/9 Test #1: console_layout_regression ........   Passed    0.32 sec
+    Start 7: organ_console_regression
+5/9 Test #7: organ_console_regression .........   Passed    0.25 sec
+    Start 2: realtime_exchange_regression
+6/9 Test #2: realtime_exchange_regression .....   Passed    0.01 sec
+    Start 5: fast_tanh_regression
+7/9 Test #5: fast_tanh_regression .............   Passed    0.01 sec
+    Start 9: organ_upgrade_regression
+8/9 Test #9: organ_upgrade_regression .........   Passed    0.50 sec
+9/9 Test #8: organ_documents_48k ..............   Passed    4.46 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   4.46 sec

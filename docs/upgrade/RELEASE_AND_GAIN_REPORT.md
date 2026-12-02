@@ -1,0 +1,7 @@
+# Release, gain and reverb bypass
+
+`PipeModel.h`: per-pipe minimum tail from release envelopes; residual peak-energy tracking, quiet confirmation (10 ms below 1e-6 after envelope), short fade (8 ms), and finite emergency lifetime (physical release + 300 ms). Re-attacks restart tracking. The remaining cap prevents a numerically unstable pipe from running forever; long-model envelopes and listening tests still warrant validation. FDN decay continues independently.
+
+`OrganEngine.cpp`: remove routine hard clipping of internal/output mix, preserve floating-point headroom, protect nonfinite conversion, provide an optional output safety clip. Existing master gain remains available. The safety clip is an engine API, not a lookahead limiter; the plugin UI has no new meter or safety selector. Host/PCM export still needs appropriate output gain. No polyphony-dependent loudness normalization. The benchmark reports over-full-scale frames (70 at 512 pipes in the listed test).
+
+`RoomAcoustics.h` and engine: separate explicit reverb bypass from wet level; ramp wet and drain FDN before suspending processing, preserve direct sound. Engine API and C ABI expose bypass; a DAW-facing bypass control is not yet provided. Zero wet alone is not the same as bypass. Existing Mid/Side per-pipe placement preserved. Mid-only late FDN excitation is still position-dependent; a calibrated diffuse send independent of pan is unresolved. No normalization was added that would change the established acoustic balance.

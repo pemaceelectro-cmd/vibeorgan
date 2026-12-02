@@ -1,0 +1,60 @@
+Organ Studio v18 — executed regression report
+48 kHz unless specified; Linux/Numba/Tk, no physical audio device.
+
+The full dry-pipe tuning/continuity sweep was not rerun. The 13 factory, DSP, tuning and catalogue files are byte-identical to the v17 archive; prior independent validation is retained as historical data.
+
+Supplied VibeVerb 5.1 dsp.py vs vibeverb_dsp.py: three fixed-seed 16,384-frame stereo renders (Intimate Chapel, Parish Church Stone, St Pauls Inspired) exactly equal; maximum absolute difference 0.0.
+
+Current-format and GUI integration
+PASS: 26 voices, 32 stops, all MIDI mappings, native ratios, gain curves, detune, current schemas, pitch limits
+PASS: native-footage individual tuning, mixed audio, live gain and reverb release
+PASS: voice GUI model switching, native footage, stopped pipe, save/load
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+Shared keyboard
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections
+
+Detune and GUI
+flue target 438.7311 actual 438.7263 error -0.019 cents
+flue target 441.2726 actual 441.2967 error +0.095 cents
+reed target 220.3816 actual 220.3949 error +0.105 cents
+PASS two distinct fundamental peaks in the sum; separation: 2.5704034314410933
+PASS detune validation, bank row, independent sections, current format, Nyquist guard, actual DSP and gain-only path
+PASS Tk detune dialog, selected pipe, automatic spread and geometry
+
+Geometry
+PASS: end correction, wall loss, taper, 1620 filter configurations; Numba vs SciPy
+PASS: 12 low/mid/high block-invariance and release checks; geometry affects both engines; bore propagation
+
+Character
+PASS: 230 voicing filter configurations, stable poles, finite audio, exact bypass and block invariance
+PASS: 33 independently rendered equal-pitch family signatures (220, 440, 880 Hz)
+
+Preview transition
+PASS: 5 ms preview crossfade, old continuation, independent new-pipe tuner signal
+
+Regenerated stop examples
+PASS: shared immutable bank, pure mapping, independent gains, JSON validation, tuning cancellation
+PASS: byte-reproducible 26 voice and 32 stop exports; 44 section audio previews; maximum sampled peak 0.062470
+
+Spatial routing, final GUI and CPU sample
+PASS: three portable, byte-reproducible organ examples; strict zone and schema checks
+PASS: shared-zone superposition, two-zone routing, spatial delay, exact block invariance and release tail
+PASS: 8 enabled stops, 11 pipes, 4 shared engines; peak 0.038457; callback median 3.57 ms, p95 4.48 ms (5.33 ms block budget)
+PASS: zone selection in both editors, layout edit, preset selection and compact stop geometry
+
+Eight late-field impulse responses (same unchanged church presets)
+01 Intimate Chapel: target mid 1.45 s, rendered T20x3 mid 1.43 s; octave estimates 1.95, 1.86, 1.65, 1.47, 1.40, 1.20, 0.93, 0.68
+02 Parish Church Occupied: target mid 2.25 s, rendered T20x3 mid 2.27 s; octave estimates 3.16, 2.93, 2.66, 2.34, 2.20, 1.83, 1.45, 0.99
+03 Parish Church Stone: target mid 3.05 s, rendered T20x3 mid 3.06 s; octave estimates 3.98, 3.71, 3.41, 3.12, 2.99, 2.51, 1.97, 1.35
+04 Romanesque Abbey: target mid 4.55 s, rendered T20x3 mid 4.58 s; octave estimates 5.40, 5.53, 5.23, 4.78, 4.38, 3.62, 2.75, 1.86
+05 Gothic Cathedral Occupied: target mid 6.85 s, rendered T20x3 mid 6.84 s; octave estimates 8.38, 8.09, 7.77, 7.11, 6.58, 5.39, 3.95, 2.68
+06 Gothic Cathedral Empty: target mid 9.40 s, rendered T20x3 mid 9.39 s; octave estimates 10.23, 10.59, 10.37, 9.79, 8.99, 7.36, 5.25, 3.49
+07 Bath Abbey Inspired: target mid 4.50 s, rendered T20x3 mid 4.51 s; octave estimates 5.77, 5.62, 5.00, 4.63, 4.39, 3.74, 2.84, 1.93
+08 St Pauls Inspired: target mid 10.10 s, rendered T20x3 mid 10.11 s; octave estimates 10.86, 11.27, 11.18, 10.92, 9.30, 6.54, 4.39, 2.82
+PASS: eight finite church late impulse responses, positive band decays and HF damping
+
+Observed and corrected during development: initial added footer row reduced available list height; monitor tab controls and layout dialog Apply footer clipped. Compact layouts and visibility tests passed after correction. Layout editing resets the acoustic state. Registration changes preserve zone engine states.
+
+Not performed: full range new dry tuning sweep, measured church IR comparison, listening panel, actual audio interface, Windows DPI, or worst-case 8-zone realtime performance. Timing varies by machine and active voices.

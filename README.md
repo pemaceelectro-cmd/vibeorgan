@@ -1,0 +1,90 @@
+# VibeOrgan 0.0.1
+
+VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.0.1 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+
+[Project architecture and operation (French)](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
+
+## Layout
+- `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
+- `cpp/`: shared native engine and iPlug2 adapter for all three formats.
+- `examples/`: editable organs, voices, stops and acoustic presets.
+- `docs/`: documentation and historical audits (old names in historical reports are intentional).
+- `dependencies/`: install iPlug2 here, or specify its location to CMake.
+
+## Python applications
+From the project root, build the shared native library (ABI 2) before launching Studio or MIDI Offline. The Python applications use C++ synthesis and acoustics by default; Python remains responsible for the editing interface, event scheduling and analysis. Install CMake and a C++17 compiler (Visual Studio Build Tools on Windows).
+
+```powershell
+python -m pip install -r python/requirements.txt
+cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-core --config Release --target vibeorgan_native
+python python/vibeorgan_studio.py
+python python/vibeorgan_midi_offline.py
+```
+
+The loader finds `build-core/Release/vibeorgan_native.dll` on Windows or `build-core/libvibeorgan_native.so` on Linux automatically. Set `VIBEORGAN_NATIVE_LIBRARY` to an absolute path for a custom build. The explicit `VIBEORGAN_NATIVE=0` developer switch restores the legacy Python/Numba reference paths; it is not an automatic fallback. See [migration report](docs/upgrade/PYTHON_MIGRATION_REPORT.md) and [tuning report](docs/upgrade/NATIVE_TUNING_REPORT.md).
+
+Save the instrument normally in Studio and open the same `.organ.json` in the MIDI editor or any native application. The obsolete separate native export has been removed. The MIDI editor retains `.midi.json` for complete musical projects.
+
+## Native build (Windows)
+Install Visual Studio 2022 Desktop development with C++, CMake, Git, and iPlug2 and its required CLAP/VST3/APP dependencies following the upstream installation instructions. JSON parsing uses nlohmann/json (header-only). CMake first checks `dependencies/json/include/nlohmann/json.hpp`, then an installed nlohmann_json package, then downloads version 3.12.0 automatically. For offline builds, download the official single header from https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp and place it at that path. No Boost or Python runtime is needed. The core and native library were compiled and tested on Linux using the bundled JSON header. Windows builds still need local verification.
+
+```powershell
+git clone --recursive https://github.com/iPlug2/iPlug2.git dependencies/iPlug2
+cmake -S cpp -B build -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
+cmake --build build --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app
+```
+
+Use a new build directory rather than the old OrganNative solution. The static MSVC CRT remains configured as /MT or /MTd. No SDK or compiled plugin is bundled.
+
+### Opening an instrument in the native applications
+Open the existing `.organ.json` directly. `OrganDocument.cpp` resolves the registration, compass, voice banks, pipe detuning and per-key gains; `CoefficientDesign.cpp` designs Butterworth filters and resonances; `PipeCompiler.cpp` prepares fractional delays, geometry, radiation and harmonic trims, while `RoomCompiler.cpp` prepares microphone image paths and acoustic coefficients in C++17. Coefficients are assembled in memory and loaded by the shared DSP engine. There is no child process, Python installation, generated coefficient file or source-root dependency. The JSON file is not modified. The preparation takes place outside the audio callback, synchronously when opening a file. The supported rates are 44100, 48000, 88200, 96000, 176400 and 192000 Hz. The physical DSP runs at 48000 Hz and the final stereo FIR converter adapts to supported host rates. A host reset clears the current voices. Host sessions still store compiled coefficients and registration internally (not an editable instrument file). No changes to the existing VibeOrgan plugin IDs, application version or instrument schema were made.
+
+## Core regression without iPlug2
+```powershell
+cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"
+cmake --build build-core --config Release
+ctest --test-dir build-core -C Release --output-on-failure
+```
+
+## Limitations
+The native coefficient preparation and current nlohmann/json loader have been tested on Linux. Native GUI, Windows linking and host behavior still require validation with actual iPlug2 and Visual Studio. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
+
+- The native console view now includes playable manual keyboards and a playable pedalboard in the middle of the interface.
+
+## Stability audit (0.0.1)
+See [docs/AUDIT_STABILITY_0.0.1.md](docs/AUDIT_STABILITY_0.0.1.md) for the actual test results and outstanding limitations. Native console drawing, keyboard geometry, and atomic control state are separated from the plugin wrapper. Mouse notes and routine console controls are applied at audio-block boundaries; host MIDI event timing remains unchanged. The core benchmark is `organ_render_benchmark <instrument.organ.json>`. The current nlohmann/json migration and all iPlug2 targets still require a build with the real dependencies.
+
+See [MIDI display and audio fixes](docs/MIDI_AUDIO_FIX.md) for the latest changes and validation limits.
+
+## Rational tanh approximation
+The Python/Numba and C++ flue and reed models share a rational approximation. See `docs/FAST_TANH_0.0.1.md` for earlier benchmarks and limitations.
+
+## Maintenance and development
+Start with [docs/MAINTAINER_GUIDE.md](docs/MAINTAINER_GUIDE.md) for the current architecture and regression commands. See `docs/MAINTENANCE.md` and `docs/MAINTENANCE_PYTHON.md` for historical context. The native DSP is split into private modules under `cpp/src/dsp/`. The project includes `.clang-format` and `.editorconfig`.
+
+## Compact monochrome console
+The VST3, CLAP and standalone applications share a 736 x 520 logical layout, with manuals above division-specific stop pages. See `docs/PLUGIN_UI_COMPACT.md`. Interface terminology is English; historical drawknob labels are retained.
+
+## Examples and tonal revision
+The example catalogue contains 40 instruments, 31 neutral voices, 44 neutral stops and classical/romantic libraries. [VOICING_REVIEW.md](docs/VOICING_REVIEW.md) documents the voicing revision for the original catalogue. [Catalogue additions 31–40](docs/CATALOGUE_40_ADDITIONS.md) documents the new dispositions, sources and editorial settings. The note-by-note tuning report for instruments 01–30 is `docs/CATALOGUE_30_TUNING.json`.
+
+To regenerate the examples from the delivered calibrated factory:
+
+```sh
+cd python
+python export_presets.py
+python export_compositions.py
+python tune_catalogue.py
+python test_catalogue_30.py
+```
+
+The `character_revision.py` script is a one-time migration for an older factory, not a step to rerun on this release. Historical stop labels remain in their original languages; English filenames are independent of synthesis model keys.
+
+## Tuning and temperament
+
+Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dialog, or the MIDI Offline **Audio** page. Choose a reference pitch (392–470 Hz) and one of four temperaments. Physical voice calibration remains at A440; the tuning converter preserves rank intervals and the room's fixed sample clock. See [TUNING_AND_STABILITY_AUDIT.md](docs/TUNING_AND_STABILITY_AUDIT.md) for measurements and historical mixture corrections.
+
+## Native DSP upgrade (December 2026)
+
+See [upgrade reports](docs/upgrade/README.md) for measured performance, default native Python and worker configuration, wind supply, latency, and remaining validation requirements. This source distribution omits stale build outputs. Build fresh binaries before use.

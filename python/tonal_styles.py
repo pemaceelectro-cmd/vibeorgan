@@ -1,0 +1,99 @@
+"""Editorial style-specific radiation voicing, independent of oscillator tuning.
+
+Profiles are relative corrections in dB, not measured historical pipe spectra.
+A smooth frequency-dependent fade is already provided by harmonic_voicing.
+"""
+from dataclasses import dataclass
+from pathlib import Path
+import numpy as np
+from bank_io import MODELS, encode_bank
+from harmonic_voicing import VOICING_NAMES, MAX_GAIN_DB
+from preset_catalog import CATALOG
+from stop_io import Voice
+from pitch import sounding_freq
+from vox_humana_profile import style_corrections
+from example_names import english_file_label
+
+
+@dataclass(frozen=True)
+class Tone:
+    partials: tuple[float, ...]
+    level_db: float = 0.
+
+
+# Chorus principals, stopped flutes, open flutes/mutations, strings, chorus reeds,
+# solo reeds and short-resonator reeds are deliberately not voiced alike.
+PROFILES = {
+    'classical': {
+        'Principal': Tone((2, 4, 5, 6, 6, 6, 6), 0),
+        'Stopped flute': Tone((0, 3, 0, 3, 0, 2, 0), -1),
+        'Open flute': Tone((2, 2, 2, 2, 2, 2, 2), -1),
+        'Flute mutation': Tone((1, 3, 2, 2, 2, 2, 2), 0),
+        'String': Tone((-1, -2, -3, -3, -3, -3, -3), -2),
+        'Chorus reed': Tone((0, 2, 2, 3, 3, 4, 4), -1),
+        'Solo reed': Tone((-1, 2, -1, 3, -1, 2, 0), -1),
+        'Short-resonator reed': Tone((0, 2, 0, 3, 0, 2, 0), -1),
+    },
+    'romantic': {
+        'Principal': Tone((-2, -4, -5, -6, -7, -7, -7), 1),
+        'Stopped flute': Tone((0, -3, 0, -4, 0, -5, 0), 1),
+        'Open flute': Tone((-3, -4, -5, -5, -6, -6, -6), 1),
+        'Flute mutation': Tone((-1, -2, -3, -4, -4, -5, -5), -1),
+        'String': Tone((2, 3, 3, 4, 4, 4, 4), -1),
+        'Chorus reed': Tone((3, 3, 2, 1, 0, -1, -2), 2),
+        'Solo reed': Tone((1, 2, 1, 1, 0, -1, -2), 0),
+        'Short-resonator reed': Tone((0, 0, 0, 0, 0, -1, -2), 0),
+    },
+}
+FAMILIES = {p.name: p.family for p in CATALOG}
+FAMILIES.update({'Quint 5 1/3': 'Principal', 'Gross Quint 10 2/3': 'Principal',
+                 'Principal 2/3': 'Principal', 'Principal 1/2': 'Principal',
+                 'Principal 1/3': 'Principal'})
+
+
+def styled_voice(voice, style):
+    """Change only the post-oscillator gains; native pitch is unchanged."""
+    if style == 'neutral':
+        return voice
+    family = FAMILIES[voice.name]
+    tone = PROFILES[style]['Principal' if family == 'Principal mutation' else family]
+    bank = voice.bank.copy()
+    model = MODELS[voice.kind]
+    columns = [model.PARAM_INDEX[name] for name in VOICING_NAMES]
+    corrections = (np.stack([style_corrections(sounding_freq(m, voice.voice_ratio), style) for m in range(128)])
+                   if voice.name == "Vox humana" else np.asarray(tone.partials))
+    bank[:, columns] = np.clip(bank[:, columns] + corrections, -MAX_GAIN_DB, MAX_GAIN_DB)
+    gain = model.PARAM_INDEX['outputLevel']
+    # Conservative headroom for positive EQ corrections; no per-note jumps.
+    bank[:, gain] = np.clip(bank[:, gain] * 10**((tone.level_db - max(0., float(np.max(corrections)))*.35)/20), 0, 2)
+    name = f'{voice.name} [{style.title()}]'
+    data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio)
+    return Voice.from_data(data, english_file_label(name) + '.voice.organ')
+
+
+def styled_stop(stop, voices):
+    """Replace each embedded voice once, retaining all pipe references."""
+    for key, voice in tuple(stop.library.items()):
+        stop.replace_voice(key, voices[voice.name])
+    return stop
+
+
+def style_library(voices, style):
+    return {name: styled_voice(voice, style) for name, voice in voices.items()}
+
+
+def export_styles(root, voices, stops):
+    from json_io import write_json_atomic, read_json
+    from section_stop import Stop
+    for style in PROFILES:
+        library = style_library(voices, style)
+        voice_dir = root / style / 'voice_banks'
+        stop_dir = root / style / 'stop_library'
+        voice_dir.mkdir(parents=True, exist_ok=True)
+        stop_dir.mkdir(parents=True, exist_ok=True)
+        for voice in library.values():
+            write_json_atomic(voice_dir / voice.source, voice.encode())
+        for path in stops:
+            stop = styled_stop(Stop.decode(read_json(path)), library)
+            stop.name += f' [{style.title()}]'
+            stop.save(stop_dir / path.name)

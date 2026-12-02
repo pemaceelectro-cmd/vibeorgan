@@ -1,0 +1,8 @@
+Native Studio GUI workflow smoke passed at 800x600
+Extended editor GUI smoke: structured fields, reference notes, rank gains, zone placement, couplers, wind, MIDI note editing, undo, tempo, automation and routes passed
+Cannot connect to server socket err = No such file or directory
+Cannot connect to server request channel
+jack server is not running or cannot be started
+JackShmReadWritePtr::~JackShmReadWritePtr - Init not done for -1, skipping unlock
+JackShmReadWritePtr::~JackShmReadWritePtr - Init not done for -1, skipping unlock
+Audio settings dialog and selected stream passed

@@ -1,0 +1,4 @@
+GUI geometry: 760 510 requested: 670 574
+Piano roll geometry: 760 510
+GUI smoke test: PASS
+PASS: compact Studio button, unsaved snapshot, registration, acoustics, master, invalid input, inherited stream, MIDI GUI and routing

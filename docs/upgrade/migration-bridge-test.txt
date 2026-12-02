@@ -1,0 +1,1 @@
+PASS: compact Studio button, unsaved snapshot, registration, acoustics, master, invalid input, inherited stream, MIDI GUI and routing

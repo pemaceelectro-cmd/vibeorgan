@@ -1,0 +1,139 @@
+Organ Studio v27 — final regression and audit validation
+
+Final 18-suite regression (exit 0):
+
+--- test_geometry.py ---
+PASS: end correction, wall loss, taper, 1620 filter configurations; Numba vs SciPy
+PASS: 12 low/mid/high block-invariance and release checks; geometry affects both engines; bore propagation
+
+--- test_character.py ---
+PASS: 230 voicing filter configurations, stable poles, finite audio, exact bypass and block invariance
+PASS: 33 independently rendered equal-pitch family signatures (220, 440, 880 Hz)
+
+--- test_project.py --gui ---
+PASS: 26 factory voices, 44 stops, all MIDI mappings, native ratios, gain curves, detune, current schemas, pitch limits
+PASS: native-footage individual tuning, mixed audio, live gain and reverb release
+PASS: voice GUI model switching, native footage, stopped pipe, save/load
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_detune.py --gui ---
+flue target 438.7311 actual 438.7263 error -0.019 cents
+flue target 441.2726 actual 441.2967 error +0.095 cents
+reed target 220.3816 actual 220.3949 error +0.105 cents
+PASS two distinct fundamental peaks in the sum; separation: 2.5704034314410933
+PASS detune validation, bank row, independent sections, current format, Nyquist guard, actual DSP and gain-only path
+PASS Tk detune dialog, selected pipe, automatic spread and geometry
+
+--- test_preview_transition.py ---
+PASS: 5 ms preview crossfade, old continuation, independent new-pipe tuner signal
+
+--- test_refactor.py ---
+PASS: shared immutable bank, pure mapping, independent gains, JSON validation, tuning cancellation
+PASS: byte-reproducible 31 voice and 44 stop exports; 75 section audio previews; maximum sampled peak 0.064266
+
+--- test_zones.py --gui ---
+PASS: ten portable, byte-reproducible organ examples; strict zone and schema checks
+PASS: shared-zone superposition, two-zone routing, spatial delay, exact block invariance and release tail
+PASS: 18 enabled stops, 20 pipes, 6 shared engines; peak 0.184591; callback median 4.17 ms, p95 7.50 ms (5.33 ms block budget)
+PASS: all 384 division/key mappings, mixtures across breaks, both sides and retained tails
+PASS: zone selection in both editors, layout edit, preset selection and compact stop geometry
+
+--- test_organ_model.py ---
+PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, eight organ templates
+01 Harlton - Bishop and Starr 1869: 4 stops, 2 zones, peak 0.074385
+02 Le Havre - Sacre Coeur: 18 stops, 6 zones, peak 0.108690
+03 Moulins - Notre Dame choir: 10 stops, 6 zones, peak 0.092396
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops, 6 zones, peak 0.096375
+05 Lyon - Sacre Coeur: 15 stops, 6 zones, peak 0.088123
+06 Paris - Notre Dame choir: 30 stops, 6 zones, peak 0.219250
+07 Sezanne - Saint Denis: 36 stops, 8 zones, peak 0.197976
+08 Chester - St Werburgh: 35 stops, 8 zones, peak 0.139642
+09 Lyon - Ahrend classical choir: 28 stops, 8 zones, peak 0.078381
+10 Caen - Abbaye aux Dames romantic: 20 stops, 6 zones, peak 0.127226
+PASS: example-registration previews, finite audio, no clipping
+
+--- test_unified.py --gui ---
+PASS: ten isolated, self-contained organs; nested strict schemas; real audio without external voice/stop/factory/room reads
+PASS: unified three-tab edit/transfer/replace/save; isolated drafts, preserved gain and activation, stale checkout rejection; pinned keyboards at 1160x800, 800x600, 640x480
+
+--- test_organ_playback.py --gui ---
+01 Harlton - Bishop and Starr 1869: 4 stops / 2 zones, initial registration peak 0.06132
+02 Le Havre - Sacre Coeur: 18 stops / 6 zones, initial registration peak 0.13706
+03 Moulins - Notre Dame choir: 10 stops / 6 zones, initial registration peak 0.07890
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops / 6 zones, initial registration peak 0.06211
+05 Lyon - Sacre Coeur: 15 stops / 6 zones, initial registration peak 0.04024
+06 Paris - Notre Dame choir: 30 stops / 6 zones, initial registration peak 0.19662
+07 Sezanne - Saint Denis: 36 stops / 8 zones, initial registration peak 0.12137
+08 Chester - St Werburgh: 35 stops / 8 zones, initial registration peak 0.13370
+09 Lyon - Ahrend classical choir: 28 stops / 8 zones, initial registration peak 0.07497
+10 Caen - Abbaye aux Dames romantic: 20 stops / 6 zones, initial registration peak 0.13181
+PASS: 62 manual/pedal and C/C-sharp audio previews
+PASS: reed recovery, callback failure containment, underrun reporting, rapid-note releases
+Full Great: 22 pipes, median 8.66 ms, p95 11.74 ms, budget 21.33 ms, peak 0.25823
+PASS: compact unified GUI division selector, compass, stream and C/C-sharp routing
+
+--- test_mutations.py ---
+PASS: 488 identical-frequency bank rows, 3 calibrated extension rows; 36 measured pitches (max 0.558 cents); 1518 compound rank assignments; complete instrument compasses
+
+--- test_documented_organs.py ---
+PASS: 10 published dispositions, 31 divisions, 215 stop controls, 13463 playable rank/key assignments
+
+--- test_tonal_styles.py ---
+Principal H5: Classical -17.17 dB, Romantic -32.28 dB
+Bourdon H3: Classical -9.00 dB, Romantic -15.03 dB
+Open Flute H3: Classical -29.53 dB, Romantic -36.63 dB
+Gambe H4: Classical -13.00 dB, Romantic -4.93 dB
+Trompette H2: Classical -4.89 dB, Romantic -2.17 dB
+PASS: 62 tonal voices, 88 tonal stops, byte-reproducible styles, five measured spectral differences, unchanged oscillator parameters and extracted tuning routine
+
+--- test_full_registrations.py ---
+01 Harlton - Bishop and Starr 1869.organ.json 0.11966250091791153
+02 Le Havre - Sacre Coeur.organ.json 0.18529018759727478
+03 Moulins - Notre Dame choir.organ.json 0.14105981588363647
+04 Porto Vecchio - Saint Jean Baptiste.organ.json 0.12222170829772949
+05 Lyon - Sacre Coeur.organ.json 0.12465397268533707
+06 Paris - Notre Dame choir.organ.json 0.3790930211544037
+07 Sezanne - Saint Denis.organ.json 0.3336475193500519
+08 Chester - St Werburgh.organ.json 0.28694722056388855
+09 Lyon - Ahrend classical choir.organ.json 0.15047389268875122
+10 Caen - Abbaye aux Dames romantic.organ.json 0.2176765501499176
+
+--- test_audit_fixes.py ---
+PASS: stale bank invalidation, gain-only phase, clean transport, poisoned bus recovery
+PASS: dry bypass clock, Voice callback fault boundary
+PASS: strict nested numeric types and 1/3-foot selector
+PASS: 78 exact compact/full ring comparisons, including reused engines; compact bytes 421120, full bytes 138412032
+PASS: bounded rapid-change release workload at 1024 samples
+PASS: shared stream ownership, inactive device recovery, preallocation bound
+
+--- test_keyboard.py ---
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections
+
+--- test_break_controls.py ---
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_ui_audit.py ---
+PASS: pending section/pipe/key/master gains; invalid input rollback; stale same-name voice and division checkouts; exact master; unavailable divisions; descendant wheel; pinned audio controls
+PASS: 18 suites
+
+Additional GUI audit (exit 0):
+PASS: shared actual GUI transport, invalid master preserves note, tab stop, Voice and Stop recovery
+
+Isolated 1024-sample benchmark (exit 0):
+{'case': 'steady', 'pipes': 22, 'block': 1024, 'budget_ms': 21.333333333333332, 'median_ms': 8.702058499693521, 'p95_ms': 12.293849899924679, 'max_ms': 18.13859499998216, 'over_budget': 0, 'blocks': 60, 'max_tails': 0, 'peak': 0.2582281231880188, 'preparation_p95_ms': None}
+{'case': 'rapid', 'pipes': 22, 'block': 1024, 'budget_ms': 21.333333333333332, 'median_ms': 10.996397000781144, 'p95_ms': 15.635066799950437, 'max_ms': 16.59287700022105, 'over_budget': 0, 'blocks': 60, 'max_tails': 0, 'peak': 0.26613831520080566, 'preparation_p95_ms': 13.405829900966639}
+
+Additional block-size benchmark (no deadline gate):
+{'case': 'steady', 'pipes': 22, 'block': 256, 'budget_ms': 5.333333333333333, 'median_ms': 3.4404194993840065, 'p95_ms': 4.136466850286524, 'max_ms': 6.174431000545155, 'over_budget': 1, 'blocks': 60, 'max_tails': 0, 'peak': 0.16107453405857086, 'preparation_p95_ms': None}
+{'case': 'rapid', 'pipes': 22, 'block': 256, 'budget_ms': 5.333333333333333, 'median_ms': 4.079785999238084, 'p95_ms': 7.0976948003590214, 'max_ms': 8.081788000708912, 'over_budget': 11, 'blocks': 60, 'max_tails': 22, 'peak': 0.15699687600135803, 'preparation_p95_ms': 12.879964999956428}
+{'case': 'steady', 'pipes': 22, 'block': 512, 'budget_ms': 10.666666666666666, 'median_ms': 5.243593999693985, 'p95_ms': 6.557882748984411, 'max_ms': 7.912958999440889, 'over_budget': 0, 'blocks': 60, 'max_tails': 0, 'peak': 0.23300378024578094, 'preparation_p95_ms': None}
+{'case': 'rapid', 'pipes': 22, 'block': 512, 'budget_ms': 10.666666666666666, 'median_ms': 6.82859000062308, 'p95_ms': 11.082679349601676, 'max_ms': 11.82840399997076, 'over_budget': 4, 'blocks': 60, 'max_tails': 0, 'peak': 0.19755950570106506, 'preparation_p95_ms': 13.55943690095955}
+{'case': 'steady', 'pipes': 22, 'block': 2048, 'budget_ms': 42.666666666666664, 'median_ms': 15.389439499813307, 'p95_ms': 16.780876799384714, 'max_ms': 23.45522099858499, 'over_budget': 0, 'blocks': 60, 'max_tails': 0, 'peak': 0.2582281231880188, 'preparation_p95_ms': None}
+{'case': 'rapid', 'pipes': 22, 'block': 2048, 'budget_ms': 42.666666666666664, 'median_ms': 22.036534999642754, 'p95_ms': 25.791578348707844, 'max_ms': 29.345745000682655, 'over_budget': 0, 'blocks': 60, 'max_tails': 0, 'peak': 0.27585968375205994, 'preparation_p95_ms': 10.84640275003038}
+
+Held signal hashes, v26 and v27 respectively:
+319488 211b94cb0de9d639adcf96c94654e387258bfe0f26c02911d952adfde415779e
+319488 211b94cb0de9d639adcf96c94654e387258bfe0f26c02911d952adfde415779e
+
+250 JSON/voice files compared byte-for-byte, 250 unchanged.

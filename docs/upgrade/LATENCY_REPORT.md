@@ -1,0 +1,5 @@
+# Algorithmic latency
+
+`OrganEngine.cpp` aligns pitch-resampler groups using a fixed nominal 40-frame internal delay at 48 kHz, compensating the sinc group delay approximately at each ratio (rounded to whole internal samples). At nominal tuning the compensating delay is inserted even when the pitch converter is bypassed. The output-rate converter contributes its own delay. `Engine::fixedOutputLatency` converts to the host rate; `VibeOrgan.cpp::OnReset` calls iPlug2 SetLatency; config.h declares nominal 40 samples. This avoids changing host compensation on each temperament change. Standalone native library does not enable fixed plugin latency by default; `vo_latency` returns the estimated engine output latency.
+
+Acoustic propagation, reflections, reverb, physical attack and intentional pipe delays are not subtracted. Decimation phase inside the physical feedback system remains part of the modeled voice. Tests cover nominal fixed shift and converter impulse responses across sample rates. Exact fractional alignment for every pitch ratio and real host PDC verification are outstanding; Windows VST3/CLAP binaries and DAW tests are not included.

@@ -1,0 +1,208 @@
+Organ Studio v26 verification
+
+All 15 prior suites, Xvfb, exit 0:
+
+--- test_geometry.py ---
+PASS: end correction, wall loss, taper, 1620 filter configurations; Numba vs SciPy
+PASS: 12 low/mid/high block-invariance and release checks; geometry affects both engines; bore propagation
+
+--- test_character.py ---
+PASS: 230 voicing filter configurations, stable poles, finite audio, exact bypass and block invariance
+PASS: 33 independently rendered equal-pitch family signatures (220, 440, 880 Hz)
+
+--- test_project.py --gui ---
+PASS: 26 factory voices, 44 stops, all MIDI mappings, native ratios, gain curves, detune, current schemas, pitch limits
+PASS: native-footage individual tuning, mixed audio, live gain and reverb release
+PASS: voice GUI model switching, native footage, stopped pipe, save/load
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_detune.py --gui ---
+flue target 438.7311 actual 438.7263 error -0.019 cents
+flue target 441.2726 actual 441.2967 error +0.095 cents
+reed target 220.3816 actual 220.3949 error +0.105 cents
+PASS two distinct fundamental peaks in the sum; separation: 2.5704034314410933
+PASS detune validation, bank row, independent sections, current format, Nyquist guard, actual DSP and gain-only path
+PASS Tk detune dialog, selected pipe, automatic spread and geometry
+
+--- test_preview_transition.py ---
+PASS: 5 ms preview crossfade, old continuation, independent new-pipe tuner signal
+
+--- test_refactor.py ---
+PASS: shared immutable bank, pure mapping, independent gains, JSON validation, tuning cancellation
+PASS: byte-reproducible 31 voice and 44 stop exports; 75 section audio previews; maximum sampled peak 0.062713
+
+--- test_zones.py --gui ---
+PASS: ten portable, byte-reproducible organ examples; strict zone and schema checks
+PASS: shared-zone superposition, two-zone routing, spatial delay, exact block invariance and release tail
+PASS: 18 enabled stops, 20 pipes, 6 shared engines; peak 0.184591; callback median 3.83 ms, p95 4.66 ms (5.33 ms block budget)
+PASS: all 384 division/key mappings, mixtures across breaks, both sides and retained tails
+PASS: zone selection in both editors, layout edit, preset selection and compact stop geometry
+
+--- test_organ_model.py ---
+PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, eight organ templates
+01 Harlton - Bishop and Starr 1869: 4 stops, 2 zones, peak 0.077917
+02 Le Havre - Sacre Coeur: 18 stops, 6 zones, peak 0.109267
+03 Moulins - Notre Dame choir: 10 stops, 6 zones, peak 0.105838
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops, 6 zones, peak 0.089565
+05 Lyon - Sacre Coeur: 15 stops, 6 zones, peak 0.080938
+06 Paris - Notre Dame choir: 30 stops, 6 zones, peak 0.229386
+07 Sezanne - Saint Denis: 36 stops, 8 zones, peak 0.220120
+08 Chester - St Werburgh: 35 stops, 8 zones, peak 0.147513
+09 Lyon - Ahrend classical choir: 28 stops, 8 zones, peak 0.080064
+10 Caen - Abbaye aux Dames romantic: 20 stops, 6 zones, peak 0.150783
+PASS: example-registration previews, finite audio, no clipping
+
+--- test_unified.py --gui ---
+PASS: ten isolated, self-contained organs; nested strict schemas; real audio without external voice/stop/factory/room reads
+PASS: unified three-tab edit/transfer/replace/save; isolated drafts, preserved gain and activation, stale checkout rejection; pinned keyboards at 1160x800, 800x600, 640x480
+
+--- test_organ_playback.py --gui ---
+01 Harlton - Bishop and Starr 1869: 4 stops / 2 zones, initial registration peak 0.06123
+02 Le Havre - Sacre Coeur: 18 stops / 6 zones, initial registration peak 0.13416
+03 Moulins - Notre Dame choir: 10 stops / 6 zones, initial registration peak 0.07820
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops / 6 zones, initial registration peak 0.06175
+05 Lyon - Sacre Coeur: 15 stops / 6 zones, initial registration peak 0.04140
+06 Paris - Notre Dame choir: 30 stops / 6 zones, initial registration peak 0.19392
+07 Sezanne - Saint Denis: 36 stops / 8 zones, initial registration peak 0.11596
+08 Chester - St Werburgh: 35 stops / 8 zones, initial registration peak 0.13325
+09 Lyon - Ahrend classical choir: 28 stops / 8 zones, initial registration peak 0.07509
+10 Caen - Abbaye aux Dames romantic: 20 stops / 6 zones, initial registration peak 0.13502
+PASS: 62 manual/pedal and C/C-sharp audio previews
+PASS: reed recovery, callback failure containment, underrun reporting, rapid-note releases
+Full Great: 22 pipes, median 8.28 ms, p95 9.16 ms, budget 21.33 ms, peak 0.25823
+PASS: compact unified GUI division selector, compass, stream and C/C-sharp routing
+
+--- test_mutations.py ---
+PASS: 488 identical-frequency bank rows, 3 calibrated extension rows; 36 measured pitches (max 0.558 cents); 1518 compound rank assignments; complete instrument compasses
+
+--- test_documented_organs.py ---
+PASS: 10 published dispositions, 31 divisions, 215 stop controls, 13463 playable rank/key assignments
+
+--- test_keyboard.py ---
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections
+
+--- test_break_controls.py ---
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_ui_audit.py ---
+PASS: pending section/pipe/key/master gains; invalid input rollback; stale same-name voice and division checkouts; exact master; unavailable divisions; descendant wheel; pinned audio controls
+PASS: 15 suites
+
+--- test_tonal_styles.py (exit 0) ---
+Principal H5: Classical -17.17 dB, Romantic -32.28 dB
+Bourdon H3: Classical -9.00 dB, Romantic -15.03 dB
+Open Flute H3: Classical -29.53 dB, Romantic -36.63 dB
+Gambe H4: Classical -13.00 dB, Romantic -4.93 dB
+Trompette H2: Classical -4.89 dB, Romantic -2.17 dB
+PASS: 62 tonal voices, 88 tonal stops, byte-reproducible styles, five measured spectral differences, unchanged oscillator parameters and extracted tuning routine
+
+--- test_full_registrations.py (exit 0; three notes per division) ---
+01 Harlton - Bishop and Starr 1869.organ.json 0.12122410535812378
+02 Le Havre - Sacre Coeur.organ.json 0.18893589079380035
+03 Moulins - Notre Dame choir.organ.json 0.13949057459831238
+04 Porto Vecchio - Saint Jean Baptiste.organ.json 0.1195562556385994
+05 Lyon - Sacre Coeur.organ.json 0.12465397268533707
+06 Paris - Notre Dame choir.organ.json 0.37789541482925415
+07 Sezanne - Saint Denis.organ.json 0.3373616933822632
+08 Chester - St Werburgh.organ.json 0.2817080020904541
+09 Lyon - Ahrend classical choir.organ.json 0.1560124158859253
+10 Caen - Abbaye aux Dames romantic.organ.json 0.22581040859222412
+
+--- retune_factory.py --workers 4 (exit 0) ---
+Open Flute {'level_max_db': 0.07882655438466912, 'level_p95_db': 0.05875872055828957, 'level_over_3db': 0, 'harmonic_max_db': 1.9022646130611207, 'harmonic_p95_db': 1.530442083528413, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [28, 29, 30], 'max_pitch_error_cents': 1.9275657760518803, 'min_level_dbfs': -27.31397095858599}
+Bourdon {'level_max_db': 0.06595715170621474, 'level_p95_db': 0.06002350189679184, 'level_over_3db': 0, 'harmonic_max_db': 1.735908162774649, 'harmonic_p95_db': 1.049031294500984, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.23992070225921042, 'min_level_dbfs': -26.41406296608927}
+Principal {'level_max_db': 0.1408222695613759, 'level_p95_db': 0.08692766697408416, 'level_over_3db': 0, 'harmonic_max_db': 3.112528511121049, 'harmonic_p95_db': 3.050742303211679, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.5758342135124785, 'min_level_dbfs': -24.26842673782291}
+Subbass {'level_max_db': 0.06545596283915955, 'level_p95_db': 0.058727886435137926, 'level_over_3db': 0, 'harmonic_max_db': 0.8576801868222432, 'harmonic_p95_db': 0.3919332539096073, 'pitch_failures': [], 'tested': 100, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.2213603098540935, 'min_level_dbfs': -24.711882561980836}
+Octave {'level_max_db': 0.16799091653317788, 'level_p95_db': 0.10789081468624388, 'level_over_3db': 0, 'harmonic_max_db': 3.851434785934231, 'harmonic_p95_db': 3.1174155959150434, 'pitch_failures': [], 'tested': 121, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.4972063221026041, 'min_level_dbfs': -26.33392755709341}
+Principal Bass {'level_max_db': 0.11661902960926795, 'level_p95_db': 0.07084490902337172, 'level_over_3db': 0, 'harmonic_max_db': 3.1048851399064006, 'harmonic_p95_db': 1.9970703315902645, 'pitch_failures': [], 'tested': 100, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.3343941694419432, 'min_level_dbfs': -23.889465727316924}
+Super Octave {'level_max_db': 0.1955288088388727, 'level_p95_db': 0.1064421548403513, 'level_over_3db': 0, 'harmonic_max_db': 3.528912115634199, 'harmonic_p95_db': 3.1104083678808347, 'pitch_failures': [], 'tested': 113, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.4497693714337478, 'min_level_dbfs': -28.351867967610737}
+Gedackt {'level_max_db': 0.13116502399543606, 'level_p95_db': 0.08980169112412284, 'level_over_3db': 0, 'harmonic_max_db': 3.2413348692572868, 'harmonic_p95_db': 2.0181996021380284, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.28682815206735546, 'min_level_dbfs': -27.505233644801198}
+Trompette {'level_max_db': 0.22615071940108322, 'level_p95_db': 0.1814010635751533, 'level_over_3db': 0, 'harmonic_max_db': 3.1120731363757415, 'harmonic_p95_db': 2.5825798594624714, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.5729935530837466, 'min_level_dbfs': -29.171821523072964}
+Flute 4 {'level_max_db': 0.09327842435245515, 'level_p95_db': 0.058623820446169005, 'level_over_3db': 0, 'harmonic_max_db': 1.9817987826396504, 'harmonic_p95_db': 1.692848015218657, 'pitch_failures': [], 'tested': 121, 'changed_offsets': 0, 'retained_offsets': [16], 'max_pitch_error_cents': 1.9731079827947173, 'min_level_dbfs': -28.39802869319106}
+Salicional {'level_max_db': 0.14702175606178258, 'level_p95_db': 0.09641018114169597, 'level_over_3db': 0, 'harmonic_max_db': 3.7662537641576037, 'harmonic_p95_db': 3.082851724584342, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.464342588313012, 'min_level_dbfs': -30.560766343059345}
+Bombarde {'level_max_db': 0.2346648381670633, 'level_p95_db': 0.18330709597743783, 'level_over_3db': 0, 'harmonic_max_db': 2.9436301361930433, 'harmonic_p95_db': 2.2824452608675596, 'pitch_failures': [], 'tested': 100, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.7568268059861144, 'min_level_dbfs': -27.134403873986447}
+Nazard {'level_max_db': 0.10504801063427038, 'level_p95_db': 0.06370550180745552, 'level_over_3db': 0, 'harmonic_max_db': 1.6279538437208814, 'harmonic_p95_db': 1.423528750221282, 'pitch_failures': [], 'tested': 118, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.38715524237222204, 'min_level_dbfs': -29.214581051728572}
+Gambe {'level_max_db': 0.2709010195897896, 'level_p95_db': 0.16552770152439855, 'level_over_3db': 0, 'harmonic_max_db': 3.370761620385739, 'harmonic_p95_db': 2.8426822015123316, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.6145710497219724, 'min_level_dbfs': -28.298592437115655}
+Tierce {'level_max_db': 0.06948909047633478, 'level_p95_db': 0.05652618977945599, 'level_over_3db': 0, 'harmonic_max_db': 1.4137249603846627, 'harmonic_p95_db': 1.2168036171439374, 'pitch_failures': [], 'tested': 109, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.36096120665988746, 'min_level_dbfs': -30.355225617551724}
+Hautbois {'level_max_db': 0.15633905970855722, 'level_p95_db': 0.12754477953997778, 'level_over_3db': 0, 'harmonic_max_db': 3.2160034025092017, 'harmonic_p95_db': 2.976549227923691, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 1, 'retained_offsets': [], 'max_pitch_error_cents': 0.29984424089321343, 'min_level_dbfs': -33.23166700062572}
+Twelfth {'level_max_db': 0.11312184036361472, 'level_p95_db': 0.0841281544946497, 'level_over_3db': 0, 'harmonic_max_db': 3.477565688003388, 'harmonic_p95_db': 3.0627757155134114, 'pitch_failures': [], 'tested': 118, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.540193094901285, 'min_level_dbfs': -29.124801945128546}
+Clairon {'level_max_db': 0.22810461056616305, 'level_p95_db': 0.15056758609541643, 'level_over_3db': 0, 'harmonic_max_db': 2.875240424227968, 'harmonic_p95_db': 2.370642601879248, 'pitch_failures': [], 'tested': 121, 'changed_offsets': 2, 'retained_offsets': [], 'max_pitch_error_cents': 0.3246175025354021, 'min_level_dbfs': -30.939527092789916}
+Cromorne {'level_max_db': 0.16455125508429091, 'level_p95_db': 0.11328268754635928, 'level_over_3db': 0, 'harmonic_max_db': 3.332658803085913, 'harmonic_p95_db': 2.1820488891723824, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 1, 'retained_offsets': [], 'max_pitch_error_cents': 0.3576212577055977, 'min_level_dbfs': -32.31599194988793}
+Larigot {'level_max_db': 0.07565431407806145, 'level_p95_db': 0.057770814499514246, 'level_over_3db': 0, 'harmonic_max_db': 1.7894565371451634, 'harmonic_p95_db': 1.3449461950624737, 'pitch_failures': [], 'tested': 106, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.2781357867119034, 'min_level_dbfs': -31.226361855118824}
+Basson {'level_max_db': 0.12248893717702458, 'level_p95_db': 0.09226590823905204, 'level_over_3db': 0, 'harmonic_max_db': 3.28343217086249, 'harmonic_p95_db': 3.007208524806061, 'pitch_failures': [], 'tested': 100, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.3658372452444046, 'min_level_dbfs': -32.55715392804268}
+Piccolo {'level_max_db': 0.08708112258815248, 'level_p95_db': 0.05853810157484654, 'level_over_3db': 0, 'harmonic_max_db': 2.2043040439491683, 'harmonic_p95_db': 2.0076568950242453, 'pitch_failures': [], 'tested': 113, 'changed_offsets': 0, 'retained_offsets': [4, 5, 6, 7], 'max_pitch_error_cents': 1.9316931397849908, 'min_level_dbfs': -30.463247700064517}
+Principal 1 1/3 {'level_max_db': 0.11377940044071266, 'level_p95_db': 0.09702959009743566, 'level_over_3db': 0, 'harmonic_max_db': 3.384122870518567, 'harmonic_p95_db': 3.0784649795869137, 'pitch_failures': [], 'tested': 106, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.3948661749740941, 'min_level_dbfs': -30.092243342294417}
+Principal 1 {'level_max_db': 0.17276538243027062, 'level_p95_db': 0.1037447348966733, 'level_over_3db': 0, 'harmonic_max_db': 3.4931615860439607, 'harmonic_p95_db': 3.1575491761972616, 'pitch_failures': [], 'tested': 101, 'changed_offsets': 0, 'retained_offsets': [], 'max_pitch_error_cents': 0.29340630089345254, 'min_level_dbfs': -30.497898403004335}
+Vox humana {'level_max_db': 0.1962336874909667, 'level_p95_db': 0.12671381516131675, 'level_over_3db': 0, 'harmonic_max_db': 3.578426973198816, 'harmonic_p95_db': 2.054775741135512, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 1, 'retained_offsets': [], 'max_pitch_error_cents': 0.2785413205467915, 'min_level_dbfs': -36.63784922470346}
+Clarinette {'level_max_db': 0.20978784120742588, 'level_p95_db': 0.145067522238719, 'level_over_3db': 0, 'harmonic_max_db': 3.140777528758207, 'harmonic_p95_db': 1.8674689712724948, 'pitch_failures': [], 'tested': 112, 'changed_offsets': 1, 'retained_offsets': [], 'max_pitch_error_cents': 0.3134364278483343, 'min_level_dbfs': -34.94183933072752}
+
+--- validate_tonal.py --workers 4 (exit 0) ---
+Bourdon [Classical] {'level_max_db': 0.09093217130672215, 'level_p95_db': 0.0776257807539924, 'level_over_3db': 0, 'harmonic_max_db': 1.7137387092619178, 'harmonic_p95_db': 1.1359290016615076, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.24579821128563534, 'min_level_dbfs': -28.46381849698332}
+Basson [Classical] {'level_max_db': 0.150466328960281, 'level_p95_db': 0.09900157805964364, 'level_over_3db': 0, 'harmonic_max_db': 3.0616493561218263, 'harmonic_p95_db': 2.9935430990426415, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.35914139369638215, 'min_level_dbfs': -34.616036438979435}
+Bombarde [Classical] {'level_max_db': 0.28482819424477057, 'level_p95_db': 0.21251260844823597, 'level_over_3db': 0, 'harmonic_max_db': 2.769111679498401, 'harmonic_p95_db': 2.576494549464121, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.7686020330529083, 'min_level_dbfs': -29.534180603711008}
+Clairon [Classical] {'level_max_db': 0.30750814300767004, 'level_p95_db': 0.1734065967055386, 'level_over_3db': 0, 'harmonic_max_db': 3.0218114329991934, 'harmonic_p95_db': 2.7312749405923875, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 0.32018945422449124, 'min_level_dbfs': -33.339722514237465}
+Clarinette [Classical] {'level_max_db': 0.18544482669528506, 'level_p95_db': 0.15131809551764164, 'level_over_3db': 0, 'harmonic_max_db': 3.6684257341566706, 'harmonic_p95_db': 1.991681367436771, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2991413555562358, 'min_level_dbfs': -36.990995940271965}
+Cromorne [Classical] {'level_max_db': 0.21330080934012585, 'level_p95_db': 0.1490714901842587, 'level_over_3db': 0, 'harmonic_max_db': 3.5801354075402827, 'harmonic_p95_db': 2.37338896050058, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.3490455619073037, 'min_level_dbfs': -34.36625613330767}
+Gedackt [Classical] {'level_max_db': 0.3457064009284281, 'level_p95_db': 0.17311669704205812, 'level_over_3db': 0, 'harmonic_max_db': 3.2064388064410423, 'harmonic_p95_db': 2.6156277479759433, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2950817502411596, 'min_level_dbfs': -29.555401250815176}
+Gambe [Classical] {'level_max_db': 0.3453521288316921, 'level_p95_db': 0.1548032295519679, 'level_over_3db': 0, 'harmonic_max_db': 3.345053409000297, 'harmonic_p95_db': 2.8792369466410883, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.6175058336213151, 'min_level_dbfs': -30.298595759221634}
+Gross Quint 10 2/3 [Classical] {'level_max_db': 0.3172954376900563, 'level_p95_db': 0.13361445272785932, 'level_over_3db': 0, 'harmonic_max_db': 3.612047158334846, 'harmonic_p95_db': 3.256081486150455, 'pitch_failures': [], 'tested': 107, 'max_pitch_error_cents': 0.6223686819531246, 'min_level_dbfs': -30.524643148060285}
+Flute 4 [Classical] {'level_max_db': 0.10510198745149779, 'level_p95_db': 0.07864026161612879, 'level_over_3db': 0, 'harmonic_max_db': 2.0949952069264626, 'harmonic_p95_db': 1.7847514198601284, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 1.9888315679895474, 'min_level_dbfs': -30.098221940691946}
+Nazard [Classical] {'level_max_db': 0.13047162494604336, 'level_p95_db': 0.08152116191045237, 'level_over_3db': 0, 'harmonic_max_db': 1.9048878471565445, 'harmonic_p95_db': 1.46545530925413, 'pitch_failures': [], 'tested': 118, 'max_pitch_error_cents': 0.37686933208045503, 'min_level_dbfs': -30.26459400810141}
+Larigot [Classical] {'level_max_db': 0.09381823207236906, 'level_p95_db': 0.0656072202465083, 'level_over_3db': 0, 'harmonic_max_db': 1.8692662631089476, 'harmonic_p95_db': 1.4168852911454382, 'pitch_failures': [], 'tested': 106, 'max_pitch_error_cents': 0.2870942224323137, 'min_level_dbfs': -32.276377327382264}
+Hautbois [Classical] {'level_max_db': 0.19900739225247577, 'level_p95_db': 0.1544270910257204, 'level_over_3db': 0, 'harmonic_max_db': 3.157700519497517, 'harmonic_p95_db': 2.9538656375853924, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2783950406650036, 'min_level_dbfs': -35.282142566800616}
+Octave [Classical] {'level_max_db': 0.32951454633338884, 'level_p95_db': 0.17388884194362692, 'level_over_3db': 0, 'harmonic_max_db': 4.030133292720151, 'harmonic_p95_db': 3.301351771568323, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 0.5176878205033982, 'min_level_dbfs': -28.434170717767294}
+Open Flute [Classical] {'level_max_db': 0.415331100074404, 'level_p95_db': 0.07328751119155363, 'level_over_3db': 0, 'harmonic_max_db': 2.046539156321135, 'harmonic_p95_db': 1.6736017715258154, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 1.9396185076730685, 'min_level_dbfs': -29.01382711639119}
+Piccolo [Classical] {'level_max_db': 0.15323246613917263, 'level_p95_db': 0.08282150873574494, 'level_over_3db': 0, 'harmonic_max_db': 2.319232771637253, 'harmonic_p95_db': 2.149278042132213, 'pitch_failures': [], 'tested': 113, 'max_pitch_error_cents': 1.9688436152908124, 'min_level_dbfs': -32.1634046379403}
+Principal 1 1/3 [Classical] {'level_max_db': 0.1960419661639392, 'level_p95_db': 0.14731299738297704, 'level_over_3db': 0, 'harmonic_max_db': 3.7458367512081097, 'harmonic_p95_db': 3.2464813206661023, 'pitch_failures': [], 'tested': 106, 'max_pitch_error_cents': 0.3979717835721988, 'min_level_dbfs': -32.19226706767104}
+Principal 1/2 [Classical] {'level_max_db': 0.23483112105626347, 'level_p95_db': 0.1573666979648458, 'level_over_3db': 0, 'harmonic_max_db': 3.7931088354922693, 'harmonic_p95_db': 3.3173110555161114, 'pitch_failures': [], 'tested': 89, 'max_pitch_error_cents': 0.2239717435400992, 'min_level_dbfs': -32.5980911438461}
+Principal 1/3 [Classical] {'level_max_db': 0.19604196616349867, 'level_p95_db': 0.12796681826606715, 'level_over_3db': 0, 'harmonic_max_db': 3.7458367512081097, 'harmonic_p95_db': 3.253549639040287, 'pitch_failures': [], 'tested': 82, 'max_pitch_error_cents': 0.18547373501983366, 'min_level_dbfs': -32.19226706767104}
+Principal 1 [Classical] {'level_max_db': 0.2859910351969752, 'level_p95_db': 0.1745608327367309, 'level_over_3db': 0, 'harmonic_max_db': 3.7931088354922693, 'harmonic_p95_db': 3.3015287037567083, 'pitch_failures': [], 'tested': 101, 'max_pitch_error_cents': 0.29891294077730035, 'min_level_dbfs': -32.5980911438461}
+Principal Bass [Classical] {'level_max_db': 0.12349124256097, 'level_p95_db': 0.09688177406352838, 'level_over_3db': 0, 'harmonic_max_db': 3.135963670223269, 'harmonic_p95_db': 2.936169615811999, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.3391701079647011, 'min_level_dbfs': -25.971888860866414}
+Principal [Classical] {'level_max_db': 0.2765265314308394, 'level_p95_db': 0.13085172992577299, 'level_over_3db': 0, 'harmonic_max_db': 3.442061131841406, 'harmonic_p95_db': 3.177809221050983, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.5995377611078041, 'min_level_dbfs': -26.368352726435397}
+Principal 2/3 [Classical] {'level_max_db': 0.1960419661639392, 'level_p95_db': 0.13178306480024124, 'level_over_3db': 0, 'harmonic_max_db': 3.7458367512081097, 'harmonic_p95_db': 3.2495532244460463, 'pitch_failures': [], 'tested': 94, 'max_pitch_error_cents': 0.18547373501983366, 'min_level_dbfs': -32.19226706767104}
+Salicional [Classical] {'level_max_db': 0.32618193460272593, 'level_p95_db': 0.09660323904402901, 'level_over_3db': 0, 'harmonic_max_db': 3.2333121488557595, 'harmonic_p95_db': 3.1094135705935635, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.4662327437558888, 'min_level_dbfs': -32.56087705096345}
+Subbass [Classical] {'level_max_db': 0.06218108656247523, 'level_p95_db': 0.05339242947049705, 'level_over_3db': 0, 'harmonic_max_db': 1.094463183995252, 'harmonic_p95_db': 0.5224230541445533, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.22425934612788812, 'min_level_dbfs': -26.76129756405214}
+Quint 5 1/3 [Classical] {'level_max_db': 0.3172954376959112, 'level_p95_db': 0.13304545896506087, 'level_over_3db': 0, 'harmonic_max_db': 3.612047158334846, 'harmonic_p95_db': 3.252370896440736, 'pitch_failures': [], 'tested': 119, 'max_pitch_error_cents': 0.6223686819170029, 'min_level_dbfs': -31.124850726338224}
+Tierce [Classical] {'level_max_db': 0.07331854014418937, 'level_p95_db': 0.05914123220043414, 'level_over_3db': 0, 'harmonic_max_db': 1.4591170232838309, 'harmonic_p95_db': 1.3114839175656623, 'pitch_failures': [], 'tested': 109, 'max_pitch_error_cents': 0.35062795988701023, 'min_level_dbfs': -31.405177567520095}
+Super Octave [Classical] {'level_max_db': 0.28681254786983956, 'level_p95_db': 0.192526706670177, 'level_over_3db': 0, 'harmonic_max_db': 3.831149896718685, 'harmonic_p95_db': 3.3015340680619816, 'pitch_failures': [], 'tested': 113, 'max_pitch_error_cents': 0.4473709389793415, 'min_level_dbfs': -30.45212319073356}
+Trompette [Classical] {'level_max_db': 0.28197049413019215, 'level_p95_db': 0.21659489212959038, 'level_over_3db': 0, 'harmonic_max_db': 3.4905095227457963, 'harmonic_p95_db': 2.938889275002374, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.5797374559900246, 'min_level_dbfs': -31.572231304863717}
+Twelfth [Classical] {'level_max_db': 0.19070177948255562, 'level_p95_db': 0.13018098938532316, 'level_over_3db': 0, 'harmonic_max_db': 3.6120471583342564, 'harmonic_p95_db': 3.2635026655698907, 'pitch_failures': [], 'tested': 118, 'max_pitch_error_cents': 0.5438927449819869, 'min_level_dbfs': -31.224824760250684}
+Vox humana [Classical] {'level_max_db': 0.24924888049883265, 'level_p95_db': 0.1608102192452563, 'level_over_3db': 0, 'harmonic_max_db': 3.524349895470529, 'harmonic_p95_db': 2.1536817707688263, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2689612132224524, 'min_level_dbfs': -38.68754945187218}
+Basson [Romantic] {'level_max_db': 0.15679824713908985, 'level_p95_db': 0.11869778820958386, 'level_over_3db': 0, 'harmonic_max_db': 3.0651847500952663, 'harmonic_p95_db': 3.0092242866960626, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.35933084651232805, 'min_level_dbfs': -33.24620289057052}
+Bourdon [Romantic] {'level_max_db': 0.05601515980119132, 'level_p95_db': 0.05337232604202313, 'level_over_3db': 0, 'harmonic_max_db': 1.2732854402226153, 'harmonic_p95_db': 0.8142387440590276, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.24432127806830475, 'min_level_dbfs': -25.41381849698332}
+Bombarde [Romantic] {'level_max_db': 0.31022817735642505, 'level_p95_db': 0.25303256887311387, 'level_over_3db': 0, 'harmonic_max_db': 2.70181386236618, 'harmonic_p95_db': 2.3947886991707947, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.7704213404245243, 'min_level_dbfs': -26.139009977201617}
+Clairon [Romantic] {'level_max_db': 0.29509693750547683, 'level_p95_db': 0.22940495186721035, 'level_over_3db': 0, 'harmonic_max_db': 2.9487286655332525, 'harmonic_p95_db': 2.270105750155805, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 0.32028564810421023, 'min_level_dbfs': -29.98972251423747}
+Gambe [Romantic] {'level_max_db': 0.4861850963050287, 'level_p95_db': 0.23117666644281343, 'level_over_3db': 0, 'harmonic_max_db': 3.2990811016181567, 'harmonic_p95_db': 2.878153529848909, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.6179238223232859, 'min_level_dbfs': -30.698595759221632}
+Clarinette [Romantic] {'level_max_db': 0.19682909242599678, 'level_p95_db': 0.15693116091633819, 'level_over_3db': 0, 'harmonic_max_db': 3.681924822407744, 'harmonic_p95_db': 1.851946192582416, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.3018733425336693, 'min_level_dbfs': -35.640995940271964}
+Flute 4 [Romantic] {'level_max_db': 0.0659566698853844, 'level_p95_db': 0.058676635498841986, 'level_over_3db': 0, 'harmonic_max_db': 1.7463790776277683, 'harmonic_p95_db': 1.4826921499461214, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 1.9893425270192158, 'min_level_dbfs': -27.398221940691947}
+Cromorne [Romantic] {'level_max_db': 0.20272662128956753, 'level_p95_db': 0.13263465580088507, 'level_over_3db': 0, 'harmonic_max_db': 3.4732191651475333, 'harmonic_p95_db': 2.1774835868642337, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.3477112553723113, 'min_level_dbfs': -33.01625613330767}
+Gedackt [Romantic] {'level_max_db': 0.24276827116460709, 'level_p95_db': 0.07475756684014279, 'level_over_3db': 0, 'harmonic_max_db': 3.21257442365372, 'harmonic_p95_db': 1.7738665252461152, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2938454603591001, 'min_level_dbfs': -26.505401250815176}
+Gross Quint 10 2/3 [Romantic] {'level_max_db': 0.19064712406304807, 'level_p95_db': 0.07507467296704728, 'level_over_3db': 0, 'harmonic_max_db': 3.2933014288201434, 'harmonic_p95_db': 2.7229701583701598, 'pitch_failures': [], 'tested': 107, 'max_pitch_error_cents': 0.6105836702635088, 'min_level_dbfs': -27.42516146541801}
+Nazard [Romantic] {'level_max_db': 0.0879979030339193, 'level_p95_db': 0.06230904936995925, 'level_over_3db': 0, 'harmonic_max_db': 1.5189419604516345, 'harmonic_p95_db': 1.3136387063463273, 'pitch_failures': [], 'tested': 118, 'max_pitch_error_cents': 0.3771778834673037, 'min_level_dbfs': -30.214594008101407}
+Larigot [Romantic] {'level_max_db': 0.0714146878071169, 'level_p95_db': 0.05734281840022035, 'level_over_3db': 0, 'harmonic_max_db': 1.7306902884056328, 'harmonic_p95_db': 1.279388474698328, 'pitch_failures': [], 'tested': 106, 'max_pitch_error_cents': 0.2883132660362149, 'min_level_dbfs': -32.22637732738227}
+Hautbois [Romantic] {'level_max_db': 0.196074314123301, 'level_p95_db': 0.15394453904606387, 'level_over_3db': 0, 'harmonic_max_db': 3.0708254250289713, 'harmonic_p95_db': 2.9921967015562987, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.27780486085566614, 'min_level_dbfs': -33.932142566800614}
+Open Flute [Romantic] {'level_max_db': 0.40726948044467903, 'level_p95_db': 0.062166369863138726, 'level_over_3db': 0, 'harmonic_max_db': 1.7083073924280683, 'harmonic_p95_db': 1.3390173599033506, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 1.9397782225344986, 'min_level_dbfs': -26.313827116391195}
+Octave [Romantic] {'level_max_db': 0.2508863899933864, 'level_p95_db': 0.09265507528536539, 'level_over_3db': 0, 'harmonic_max_db': 3.722499570554696, 'harmonic_p95_db': 2.986563971799465, 'pitch_failures': [], 'tested': 121, 'max_pitch_error_cents': 0.4969139697153621, 'min_level_dbfs': -25.334170717767293}
+Piccolo [Romantic] {'level_max_db': 0.15073493885145695, 'level_p95_db': 0.06309251631058606, 'level_over_3db': 0, 'harmonic_max_db': 1.972235560047828, 'harmonic_p95_db': 1.8819232747789527, 'pitch_failures': [], 'tested': 113, 'max_pitch_error_cents': 1.9670925031800497, 'min_level_dbfs': -29.4634046379403}
+Principal 1 [Romantic] {'level_max_db': 0.10235366242590516, 'level_p95_db': 0.0765983341657355, 'level_over_3db': 0, 'harmonic_max_db': 3.2921556491431474, 'harmonic_p95_db': 2.985167657475239, 'pitch_failures': [], 'tested': 101, 'max_pitch_error_cents': 0.2985317735680095, 'min_level_dbfs': -29.4980911438461}
+Principal 1 1/3 [Romantic] {'level_max_db': 0.10469198766036669, 'level_p95_db': 0.07517711552607266, 'level_over_3db': 0, 'harmonic_max_db': 3.16056343301117, 'harmonic_p95_db': 2.569893525415939, 'pitch_failures': [], 'tested': 106, 'max_pitch_error_cents': 0.3981335819767823, 'min_level_dbfs': -29.092267067671038}
+Principal 1/2 [Romantic] {'level_max_db': 0.09564539622239465, 'level_p95_db': 0.07341665091780218, 'level_over_3db': 0, 'harmonic_max_db': 3.2921556491431474, 'harmonic_p95_db': 2.9053247984514736, 'pitch_failures': [], 'tested': 89, 'max_pitch_error_cents': 0.22390417208902064, 'min_level_dbfs': -29.4980911438461}
+Principal 2/3 [Romantic] {'level_max_db': 0.10469198766036669, 'level_p95_db': 0.07030223349538928, 'level_over_3db': 0, 'harmonic_max_db': 3.16056343301117, 'harmonic_p95_db': 2.493056291882253, 'pitch_failures': [], 'tested': 94, 'max_pitch_error_cents': 0.18705135736211578, 'min_level_dbfs': -29.092267067671038}
+Principal Bass [Romantic] {'level_max_db': 0.07141041305920837, 'level_p95_db': 0.06015212950311621, 'level_over_3db': 0, 'harmonic_max_db': 1.7937248834591557, 'harmonic_p95_db': 1.2509542577556108, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.34045283836070345, 'min_level_dbfs': -22.904996504903576}
+Principal 1/3 [Romantic] {'level_max_db': 0.07580754993951544, 'level_p95_db': 0.06533961961269696, 'level_over_3db': 0, 'harmonic_max_db': 3.16056343301117, 'harmonic_p95_db': 2.439518258000834, 'pitch_failures': [], 'tested': 82, 'max_pitch_error_cents': 0.18705135736211578, 'min_level_dbfs': -29.092267067671038}
+Principal [Romantic] {'level_max_db': 0.20368515015717747, 'level_p95_db': 0.0720678478062986, 'level_over_3db': 0, 'harmonic_max_db': 3.0953660106005714, 'harmonic_p95_db': 1.7200997049149023, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.5954286011501968, 'min_level_dbfs': -23.268352726435403}
+Quint 5 1/3 [Romantic] {'level_max_db': 0.19064712406693474, 'level_p95_db': 0.07429555048860105, 'level_over_3db': 0, 'harmonic_max_db': 3.2933014288201434, 'harmonic_p95_db': 2.69028610001029, 'pitch_failures': [], 'tested': 119, 'max_pitch_error_cents': 0.6105836702250812, 'min_level_dbfs': -28.02485072633823}
+Subbass [Romantic] {'level_max_db': 0.06565522703211357, 'level_p95_db': 0.05483666076573996, 'level_over_3db': 0, 'harmonic_max_db': 0.5747298021210767, 'harmonic_p95_db': 0.34575997200057396, 'pitch_failures': [], 'tested': 100, 'max_pitch_error_cents': 0.22482531932398714, 'min_level_dbfs': -23.7124267781085}
+Salicional [Romantic] {'level_max_db': 0.43663572563223596, 'level_p95_db': 0.1673803908271907, 'level_over_3db': 0, 'harmonic_max_db': 3.46318876440089, 'harmonic_p95_db': 3.080670063180473, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.47256454611658877, 'min_level_dbfs': -32.96087705096345}
+Tierce [Romantic] {'level_max_db': 0.0633255354229938, 'level_p95_db': 0.054039509302410416, 'level_over_3db': 0, 'harmonic_max_db': 1.3194584987242877, 'harmonic_p95_db': 1.1670844341870554, 'pitch_failures': [], 'tested': 109, 'max_pitch_error_cents': 0.34940305634723984, 'min_level_dbfs': -31.355177567520094}
+Super Octave [Romantic] {'level_max_db': 0.11963286602525969, 'level_p95_db': 0.08626656248936494, 'level_over_3db': 0, 'harmonic_max_db': 3.397183281936563, 'harmonic_p95_db': 3.1218268055741376, 'pitch_failures': [], 'tested': 113, 'max_pitch_error_cents': 0.4486408341609969, 'min_level_dbfs': -27.352123190733565}
+Trompette [Romantic] {'level_max_db': 0.32368565611852773, 'level_p95_db': 0.23264328263067924, 'level_over_3db': 0, 'harmonic_max_db': 3.097101986112442, 'harmonic_p95_db': 2.700466972175376, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.5795712065080116, 'min_level_dbfs': -28.222231304863715}
+Twelfth [Romantic] {'level_max_db': 0.08968430461221288, 'level_p95_db': 0.06706674840954809, 'level_over_3db': 0, 'harmonic_max_db': 3.2933014288194826, 'harmonic_p95_db': 2.7883382750715144, 'pitch_failures': [], 'tested': 118, 'max_pitch_error_cents': 0.5432794388081338, 'min_level_dbfs': -28.12482476025069}
+Vox humana [Romantic] {'level_max_db': 0.18924446485436164, 'level_p95_db': 0.1246345951016572, 'level_over_3db': 0, 'harmonic_max_db': 3.447356250681402, 'harmonic_p95_db': 1.942357689864191, 'pitch_failures': [], 'tested': 112, 'max_pitch_error_cents': 0.2696273971853525, 'min_level_dbfs': -36.63754945187218}
+PASS: all 6740 tonal bank rows
+
+--- retune_extensions.py ---
+PASS: three low extensions independently measured, max 0.558205 cents.
+
+17/17 regression suites passed (15 existing, two separately executed new suites). No real sound device tested.

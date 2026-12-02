@@ -1,0 +1,775 @@
+{
+  "excluded": 16,
+  "failed": 0,
+  "notes": [
+    {
+      "error_cents": null,
+      "note": 0,
+      "status": "excluded",
+      "target_hz": 8.175798915643707
+    },
+    {
+      "error_cents": null,
+      "note": 1,
+      "status": "excluded",
+      "target_hz": 8.661957218027252
+    },
+    {
+      "error_cents": null,
+      "note": 2,
+      "status": "excluded",
+      "target_hz": 9.177023997418988
+    },
+    {
+      "error_cents": null,
+      "note": 3,
+      "status": "excluded",
+      "target_hz": 9.722718241315029
+    },
+    {
+      "error_cents": null,
+      "note": 4,
+      "status": "excluded",
+      "target_hz": 10.300861153527183
+    },
+    {
+      "error_cents": null,
+      "note": 5,
+      "status": "excluded",
+      "target_hz": 10.913382232281373
+    },
+    {
+      "error_cents": null,
+      "note": 6,
+      "status": "excluded",
+      "target_hz": 11.562325709738575
+    },
+    {
+      "error_cents": null,
+      "note": 7,
+      "status": "excluded",
+      "target_hz": 12.249857374429663
+    },
+    {
+      "error_cents": null,
+      "note": 8,
+      "status": "excluded",
+      "target_hz": 12.978271799373287
+    },
+    {
+      "error_cents": null,
+      "note": 9,
+      "status": "excluded",
+      "target_hz": 13.75
+    },
+    {
+      "error_cents": null,
+      "note": 10,
+      "status": "excluded",
+      "target_hz": 14.567617547440307
+    },
+    {
+      "error_cents": null,
+      "note": 11,
+      "status": "excluded",
+      "target_hz": 15.433853164253883
+    },
+    {
+      "error_cents": null,
+      "note": 12,
+      "status": "excluded",
+      "target_hz": 16.351597831287414
+    },
+    {
+      "error_cents": null,
+      "note": 13,
+      "status": "excluded",
+      "target_hz": 17.323914436054505
+    },
+    {
+      "error_cents": null,
+      "note": 14,
+      "status": "excluded",
+      "target_hz": 18.354047994837977
+    },
+    {
+      "error_cents": null,
+      "note": 15,
+      "status": "excluded",
+      "target_hz": 19.445436482630058
+    },
+    {
+      "error_cents": 0.49211228225040843,
+      "note": 16,
+      "status": "verified",
+      "target_hz": 20.601722307054366
+    },
+    {
+      "error_cents": 0.4727091341675221,
+      "note": 17,
+      "status": "verified",
+      "target_hz": 21.826764464562746
+    },
+    {
+      "error_cents": 0.5642712300175,
+      "note": 18,
+      "status": "verified",
+      "target_hz": 23.12465141947715
+    },
+    {
+      "error_cents": 0.5625055203684955,
+      "note": 19,
+      "status": "verified",
+      "target_hz": 24.499714748859326
+    },
+    {
+      "error_cents": 0.4018643025697435,
+      "note": 20,
+      "status": "verified",
+      "target_hz": 25.956543598746574
+    },
+    {
+      "error_cents": 0.5445998085599923,
+      "note": 21,
+      "status": "verified",
+      "target_hz": 27.5
+    },
+    {
+      "error_cents": 0.5592561773735162,
+      "note": 22,
+      "status": "verified",
+      "target_hz": 29.13523509488062
+    },
+    {
+      "error_cents": 0.5502149307690768,
+      "note": 23,
+      "status": "verified",
+      "target_hz": 30.86770632850775
+    },
+    {
+      "error_cents": 0.39609578314370714,
+      "note": 24,
+      "status": "verified",
+      "target_hz": 32.70319566257483
+    },
+    {
+      "error_cents": 0.17756492041286695,
+      "note": 25,
+      "status": "verified",
+      "target_hz": 34.64782887210901
+    },
+    {
+      "error_cents": -0.08377563919847031,
+      "note": 26,
+      "status": "verified",
+      "target_hz": 36.70809598967594
+    },
+    {
+      "error_cents": -0.1500270908205173,
+      "note": 27,
+      "status": "verified",
+      "target_hz": 38.890872965260115
+    },
+    {
+      "error_cents": -0.23926552381356916,
+      "note": 28,
+      "status": "verified",
+      "target_hz": 41.20344461410875
+    },
+    {
+      "error_cents": -0.23136917649559516,
+      "note": 29,
+      "status": "verified",
+      "target_hz": 43.653528929125486
+    },
+    {
+      "error_cents": -0.39578634797783124,
+      "note": 30,
+      "status": "verified",
+      "target_hz": 46.2493028389543
+    },
+    {
+      "error_cents": -0.33362819715862985,
+      "note": 31,
+      "status": "verified",
+      "target_hz": 48.999429497718666
+    },
+    {
+      "error_cents": 0.19574134215502645,
+      "note": 32,
+      "status": "verified",
+      "target_hz": 51.91308719749314
+    },
+    {
+      "error_cents": 0.26689193463962096,
+      "note": 33,
+      "status": "verified",
+      "target_hz": 55.0
+    },
+    {
+      "error_cents": 0.06923229829204229,
+      "note": 34,
+      "status": "verified",
+      "target_hz": 58.27047018976124
+    },
+    {
+      "error_cents": -0.2462383518247145,
+      "note": 35,
+      "status": "verified",
+      "target_hz": 61.7354126570155
+    },
+    {
+      "error_cents": 0.10942649020399872,
+      "note": 36,
+      "status": "verified",
+      "target_hz": 65.40639132514966
+    },
+    {
+      "error_cents": -0.04093407894251682,
+      "note": 37,
+      "status": "verified",
+      "target_hz": 69.29565774421802
+    },
+    {
+      "error_cents": -0.24962210949770286,
+      "note": 38,
+      "status": "verified",
+      "target_hz": 73.41619197935188
+    },
+    {
+      "error_cents": -0.10702963415930387,
+      "note": 39,
+      "status": "verified",
+      "target_hz": 77.78174593052023
+    },
+    {
+      "error_cents": 0.11063646171306739,
+      "note": 40,
+      "status": "verified",
+      "target_hz": 82.4068892282175
+    },
+    {
+      "error_cents": 0.02339337840014535,
+      "note": 41,
+      "status": "verified",
+      "target_hz": 87.30705785825097
+    },
+    {
+      "error_cents": -0.20419718324052596,
+      "note": 42,
+      "status": "verified",
+      "target_hz": 92.4986056779086
+    },
+    {
+      "error_cents": 0.00724306421270871,
+      "note": 43,
+      "status": "verified",
+      "target_hz": 97.99885899543733
+    },
+    {
+      "error_cents": -0.1482419414672958,
+      "note": 44,
+      "status": "verified",
+      "target_hz": 103.82617439498628
+    },
+    {
+      "error_cents": 0.09777146292814072,
+      "note": 45,
+      "status": "verified",
+      "target_hz": 110.0
+    },
+    {
+      "error_cents": 0.0379883712502019,
+      "note": 46,
+      "status": "verified",
+      "target_hz": 116.54094037952248
+    },
+    {
+      "error_cents": 0.07202007264778391,
+      "note": 47,
+      "status": "verified",
+      "target_hz": 123.47082531403103
+    },
+    {
+      "error_cents": 0.05341723637850695,
+      "note": 48,
+      "status": "verified",
+      "target_hz": 130.8127826502993
+    },
+    {
+      "error_cents": 0.1613941000473641,
+      "note": 49,
+      "status": "verified",
+      "target_hz": 138.59131548843604
+    },
+    {
+      "error_cents": 0.08771886436418871,
+      "note": 50,
+      "status": "verified",
+      "target_hz": 146.8323839587038
+    },
+    {
+      "error_cents": -0.11651709566810357,
+      "note": 51,
+      "status": "verified",
+      "target_hz": 155.56349186104046
+    },
+    {
+      "error_cents": -0.04245029001978882,
+      "note": 52,
+      "status": "verified",
+      "target_hz": 164.81377845643496
+    },
+    {
+      "error_cents": 0.06653808359077006,
+      "note": 53,
+      "status": "verified",
+      "target_hz": 174.61411571650194
+    },
+    {
+      "error_cents": 0.011208196865171957,
+      "note": 54,
+      "status": "verified",
+      "target_hz": 184.9972113558172
+    },
+    {
+      "error_cents": -0.048624862086530905,
+      "note": 55,
+      "status": "verified",
+      "target_hz": 195.99771799087463
+    },
+    {
+      "error_cents": -0.08218507642399912,
+      "note": 56,
+      "status": "verified",
+      "target_hz": 207.65234878997256
+    },
+    {
+      "error_cents": -0.015357321097401825,
+      "note": 57,
+      "status": "verified",
+      "target_hz": 220.0
+    },
+    {
+      "error_cents": -0.08258425617893635,
+      "note": 58,
+      "status": "verified",
+      "target_hz": 233.08188075904496
+    },
+    {
+      "error_cents": 0.039203991340655824,
+      "note": 59,
+      "status": "verified",
+      "target_hz": 246.94165062806206
+    },
+    {
+      "error_cents": -0.02411060515390764,
+      "note": 60,
+      "status": "verified",
+      "target_hz": 261.6255653005986
+    },
+    {
+      "error_cents": -0.04592711895106241,
+      "note": 61,
+      "status": "verified",
+      "target_hz": 277.1826309768721
+    },
+    {
+      "error_cents": -0.10695485417439954,
+      "note": 62,
+      "status": "verified",
+      "target_hz": 293.6647679174076
+    },
+    {
+      "error_cents": -0.015526163226728113,
+      "note": 63,
+      "status": "verified",
+      "target_hz": 311.1269837220809
+    },
+    {
+      "error_cents": 0.08444060491599367,
+      "note": 64,
+      "status": "verified",
+      "target_hz": 329.6275569128699
+    },
+    {
+      "error_cents": 0.09989873587725843,
+      "note": 65,
+      "status": "verified",
+      "target_hz": 349.2282314330039
+    },
+    {
+      "error_cents": -0.07602291434280717,
+      "note": 66,
+      "status": "verified",
+      "target_hz": 369.9944227116344
+    },
+    {
+      "error_cents": -0.04007782421784834,
+      "note": 67,
+      "status": "verified",
+      "target_hz": 391.99543598174927
+    },
+    {
+      "error_cents": -0.026184246946059937,
+      "note": 68,
+      "status": "verified",
+      "target_hz": 415.3046975799451
+    },
+    {
+      "error_cents": 0.0574165223544239,
+      "note": 69,
+      "status": "verified",
+      "target_hz": 440.0
+    },
+    {
+      "error_cents": -0.06782765939249581,
+      "note": 70,
+      "status": "verified",
+      "target_hz": 466.1637615180899
+    },
+    {
+      "error_cents": -0.04986025763852027,
+      "note": 71,
+      "status": "verified",
+      "target_hz": 493.8833012561241
+    },
+    {
+      "error_cents": -0.035058263635427744,
+      "note": 72,
+      "status": "verified",
+      "target_hz": 523.2511306011972
+    },
+    {
+      "error_cents": 0.12975783601179108,
+      "note": 73,
+      "status": "verified",
+      "target_hz": 554.3652619537442
+    },
+    {
+      "error_cents": 0.07955610178915652,
+      "note": 74,
+      "status": "verified",
+      "target_hz": 587.3295358348151
+    },
+    {
+      "error_cents": 0.08505966287211539,
+      "note": 75,
+      "status": "verified",
+      "target_hz": 622.2539674441618
+    },
+    {
+      "error_cents": -0.05751546024231842,
+      "note": 76,
+      "status": "verified",
+      "target_hz": 659.2551138257398
+    },
+    {
+      "error_cents": 0.010002344920409608,
+      "note": 77,
+      "status": "verified",
+      "target_hz": 698.4564628660078
+    },
+    {
+      "error_cents": -0.13280622990566546,
+      "note": 78,
+      "status": "verified",
+      "target_hz": 739.9888454232688
+    },
+    {
+      "error_cents": -0.028751469578008147,
+      "note": 79,
+      "status": "verified",
+      "target_hz": 783.9908719634985
+    },
+    {
+      "error_cents": -0.014435596137235955,
+      "note": 80,
+      "status": "verified",
+      "target_hz": 830.6093951598903
+    },
+    {
+      "error_cents": -0.015166493819732563,
+      "note": 81,
+      "status": "verified",
+      "target_hz": 880.0
+    },
+    {
+      "error_cents": -0.10085578455071638,
+      "note": 82,
+      "status": "verified",
+      "target_hz": 932.3275230361799
+    },
+    {
+      "error_cents": -0.1340489067129655,
+      "note": 83,
+      "status": "verified",
+      "target_hz": 987.7666025122483
+    },
+    {
+      "error_cents": 0.03421228544078141,
+      "note": 84,
+      "status": "verified",
+      "target_hz": 1046.5022612023945
+    },
+    {
+      "error_cents": 0.059688116750797986,
+      "note": 85,
+      "status": "verified",
+      "target_hz": 1108.7305239074883
+    },
+    {
+      "error_cents": -0.020233312174869535,
+      "note": 86,
+      "status": "verified",
+      "target_hz": 1174.6590716696303
+    },
+    {
+      "error_cents": -0.06114769885436634,
+      "note": 87,
+      "status": "verified",
+      "target_hz": 1244.5079348883237
+    },
+    {
+      "error_cents": -0.028943791685381495,
+      "note": 88,
+      "status": "verified",
+      "target_hz": 1318.5102276514797
+    },
+    {
+      "error_cents": -0.06942923667636723,
+      "note": 89,
+      "status": "verified",
+      "target_hz": 1396.9129257320155
+    },
+    {
+      "error_cents": 0.029567674820857148,
+      "note": 90,
+      "status": "verified",
+      "target_hz": 1479.9776908465376
+    },
+    {
+      "error_cents": 0.06019270233747947,
+      "note": 91,
+      "status": "verified",
+      "target_hz": 1567.981743926997
+    },
+    {
+      "error_cents": 0.06958512894651904,
+      "note": 92,
+      "status": "verified",
+      "target_hz": 1661.2187903197805
+    },
+    {
+      "error_cents": 0.05039683239286734,
+      "note": 93,
+      "status": "verified",
+      "target_hz": 1760.0
+    },
+    {
+      "error_cents": 0.015491156074476292,
+      "note": 94,
+      "status": "verified",
+      "target_hz": 1864.6550460723597
+    },
+    {
+      "error_cents": 0.026887791074314635,
+      "note": 95,
+      "status": "verified",
+      "target_hz": 1975.533205024496
+    },
+    {
+      "error_cents": 0.01194047718587741,
+      "note": 96,
+      "status": "verified",
+      "target_hz": 2093.004522404789
+    },
+    {
+      "error_cents": 0.048802634209236494,
+      "note": 97,
+      "status": "verified",
+      "target_hz": 2217.4610478149766
+    },
+    {
+      "error_cents": 0.08173517733684679,
+      "note": 98,
+      "status": "verified",
+      "target_hz": 2349.31814333926
+    },
+    {
+      "error_cents": 0.02234479218426746,
+      "note": 99,
+      "status": "verified",
+      "target_hz": 2489.0158697766474
+    },
+    {
+      "error_cents": 0.027801848993918753,
+      "note": 100,
+      "status": "verified",
+      "target_hz": 2637.02045530296
+    },
+    {
+      "error_cents": 0.004067165419467499,
+      "note": 101,
+      "status": "verified",
+      "target_hz": 2793.825851464031
+    },
+    {
+      "error_cents": -0.0262283943095764,
+      "note": 102,
+      "status": "verified",
+      "target_hz": 2959.955381693075
+    },
+    {
+      "error_cents": -0.14916500612433614,
+      "note": 103,
+      "status": "verified",
+      "target_hz": 3135.9634878539946
+    },
+    {
+      "error_cents": -0.08715582746696757,
+      "note": 104,
+      "status": "verified",
+      "target_hz": 3322.437580639561
+    },
+    {
+      "error_cents": 0.005351492267271132,
+      "note": 105,
+      "status": "verified",
+      "target_hz": 3520.0
+    },
+    {
+      "error_cents": 0.012402684076241871,
+      "note": 106,
+      "status": "verified",
+      "target_hz": 3729.3100921447194
+    },
+    {
+      "error_cents": 0.01612770756834566,
+      "note": 107,
+      "status": "verified",
+      "target_hz": 3951.066410048992
+    },
+    {
+      "error_cents": 0.02353385121277567,
+      "note": 108,
+      "status": "verified",
+      "target_hz": 4186.009044809578
+    },
+    {
+      "error_cents": 0.09328268009233907,
+      "note": 109,
+      "status": "verified",
+      "target_hz": 4434.922095629953
+    },
+    {
+      "error_cents": -0.009274842326316288,
+      "note": 110,
+      "status": "verified",
+      "target_hz": 4698.63628667852
+    },
+    {
+      "error_cents": 0.005530436739670122,
+      "note": 111,
+      "status": "verified",
+      "target_hz": 4978.031739553295
+    },
+    {
+      "error_cents": 0.03833642554934195,
+      "note": 112,
+      "status": "verified",
+      "target_hz": 5274.04091060592
+    },
+    {
+      "error_cents": 0.026123677075461742,
+      "note": 113,
+      "status": "verified",
+      "target_hz": 5587.651702928062
+    },
+    {
+      "error_cents": 0.014637834374161555,
+      "note": 114,
+      "status": "verified",
+      "target_hz": 5919.91076338615
+    },
+    {
+      "error_cents": 0.09634543434599077,
+      "note": 115,
+      "status": "verified",
+      "target_hz": 6271.926975707989
+    },
+    {
+      "error_cents": 0.035268199804497725,
+      "note": 116,
+      "status": "verified",
+      "target_hz": 6644.875161279122
+    },
+    {
+      "error_cents": 0.010763113502293913,
+      "note": 117,
+      "status": "verified",
+      "target_hz": 7040.0
+    },
+    {
+      "error_cents": -0.0076679519113869625,
+      "note": 118,
+      "status": "verified",
+      "target_hz": 7458.620184289437
+    },
+    {
+      "error_cents": 0.12756020181593608,
+      "note": 119,
+      "status": "verified",
+      "target_hz": 7902.132820097988
+    },
+    {
+      "error_cents": -0.09067548292078277,
+      "note": 120,
+      "status": "verified",
+      "target_hz": 8372.018089619156
+    },
+    {
+      "error_cents": -0.12939346243035504,
+      "note": 121,
+      "status": "verified",
+      "target_hz": 8869.844191259906
+    },
+    {
+      "error_cents": 0.0056850325149971305,
+      "note": 122,
+      "status": "verified",
+      "target_hz": 9397.272573357044
+    },
+    {
+      "error_cents": 0.00786482192533605,
+      "note": 123,
+      "status": "verified",
+      "target_hz": 9956.06347910659
+    },
+    {
+      "error_cents": 0.12221170916027171,
+      "note": 124,
+      "status": "verified",
+      "target_hz": 10548.081821211836
+    },
+    {
+      "error_cents": 0.010674455889873478,
+      "note": 125,
+      "status": "verified",
+      "target_hz": 11175.303405856126
+    },
+    {
+      "error_cents": 0.043254319903937084,
+      "note": 126,
+      "status": "verified",
+      "target_hz": 11839.8215267723
+    },
+    {
+      "error_cents": -0.020956560819449025,
+      "note": 127,
+      "status": "verified",
+      "target_hz": 12543.853951415975
+    }
+  ],
+  "verified": 112
+}

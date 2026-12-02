@@ -1,0 +1,24 @@
+Internal ctest changing into directory: /tmp/vibe-after
+Test project /tmp/vibe-after
+    Start 1: console_layout_regression
+1/9 Test #1: console_layout_regression ........   Passed    0.50 sec
+    Start 2: realtime_exchange_regression
+2/9 Test #2: realtime_exchange_regression .....   Passed    0.03 sec
+    Start 3: render_tile_regression
+3/9 Test #3: render_tile_regression ...........   Passed    1.97 sec
+    Start 4: pitch_resampler_regression
+4/9 Test #4: pitch_resampler_regression .......   Passed    1.19 sec
+    Start 5: fast_tanh_regression
+5/9 Test #5: fast_tanh_regression .............   Passed    0.01 sec
+    Start 6: organ_core_regression
+6/9 Test #6: organ_core_regression ............   Passed    1.82 sec
+    Start 7: organ_console_regression
+7/9 Test #7: organ_console_regression .........   Passed    0.79 sec
+    Start 8: organ_documents_48k
+8/9 Test #8: organ_documents_48k ..............   Passed    5.60 sec
+    Start 9: organ_upgrade_regression
+9/9 Test #9: organ_upgrade_regression .........   Passed    0.87 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =  12.78 sec

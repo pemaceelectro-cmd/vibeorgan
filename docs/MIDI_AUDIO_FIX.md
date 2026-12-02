@@ -1,0 +1,10 @@
+# VibeOrgan 0.0.1 — MIDI display and retrigger fixes
+
+- The audio thread publishes physical held keys per routed division as eight atomic 64-bit masks. The GUI uses a revision counter and IControl::IsDirty() to redraw on changes, including MIDI notes, note-off, routing and panic. Coupled divisions are not depicted as physically depressed; mouse playing and MIDI can coexist.
+- The console paints the full editor background including the audio strip, behind the existing sliders. This addresses a possible stale-pixel cause; the Windows GUI must still be checked.
+- Retriggering a pipe during its release no longer clears its resonator, filter or envelope state. A 2 ms output-envelope ramp avoids abrupt gate changes on fresh starts; the existing release fade remains.
+- On x86/SSE2, rendering temporarily enables flush-to-zero and denormals-are-zero, restoring host MXCSR on return.
+- VibeVerb now advances per-line circular cursors instead of executing integer modulo repeatedly in the FDN inner loop. Integer delay lengths are computed once; fractional early-reflection delays still use linear interpolation. Acoustic parameters are unchanged.
+
+## Verification
+The SDK-independent C++ engine was compiled with GCC C++17 -O3 and tested with the previously compiled Le Havre 48 kHz coefficient fixture. Tests passed for all 18 stops, 16,512 keyboard layout cases, MIDI highlight masks and chord release, routing, 100 actual rapid retriggers, finite samples, all-notes-off and panic. The benchmark rendered six seconds with one active stop, successive notes and VibeVerb at -6 dB, in 0.644/0.650 s before and 0.395/0.424 s after (two alternating runs; OS scheduling not controlled). This is an indicative core-only benchmark, not a Windows real-time deadline guarantee. No complete iPlug2 or JSON-loader build was performed in this pass because the required SDK headers are unavailable. The click's exact cause on the reported Windows setup has not been independently reproduced. There is still a mutex for instrument replacement and state access. The public file formats and version remain unchanged.

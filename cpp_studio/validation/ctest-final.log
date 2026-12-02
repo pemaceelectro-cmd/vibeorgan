@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/vostudio-newbuild
+Test project /tmp/vostudio-newbuild
+      Start  1: studio_workflows
+ 1/11 Test  #1: studio_workflows .................   Passed    0.38 sec
+      Start  2: studio_calibration
+ 2/11 Test  #2: studio_calibration ...............   Passed    1.75 sec
+      Start  3: console_layout_regression
+ 3/11 Test  #3: console_layout_regression ........   Passed    0.63 sec
+      Start  4: realtime_exchange_regression
+ 4/11 Test  #4: realtime_exchange_regression .....   Passed    0.02 sec
+      Start  5: render_tile_regression
+ 5/11 Test  #5: render_tile_regression ...........   Passed    1.94 sec
+      Start  6: pitch_resampler_regression
+ 6/11 Test  #6: pitch_resampler_regression .......   Passed    3.38 sec
+      Start  7: fast_tanh_regression
+ 7/11 Test  #7: fast_tanh_regression .............   Passed    0.02 sec
+      Start  8: organ_core_regression
+ 8/11 Test  #8: organ_core_regression ............   Passed    2.21 sec
+      Start  9: organ_console_regression
+ 9/11 Test  #9: organ_console_regression .........   Passed    0.68 sec
+      Start 10: organ_documents_48k
+10/11 Test #10: organ_documents_48k ..............   Passed   11.11 sec
+      Start 11: organ_upgrade_regression
+11/11 Test #11: organ_upgrade_regression .........   Passed    0.72 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =  22.86 sec

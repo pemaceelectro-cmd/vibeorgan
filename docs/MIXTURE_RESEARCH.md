@@ -1,0 +1,19 @@
+# Research notes: mutation and compound stops
+
+## Sources and interpretation
+
+- Colin Pykett, [Mixture Stops](https://www.colinpykett.org.uk/mixture-stops-on-the-organ.htm): quint mixtures, interval notation, breaks, regulation and natural harmonic tuning; Sesquialtera and Tertian. This informed the octave/fifth chorus recipes, the use of distinct break patterns and the flute-coloured Tertian.
+- Lawrence Phelps, [Compound Stops in Mother Church Organ of Christian Science](https://www.lawrencephelps.com/Documents/Articles/compoundstops.shtml): published Scharf IV–VII and Zimbel III tables, including the Scharf's opening 22.26.29.33 and six-note breaks. Our Scharf is a reduced, fixed-four-rank example, not the original variable-rank stop.
+- American Guild of Organists, [A Young Person's Guide to the Pipe Organ](https://old.agohq.org/young-persons-guide/): individual Nazard, Tierce and Larigot pitches and five-rank Cornet. The existing Cornet recipe retains its flute-family ranks.
+- Organ Historical Society, [17th/18th Century France](https://organhistoricalsociety.org/OrganHistory/history/hist026.htm): French classical registration, distinct jeux de tierce and compound Cornets.
+- Encyclopedia of Organ Stops, [Fifth](https://www.organstops.com/f/Fifth.html), [Rauschquinte](https://organstops.com/old/r/Rauschquinte.html) and [Fourniture](https://organstops.com/old/f/Fourniture.html): large-scale mutation footages, the unbroken 2 2/3 + 2 ft Rauschquinte, and French chorus mixtures.
+- Brussels-Capital Region, [organ glossary](https://www.orgues.irisnet.be/fr/Glossaire/163/app.rvb): mixture families and tierce mixtures.
+- Westbourne Parish Church, [organ specification](https://www.westbourneparishchurch.org.uk/about-us/organ/): an actual four-rank Mixture beginning 19.22.26.29, supporting the higher Swell recipe's starting composition. The later break scheme is our own.
+
+## Implementation decisions
+
+A rank's target is MIDI equal-tempered key frequency times the exact harmonic multiplier (8 / footage). It is not the pitch of a nearby equal-tempered chromatic key. The new rank banks reuse acoustic parameters at equal sounding frequency from the existing Twelfth and high Principal banks. The Quint's first three playable notes (MIDI 9–11) extend below the parent bank; they were calibrated by adjusting lengthOffset and matching the adjacent level. The extension rows are stored in mutation_extensions.json; if the physical model or parent voicing changes they need recalibration. The Gross Quint reuses the already extended Quint at equal sounding pitch. These are scale approximations, not measured independent historic pipe ranks.
+
+The new chorus recipes have only octave and fifth ranks. Rauschquinte II uses 2 2/3 and 2 ft without a break; Tertian II uses 1 3/5 and 1 1/3 ft, with flute tone. Cymbale III starts higher and breaks more often than Fourniture IV. The Scharf uses a fixed four-rank reduction. Gain settings are empirical; fifths and high ranks in the chorus are reduced to prevent them from dominating. No automatic detune is applied to mixtures. The C/F-sharp break grid is a software convention; some historical instruments break at other notes. All new compound sections are independently populated, covering MIDI 36–101; the organ limits them to the historical-style division compass. Existing examples remain intact. None of these schemes is claimed as a reconstruction of a specific measured organ.
+
+The new ranks and compound stops are library examples, not additions to the 26 built-in factory presets. All eight complete instruments retain their original acoustics and initial registrations. Seven receive additional or replacement stops appropriate to their approximate tradition; the four-stop chapel is unchanged. The high ranks 2/3, 1/2 and 1/3 ft are mainly building blocks rather than ordinary solo drawstops. The organ examples are autonomous and require no separate voice files to play.

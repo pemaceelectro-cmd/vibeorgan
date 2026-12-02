@@ -1,0 +1,10 @@
+/build/
+/build-*/
+/cpp/resources/
+/dependencies/iPlug2/
+/prompt.txt.txt
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.nb[ci]
+.venv/

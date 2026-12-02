@@ -1,0 +1,11 @@
+test_exact_attack (test_preview_start.PreviewStartTests.test_exact_attack) ... ok
+test_held_note_and_muted_track (test_preview_start.PreviewStartTests.test_held_note_and_muted_track) ... ok
+test_initial_silence (test_preview_start.PreviewStartTests.test_initial_silence) ... ok
+test_no_next_note (test_preview_start.PreviewStartTests.test_no_next_note) ... ok
+test_tempo_factor (test_preview_start.PreviewStartTests.test_tempo_factor) ... ok
+test_transpose_out_of_range (test_preview_start.PreviewStartTests.test_transpose_out_of_range) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

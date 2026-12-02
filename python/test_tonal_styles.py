@@ -1,0 +1,95 @@
+"""Regression: tonal changes are real, portable and do not alter pitch controls."""
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import numpy as np
+from bank_io import MODELS
+from harmonic_voicing import VOICING_NAMES
+from json_io import read_json
+from stop_io import load_voice
+from section_stop import Stop
+from tonal_styles import PROFILES, style_library, export_styles
+from catalogue_30 import RECIPES
+from organ_model import Organ
+from continuity import measure
+from pitch import sounding_freq
+from retune_factory import tune_row
+
+ROOT = Path(__file__).resolve().parent
+EXAMPLES = ROOT.parent / 'examples'
+
+
+def test():
+    base = {v.name: v for v in map(load_voice, (EXAMPLES/'voices').glob('*.voice.organ'))}
+    libraries = {style: style_library(base, style) for style in PROFILES}
+    cases = 0
+    for style, lib in libraries.items():
+        for name, voice in lib.items():
+            original = base[name]
+            model = MODELS[voice.kind]
+            changed_columns = {model.PARAM_INDEX[k] for k in (*VOICING_NAMES, 'outputLevel')}
+            fixed = sorted(set(range(voice.bank.shape[1])) - changed_columns)
+            np.testing.assert_array_equal(voice.bank[:, fixed], original.bank[:, fixed])
+            assert not np.array_equal(voice.bank, original.bank)
+            assert voice.voice_ratio == original.voice_ratio
+            delivered_voice = load_voice(EXAMPLES/'tonal'/style/'voice_banks'/voice.source)
+            assert replace(delivered_voice, bank=voice.bank).same_as(voice)
+            np.testing.assert_allclose(delivered_voice.bank, voice.bank, rtol=0., atol=1e-14)
+        for path in (EXAMPLES/'tonal'/style/'stop_library').glob('*.stop.json'):
+            stop = Stop.decode(read_json(path))
+            assert all(v.name.endswith(f'[{style.title()}]') for v in stop.library.values())
+            cases += 1
+    assert cases == 88
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        export_styles(folder, base, sorted((EXAMPLES/'stops').glob('*.stop.json')))
+        delivered = sorted(p.relative_to(EXAMPLES/'tonal') for p in (EXAMPLES/'tonal').rglob('*') if p.is_file())
+        actual = sorted(p.relative_to(folder) for p in folder.rglob('*') if p.is_file())
+        assert len(actual) == 150 and actual == delivered
+        for path in actual:
+            generated = read_json(folder/path)
+            delivered_doc = read_json(EXAMPLES/'tonal'/path)
+            if path.name.endswith('.stop.json'):
+                pairs = [(a['voice'], b['voice']) for a, b in
+                         zip(generated['voices'], delivered_doc['voices'], strict=True)]
+            else:
+                pairs = [(generated, delivered_doc)]
+            for a, b in pairs:
+                np.testing.assert_allclose(a.pop('values'), b.pop('values'), rtol=0., atol=1e-14)
+            assert generated == delivered_doc
+    for recipe in RECIPES[:10]:
+        organ = Organ.load(EXAMPLES/'organs'/(recipe.name+'.organ.json'))
+        names = [voice.name for entry in organ.registration for voice in entry.stop.library.values()]
+        if recipe.style == 'neutral':
+            assert all('[' not in name for name in names)
+        else:
+            assert all(name.endswith(f'[{recipe.style.title()}]') for name in names)
+    # Measured spectral contrast at matched native pitch. No FFT target substitution.
+    for name, harmonic, direction, threshold in [('Principal', 5, 1, 8), ('Bourdon', 3, 1, 3), ('Open Flute', 3, 1, 4), ('Gambe', 4, -1, 3), ('Trompette', 2, -1, 1)]:
+        model = MODELS[base[name].kind]
+        engine = (model.OrganJetDrive if base[name].kind == 'flue' else model.OrganReed)()
+        engine.warmup()
+        spectra = []
+        for style in PROFILES:
+            voice = libraries[style][name]
+            err, level, h = measure(engine, model, voice.bank[69], sounding_freq(69, voice.voice_ratio), 20261201, True)
+            assert err is not None and abs(err) <= 2 and level > -90
+            spectra.append(h[harmonic-1])
+        difference = direction * (spectra[0] - spectra[1])
+        assert difference >= threshold, (name, harmonic, difference)
+        print(f'{name} H{harmonic}: Classical {spectra[0]:.2f} dB, Romantic {spectra[1]:.2f} dB')
+    # Regression of the extracted single-row tuner, one flue and one reed.
+    for name in ('Principal', 'Trompette'):
+        v = base[name]
+        model = MODELS[v.kind]
+        engine = (model.OrganJetDrive if v.kind == 'flue' else model.OrganReed)()
+        engine.warmup()
+        row, report, _, _ = tune_row(engine, model, v.bank[69], sounding_freq(69, v.voice_ratio), 20261129)
+        assert report['error_cents'] is not None and abs(report['error_cents']) <= 2
+        idx = model.PARAM_INDEX['lengthOffset' if v.kind == 'flue' else 'reedOffset']
+        np.testing.assert_array_equal(np.delete(row, idx), np.delete(v.bank[69], idx))
+    print('PASS: 62 tonal voices, 88 tonal stops, reproducible styles, five measured spectral differences, unchanged oscillator parameters and extracted tuning routine')
+
+
+if __name__ == '__main__':
+    test()

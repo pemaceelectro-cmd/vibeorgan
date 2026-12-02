@@ -1,0 +1,23 @@
+# Harmonisation du chiff — VibeOrgan 0.0.1
+
+## Sources et intention
+Le chiff est un transitoire de mise en oscillation des tuyaux à bouche, distinct du souffle entretenu. La facture d'orgue le règle notamment par les dents du biseau, la géométrie de la bouche et la lumière. Les flûtes bouchées peuvent garder une attaque articulée; il ne faut pas imposer un chiff systématiquement marqué aux jeux classiques, ni supprimer toute articulation des jeux romantiques.
+
+Sources consultées :
+- Organ Historical Society, Pipes and Timbres : https://organhistoricalsociety.org/OrganHistory/works/works03.htm
+- Charles B. Fisk, Pipe Flueways : https://cbfisk.com/writing/pipe-flueways/
+- Colin Pykett, The Physical Modelling of Organ Flue Pipes : https://colinpykett.org.uk/complete-physical-modelling.htm
+- Aspects of Sound Structure in Historic Organs of Europe : https://doi.org/10.1007/978-3-031-57892-2_13
+
+## Intervention
+Dans les deux moteurs, le bruit injecté dans le jet est proportionnel à `noiseAttack * envelope * excitationScale`. L'enveloppe atteint un maximum de 1 et son palier est `noiseSustain`. Pour diminuer l'amplitude maximale de l'excitation transitoire de moitié tout en conservant exactement le coefficient de souffle au palier, les banques fournies sont modifiées comme suit :
+
+- `noiseAttack *= 0.5`
+- `noiseSustain *= 2`
+
+La réduction de 6,02 dB porte sur le coefficient d'excitation de pointe, pas sur le niveau acoustique total de la note ni sur le niveau perceptif du chiff. La rétroaction non linéaire peut changer le transitoire. Les autres paramètres sont conservés, notamment durées, fréquences, filtres, géométrie, harmoniques et anches. Les différences d'harmonisation préexistantes entre familles et styles sont maintenues; il ne s'agit pas d'une nouvelle mesure des orgues historiques.
+
+Le catalogue et le générateur de nouvelles banques sont adaptés. Les valeurs d'initialisation manuelle du modèle et les fichiers utilisateur externes ne sont pas modifiés. Le format JSON reste inchangé; aucune modification des algorithmes DSP ni des presets purement acoustiques.
+
+## Validation
+188 fichiers JSON ou .organ modifiés (187 exemples et la banque usine), 636 banques de tuyaux à bouche, 81 408 lignes de paramètres, y compris les copies incorporées dans les jeux et orgues. Le produit `noiseAttack * noiseSustain` est identique sur chaque ligne. Les 26 presets usine ont été validés par le chargeur Python. Comparaison de synthèse Python à 48 kHz, MIDI 69, graine 42, une seconde de mise en régime puis une seconde mesurée : 18/18 jeux à bouche, variation fréquentielle maximale 0,005158 cent. La totalité des notes n'a pas été resynthétisée, ni la compilation iPlug2 effectuée. L'écoute réelle et le délai d'établissement de chaque tuyau restent à vérifier.

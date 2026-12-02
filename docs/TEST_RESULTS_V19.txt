@@ -1,0 +1,54 @@
+Organ Studio v19 — current regression report
+
+All nine invoked test scripts completed successfully.
+Dry pipe DSP, tuning code, factory and eight church presets are byte-identical to v18.
+Full 2879-note tuning/continuity sweep and RT60 impulse measurements were not repeated.
+No actual audio hardware, Windows DPI, or worst-case polyphonic CPU test.
+
+
+--- test_geometry ---
+PASS: end correction, wall loss, taper, 1620 filter configurations; Numba vs SciPy
+PASS: 12 low/mid/high block-invariance and release checks; geometry affects both engines; bore propagation
+
+--- test_character ---
+PASS: 230 voicing filter configurations, stable poles, finite audio, exact bypass and block invariance
+PASS: 33 independently rendered equal-pitch family signatures (220, 440, 880 Hz)
+
+--- test_break_controls ---
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_project ---
+PASS: 26 voices, 32 stops, all MIDI mappings, native ratios, gain curves, detune, current schemas, pitch limits
+PASS: native-footage individual tuning, mixed audio, live gain and reverb release
+PASS: voice GUI model switching, native footage, stopped pipe, save/load
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_preview_transition ---
+PASS: 5 ms preview crossfade, old continuation, independent new-pipe tuner signal
+
+--- test_detune ---
+flue target 438.7311 actual 438.7263 error -0.019 cents
+flue target 441.2726 actual 441.2967 error +0.095 cents
+reed target 220.3816 actual 220.3949 error +0.105 cents
+PASS two distinct fundamental peaks in the sum; separation: 2.5704034314410933
+PASS detune validation, bank row, independent sections, current format, Nyquist guard, actual DSP and gain-only path
+PASS Tk detune dialog, selected pipe, automatic spread and geometry
+
+--- test_keyboard ---
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections
+
+--- test_refactor ---
+PASS: shared immutable bank, pure mapping, independent gains, JSON validation, tuning cancellation
+PASS: byte-reproducible 26 voice and 32 stop exports; 44 section audio previews; maximum sampled peak 0.062712
+
+--- test_zones.py --gui (final) ---
+PASS: three portable, byte-reproducible organ examples; strict zone and schema checks
+PASS: shared-zone superposition, two-zone routing, spatial delay, exact block invariance and release tail
+PASS: 8 enabled stops, 11 pipes, 6 shared engines; peak 0.039657; callback median 2.86 ms, p95 3.33 ms (5.33 ms block budget)
+PASS: all 384 division/key mappings, mixtures across breaks, both sides and retained tails
+PASS: zone selection in both editors, layout edit, preset selection and compact stop geometry
+
+--- test_keyboard.py (final midpoint monitor check) ---
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections

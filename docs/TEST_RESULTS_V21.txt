@@ -1,0 +1,67 @@
+Organ Studio v21 — actual regression and retuning results
+
+Full-range retuning: 2879 playable notes; 513 changed offsets; 8 rejected trial corrections retained.
+Independent seed 20261130: 2879/2879 within ±2 cents.
+Max pitch error 1.9731079827947173 cents; max adjacent RMS difference 0.2709010195897896 dB; max common-harmonic difference 3.851434785934231 dB.
+Factory comparison: 513 changed cells, lengthOffset/reedOffset only; 12 DSP-related modules byte-identical to v20.
+
+
+--- test_geometry.py ---
+PASS: end correction, wall loss, taper, 1620 filter configurations; Numba vs SciPy
+PASS: 12 low/mid/high block-invariance and release checks; geometry affects both engines; bore propagation
+
+--- test_character.py ---
+PASS: 230 voicing filter configurations, stable poles, finite audio, exact bypass and block invariance
+PASS: 33 independently rendered equal-pitch family signatures (220, 440, 880 Hz)
+
+--- test_project.py --gui ---
+PASS: 26 voices, 32 stops, all MIDI mappings, native ratios, gain curves, detune, current schemas, pitch limits
+PASS: native-footage individual tuning, mixed audio, live gain and reverb release
+PASS: voice GUI model switching, native footage, stopped pipe, save/load
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+
+--- test_detune.py --gui ---
+flue target 438.7311 actual 438.7263 error -0.019 cents
+flue target 441.2726 actual 441.2967 error +0.095 cents
+reed target 220.3816 actual 220.3949 error +0.105 cents
+PASS two distinct fundamental peaks in the sum; separation: 2.5704034314410933
+PASS detune validation, bank row, independent sections, current format, Nyquist guard, actual DSP and gain-only path
+PASS Tk detune dialog, selected pipe, automatic spread and geometry
+
+--- test_preview_transition.py ---
+PASS: 5 ms preview crossfade, old continuation, independent new-pipe tuner signal
+
+--- test_refactor.py ---
+PASS: shared immutable bank, pure mapping, independent gains, JSON validation, tuning cancellation
+PASS: byte-reproducible 26 voice and 32 stop exports; 44 section audio previews; maximum sampled peak 0.062713
+
+--- test_zones.py --gui ---
+PASS: eight portable, byte-reproducible organ examples; strict zone and schema checks
+PASS: shared-zone superposition, two-zone routing, spatial delay, exact block invariance and release tail
+PASS: 8 enabled stops, 11 pipes, 6 shared engines; peak 0.039779; callback median 2.92 ms, p95 3.79 ms (5.33 ms block budget)
+PASS: all 384 division/key mappings, mixtures across breaks, both sides and retained tails
+PASS: zone selection in both editors, layout edit, preset selection and compact stop geometry
+
+--- test_organ_model.py ---
+PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, eight organ templates
+01 Chapel Organ: 3 stops, 2 zones, peak 0.056749
+02 Parish Gallery Organ: 8 stops, 6 zones, peak 0.045980
+03 Cathedral Antiphonal Organ: 13 stops, 8 zones, peak 0.041143
+04 French Classical Abbey: 19 stops, 6 zones, peak 0.035357
+05 Romantic Parish Organ: 15 stops, 6 zones, peak 0.023895
+06 English Abbey Organ: 18 stops, 6 zones, peak 0.027329
+07 Large Cathedral Organ: 23 stops, 6 zones, peak 0.022796
+08 Occupied Gothic Cathedral: 13 stops, 6 zones, peak 0.022774
+PASS: 32 example-registration previews, finite audio, no clipping
+
+--- test_unified.py --gui ---
+PASS: eight isolated, self-contained organs; nested strict schemas; real audio without external voice/stop/factory/room reads
+PASS: unified three-tab edit/transfer/replace/save; isolated drafts, preserved gain and activation, stale checkout rejection; pinned keyboards at 1160x800, 800x600, 640x480
+
+--- test_keyboard.py ---
+PASS: shared 128 keys, native pitch range, selected-row editing, audition/release, tuning lock, layout and monitor tabs
+PASS: shared keyboard in Stop Builder; all MIDI keys available for independent sections
+
+--- test_break_controls.py ---
+PASS: visible break controls, cancel/delete/undo exact round trip, section navigation, empty sections, gain shortcuts, save pending volumes, compact geometry
+PASS: 11 suites

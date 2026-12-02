@@ -1,0 +1,13 @@
+test_coupled_reed (test_offline.Tests.test_coupled_reed) ... ok
+test_pcm (test_offline.Tests.test_pcm) ... ok
+test_project_and_render (test_offline.Tests.test_project_and_render) ... ok
+test_tempo (test_offline.Tests.test_tempo) ... ok
+test_wind_partition (test_offline.Tests.test_wind_partition) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.070s
+
+OK
+GUI geometry: 760 510 requested: 670 484
+Piano roll geometry: 760 510
+GUI smoke test: PASS

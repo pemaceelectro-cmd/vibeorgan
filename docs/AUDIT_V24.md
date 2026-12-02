@@ -1,0 +1,13 @@
+# Organ Studio v24 — Compound and mutation library audit
+
+The scope is the example library and its exporters; no change to physical synthesis, tuning algorithms, audio scheduling, acoustic routing, the unified editor or the three document schemas was necessary. The previous audio audit is preserved as AUDIT_V23.md. See MIXTURE_RESEARCH.md for references and interpretation.
+
+- The original 26 factory banks and 58 voice/stop examples, eight acoustic presets and factory JSON are byte-identical to v23. The four-stop chapel is also byte-identical. Seven instruments receive new or replacement stops, without changing their initial registration, compass, master gain or acoustics.
+- Five example ranks use exact natural harmonic multipliers. The derivation is row reindexing at the same acoustic frequency (488 identical parameter rows), not transposition of an already-rendered sound. Three low extension rows are independently calibrated; non-playable rows are not certified. The extension calibration is tied to the current parent voicing.
+- Seven compound recipes use explicit section boundaries, correct rank count, and natural harmonic ratios. All intended ranks sound across every active section of each new compound and the configured division compasses of the eight examples. There are no arbitrary frequency overrides in stop documents.
+- Exports remain deterministic. New recipes use a shared chorus helper and declarative rank/section lists; no copied DSP code. High ranks are provided as building blocks, not represented as commonplace solo drawstops.
+- Added test_mutations.py to run_regression.py. The 13 previous suites and the new test passed separately. The optional full-registration test also passed for every organ. See TEST_RESULTS.txt for actual numerical measurements. A full-range new audio calibration of the 488 equal-frequency copied rows was not performed; 36 representative pitches (including every newly calibrated low row) were rendered and measured.
+
+## Remaining limits
+
+The historical recipes and levels are representative adaptations, not measured replicas. Existing fixed C/F-sharp break grid remains; real builders may choose other break points and variable rank counts. The new compound examples are intentionally limited to MIDI 36–101, with narrower instrument-specific compass restrictions. The full-registration checks sampled three keys per division, not all combinations or all polyphonic chords. No physical sound card or listening panel was available. The new standalone voices are imported examples, not additional built-in factory entries. No format version bump or compatibility code is needed because the data structure has not changed.

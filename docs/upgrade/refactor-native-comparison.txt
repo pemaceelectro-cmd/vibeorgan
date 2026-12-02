@@ -1,0 +1,16 @@
+PASS: 48 native banks byte-identical
+PASS: flue_Principal_36, 32768 identical values
+PASS: flue_Principal_69, 32768 identical values
+PASS: flue_Principal_96, 32768 identical values
+PASS: flue_Bourdon_36, 32768 identical values
+PASS: flue_Bourdon_69, 32768 identical values
+PASS: flue_Bourdon_96, 32768 identical values
+PASS: reed_Trompette_36, 32768 identical values
+PASS: reed_Trompette_69, 32768 identical values
+PASS: reed_Trompette_96, 32768 identical values
+PASS: organ_48000_440.0_0_1_False, 32768 identical values
+PASS: organ_48000_415.0_0_1_True, 32768 identical values
+PASS: organ_44100_440.0_2_1_True, 32768 identical values
+PASS: organ_48000_440.0_0_4_True, 32768 identical values
+PASS: room_monitor, 16384 identical values
+PASS: 14 signal comparisons, 442368 values

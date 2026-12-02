@@ -1,0 +1,7 @@
+Native Studio GUI workflow smoke passed at 800x600
+Cannot connect to server socket err = No such file or directory
+Cannot connect to server request channel
+jack server is not running or cannot be started
+JackShmReadWritePtr::~JackShmReadWritePtr - Init not done for -1, skipping unlock
+JackShmReadWritePtr::~JackShmReadWritePtr - Init not done for -1, skipping unlock
+Live waveform locked: Tuner: A4 | 440.01192 Hz | +0.05 cents relative to target; four sources, shared trigger, both scales passed

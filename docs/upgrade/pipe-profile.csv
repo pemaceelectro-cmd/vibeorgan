@@ -1,0 +1,126 @@
+voice,kind,midi,frequency,factor,substeps,stage,ns_per_native_frame,checksum
+Principal,flue,36,65.40639133,1,4,full,58.62833333,0.9097760765
+Principal,flue,36,65.40639133,1,4,physical_core,31.124375,-12.52366296
+Principal,flue,36,65.40639133,1,4,decimator_with_noise,1.632041667,97.72391235
+Principal,flue,36,65.40639133,1,4,radiation_voicing_with_noise,26.99441667,65.34075295
+Principal,flue,36,65.40639133,1,4,bore_delay_with_noise,6.584916667,68.24598265
+Principal,flue,60,261.6255653,1,4,full,92.155875,21.32825012
+Principal,flue,60,261.6255653,1,4,physical_core,40.62075,35.51548129
+Principal,flue,60,261.6255653,1,4,decimator_with_noise,1.626166667,97.72391235
+Principal,flue,60,261.6255653,1,4,radiation_voicing_with_noise,23.10441667,58.55645336
+Principal,flue,60,261.6255653,1,4,bore_delay_with_noise,3.250291667,85.88614186
+Principal,flue,84,1046.502261,1,4,full,71.82445833,18.68390398
+Principal,flue,84,1046.502261,1,4,physical_core,31.06345833,33.66860906
+Principal,flue,84,1046.502261,1,4,decimator_with_noise,1.626583333,97.72391235
+Principal,flue,84,1046.502261,1,4,radiation_voicing_with_noise,23.27879167,53.76330853
+Principal,flue,84,1046.502261,1,4,bore_delay_with_noise,3.25075,96.17033756
+Principal,flue,108,4186.009045,4,4,full,195.9268333,12.31905799
+Principal,flue,108,4186.009045,4,4,physical_core,130.6005,21.27132044
+Principal,flue,108,4186.009045,4,4,decimator_with_noise,36.7875,-9.280941687
+Principal,flue,108,4186.009045,4,4,radiation_voicing_with_noise,16.38591667,1.53657237
+Principal,flue,108,4186.009045,4,4,bore_delay_with_noise,9.019,-118.0327843
+Principal,flue,120,8372.01809,8,4,full,364.8470833,7.361683729
+Principal,flue,120,8372.01809,8,4,physical_core,366.61225,9.924771872
+Principal,flue,120,8372.01809,8,4,decimator_with_noise,229.5353333,-40.83865805
+Principal,flue,120,8372.01809,8,4,radiation_voicing_with_noise,7.85225,-41.77031947
+Principal,flue,120,8372.01809,8,4,bore_delay_with_noise,15.7825,-5.303898715
+Bourdon,flue,36,65.40639133,1,4,full,67.10608333,-1.893145312
+Bourdon,flue,36,65.40639133,1,4,physical_core,32.118375,-1.643494065
+Bourdon,flue,36,65.40639133,1,4,decimator_with_noise,1.627041667,97.72391235
+Bourdon,flue,36,65.40639133,1,4,radiation_voicing_with_noise,25.90608333,52.82804208
+Bourdon,flue,36,65.40639133,1,4,bore_delay_with_noise,3.249916667,85.84048314
+Bourdon,flue,60,261.6255653,1,4,full,53.42629167,2.238369708
+Bourdon,flue,60,261.6255653,1,4,physical_core,30.48720833,3.187170396
+Bourdon,flue,60,261.6255653,1,4,decimator_with_noise,4.303166667,97.72391235
+Bourdon,flue,60,261.6255653,1,4,radiation_voicing_with_noise,24.56658333,50.01301765
+Bourdon,flue,60,261.6255653,1,4,bore_delay_with_noise,3.252,115.3623643
+Bourdon,flue,84,1046.502261,1,4,full,114.3622917,0.7913308364
+Bourdon,flue,84,1046.502261,1,4,physical_core,29.16891667,1.309506874
+Bourdon,flue,84,1046.502261,1,4,decimator_with_noise,1.626625,97.72391235
+Bourdon,flue,84,1046.502261,1,4,radiation_voicing_with_noise,21.827875,48.22610159
+Bourdon,flue,84,1046.502261,1,4,bore_delay_with_noise,3.249875,91.9654878
+Bourdon,flue,108,4186.009045,4,4,full,392.3530833,0.02469314101
+Bourdon,flue,108,4186.009045,4,4,physical_core,96.33429167,0.02384241561
+Bourdon,flue,108,4186.009045,4,4,decimator_with_noise,31.22454167,-9.316713077
+Bourdon,flue,108,4186.009045,4,4,radiation_voicing_with_noise,14.12333333,2.406696886
+Bourdon,flue,108,4186.009045,4,4,bore_delay_with_noise,7.139083333,84.04576678
+Bourdon,flue,120,8372.01809,8,4,full,378.967125,0.001557983239
+Bourdon,flue,120,8372.01809,8,4,physical_core,251.184625,-0.01841056728
+Bourdon,flue,120,8372.01809,8,4,decimator_with_noise,63.27866667,-40.78963696
+Bourdon,flue,120,8372.01809,8,4,radiation_voicing_with_noise,8.516166667,-46.21870234
+Bourdon,flue,120,8372.01809,8,4,bore_delay_with_noise,13.92470833,-65.73239285
+Trompette,reed,36,65.40639133,4,4,full,459.2952083,-0.376451635
+Trompette,reed,36,65.40639133,4,4,physical_core,387.82125,18.70162962
+Trompette,reed,36,65.40639133,4,4,decimator_with_noise,40.670875,-9.415218287
+Trompette,reed,36,65.40639133,4,4,radiation_voicing_with_noise,30.29895833,-0.7020388535
+Trompette,reed,36,65.40639133,4,4,bore_delay_with_noise,7.556833333,139.4579102
+Trompette,reed,60,261.6255653,4,4,full,688.06525,3.941598406
+Trompette,reed,60,261.6255653,4,4,physical_core,404.4897083,17.92138046
+Trompette,reed,60,261.6255653,4,4,decimator_with_noise,32.22733333,-9.394676772
+Trompette,reed,60,261.6255653,4,4,radiation_voicing_with_noise,24.17266667,-4.025831474
+Trompette,reed,60,261.6255653,4,4,bore_delay_with_noise,7.750458333,43.28567419
+Trompette,reed,84,1046.502261,4,4,full,472.1741667,1.848468763
+Trompette,reed,84,1046.502261,4,4,physical_core,413.3080417,9.64706084
+Trompette,reed,84,1046.502261,4,4,decimator_with_noise,32.75391667,-9.399211754
+Trompette,reed,84,1046.502261,4,4,radiation_voicing_with_noise,31.288,5.240977438
+Trompette,reed,84,1046.502261,4,4,bore_delay_with_noise,8.625083333,2.40028449
+Trompette,reed,108,4186.009045,4,4,full,504.6948333,3.974798787
+Trompette,reed,108,4186.009045,4,4,physical_core,376.9198333,15.98557802
+Trompette,reed,108,4186.009045,4,4,decimator_with_noise,28.63145833,-9.436315317
+Trompette,reed,108,4186.009045,4,4,radiation_voicing_with_noise,17.49304167,0.3382234125
+Trompette,reed,108,4186.009045,4,4,bore_delay_with_noise,6.49975,-41.55090597
+Trompette,reed,120,8372.01809,4,4,full,454.763375,8.090991158
+Trompette,reed,120,8372.01809,4,4,physical_core,344.0127917,18.79391382
+Trompette,reed,120,8372.01809,4,4,decimator_with_noise,37.45808333,-9.363456794
+Trompette,reed,120,8372.01809,4,4,radiation_voicing_with_noise,7.086083333,1.565091447
+Trompette,reed,120,8372.01809,4,4,bore_delay_with_noise,6.499791667,-2.727657486
+Bombarde,reed,36,32.70319566,4,4,full,453.1542917,41.62707336
+Bombarde,reed,36,32.70319566,4,4,physical_core,350.0114167,167.2033712
+Bombarde,reed,36,32.70319566,4,4,decimator_with_noise,33.55470833,-9.413415432
+Bombarde,reed,36,32.70319566,4,4,radiation_voicing_with_noise,22.48845833,19.71363629
+Bombarde,reed,36,32.70319566,4,4,bore_delay_with_noise,6.49975,251.2799541
+Bombarde,reed,60,130.8127827,4,4,full,449.8752083,20.4024854
+Bombarde,reed,60,130.8127827,4,4,physical_core,374.761625,92.16921834
+Bombarde,reed,60,130.8127827,4,4,decimator_with_noise,29.14808333,-9.406578191
+Bombarde,reed,60,130.8127827,4,4,radiation_voicing_with_noise,21.84625,-0.3696150073
+Bombarde,reed,60,130.8127827,4,4,bore_delay_with_noise,6.499791667,69.99590114
+Bombarde,reed,84,523.2511306,4,4,full,515.060875,19.13170244
+Bombarde,reed,84,523.2511306,4,4,physical_core,419.9167083,90.42668664
+Bombarde,reed,84,523.2511306,4,4,decimator_with_noise,30.64908333,-9.279758365
+Bombarde,reed,84,523.2511306,4,4,radiation_voicing_with_noise,31.78120833,1.68155341
+Bombarde,reed,84,523.2511306,4,4,bore_delay_with_noise,7.47625,54.31011456
+Bombarde,reed,108,2093.004522,4,4,full,452.1532083,18.15529911
+Bombarde,reed,108,2093.004522,4,4,physical_core,333.02375,86.58749701
+Bombarde,reed,108,2093.004522,4,4,decimator_with_noise,34.320875,-9.280967973
+Bombarde,reed,108,2093.004522,4,4,radiation_voicing_with_noise,29.92591667,1.706891961
+Bombarde,reed,108,2093.004522,4,4,bore_delay_with_noise,6.499791667,-1.307632054
+Bombarde,reed,120,4186.009045,4,4,full,1098.544833,19.80976368
+Bombarde,reed,120,4186.009045,4,4,physical_core,476.2761667,84.91742188
+Bombarde,reed,120,4186.009045,4,4,decimator_with_noise,35.88408333,-9.291393602
+Bombarde,reed,120,4186.009045,4,4,radiation_voicing_with_noise,15.13904167,0.04619165169
+Bombarde,reed,120,4186.009045,4,4,bore_delay_with_noise,6.500208333,65.70895663
+Vox humana,reed,36,65.40639133,4,4,full,411.7911667,9.359384919
+Vox humana,reed,36,65.40639133,4,4,physical_core,299.9389167,45.95164595
+Vox humana,reed,36,65.40639133,4,4,decimator_with_noise,28.62770833,-9.426564061
+Vox humana,reed,36,65.40639133,4,4,radiation_voicing_with_noise,25.99620833,-0.00432428768
+Vox humana,reed,36,65.40639133,4,4,bore_delay_with_noise,13.317125,-101.0579697
+Vox humana,reed,60,261.6255653,4,4,full,431.06225,11.73317126
+Vox humana,reed,60,261.6255653,4,4,physical_core,312.0805417,43.44469817
+Vox humana,reed,60,261.6255653,4,4,decimator_with_noise,33.77379167,-9.427897789
+Vox humana,reed,60,261.6255653,4,4,radiation_voicing_with_noise,25.976625,3.245043568
+Vox humana,reed,60,261.6255653,4,4,bore_delay_with_noise,6.500208333,66.49053114
+Vox humana,reed,84,1046.502261,4,4,full,433.5994167,9.695994262
+Vox humana,reed,84,1046.502261,4,4,physical_core,308.5039167,23.3501311
+Vox humana,reed,84,1046.502261,4,4,decimator_with_noise,29.33791667,-9.432411035
+Vox humana,reed,84,1046.502261,4,4,radiation_voicing_with_noise,25.86479167,2.937461331
+Vox humana,reed,84,1046.502261,4,4,bore_delay_with_noise,6.500208333,-111.2540033
+Vox humana,reed,108,4186.009045,4,4,full,392.2984583,81.88687998
+Vox humana,reed,108,4186.009045,4,4,physical_core,284.9350417,172.4754687
+Vox humana,reed,108,4186.009045,4,4,decimator_with_noise,29.56620833,-9.304519966
+Vox humana,reed,108,4186.009045,4,4,radiation_voicing_with_noise,10.04220833,1.743344857
+Vox humana,reed,108,4186.009045,4,4,bore_delay_with_noise,6.881625,-86.56398822
+Vox humana,reed,120,8372.01809,4,4,full,394.1295,79.95104042
+Vox humana,reed,120,8372.01809,4,4,physical_core,263.7961667,124.9168465
+Vox humana,reed,120,8372.01809,4,4,decimator_with_noise,29.86875,-9.331522604
+Vox humana,reed,120,8372.01809,4,4,radiation_voicing_with_noise,6.099208333,2.39391367
+Vox humana,reed,120,8372.01809,4,4,bore_delay_with_noise,7.0615,2.130212836

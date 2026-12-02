@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/voparity-build
+Test project /tmp/voparity-build
+      Start 11: organ_documents_48k
+      Start  2: studio_calibration
+      Start  3: studio_editor_operations
+      Start  6: render_tile_regression
+ 1/12 Test  #6: render_tile_regression ...........   Passed    1.77 sec
+      Start  9: organ_core_regression
+ 2/12 Test  #9: organ_core_regression ............   Passed    1.28 sec
+      Start  7: pitch_resampler_regression
+ 3/12 Test  #3: studio_editor_operations .........   Passed    4.00 sec
+      Start 12: organ_upgrade_regression
+ 4/12 Test  #7: pitch_resampler_regression .......   Passed    1.09 sec
+      Start  4: console_layout_regression
+ 5/12 Test  #2: studio_calibration ...............   Passed    4.32 sec
+      Start 10: organ_console_regression
+ 6/12 Test  #4: console_layout_regression ........   Passed    0.63 sec
+      Start  1: studio_workflows
+ 7/12 Test #10: organ_console_regression .........   Passed    0.59 sec
+      Start  5: realtime_exchange_regression
+ 8/12 Test  #5: realtime_exchange_regression .....   Passed    0.02 sec
+      Start  8: fast_tanh_regression
+ 9/12 Test  #8: fast_tanh_regression .............   Passed    0.02 sec
+10/12 Test  #1: studio_workflows .................   Passed    0.27 sec
+11/12 Test #12: organ_upgrade_regression .........   Passed    1.05 sec
+12/12 Test #11: organ_documents_48k ..............   Passed    5.43 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =   5.43 sec

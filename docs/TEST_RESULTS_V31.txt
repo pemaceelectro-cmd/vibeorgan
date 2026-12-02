@@ -1,0 +1,33 @@
+--- V31: test_couplers.py --gui ---
+Pedal → Great, MIDI 36: 6 pipes, peak 0.070640
+Pedal → Great, MIDI 60: 6 pipes, peak 0.152625
+Pedal → Great, MIDI 61: 6 pipes, peak 0.222013
+PASS: coupling direction, cycles, no cascade, no duplicates, compass, persistence, audio and uncoupling
+PASS: Tk coupler dialog, Apply and Cancel
+--- V31: test_organ_model.py ---
+PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, eight organ templates
+01 Harlton - Bishop and Starr 1869: 4 stops, 2 zones, peak 0.075901
+02 Le Havre - Sacre Coeur: 18 stops, 6 zones, peak 0.162897
+03 Moulins - Notre Dame choir: 10 stops, 6 zones, peak 0.159232
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops, 6 zones, peak 0.099286
+05 Lyon - Sacre Coeur: 15 stops, 6 zones, peak 0.059399
+06 Paris - Notre Dame choir: 30 stops, 6 zones, peak 0.163448
+07 Sezanne - Saint Denis: 36 stops, 8 zones, peak 0.134599
+08 Chester - St Werburgh: 35 stops, 8 zones, peak 0.208629
+09 Lyon - Ahrend classical choir: 28 stops, 8 zones, peak 0.082785
+10 Caen - Abbaye aux Dames romantic: 20 stops, 6 zones, peak 0.138840
+PASS: example-registration previews, finite audio, no clipping
+--- V31: test_organ_playback.py ---
+01 Harlton - Bishop and Starr 1869: 4 stops / 2 zones, initial registration peak 0.06319
+02 Le Havre - Sacre Coeur: 18 stops / 6 zones, initial registration peak 0.12921
+03 Moulins - Notre Dame choir: 10 stops / 6 zones, initial registration peak 0.08688
+04 Porto Vecchio - Saint Jean Baptiste: 19 stops / 6 zones, initial registration peak 0.07093
+05 Lyon - Sacre Coeur: 15 stops / 6 zones, initial registration peak 0.05585
+06 Paris - Notre Dame choir: 30 stops / 6 zones, initial registration peak 0.20466
+07 Sezanne - Saint Denis: 36 stops / 8 zones, initial registration peak 0.11649
+08 Chester - St Werburgh: 35 stops / 8 zones, initial registration peak 0.13316
+09 Lyon - Ahrend classical choir: 28 stops / 8 zones, initial registration peak 0.07350
+10 Caen - Abbaye aux Dames romantic: 20 stops / 6 zones, initial registration peak 0.12583
+PASS: 62 manual/pedal and C/C-sharp audio previews
+PASS: reed recovery, callback failure containment, underrun reporting, rapid-note releases
+Full Great: 22 pipes, median 5.83 ms, p95 7.77 ms, budget 21.33 ms, peak 0.24970
