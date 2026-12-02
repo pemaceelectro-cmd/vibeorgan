@@ -1,0 +1,20 @@
+VibeOrgan Studio C++ - Windows x64
+
+Emplacement installe
+  Installation pour tous les utilisateurs :
+    C:\Program Files\VibeOrgan Studio\vibeorgan_studio.exe
+  Installation pour l'utilisateur courant :
+    %LOCALAPPDATA%\Programs\VibeOrgan Studio\vibeorgan_studio.exe
+
+Lancez VibeOrgan Studio depuis le menu Demarrer. Les fichiers DLL et Tcl,
+VibeOrgan.ico et les dossiers lib et factory-voices doivent rester a cote
+de l'executable. Les preferences audio sont enregistrees dans
+%APPDATA%\VibeOrgan\Studio.
+
+Instruments : ouvrez un fichier .organ.json depuis l'onglet Organ
+(par exemple ceux de VibeOrgan-Instruments-Release.zip).
+
+Desinstallation : Parametres Windows > Applications > VibeOrgan Studio.
+
+Python n'est pas necessaire. Les licences des composants tiers
+sont dans le dossier licenses.

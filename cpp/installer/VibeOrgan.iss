@@ -1,0 +1,97 @@
+; VibeOrgan installer: standalone application, VST3 and CLAP plug-ins (Windows x64).
+; Build from the repository root after building build-release:
+;   ISCC.exe cpp\installer\VibeOrgan.iss
+; Output: build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe
+;
+; At start-up the user chooses all users (administrator) or the current user only:
+;   all users    : {autopf} = C:\Program Files, {autocf} = C:\Program Files\Common Files
+;   current user : {autopf} = %LOCALAPPDATA%\Programs, {autocf} = %LOCALAPPDATA%\Programs\Common
+; The plug-ins go to {autocf}\VST3 and {autocf}\CLAP, the folders that hosts scan.
+
+#define AppName "VibeOrgan"
+#define AppVersion "0.0.1"
+#define AppPublisher "VibeOrgan"
+#ifndef BuildDir
+  #define BuildDir "..\..\build-release\out"
+#endif
+; Testing only: ISCC /DPluginRoot=<folder> redirects the plug-in folders.
+#ifndef PluginRoot
+  #define PluginRoot "{autocf}"
+#endif
+
+[Setup]
+AppId={{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher={#AppPublisher}
+DefaultDirName={autopf}\{#AppName}
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=dialog
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=..\..\build\installer
+OutputBaseFilename=VibeOrgan-Setup-{#AppVersion}-Windows-x64
+SetupIconFile=..\resources\VibeOrgan.ico
+UninstallDisplayIcon={app}\VibeOrgan.exe
+UninstallDisplayName={#AppName} {#AppVersion}
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+ShowLanguageDialog=auto
+CloseApplications=yes
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName={#AppName}
+
+[Languages]
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+french.TypeFull=Installation complète
+english.TypeFull=Full installation
+french.TypeCustom=Installation personnalisée
+english.TypeCustom=Custom installation
+french.CompStandalone=Application autonome (VibeOrgan.exe)
+english.CompStandalone=Standalone application (VibeOrgan.exe)
+french.CompVst3=Plugin VST3
+english.CompVst3=VST3 plug-in
+french.CompClap=Plugin CLAP
+english.CompClap=CLAP plug-in
+french.ReadMe=Lisez-moi
+english.ReadMe=Read me
+
+[Types]
+Name: "full"; Description: "{cm:TypeFull}"
+Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
+
+[Components]
+Name: "standalone"; Description: "{cm:CompStandalone}"; Types: full custom
+Name: "vst3"; Description: "{cm:CompVst3}"; Types: full custom
+Name: "clap"; Description: "{cm:CompClap}"; Types: full custom
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Components: standalone; Flags: unchecked
+
+[Dirs]
+; The read-only attribute makes Explorer show the bundle icon from desktop.ini.
+Name: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: readonly; Components: vst3
+
+[Files]
+Source: "{#BuildDir}\VibeOrgan.exe"; DestDir: "{app}"; Components: standalone; Flags: ignoreversion
+Source: "{#BuildDir}\VibeOrgan.vst3\Contents\*"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3\Contents"; Components: vst3; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#BuildDir}\VibeOrgan.vst3\PlugIn.ico"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Components: vst3; Flags: ignoreversion
+Source: "{#BuildDir}\VibeOrgan.vst3\desktop.ini"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: hidden system; Components: vst3; Flags: ignoreversion
+Source: "{#BuildDir}\VibeOrgan.clap"; DestDir: "{#PluginRoot}\CLAP"; Components: clap; Flags: ignoreversion
+Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Components: standalone
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\VibeOrgan.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Components: standalone; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Flags: postinstall shellexec skipifsilent unchecked
