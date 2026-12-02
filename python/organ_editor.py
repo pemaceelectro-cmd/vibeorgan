@@ -7,7 +7,7 @@ from organ_layout import Layout, preset_names, load_preset, decode_room, standar
 from pipe_stereo import LAYOUTS
 from vibeverb_dsp import BANDS, PATTERNS
 from gain_ui import db_to_gain, format_db
-from ui_common import ScrollablePanel
+from ui_common import ScrollablePanel, SURFACE, LINE
 
 
 def edit_layout(parent, layout, on_apply):
@@ -64,7 +64,7 @@ class LayoutEditor:
     def _build_space(self):
         left = ttk.Frame(self.space)
         left.pack(side='left', fill='both', expand=True)
-        self.canvas = tk.Canvas(left, width=320, height=290, background='white', highlightthickness=1, highlightbackground='#bababa')
+        self.canvas = tk.Canvas(left, width=320, height=290, background=SURFACE, highlightthickness=1, highlightbackground=LINE)
         # Pack controls before the resizable plan below.
         self.canvas.bind('<Configure>', lambda _:self.draw())
         self.canvas.bind('<Button-1>', self.move_zone)

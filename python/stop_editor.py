@@ -14,7 +14,7 @@ from section_stop import Stop
 from organ_model import Organ
 from stop_audio import StopAudio
 from pitch import note_name
-from ui_common import configure_style, PianoKeyboard, PreviewWetControl
+from ui_common import configure_style, PianoKeyboard, PreviewWetControl, PAPER, GRAPHITE, SUNKEN
 try:
     import sounddevice as sd
 except ImportError:
@@ -116,7 +116,7 @@ class StopBuilder(AudioWorkspace):
         self.add_break_button = ttk.Button(b, text='Add empty break', command=self.add_break)
         self.add_break_button.pack(side='left')
         ttk.Label(b, text='New sections start empty.').pack(side='left', padx=8)
-        self.overview = tk.Canvas(breaks, height=24, highlightthickness=0, background='#ededed')
+        self.overview = tk.Canvas(breaks, height=24, highlightthickness=0, background=SUNKEN)
         if not self.embedded:
             self.overview.pack(fill='x', pady=(4, 0))
         self.overview.bind('<Configure>', lambda e:self.draw_overview())
@@ -389,7 +389,7 @@ class StopBuilder(AudioWorkspace):
         for k, s in sorted(self.model.sections.items()):
             a = k*w/128
             b = (self.model.end(k)+1)*w/128
-            c.create_rectangle(a, 0, b, 24, fill='#505050' if k == self.start else '#cccccc' if s.pipes else '#e2e2e2', outline='white')
+            c.create_rectangle(a, 0, b, 24, fill=GRAPHITE if k == self.start else '#c4c4c4' if s.pipes else '#e2e2e2', outline=PAPER)
             if b-a > 35:
                 c.create_text((a+b)/2, 12, text=f'{note_name(k)} · {len(s.pipes)}', fill='white' if k == self.start else '#303030', font=('TkDefaultFont', 8))
     def overview_click(self, e):
@@ -625,7 +625,7 @@ class StopBuilder(AudioWorkspace):
                 w.destroy()
             except Exception as e:
                 messagebox.showerror('Fine tuning', str(e), parent=w)
-        ttk.Button(row, text='Apply', command=apply).pack(side='left', padx=4)
+        ttk.Button(row, text='Apply', style='Accent.TButton', command=apply).pack(side='left', padx=4)
         ttk.Button(row, text='Reset to 0', command=lambda:apply(0)).pack(side='left')
         ent.bind('<Return>', lambda e:apply())
         target = ttk.Label(fr)

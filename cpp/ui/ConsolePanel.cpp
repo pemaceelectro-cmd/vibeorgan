@@ -305,13 +305,17 @@ class OrganPanel final : public IControl {
                 g.DrawText(TitleText(13), it.displayTitle.c_str(), labelRect);
                 continue;
             }
+            // A card without an action is a value readout, not a disabled button:
+            // keep it recessed but give its value full contrast.
+            const bool readout = !enabled && it.style == kCard;
             const auto fill = it.selected ? selected : (over ? hover : (enabled ? button : recess));
             g.FillRoundRect(fill, it.rect, 5.f);
             g.DrawRoundRect(it.selected ? text : border, it.rect, 5.f, nullptr, 1.f);
             const auto titleStyle = it.selected ? DarkText(13, EAlign::Center)
-                                                : (enabled ? TitleText(13, EAlign::Center)
-                                                           : IText(13, disabledText, "OrganFont", EAlign::Center,
-                                                                   EVAlign::Middle));
+                                                : (enabled || readout
+                                                       ? TitleText(13, EAlign::Center)
+                                                       : IText(13, disabledText, "OrganFont",
+                                                               EAlign::Center, EVAlign::Middle));
             const float middle = (it.rect.T + it.rect.B) * .5f;
             const auto titleRect = it.subtitle.empty()
                                        ? IRECT(it.rect.L + 4, it.rect.T, it.rect.R - 4, it.rect.B)

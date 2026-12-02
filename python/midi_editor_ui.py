@@ -23,7 +23,7 @@ from piano_roll import PianoRoll
 def gui(initial_organ=None):
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
-    from ui_common import configure_style
+    from ui_common import configure_style, HeaderBar, StatusBar
 
     root = tk.Tk()
     configure_style(root)
@@ -36,8 +36,13 @@ def gui(initial_organ=None):
     messages = queue.Queue()
     abort = threading.Event()
     busy = False
-    top = ttk.Frame(root, padding=8)
+    HeaderBar(root, 'VibeOrgan MIDI Offline').pack(fill='x')
+    # Project actions on the toolbar; the two sources are listed underneath.
+    top = ttk.Frame(root, padding=(8, 5), style='Toolbar.TFrame')
     top.pack(fill='x')
+    sources = ttk.Frame(root, padding=(10, 8, 10, 2))
+    sources.pack(fill='x')
+    sources.columnconfigure(1, weight=1)
     ol = tk.StringVar(value=organ.name if organ else 'No organ')
     ml = tk.StringVar(value='No MIDI')
     status = tk.StringVar(value='Organ transferred — open a MIDI file' if organ else 'Load an organ and MIDI')
@@ -70,13 +75,12 @@ def gui(initial_organ=None):
             refresh()
         except Exception as e:
             messagebox.showerror('Load', str(e))
-    for k, v in [('organ', ol), ('MIDI', ml)]:
-        row = ttk.Frame(top)
-        row.pack(fill='x')
-        ttk.Button(row, text='Open '+k, command=lambda k=k:load(k)).pack(side='left')
-        ttk.Label(row, textvariable=v).pack(side='left', padx=8)
+    for r, (k, v) in enumerate([('organ', ol), ('MIDI', ml)]):
+        ttk.Label(sources, text=k[0].upper()+k[1:], style='Section.TLabel', width=7).grid(row=r, column=0, sticky='w', pady=2)
+        ttk.Label(sources, textvariable=v, style='Muted.TLabel').grid(row=r, column=1, sticky='w', padx=(4, 8))
+        ttk.Button(sources, text='Open '+k, width=12, command=lambda k=k:load(k)).grid(row=r, column=2, sticky='e', pady=2)
     panes = ttk.Notebook(root)
-    panes.pack(fill='both', expand=True, padx=8)
+    panes.pack(fill='both', expand=True, padx=8, pady=(4, 0))
     rf = ttk.LabelFrame(panes, text='MIDI routing — track × channel')
     panes.add(rf, text="Routing")
     tree = ttk.Treeview(rf, columns=('track', 'channel', 'notes', 'range', 'division'), show='headings', selectmode='extended', height=6)
@@ -139,7 +143,7 @@ def gui(initial_organ=None):
         def apply():
             organ.set_couplers([k for k, v in opts.items() if v.get()])
             w.destroy()
-        ttk.Button(w, text='Apply', command=apply).pack()
+        ttk.Button(w, text='Apply', style='Accent.TButton', command=apply).pack()
         w.transient(root)
         w.grab_set()
     ttk.Button(rg, text='Couplers…', command=couplers).pack(anchor='w')
@@ -209,8 +213,9 @@ def gui(initial_organ=None):
                 refresh()
         except Exception as e:
             messagebox.showerror('Project', str(e))
-    ttk.Button(top, text='Open project', command=lambda:project(False)).pack(side='left')
-    ttk.Button(top, text='Save project', command=lambda:project(True)).pack(side='left')
+    ttk.Label(top, text='Project', style='Toolbar.TLabel').pack(side='left', padx=(0, 8))
+    ttk.Button(top, text='Open project', command=lambda:project(False)).pack(side='left', padx=(0, 6))
+    ttk.Button(top, text='Save project', command=lambda:project(True)).pack(side='left', padx=(0, 6))
     def piano():
         if busy:
             return
@@ -218,9 +223,11 @@ def gui(initial_organ=None):
             messagebox.showinfo('Piano roll', 'Open a MIDI file first.', parent=root)
             return
         PianoRoll(root, score, organ, refresh)
-    ttk.Button(top, text='Piano roll…', command=piano).pack(side='left')
-    controls = ttk.Frame(root, padding=8)
-    controls.pack(fill='x')
+    ttk.Button(top, text='Piano roll…', command=piano).pack(side='right')
+    # Pin the status and render bars before the notebook claims the height.
+    StatusBar(root, status).pack(side='bottom', fill='x', before=panes)
+    controls = ttk.Frame(root, padding=(8, 6))
+    controls.pack(side='bottom', fill='x', before=panes)
     def launch(preview):
         nonlocal busy
         if busy:
@@ -286,11 +293,10 @@ def gui(initial_organ=None):
             except Exception as e:
                 messages.put(('done', f'{type(e).__name__}: {e}'))
         threading.Thread(target=worker, daemon=True).start()
-    ttk.Button(controls, text='Preview 10 s', command=lambda:launch(True)).pack(side='left')
-    ttk.Button(controls, text='Export WAV', style='Accent.TButton', command=lambda:launch(False)).pack(side='left')
+    ttk.Button(controls, text='Preview 10 s', command=lambda:launch(True)).pack(side='left', padx=(0, 6))
     ttk.Button(controls, text='Cancel / stop', command=abort.set).pack(side='left')
-    ttk.Progressbar(controls, variable=progress, maximum=1).pack(side='left', fill='x', expand=True, padx=8)
-    ttk.Label(root, textvariable=status, wraplength=500).pack(fill='x')
+    ttk.Button(controls, text='Export WAV', style='Accent.TButton', command=lambda:launch(False)).pack(side='right')
+    ttk.Progressbar(controls, variable=progress, maximum=1).pack(side='left', fill='x', expand=True, padx=10)
     def poll():
         nonlocal busy
         try:

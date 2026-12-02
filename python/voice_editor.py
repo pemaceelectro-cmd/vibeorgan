@@ -20,7 +20,7 @@ from bank_io import (MODELS, encode_bank, decode_bank, propagated_bank, VOICE_EX
 from pitch import FOOTAGES, sounding_freq, playable_notes, extreme_notes, parse_voice_multiplier, frequency_status, MIN_SOUNDING_HZ, NYQUIST_FRACTION
 from bank_io import voice_multiplier
 from pitch import note_name, NOTE_NAMES
-from ui_common import configure_style, PianoKeyboard, PreviewWetControl
+from ui_common import configure_style, PianoKeyboard, PreviewWetControl, PAPER, GRAPHITE, SUNKEN
 from parameter_layout import display_rows
 from gain_ui import gain_to_db, db_to_gain, format_db, slider_db, slider_gain, SLIDER_FLOOR
 PIPE_TYPES = ("Open", "Stopped")
@@ -282,7 +282,7 @@ class OrganGUI(AudioWorkspace):
             self.edit_widgets.append(btn)
             self.pipe_freq_label = ttk.Label(scroll)
             self.pipe_freq_label.pack(anchor='w', pady=(0, 3))
-        canvas = tk.Canvas(scroll, highlightthickness=0, height=250, background='#f1f1f1')
+        canvas = tk.Canvas(scroll, highlightthickness=0, height=250, background=PAPER)
         bar = ttk.Scrollbar(scroll, orient='vertical', command=canvas.yview)
         canvas.configure(yscrollcommand=bar.set)
         bar.pack(side='right', fill='y')
@@ -314,7 +314,7 @@ class OrganGUI(AudioWorkspace):
                 self.scales.append(None)
                 continue
             ttk.Label(param_frame, text=label, wraplength=165).grid(row=display_row, column=0, sticky='w', padx=(0, 12))
-            scale = tk.Scale(param_frame, variable=v, from_=lo, to=hi, resolution=-1, digits=17, orient='horizontal', showvalue=False, length=110, highlightthickness=0, background='#f1f1f1', troughcolor='#d4d4d4', activebackground='#606060', borderwidth=0)
+            scale = tk.Scale(param_frame, variable=v, from_=lo, to=hi, resolution=-1, digits=17, orient='horizontal', showvalue=False, length=110, width=10, sliderlength=12, sliderrelief='flat', highlightthickness=0, background=GRAPHITE, troughcolor='#dcdcdc', activebackground='#5a5a5a', borderwidth=0)
             self.scales.append(scale)
             self.edit_widgets.append(scale)
             scale.grid(row=display_row, column=1, sticky='ew', pady=2)
@@ -780,7 +780,7 @@ class OrganGUI(AudioWorkspace):
             self.reference_notes = chosen | (self.reference_notes-set(playable_notes(self.frequency_multiplier, SR)))
             self.voice_library.references[self.current_key] = self.reference_notes
             win.destroy()
-        ttk.Button(win, text='Apply', command=apply).grid(row=11, column=0, columnspan=13, pady=8)
+        ttk.Button(win, text='Apply', style='Accent.TButton', command=apply).grid(row=11, column=0, columnspan=13, pady=8)
 
     def save_bank(self):
         self.commit_all()

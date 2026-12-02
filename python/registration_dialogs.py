@@ -45,7 +45,7 @@ def edit_couplers(parent, organ, on_apply):
         on_apply(organ, selected)
         window.destroy()
 
-    ttk.Button(frame, text='Apply', command=apply).grid(
+    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).grid(
         row=row, column=1, sticky='e', pady=(12, 0)
     )
     ttk.Button(frame, text='Cancel', command=window.destroy).grid(
@@ -98,7 +98,7 @@ def edit_audio_output(parent, sd, sample_rate, current_device, blocksize, on_app
         except Exception as exc:
             on_error(exc)
 
-    ttk.Button(frame, text='Apply', command=apply).pack(side='right', pady=(8, 0))
+    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).pack(side='right', pady=(8, 0))
     ttk.Button(frame, text='Cancel', command=window.destroy).pack(side='right', padx=5, pady=(8, 0))
 
 
@@ -123,7 +123,7 @@ def edit_preview_tuning(parent, a4, current_temperament, on_apply, on_error):
         except Exception as exc:
             on_error(exc)
 
-    ttk.Button(frame, text='Apply', command=apply).pack(side='right', pady=8)
+    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).pack(side='right', pady=8)
     ttk.Button(frame, text='Cancel', command=window.destroy).pack(side='right', padx=5)
 
 
@@ -195,5 +195,5 @@ def edit_wind_supply(parent, divisions, wind_supply, on_apply, on_error):
             on_error(exc)
 
     footer = header + len(divisions) + 1
-    ttk.Button(frame, text='Apply', command=apply).grid(row=footer, column=4, pady=8)
+    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).grid(row=footer, column=4, pady=8)
     ttk.Button(frame, text='Cancel', command=window.destroy).grid(row=footer, column=3, pady=8)

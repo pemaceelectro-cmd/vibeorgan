@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from ui_common import configure_style, ScrollablePanel
+from ui_common import configure_style, ScrollablePanel, HeaderBar
 from voice_editor import OrganGUI
 from stop_editor import StopBuilder
 from registration_editor import OrganBuilder
@@ -15,7 +15,7 @@ class ScrollWorkspace(ttk.Frame):
     """Keep the piano pinned while the editor body scrolls on small screens."""
     def __init__(self, parent, min_width, min_height):
         super().__init__(parent)
-        self.actions = ttk.Frame(self, padding=(6, 3))
+        self.actions = ttk.Frame(self, padding=(8, 5), style='Toolbar.TFrame')
         self.actions.pack(fill='x')
         self.keyboard = ttk.Frame(self, padding=(6, 0, 6, 4))
         self.keyboard.pack(side='bottom', fill='x')
@@ -36,14 +36,12 @@ class StudioApp:
         root.title('VibeOrgan Studio 0.0.1 — Instrument workshop')
         root.geometry(f'{min(1160,root.winfo_screenwidth()-40)}x{min(850,root.winfo_screenheight()-90)}')
         root.minsize(640, 480)
-        top = ttk.Frame(root, padding=(10, 4))
-        top.pack(fill='x')
-        ttk.Label(top, text='VibeOrgan Studio', style='Title.TLabel').pack(side='left')
         self.context = tk.StringVar(value='')
-        ttk.Label(top, textvariable=self.context, style='Section.TLabel').pack(side='right')
+        HeaderBar(root, 'VibeOrgan Studio', self.context).pack(fill='x')
         self.tabs = ttk.Notebook(root)
-        self.tabs.pack(fill='both', expand=True, padx=6, pady=(0, 4))
-        self.pages = [ScrollWorkspace(self.tabs, w, h) for w, h in ((780, 510), (800, 580), (720, 420))]
+        self.tabs.pack(fill='both', expand=True, pady=(2, 0))
+        # Minimum content widths stay below the 800 px window minus its scrollbar.
+        self.pages = [ScrollWorkspace(self.tabs, w, h) for w, h in ((740, 510), (740, 580), (720, 420))]
         for page, title in zip(self.pages, ('1  Voices', '2  Stops', '3  Organ')):
             self.tabs.add(page, text=title)
         voice, stop, organ = self.pages
@@ -68,8 +66,11 @@ class StudioApp:
 
     @staticmethod
     def _actions(parent, actions):
-        for title, action in actions:
-            ttk.Button(parent, text=title, command=action, style='Accent.TButton').pack(side='left', padx=(0, 5))
+        # Transfers between workspaces: the first one is the primary step.
+        ttk.Label(parent, text='Transfer', style='Toolbar.TLabel').pack(side='left', padx=(0, 8))
+        for i, (title, action) in enumerate(actions):
+            ttk.Button(parent, text=title, command=action,
+                       style='Accent.TButton' if i == 0 else 'TButton').pack(side='left', padx=(0, 6))
 
     def show(self, index):
         self.tabs.select(index)
@@ -107,7 +108,9 @@ class StudioApp:
         self.stop.set_context(document)
 
     def update_context_label(self):
-        self.context.set(f'{self.organ.name.get()[:34]}  |  {len(self.organ.organ.layout.zones)} zones')
+        name = self.organ.name.get()
+        name = name if len(name) <= 52 else name[:51].rstrip() + '…'
+        self.context.set(f'{name}  ·  {len(self.organ.organ.layout.zones)} zones')
 
     def tab_changed(self, _=None):
         index = self.tabs.index('current')

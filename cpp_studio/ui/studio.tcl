@@ -10,68 +10,121 @@ if {[tk windowingsystem] eq "win32"} {
 wm geometry . 1080x760
 wm minsize . 760 540
 
-# Neutral surfaces for editors, with dark plotting areas and transport.
-set paper #f7f7f7
-set ink #202020
-set rule #d2d2d2
-set focus #555555
+# Monochrome design tokens, shared with the Python Studio (python/ui_common.py)
+# and the plugin console: light editing surfaces, graphite bands and plots.
+set paper #f3f3f3
+set surface #ffffff
+set sunken #e9e9e9
+set rule #cfcfcf
+set ink #1c1c1c
+set muted #6a6a6a
+set graphite #262626
+set graphiteHi #3c3c3c
+set onGraphite #f2f2f2
+set onGraphiteMuted #b4b4b4
+set focus $graphite
 set plot #202020
 . configure -background $paper
 option add *Toplevel.background $paper
-option add *Text.background white
+option add *Text.background $surface
 option add *Text.foreground $ink
 option add *Text.insertBackground $ink
-option add *Text.selectBackground $ink
-option add *Text.selectForeground white
-option add *Listbox.background white
+option add *Text.selectBackground $graphite
+option add *Text.selectForeground $onGraphite
+option add *Text.relief flat
+option add *Text.highlightThickness 1
+option add *Text.highlightBackground $rule
+option add *Text.highlightColor $graphite
+option add *Listbox.background $surface
 option add *Listbox.foreground $ink
-option add *Listbox.selectBackground $ink
-option add *Listbox.selectForeground white
+option add *Listbox.selectBackground $graphite
+option add *Listbox.selectForeground $onGraphite
+option add *Listbox.relief flat
+option add *TCombobox*Listbox.selectBackground $graphite
+option add *TCombobox*Listbox.selectForeground $onGraphite
+
+# Prefer the platform UI face; keep Tk's sizes so existing layouts hold.
+foreach face {{Segoe UI} {SF Pro Text} {Helvetica Neue} Cantarell {DejaVu Sans}} {
+    if {$face in [font families]} {
+        foreach name {TkDefaultFont TkTextFont TkMenuFont TkHeadingFont TkCaptionFont} {
+            font configure $name -family $face
+        }
+        break
+    }
+}
 
 ttk::style theme use clam
 ttk::style configure . -background $paper -foreground $ink -bordercolor $rule \
-    -lightcolor $rule -darkcolor $rule -focuscolor #737373 -troughcolor #e4e4e4 \
-    -selectbackground $ink -selectforeground white -fieldbackground white
-ttk::style map . -foreground {disabled #707070} -background {disabled #ededed active #e4e4e4} \
-    -selectbackground {!focus #555555}
-ttk::style configure Header.TLabel -font {TkDefaultFont 19 bold}
-ttk::style configure Section.TLabel -font {TkDefaultFont 10 bold} -padding {4 3}
-ttk::style configure Status.TLabel -foreground #4d4d4d -padding {12 5}
-ttk::style configure TButton -padding {8 4} -width 0 -background #ededed
-ttk::style map TButton -background {disabled #f0f0f0 pressed #d2d2d2 active #dedede} \
-    -lightcolor {pressed #d2d2d2} -darkcolor {pressed #d2d2d2}
-ttk::style configure Primary.TButton -background $ink -foreground white \
-    -bordercolor $ink -lightcolor $ink -darkcolor $ink -focuscolor #c9c9c9
-ttk::style map Primary.TButton -background {disabled #ededed pressed #555555 active #383838} \
-    -foreground {disabled #787878}
-ttk::style configure TNotebook -borderwidth 0 -tabmargins {0 0 0 1}
-ttk::style configure TNotebook.Tab -padding {16 7} -background #e8e8e8
-ttk::style map TNotebook.Tab -background [list selected $ink active #dcdcdc] \
-    -foreground {selected white disabled #707070} -focuscolor {selected white} \
-    -padding {} -lightcolor {} -expand {selected {0 0 0 0}}
-ttk::style configure TEntry -padding {4 3}
-ttk::style map TEntry -background [list readonly $paper] \
+    -lightcolor $surface -darkcolor $rule -focuscolor $focus -troughcolor $sunken \
+    -selectbackground $graphite -selectforeground $onGraphite -fieldbackground $surface
+ttk::style map . -foreground {disabled #8c8c8c} -background {disabled #ededed active #e6e6e6} \
+    -selectbackground {!focus #5a5a5a}
+ttk::style configure Header.TFrame -background $graphite
+ttk::style configure Header.TLabel -background $graphite -foreground $onGraphite \
+    -font {TkDefaultFont 14 bold}
+ttk::style configure Header.TButton -background $graphiteHi -foreground $onGraphite \
+    -bordercolor #555555 -lightcolor $graphiteHi -darkcolor $graphiteHi -focuscolor $onGraphite \
+    -padding {10 3}
+ttk::style map Header.TButton -background {pressed #5a5a5a active #4a4a4a} \
+    -lightcolor {active #4a4a4a} -darkcolor {active #4a4a4a}
+ttk::style configure Section.TLabel -font {TkDefaultFont 10 bold} -foreground #3a3a3a -padding {4 3}
+ttk::style configure Status.TLabel -background $sunken -foreground $muted -padding {12 4}
+ttk::style configure TButton -padding {10 3} -width 0 -background $surface -bordercolor #bdbdbd \
+    -lightcolor $surface -darkcolor $surface
+ttk::style map TButton -background [list disabled $paper pressed #d6d6d6 active #ececec] \
+    -bordercolor [list disabled #dadada focus $focus active #9a9a9a] \
+    -lightcolor {pressed #d6d6d6 active #ececec} -darkcolor {pressed #d6d6d6 active #ececec}
+ttk::style configure Primary.TButton -background $graphite -foreground $onGraphite \
+    -bordercolor $graphite -lightcolor $graphite -darkcolor $graphite -focuscolor $onGraphite
+ttk::style map Primary.TButton \
+    -background [list disabled $sunken pressed #5a5a5a active #454545] \
+    -lightcolor [list disabled $sunken pressed #5a5a5a active #454545] \
+    -darkcolor [list disabled $sunken pressed #5a5a5a active #454545] \
+    -bordercolor {disabled #dadada} -foreground {disabled #8c8c8c}
+ttk::style configure TNotebook -borderwidth 0 -tabmargins {0 4 0 0}
+ttk::style configure TNotebook.Tab -padding {16 6} -background $sunken -foreground $muted \
+    -bordercolor $rule -lightcolor $sunken
+ttk::style map TNotebook.Tab -background [list selected $paper active #dedede] \
+    -foreground [list selected $ink disabled #9a9a9a] -focuscolor [list selected $paper] \
+    -lightcolor [list selected $graphite] -font {selected {TkDefaultFont 10 bold}} \
+    -padding {} -expand {selected {0 0 0 0}}
+ttk::style configure TEntry -padding {5 3}
+ttk::style map TEntry -fieldbackground [list readonly $paper disabled $paper] \
     -bordercolor [list focus $focus] -lightcolor [list focus $focus]
-ttk::style configure TCombobox -padding {4 3} -arrowcolor $ink
-ttk::style map TCombobox -fieldbackground {disabled #e4e4e4 readonly white} \
-    -background {pressed #cccccc active #e4e4e4} -foreground {disabled #707070} \
-    -bordercolor [list focus $focus]
-ttk::style map TSpinbox -background [list readonly $paper] -bordercolor [list focus $focus]
+ttk::style configure TCombobox -padding {5 3} -arrowcolor $ink -background $surface
+ttk::style map TCombobox -fieldbackground [list disabled $paper readonly $surface] \
+    -background {pressed #d6d6d6 active #ececec} -foreground {disabled #8c8c8c} \
+    -bordercolor [list focus $focus] -lightcolor [list focus $focus]
+ttk::style map TSpinbox -fieldbackground [list readonly $paper] -bordercolor [list focus $focus]
 foreach indicatorStyle {TCheckbutton TRadiobutton} {
-    ttk::style map $indicatorStyle -indicatorbackground {disabled #e4e4e4 pressed #cccccc alternate #888888}
+    ttk::style configure $indicatorStyle -indicatorbackground $surface -indicatorforeground $ink
+    ttk::style map $indicatorStyle -indicatorbackground [list disabled $paper pressed #d6d6d6 alternate #8c8c8c]
 }
-ttk::style configure Treeview -background white -rowheight [expr {[font metrics TkDefaultFont -linespace]+8}]
-ttk::style map Treeview -background {selected #262626} -foreground {selected white} \
+ttk::style configure TScrollbar -background #d9d9d9 -troughcolor $paper -bordercolor $paper \
+    -lightcolor #d9d9d9 -darkcolor #d9d9d9 -arrowcolor #555555 -gripcount 0
+ttk::style map TScrollbar -background {pressed #9a9a9a active #bdbdbd}
+ttk::style configure Horizontal.TScale -troughcolor #dcdcdc -background $graphite \
+    -bordercolor $graphite -lightcolor $graphiteHi -darkcolor $graphite -gripcount 0
+ttk::style configure Treeview -background $surface -fieldbackground $surface \
+    -rowheight [expr {[font metrics TkDefaultFont -linespace]+8}] -bordercolor $rule
+ttk::style map Treeview -background [list selected $graphite] -foreground [list selected $onGraphite] \
     -bordercolor [list focus $focus]
-ttk::style configure Treeview.Heading -background #e8e8e8 -font {TkDefaultFont 9 bold} -padding {6 4}
-ttk::style map Treeview.Heading -background {pressed #d6d6d6 active #e2e2e2}
-ttk::style configure TProgressbar -background #444444
-ttk::style configure Transport.TFrame -background $ink
-ttk::style configure Transport.TLabel -background $ink -foreground #f2f2f2
-ttk::style configure Transport.TCheckbutton -background $ink -foreground white -indicatorbackground #e0e0e0
-ttk::style map Transport.TCheckbutton -background [list active $ink] \
+ttk::style configure Treeview.Heading -background $sunken -foreground #3a3a3a \
+    -font {TkDefaultFont 9 bold} -padding {6 3} -bordercolor $rule -lightcolor $sunken -darkcolor $rule
+ttk::style map Treeview.Heading -background {pressed #d6d6d6 active #dedede}
+ttk::style configure TProgressbar -background $graphite -troughcolor #dcdcdc -bordercolor #dcdcdc \
+    -lightcolor $graphite -darkcolor $graphite
+ttk::style configure Transport.TFrame -background $graphite
+ttk::style configure Transport.TLabel -background $graphite -foreground $onGraphite
+ttk::style configure Transport.TCheckbutton -background $graphite -foreground $onGraphite \
+    -indicatorbackground #e0e0e0
+ttk::style map Transport.TCheckbutton -background [list active $graphite] \
     -indicatorbackground {selected #a0a0a0}
-ttk::style configure Transport.Horizontal.TScale -background #e0e0e0 -troughcolor #555555
+# The primary transport action is inverted so it stands out on the graphite band.
+ttk::style configure TransportPrimary.TButton -background $onGraphite -foreground $ink     -bordercolor $onGraphite -lightcolor $onGraphite -darkcolor $onGraphite     -font {TkDefaultFont 10 bold} -focuscolor $graphite
+ttk::style map TransportPrimary.TButton -background {pressed #bdbdbd active #ffffff}     -lightcolor {pressed #bdbdbd active #ffffff} -darkcolor {pressed #bdbdbd active #ffffff}
+ttk::style configure Transport.Horizontal.TScale -background #e0e0e0 -troughcolor #555555 \
+    -bordercolor #555555 -lightcolor #f2f2f2 -darkcolor #c0c0c0 -gripcount 0
 set status "Ready"
 set startupAudioStatus [studio audio_startup_status]
 if {$startupAudioStatus ne ""} {set status $startupAudioStatus}
@@ -358,7 +411,7 @@ proc paintKeyboard {} {
     while {$last%12 ni $naturals} {incr last}
     for {set n $first} {$n<=$last} {incr n} {if {$n%12 in $naturals} {lappend whites [list $n $index]; incr index} else {lappend blacks [list $n $index]}}
     set kw [expr {$w/double($index)}]
-    foreach item $whites {lassign $item n i; set x [expr {$i*$kw}]; $c create rectangle $x 0 [expr {$x+$kw}] $h -fill [expr {$n in $sounding?"#a0a0a0":$n<$low||$n>$high?"#c6c6c6":"#f7f7f7"}] -outline #888888 -tags [list key$n]; if {$n%12==0} {$c create text [expr {$x+$kw/2}] 58 -text C[expr {$n/12-1}] -font {TkDefaultFont 8} -tags [list key$n]}}
+    foreach item $whites {lassign $item n i; set x [expr {$i*$kw}]; $c create rectangle $x 0 [expr {$x+$kw}] $h -fill [expr {$n in $sounding?"#9a9a9a":$n<$low||$n>$high?"#d6d6d6":"#ffffff"}] -outline #a8a8a8 -tags [list key$n]; if {$n%12==0} {$c create text [expr {$x+$kw/2}] 58 -text C[expr {$n/12-1}] -font {TkDefaultFont 8} -tags [list key$n]}}
     foreach item $blacks {lassign $item n i; set x [expr {($i-.31)*$kw}]; $c create rectangle $x 0 [expr {$x+.62*$kw}] 41 -fill [expr {$n in $sounding?"#707070":"#252525"}] -outline #141414 -tags [list key$n]}
     foreach item [concat $whites $blacks] {set n [lindex $item 0]; if {$n<$low || $n>$high} {continue}; $c bind key$n <ButtonPress-1> [list toggleNote $n]}
 }
@@ -472,12 +525,12 @@ proc poll {} {
 # Load the specialized presentation modules before constructing widgets.
 source [file join [file dirname [info script]] editors.tcl]
 # Main layout
-set head [ttk::frame .head]; pack $head -fill x -padx 12 -pady {10 8}
+set head [ttk::frame .head -style Header.TFrame -padding {12 7}]; pack $head -fill x
 ttk::label $head.title -text "VibeOrgan Studio" -style Header.TLabel; pack $head.title -side left
-ttk::button $head.audio -text "Audio settings" -command audioDialog; pack $head.audio -side right
-ttk::button $head.midi -text "MIDI input" -command midiInputDialog; pack $head.midi -side right
+ttk::button $head.audio -text "Audio settings" -style Header.TButton -command audioDialog; pack $head.audio -side right
+ttk::button $head.midi -text "MIDI input" -style Header.TButton -command midiInputDialog; pack $head.midi -side right
 pack configure $head.midi -padx 6
-ttk::notebook .tabs; pack .tabs -fill both -expand 1 -padx 12 -pady {0 6}
+ttk::notebook .tabs; pack .tabs -fill both -expand 1 -padx 12 -pady {2 6}
 ttk::notebook::enableTraversal .tabs
 foreach {id text} {voice Voices stop Stops organ Organ midi {MIDI Offline}} {ttk::frame .tabs.$id; .tabs add .tabs.$id -text $text}
 # Voice
@@ -582,7 +635,7 @@ field $audio Threads workers 3; field $audio {A4 (Hz)} a4 5
 ttk::combobox $audio.temperament -textvariable temperament -values {Equal {Quarter-comma meantone} {Werckmeister III} Vallotti} -state readonly -width 13; pack $audio.temperament -side left -padx 2
 ttk::frame .transport -style Transport.TFrame -padding {6 4}; pack .transport -fill x -padx 12
 button .transport play {Play / release} playSelected
-.transport.play configure -style Primary.TButton
+.transport.play configure -style TransportPrimary.TButton
 ttk::checkbutton .transport.audition -style Transport.TCheckbutton -text Audition -variable ::audition -command {if {!$::audition} {releaseMidi; releaseKeys}}
 ttk::checkbutton .transport.dry -style Transport.TCheckbutton -text Dry -variable ::dryPreview -command wetChanged
 ttk::button .transport.scope -text Monitor -command scopeDialog
@@ -611,7 +664,7 @@ bind .keyboard <ButtonPress-1> {focus .keyboard}
 bind .keyboard <FocusOut> {set ::computerKeys {}}
 bind .audio.division <<ComboboxSelected>> keyboardDivisionChanged
 
-ttk::label .status -textvariable status -anchor w -style Status.TLabel; pack .status -fill x
+ttk::label .status -textvariable status -anchor w -style Status.TLabel; pack .status -fill x -pady {6 0}
 # Reserve the shared controls before the notebook takes the remaining height.
 foreach pane {.transportDivider .audio .transport .keyboard .status} {
     pack configure $pane -side bottom -after .head
