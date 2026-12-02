@@ -1,4 +1,4 @@
-# VibeOrgan 0.0.1 — examples
+# VibeOrgan 0.1.0 — examples
 
 English filenames and interface labels are used throughout the current examples. Historical stop names retain their original terminology. See [the current voicing review](../docs/VOICING_REVIEW.md).
 

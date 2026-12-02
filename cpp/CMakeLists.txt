@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # CMP0091 must be NEW before enabling C/C++ (also implied by minimum 3.22).
 cmake_policy(SET CMP0091 NEW)
-project(VibeOrgan VERSION 0.0.1 LANGUAGES C CXX)
+project(VibeOrgan VERSION 0.1.0 LANGUAGES C CXX)
 # Match iPlug2's static MSVC CRT in every configuration.
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -135,6 +135,12 @@ if(ORGAN_BUILD_APPS)
         file(READ "${_template}/main.rc" _rc)
         string(REPLACE "IPlugInstrument" "VibeOrgan" _rc "${_rc}")
         string(REPLACE "AcmeInc" "VibeOrgan" _rc "${_rc}")
+        # The template hard-codes its own version: use the project version instead.
+        set(_rc_version "${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},0")
+        string(REGEX REPLACE "(FILE|PRODUCT)VERSION [0-9]+,[0-9]+,[0-9]+,[0-9]+"
+               "\\1VERSION ${_rc_version}" _rc "${_rc}")
+        string(REGEX REPLACE "VALUE \"(File|Product)Version\", \"[^\"]*\""
+               "VALUE \"\\1Version\", \"${PROJECT_VERSION}\"" _rc "${_rc}")
         file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/resources/main.rc" "${_rc}")
         # Keep a custom VibeOrgan.ico; the template icon is only a fallback.
         if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/resources/VibeOrgan.ico")
