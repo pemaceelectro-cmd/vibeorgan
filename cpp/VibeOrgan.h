@@ -17,6 +17,10 @@ public:
     VibeOrgan(const InstanceInfo &info);
     bool SerializeState(IByteChunk &chunk) const override;
     int UnserializeState(const IByteChunk &chunk, int pos) override;
+#if defined(VST3_API)
+    // Reports a rejected session state to the host (iPlug2 always answers success).
+    Steinberg::tresult PLUGIN_API setState(Steinberg::IBStream *state) override;
+#endif
 #if IPLUG_DSP
     void ProcessBlock(sample **inputs, sample **outputs, int nFrames) override;
     void ProcessMidiMsg(const IMidiMsg &msg) override;

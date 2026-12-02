@@ -386,3 +386,31 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
         return -1;
     }
 }
+
+#if defined(VST3_API)
+// iPlug2's IPlugVST3State::SetState returns success even when UnserializeState rejects the
+// data, and then reads the bypass flag after seeking to -1. Read the stream the same way,
+// but leave the bypass and controller untouched and report failure when the state is rejected.
+Steinberg::tresult PLUGIN_API VibeOrgan::setState(Steinberg::IBStream *state) {
+    if (!state)
+        return Steinberg::kInvalidArgument;
+    IByteChunk chunk;
+    char buffer[4096];
+    for (;;) {
+        Steinberg::int32 read = 0;
+        const auto status = state->read(buffer, Steinberg::int32(sizeof buffer), &read);
+        if (read <= 0 || (status != Steinberg::kResultTrue && GetHost() != kHostWaveLab))
+            break;
+        chunk.PutBytes(buffer, read);
+    }
+    const int pos = UnserializeState(chunk, 0);
+    if (pos < 0)
+        return Steinberg::kResultFalse;
+    int bypass = 0;
+    if (chunk.Get(&bypass, pos) < 0)
+        return Steinberg::kResultFalse; // as iPlug2: the VST3 state ends with the bypass flag
+    UpdateParams(this, bypass);
+    OnRestoreState();
+    return Steinberg::kResultOk;
+}
+#endif
