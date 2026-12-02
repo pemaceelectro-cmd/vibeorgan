@@ -1,6 +1,7 @@
 /build/
 /build-*/
-/cpp/resources/
+/cpp/resources/*
+!/cpp/resources/VibeOrgan.ico
 /dependencies/iPlug2/
 /prompt.txt.txt
 __pycache__/
