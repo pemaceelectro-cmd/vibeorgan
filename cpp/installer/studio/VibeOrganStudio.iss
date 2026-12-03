@@ -111,6 +111,7 @@ Source: "{#ExamplesDir}\tonal\*.voice.organ"; DestDir: "{app}\examples\tonal"; C
 Source: "{#ExamplesDir}\tonal\*.stop.json"; DestDir: "{app}\examples\tonal"; Components: tonal; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ExamplesDir}\presets\reverb\*.organ.json"; DestDir: "{app}\examples\presets\reverb"; Components: reverb; Flags: ignoreversion
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "ReadMe.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
@@ -120,6 +121,7 @@ Name: "{autoprograms}\{cm:ExamplesFolder}"; Filename: "{app}\examples"; Componen
 
 [Run]
 Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent unchecked
-Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Languages: french; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\ReadMe.txt"; Description: "{cm:ReadMe}"; Languages: english; Flags: postinstall shellexec skipifsilent unchecked
 
 #include "..\UninstallPrevious.iss"

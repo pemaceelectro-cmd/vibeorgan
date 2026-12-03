@@ -98,6 +98,7 @@ Source: "{#BuildDir}\VibeOrgan.vst3\desktop.ini"; DestDir: "{#PluginRoot}\VST3\V
 Source: "{#BuildDir}\VibeOrgan.clap"; DestDir: "{#PluginRoot}\CLAP"; Components: clap; Flags: ignoreversion
 Source: "{#OrgansDir}\*.organ.json"; DestDir: "{app}\Organs"; Components: organs; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "ReadMe.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Registry]
@@ -111,6 +112,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Tasks: deskto
 
 [Run]
 Filename: "{app}\VibeOrgan.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Components: standalone; Flags: nowait postinstall skipifsilent unchecked
-Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\Lisez-moi.txt"; Description: "{cm:ReadMe}"; Languages: french; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\ReadMe.txt"; Description: "{cm:ReadMe}"; Languages: english; Flags: postinstall shellexec skipifsilent unchecked
 
 #include "UninstallPrevious.iss"
