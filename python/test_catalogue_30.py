@@ -1,7 +1,7 @@
-"""Verify dispositions and tuning report coverage."""
+"""Verify the dispositions and tuning report coverage of the 50 catalogue organs."""
 import json
 from pathlib import Path
-from catalogue_30 import RECIPES
+from export_organs import RECIPES
 from organ_model import Organ
 from tune_catalogue import assignments, key_for
 
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_catalogue():
     report = json.loads((ROOT / 'docs/CATALOGUE_30_TUNING.json').read_text())
     files = [ROOT / 'examples/organs' / (r.name + '.organ.json') for r in RECIPES]
-    assert len(files) == len(RECIPES) == 30
+    assert len(files) == len(RECIPES) == report['organs'] == 50
     seen = set()
     count = 0
     for path, recipe in zip(files, RECIPES):

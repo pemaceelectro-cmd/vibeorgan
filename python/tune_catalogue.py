@@ -133,7 +133,7 @@ def apply_fixes(path, fixes):
 
 
 def main():
-    from catalogue_30 import RECIPES
+    from export_organs import RECIPES
 
     paths = [ROOT / (recipe.name + '.organ.json') for recipe in RECIPES]
     jobs, assignment_count, out_of_range = collect_jobs(paths)

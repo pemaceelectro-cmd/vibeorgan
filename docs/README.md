@@ -98,7 +98,7 @@ La comparaison des coefficients couvre la préparation des paramètres et la ré
 
 Catalogue et sources : [orgues 01–30](CATALOGUE_30.md), [31–40](CATALOGUE_40_ADDITIONS.md), [41–50](CATALOGUE_50_ADDITIONS.md) · Recettes Python : [01–30](../python/catalogue_30.py), [31–40](../python/catalogue_additions.py), [41–50](../python/catalogue_extra.py) · [Génération des fichiers](../python/export_organs.py)
 
-Depuis la racine, `python python/run_regression.py` lance les régressions Python et `python python/test_catalogue_30.py` compare les instruments 01 à 30 à leurs recettes et au rapport d’accord. Pour le C++, le README principal décrit la configuration du cœur sans iPlug2 et la commande CTest. Une modification du format ou des modèles physiques concerne les deux implémentations. Le guide de maintenance détaille les unités, les contraintes du thread audio et les contrôles par couche.
+Depuis la racine, `python python/run_regression.py` lance les régressions Python et `python python/test_catalogue_30.py` compare les 50 instruments à leurs recettes et au rapport d’accord. Pour le C++, le README principal décrit la configuration du cœur sans iPlug2 et la commande CTest. Une modification du format ou des modèles physiques concerne les deux implémentations. Le guide de maintenance détaille les unités, les contraintes du thread audio et les contrôles par couche.
 
 [Guide de maintenance](MAINTENANCE.md) · [Configuration des tests natifs](../README.md#core-regression-without-iplug2)
 
