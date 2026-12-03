@@ -94,11 +94,11 @@ The coefficient comparison covers parameter preparation and filter response. To 
 
 ## Examples and validation
 
-`examples/organs/` contains 30 documented organs and a subfolder of demonstrations. The recipes and their sources describe the dispositions reproduced. Voicing, mixture breaks and rooms may involve simulation choices. The catalogue's reference tuning is A440 in equal temperament. Pitch and temperament can be set in the applications and are not fields of the instrument document.
+`examples/organs/` contains 50 documented organs and, in the `compositions` subfolder, 8 composition templates. The recipes and their sources describe the dispositions reproduced. Voicing, mixture breaks and rooms may involve simulation choices. The catalogue's reference tuning is A440 in equal temperament. Pitch and temperament can be set in the applications and are not fields of the instrument document.
 
-[Catalogue and historical sources](CATALOGUE_30.md) · [Python recipes](../python/catalogue_30.py) · [File generation](../python/export_organs.py)
+Catalogue and sources: [organs 01–30](CATALOGUE_30.md), [31–40](CATALOGUE_40_ADDITIONS.md), [41–50](CATALOGUE_50_ADDITIONS.md) · Python recipes: [01–30](../python/catalogue_30.py), [31–40](../python/catalogue_additions.py), [41–50](../python/catalogue_extra.py) · [File generation](../python/export_organs.py)
 
-From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_catalogue_30.py` compares the delivered instruments with the recipes and the tuning report. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
+From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_catalogue_30.py` compares instruments 01 to 30 with their recipes and the tuning report. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
 
 [Maintenance guide](MAINTENANCE.md) · [Native test configuration](../README.md#core-regression-without-iplug2)
 
