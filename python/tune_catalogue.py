@@ -17,7 +17,7 @@ from pitch import frequency_status, midi_freq
 from retune_factory import tune_row
 
 ROOT = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
-REPORT = ROOT.parent.parent / 'docs' / 'CATALOGUE_30_TUNING.json'
+REPORT = ROOT.parent.parent / 'docs' / 'CATALOGUE_TUNING.json'
 MEASUREMENT_SEED = 20261130
 TOLERANCE_CENTS = 2
 ENGINES = {}

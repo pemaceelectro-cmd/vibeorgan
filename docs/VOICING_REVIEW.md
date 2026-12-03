@@ -24,7 +24,7 @@ Open flutes and stopped foundations are made rounder; principals receive modest 
 
 ## Measured validation
 
-- 30 organs, 664 stop controls, 40,009 pipe assignments, 4,574 distinct sounding configurations tested with Python/Numba at 48 kHz; maximum absolute pitch error 0.689295 cents; no out-of-range configurations, no failed cases and no offset corrections required. See the current `CATALOGUE_30_TUNING.json`.
+- 30 organs, 664 stop controls, 40,009 pipe assignments, 4,574 distinct sounding configurations tested with Python/Numba at 48 kHz; maximum absolute pitch error 0.689295 cents; no out-of-range configurations, no failed cases and no offset corrections required. See the current `CATALOGUE_TUNING.json`, which now covers the 50 organs.
 - 26 base voices compared at MIDI 57, 69 and 81 (78 cases), before/after, seed 91. Maximum observed absolute pitch change 0.001429 cents; maximum RMS change 0.997643 dB. The raw comparison is in `VOICING_REVIEW_MEASUREMENTS.json`.
 - Verified all 30 instruments retain the original stop names, pipe assignments, compasses, couplers, master gain and acoustic parameters.
 - Python character tests: 230 stable filter configurations and 33 measured family signatures. Tonal tests: 62 style voices, 88 style stops, reproducible style files, five measured tonal contrasts. Factory/stop integration, 10 original documented dispositions, catalogue coverage and eight compositions (20 division previews) passed.

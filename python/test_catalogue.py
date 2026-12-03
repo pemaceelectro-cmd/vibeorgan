@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_catalogue():
-    report = json.loads((ROOT / 'docs/CATALOGUE_30_TUNING.json').read_text())
+    report = json.loads((ROOT / 'docs/CATALOGUE_TUNING.json').read_text())
     files = [ROOT / 'examples/organs' / (r.name + '.organ.json') for r in RECIPES]
     assert len(files) == len(RECIPES) == report['organs'] == 50
     seen = set()

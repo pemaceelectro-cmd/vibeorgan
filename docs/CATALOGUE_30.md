@@ -82,10 +82,10 @@ La référence choisie pour les trente instruments est A=440 Hz, tempérament é
 - 40 009 affectations de rangs aux notes, 4 438 configurations DSP distinctes mesurées.
 - Écart absolu maximal : 0,68957 cent. Aucune configuration hors tolérance de 2 cents; aucune correction d’offset requise.
 - 190 prévisualisations audio par division réussies, avec vérification de la finitude et du niveau.
-- Le rapport `CATALOGUE_30_TUNING.json` contient toutes les mesures dédupliquées.
+- Le rapport `CATALOGUE_TUNING.json` contient toutes les mesures dédupliquées. Il couvre désormais les 50 orgues du catalogue.
 
 Ces tests utilisent le moteur Python/Numba à 48 kHz. Ils ne constituent pas une mesure de tuyaux réels ni une validation exhaustive du portage C++ à toutes les fréquences audio.
 
 ## Régénération
 
-Depuis `python/`, lancer `python export_organs.py`, puis `python tune_catalogue.py` pour mesurer et corriger si nécessaire. Enfin, lancer `python test_catalogue_30.py` pour vérifier la couverture complète du rapport. Les instruments sont autonomes, sans dépendance aux fichiers de voix à l’exécution. Les huit démonstrations de compositions dans `examples/organs/compositions/` sont conservées et ne font pas partie des trente instruments étudiés.
+Depuis `python/`, lancer `python export_organs.py`, puis `python tune_catalogue.py` pour mesurer et corriger si nécessaire. Enfin, lancer `python test_catalogue.py` pour vérifier la couverture complète du rapport. Les instruments sont autonomes, sans dépendance aux fichiers de voix à l’exécution. Les huit démonstrations de compositions dans `examples/organs/compositions/` sont conservées et ne font pas partie des trente instruments étudiés.

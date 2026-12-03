@@ -12,7 +12,7 @@ SUITES = (
     ('test_preview_transition.py', False), ('test_refactor.py', False),
     ('test_zones.py', True), ('test_organ_model.py', False), ('test_unified.py', True),
     ('test_organ_playback.py', True), ('test_couplers.py', True), ('test_mutations.py', False),
-    ('test_documented_organs.py', False),
+    ('test_documented_organs.py', False), ('test_catalogue.py', False),
     ('test_tonal_styles.py', False), ('test_full_registrations.py', False),
     ('test_audit_fixes.py', True),
     ('test_vox_humana.py', False), ('test_preview_wet.py', True), ('test_instrument_placement.py', True),

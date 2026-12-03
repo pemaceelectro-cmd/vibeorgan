@@ -6,7 +6,7 @@ English filenames and interface labels are used throughout the current examples.
 - `stops/`: 44 neutral editable stop examples (31 simple, 13 compound).
 - `tonal/classical/voice_banks` and `tonal/romantic/voice_banks`: 31 style-specific voices each.
 - `tonal/classical/stop_library` and `tonal/romantic/stop_library`: 44 style-specific stops each.
-- `organs/`: 50 documented self-contained instruments. See [additions 31–40](../docs/CATALOGUE_40_ADDITIONS.md) and [additions 41–50](../docs/CATALOGUE_50_ADDITIONS.md) for sources, tonal choices and reconstruction limits. See [the historical catalogue](../docs/CATALOGUE_30.md), including source links; for current tuning results see `../docs/CATALOGUE_30_TUNING.json`. The historical notes below describe the original ten examples.
+- `organs/`: 50 documented self-contained instruments. See [additions 31–40](../docs/CATALOGUE_40_ADDITIONS.md) and [additions 41–50](../docs/CATALOGUE_50_ADDITIONS.md) for sources, tonal choices and reconstruction limits. See [the historical catalogue](../docs/CATALOGUE_30.md), including source links; for current tuning results see `../docs/CATALOGUE_TUNING.json`. The historical notes below describe the original ten examples.
 
 See [ORGAN_RESEARCH.md](../docs/ORGAN_RESEARCH.md) for all source links and model mappings, and [TONAL_RESEARCH.md](../docs/TONAL_RESEARCH.md) for the editorial voicing profiles.
 

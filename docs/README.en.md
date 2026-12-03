@@ -98,7 +98,7 @@ The coefficient comparison covers parameter preparation and filter response. To 
 
 Catalogue and sources: [organs 01–30](CATALOGUE_30.md), [31–40](CATALOGUE_40_ADDITIONS.md), [41–50](CATALOGUE_50_ADDITIONS.md) · Python recipes: [01–30](../python/catalogue_30.py), [31–40](../python/catalogue_additions.py), [41–50](../python/catalogue_extra.py) · [File generation](../python/export_organs.py)
 
-From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_catalogue_30.py` compares the 50 instruments with their recipes and the tuning report. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
+From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_catalogue.py` compares the 50 instruments with their recipes and the tuning report. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
 
 [Maintenance guide](MAINTENANCE.md) · [Native test configuration](../README.md#core-regression-without-iplug2)
 

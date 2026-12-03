@@ -67,7 +67,7 @@ Start with [docs/MAINTAINER_GUIDE.md](docs/MAINTAINER_GUIDE.md) for the current 
 The VST3, CLAP and standalone applications share a 736 x 520 logical layout, with manuals above division-specific stop pages. See `docs/PLUGIN_UI_COMPACT.md`. Interface terminology is English; historical drawknob labels are retained.
 
 ## Examples and tonal revision
-The example catalogue contains 50 instruments, 31 neutral voices, 44 neutral stops and classical/romantic libraries. [VOICING_REVIEW.md](docs/VOICING_REVIEW.md) documents the voicing revision for the original catalogue. [Catalogue additions 31–40](docs/CATALOGUE_40_ADDITIONS.md) and [additions 41–50](docs/CATALOGUE_50_ADDITIONS.md) document the new dispositions, sources and editorial settings. The note-by-note tuning report for instruments 01–30 is `docs/CATALOGUE_30_TUNING.json`.
+The example catalogue contains 50 instruments, 31 neutral voices, 44 neutral stops and classical/romantic libraries. [VOICING_REVIEW.md](docs/VOICING_REVIEW.md) documents the voicing revision for the original catalogue. [Catalogue additions 31–40](docs/CATALOGUE_40_ADDITIONS.md) and [additions 41–50](docs/CATALOGUE_50_ADDITIONS.md) document the new dispositions, sources and editorial settings. The note-by-note tuning report for the 50 instruments is `docs/CATALOGUE_TUNING.json`.
 
 To regenerate the examples from the delivered calibrated factory:
 
@@ -76,7 +76,7 @@ cd python
 python export_presets.py
 python export_compositions.py
 python tune_catalogue.py
-python test_catalogue_30.py
+python test_catalogue.py
 ```
 
 The `character_revision.py` script is a one-time migration for an older factory, not a step to rerun on this release. Historical stop labels remain in their original languages; English filenames are independent of synthesis model keys.
