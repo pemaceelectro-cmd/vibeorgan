@@ -92,9 +92,9 @@ Name: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: readonly; Components: vst3
 
 [Files]
 Source: "{#BuildDir}\VibeOrgan.exe"; DestDir: "{app}"; Components: standalone; Flags: ignoreversion
-Source: "{#BuildDir}\VibeOrgan.vst3\Contents\*"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3\Contents"; Components: vst3; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\VibeOrgan.vst3\PlugIn.ico"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Components: vst3; Flags: ignoreversion
-Source: "{#BuildDir}\VibeOrgan.vst3\desktop.ini"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: hidden system; Components: vst3; Flags: ignoreversion
+Source: "{#BuildDir}\VibeOrgan.vst3\Contents\*"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3\Contents"; Components: vst3; Flags: ignoreversion overwritereadonly recursesubdirs createallsubdirs
+Source: "{#BuildDir}\VibeOrgan.vst3\PlugIn.ico"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Components: vst3; Flags: ignoreversion overwritereadonly
+Source: "{#BuildDir}\VibeOrgan.vst3\desktop.ini"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: hidden system; Components: vst3; Flags: ignoreversion overwritereadonly
 Source: "{#BuildDir}\VibeOrgan.clap"; DestDir: "{#PluginRoot}\CLAP"; Components: clap; Flags: ignoreversion
 Source: "{#OrgansDir}\*.organ.json"; DestDir: "{app}\Organs"; Components: organs; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
