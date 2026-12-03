@@ -3,18 +3,22 @@ VibeOrgan - application autonome et plugins VST3 / CLAP - Windows x64
 Emplacements installes
   Installation pour tous les utilisateurs :
     Application  C:\Program Files\VibeOrgan\VibeOrgan.exe
+    Orgues       C:\Program Files\VibeOrgan\Organs
     VST3         C:\Program Files\Common Files\VST3\VibeOrgan.vst3
     CLAP         C:\Program Files\Common Files\CLAP\VibeOrgan.clap
   Installation pour l'utilisateur courant :
     Application  %LOCALAPPDATA%\Programs\VibeOrgan\VibeOrgan.exe
+    Orgues       %LOCALAPPDATA%\Programs\VibeOrgan\Organs
     VST3         %LOCALAPPDATA%\Programs\Common\VST3\VibeOrgan.vst3
     CLAP         %LOCALAPPDATA%\Programs\Common\CLAP\VibeOrgan.clap
 
 Apres l'installation, relancez l'analyse des plugins dans votre logiciel hote.
 
 Utilisation
-  Cliquez sur "Open organ" et choisissez un instrument .organ.json
-  (par exemple ceux de VibeOrgan-Instruments-Release.zip).
+  Cliquez sur "Open organ" et choisissez un instrument .organ.json.
+  La premiere fois, la fenetre s'ouvre sur le dossier Organs, qui contient
+  50 orgues d'exemple et, dans compositions, 8 modeles de composition.
+  Le menu Demarrer propose aussi un raccourci vers ce dossier.
   A l'ouverture, tous les jeux sont desactives : activez-les sur la console.
 
 Desinstallation : Parametres Windows > Applications > VibeOrgan.

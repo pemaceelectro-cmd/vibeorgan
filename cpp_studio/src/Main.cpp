@@ -834,7 +834,12 @@ int main(int argc, char** argv) {
         const auto executable = fs::absolute(fs::u8path(argv[0])).lexically_normal();
         const bool smoke = argc > 1 && std::string(argv[argc - 1]) == "--smoke";
         const bool hasFolder = argc > (smoke ? 2 : 1);
-        const auto examples = hasFolder ? fs::absolute(fs::u8path(argv[1])) : fs::path{};
+        // Without a folder argument, the file dialogs start in the examples the installer
+        // places beside the executable.
+        const auto installedExamples = executable.parent_path() / "examples";
+        const auto examples = hasFolder ? fs::absolute(fs::u8path(argv[1]))
+                              : !smoke && fs::is_directory(installedExamples) ? installedExamples
+                                                                              : fs::path{};
         Studio app(smoke ? examples : fs::path{});
         Tcl_FindExecutable(executable.u8string().c_str());
         auto* t=Tcl_CreateInterp();

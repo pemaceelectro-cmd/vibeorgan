@@ -28,6 +28,19 @@ UINT_PTR CALLBACK EnglishOpenButtons(HWND hook, UINT message, WPARAM, LPARAM dat
     }
     return 0;
 }
+
+// The installer records its example organs folder; per-user installs take precedence.
+std::wstring InstalledOrgansDir() {
+    for (const auto root : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) {
+        wchar_t dir[MAX_PATH]{};
+        DWORD size = sizeof(dir);
+        if (RegGetValueW(root, L"Software\\VibeOrgan", L"OrgansDir", RRF_RT_REG_SZ, nullptr, dir,
+                         &size) == ERROR_SUCCESS &&
+            GetFileAttributesW(dir) != INVALID_FILE_ATTRIBUTES)
+            return dir;
+    }
+    return {};
+}
 #endif
 
 std::string OpenOrganFile(IGraphics &graphics) {
@@ -44,6 +57,9 @@ std::string OpenOrganFile(IGraphics &graphics) {
                          L"JSON files (*.json)\0*.json\0";
     dialog.nFilterIndex = 1;
     dialog.lpstrFile = file;
+    // Windows prefers the folder last used in this dialog, so this applies to the first open.
+    const auto organsDir = InstalledOrgansDir();
+    dialog.lpstrInitialDir = organsDir.empty() ? nullptr : organsDir.c_str();
     dialog.nMaxFile = static_cast<DWORD>(sizeof(file) / sizeof(*file));
     dialog.Flags = OFN_EXPLORER | OFN_ENABLEHOOK | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST |
                    OFN_NOCHANGEDIR | OFN_ENABLESIZING;

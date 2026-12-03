@@ -17,6 +17,9 @@
   #define BuildDir "..\..\build-release\out"
 #endif
 ; Testing only: ISCC /DPluginRoot=<folder> redirects the plug-in folders.
+#ifndef OrgansDir
+  #define OrgansDir "..\..\examples\organs"
+#endif
 #ifndef PluginRoot
   #define PluginRoot "{autocf}"
 #endif
@@ -63,6 +66,10 @@ french.CompVst3=Plugin VST3
 english.CompVst3=VST3 plug-in
 french.CompClap=Plugin CLAP
 english.CompClap=CLAP plug-in
+french.CompOrgans=Orgues d'exemple (.organ.json)
+english.CompOrgans=Example organs (.organ.json)
+french.OrgansFolder=VibeOrgan - Orgues d'exemple
+english.OrgansFolder=VibeOrgan - Example organs
 french.ReadMe=Lisez-moi
 english.ReadMe=Read me
 
@@ -74,6 +81,7 @@ Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
 Name: "standalone"; Description: "{cm:CompStandalone}"; Types: full custom
 Name: "vst3"; Description: "{cm:CompVst3}"; Types: full custom
 Name: "clap"; Description: "{cm:CompClap}"; Types: full custom
+Name: "organs"; Description: "{cm:CompOrgans}"; Types: full custom
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Components: standalone; Flags: unchecked
@@ -88,10 +96,16 @@ Source: "{#BuildDir}\VibeOrgan.vst3\Contents\*"; DestDir: "{#PluginRoot}\VST3\Vi
 Source: "{#BuildDir}\VibeOrgan.vst3\PlugIn.ico"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Components: vst3; Flags: ignoreversion
 Source: "{#BuildDir}\VibeOrgan.vst3\desktop.ini"; DestDir: "{#PluginRoot}\VST3\VibeOrgan.vst3"; Attribs: hidden system; Components: vst3; Flags: ignoreversion
 Source: "{#BuildDir}\VibeOrgan.clap"; DestDir: "{#PluginRoot}\CLAP"; Components: clap; Flags: ignoreversion
+Source: "{#OrgansDir}\*.organ.json"; DestDir: "{app}\Organs"; Components: organs; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
+[Registry]
+; The "Open organ" dialog starts in this folder until the user picks another one.
+Root: HKA; Subkey: "Software\{#AppName}"; ValueType: string; ValueName: "OrgansDir"; ValueData: "{app}\Organs"; Components: organs; Flags: uninsdeletevalue uninsdeletekeyifempty
+
 [Icons]
+Name: "{autoprograms}\{cm:OrgansFolder}"; Filename: "{app}\Organs"; Components: organs
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Components: standalone
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\VibeOrgan.exe"; Tasks: desktopicon
 

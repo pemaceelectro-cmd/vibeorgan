@@ -6,7 +6,7 @@
 ; At start-up the user chooses all users (administrator) or the current user only:
 ;   all users    : {autopf} = C:\Program Files
 ;   current user : {autopf} = %LOCALAPPDATA%\Programs
-; Studio only reads its install folder (Tcl scripts, lib, factory-voices);
+; Studio only reads its install folder (Tcl scripts, lib, factory-voices, examples);
 ; audio preferences are written to %APPDATA%\VibeOrgan\Studio.
 
 #define AppName "VibeOrgan Studio"
@@ -15,6 +15,9 @@
 #define AppGuid "{10113C79-F485-4BD6-964A-0A5E9D2FD18C}"
 #define AppExe "vibeorgan_studio.exe"
 #define PreviousFiles "<app>\" + AppExe
+#ifndef ExamplesDir
+  #define ExamplesDir "..\..\..\examples"
+#endif
 #ifndef BuildDir
   #define BuildDir "..\..\..\build-studio-release"
 #endif
@@ -53,6 +56,36 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 french.ReadMe=Lisez-moi
 english.ReadMe=Read me
+french.TypeFull=Installation complète
+english.TypeFull=Full installation
+french.TypeCustom=Installation personnalisée
+english.TypeCustom=Custom installation
+french.CompStudio=VibeOrgan Studio
+english.CompStudio=VibeOrgan Studio
+french.CompOrgans=Orgues d'exemple (.organ.json)
+english.CompOrgans=Example organs (.organ.json)
+french.CompVoices=Tuyaux d'exemple (.voice.organ)
+english.CompVoices=Example pipes (.voice.organ)
+french.CompStops=Jeux d'exemple (.stop.json)
+english.CompStops=Example stops (.stop.json)
+french.CompTonal=Variantes stylistiques des tuyaux et des jeux (classique, romantique)
+english.CompTonal=Style variants of the pipes and stops (classical, romantic)
+french.CompReverb=Presets de réverbération
+english.CompReverb=Reverb presets
+french.ExamplesFolder=VibeOrgan Studio - Exemples
+english.ExamplesFolder=VibeOrgan Studio - Examples
+
+[Types]
+Name: "full"; Description: "{cm:TypeFull}"
+Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
+
+[Components]
+Name: "studio"; Description: "{cm:CompStudio}"; Types: full custom; Flags: fixed
+Name: "organs"; Description: "{cm:CompOrgans}"; Types: full custom
+Name: "voices"; Description: "{cm:CompVoices}"; Types: full custom
+Name: "stops"; Description: "{cm:CompStops}"; Types: full custom
+Name: "tonal"; Description: "{cm:CompTonal}"; Types: full custom
+Name: "reverb"; Description: "{cm:CompReverb}"; Types: full custom
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -69,12 +102,21 @@ Source: "{#BuildDir}\zlib1.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\lib\*"; DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#BuildDir}\factory-voices\*"; DestDir: "{app}\factory-voices"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Studio's file dialogs open in examples\organs, examples\voices, examples\stops and
+; examples\presets\reverb; the layout matches the repository's examples folder.
+Source: "{#ExamplesDir}\organs\*.organ.json"; DestDir: "{app}\examples\organs"; Components: organs; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ExamplesDir}\voices\*.voice.organ"; DestDir: "{app}\examples\voices"; Components: voices; Flags: ignoreversion
+Source: "{#ExamplesDir}\stops\*.stop.json"; DestDir: "{app}\examples\stops"; Components: stops; Flags: ignoreversion
+Source: "{#ExamplesDir}\tonal\*.voice.organ"; DestDir: "{app}\examples\tonal"; Components: tonal; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ExamplesDir}\tonal\*.stop.json"; DestDir: "{app}\examples\tonal"; Components: tonal; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ExamplesDir}\presets\reverb\*.organ.json"; DestDir: "{app}\examples\presets\reverb"; Components: reverb; Flags: ignoreversion
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\VibeOrgan.ico"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\VibeOrgan.ico"; Tasks: desktopicon
+Name: "{autoprograms}\{cm:ExamplesFolder}"; Filename: "{app}\examples"; Components: organs voices stops tonal reverb
 
 [Run]
 Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent unchecked

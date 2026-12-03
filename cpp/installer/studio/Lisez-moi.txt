@@ -11,8 +11,17 @@ VibeOrgan.ico et les dossiers lib et factory-voices doivent rester a cote
 de l'executable. Les preferences audio sont enregistrees dans
 %APPDATA%\VibeOrgan\Studio.
 
-Instruments : ouvrez un fichier .organ.json depuis l'onglet Organ
-(par exemple ceux de VibeOrgan-Instruments-Release.zip).
+Exemples : le dossier examples, a cote de l'executable, contient
+  organs   50 orgues d'exemple (.organ.json) et, dans compositions,
+           8 modeles de composition
+  voices   31 tuyaux d'exemple (.voice.organ)
+  stops    44 jeux d'exemple (.stop.json)
+  tonal    variantes stylistiques classical et romantic : pour chacune,
+           31 tuyaux (voice_banks) et 44 jeux (stop_library)
+  presets  8 presets de reverberation (presets\reverb)
+Les fenetres d'ouverture de Studio s'ouvrent dans organs, voices, stops
+et presets\reverb. Le menu Demarrer propose aussi un raccourci vers le
+dossier examples.
 
 Desinstallation : Parametres Windows > Applications > VibeOrgan Studio.
 
