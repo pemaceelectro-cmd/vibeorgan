@@ -4,6 +4,7 @@ No external voice/stop files are required at playback; sources are only build in
 from pathlib import Path
 from catalogue_30 import RECIPES as ORIGINAL_CATALOGUE, ORIGINAL
 from catalogue_additions import ADDITIONS, ABSENT_KEYS, DEFAULT_TREBLE_STOPS, DERIVED, STOP_MODELS
+from catalogue_extra import EXTRA, ABSENT_KEYS as EXTRA_ABSENT_KEYS, STOP_MODELS as EXTRA_STOP_MODELS
 from catalogue_stereo import catalogue_stereo
 from catalogue_voicing import extend_voices, SPECIAL as CATALOGUE_SPECIAL
 from organ_model import Organ
@@ -31,7 +32,9 @@ SPECIAL = {
 
 SPECIAL.update(CATALOGUE_SPECIAL)
 SPECIAL.update(STOP_MODELS)
-RECIPES = ORIGINAL_CATALOGUE + ADDITIONS
+SPECIAL.update(EXTRA_STOP_MODELS)
+ABSENT_KEYS = {**ABSENT_KEYS, **EXTRA_ABSENT_KEYS}
+RECIPES = ORIGINAL_CATALOGUE + ADDITIONS + EXTRA
 
 def model_stop(model, files, voices):
     if model in SPECIAL:

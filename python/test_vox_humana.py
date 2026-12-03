@@ -41,9 +41,10 @@ def main(save_report=False):
         for entry in Organ.load(path).registration:
             for v in entry.stop.library.values():
                 if v.name in by_name:
-                    np.testing.assert_array_equal(v.bank, by_name[v.name].bank)
+                    # As in test_zones: platform math may round the last bit of a generated value.
+                    np.testing.assert_allclose(v.bank, by_name[v.name].bank, rtol=0., atol=1e-14)
                     count += 1
-    assert count == 12  # The 40-instrument catalogue embeds 12 copies of these banks.
+    assert count == 18  # The 50-instrument catalogue embeds 18 copies of these banks.
     if save_report:
         write_json_atomic(ROOT/'vox_humana_validation.json', {'seed': 20261213, 'presets': report, 'embedded_rank_count': count})
         tonal = read_json(ROOT/'tonal_validation.json')

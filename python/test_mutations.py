@@ -3,7 +3,8 @@ from pathlib import Path
 import math
 import numpy as np
 from bank_io import MODELS
-from catalogue_additions import ABSENT_KEYS
+from catalogue_additions import ABSENT_KEYS as ADDITION_ABSENT_KEYS
+from catalogue_extra import ABSENT_KEYS as EXTRA_ABSENT_KEYS
 from export_presets import ADDITIONAL_STOPS, COMPOUND_STOPS, CATALOG, file_stem
 from mutation_ranks import RANKS
 from pitch import playable_notes, sounding_freq
@@ -15,6 +16,7 @@ from organ_model import Organ
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT.parent / 'examples'
+ABSENT_KEYS = {**ADDITION_ABSENT_KEYS, **EXTRA_ABSENT_KEYS}
 
 
 def test_mutations():
@@ -59,7 +61,7 @@ def test_mutations():
             assert len(set(expected)) == len(expected)
             assert all(math.isclose(p.frequency, sounding_freq(m, r), rel_tol=1e-14) for p, r in zip(actual, expected))
             assignments += len(actual)
-    # Check sounding keys and the intentionally absent keys in the chamber organs.
+    # Check sounding keys and the intentionally absent keys (chamber organs, short octaves).
     for path in (EXAMPLES/'organs').glob('*.organ.json'):
         organ = Organ.load(path)
         absent = ABSENT_KEYS.get(path.name[:2], ())

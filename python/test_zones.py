@@ -66,7 +66,7 @@ def check_model():
                     np.testing.assert_allclose(va['voice'].pop('values'), vb['voice'].pop('values'),
                                                rtol=0., atol=1e-14)
             assert generated == delivered
-    print('PASS: 40 portable organ examples, reproducible layout and voicing, strict schema checks', flush=True)
+    print(f'PASS: {len(RECIPES)} portable organ examples, reproducible layout and voicing, strict schema checks', flush=True)
 
 
 def check_routing():

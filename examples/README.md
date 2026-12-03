@@ -6,13 +6,13 @@ English filenames and interface labels are used throughout the current examples.
 - `stops/`: 44 neutral editable stop examples (31 simple, 13 compound).
 - `tonal/classical/voice_banks` and `tonal/romantic/voice_banks`: 31 style-specific voices each.
 - `tonal/classical/stop_library` and `tonal/romantic/stop_library`: 44 style-specific stops each.
-- `organs/`: 40 documented self-contained instruments. See [additions 31–40](../docs/CATALOGUE_40_ADDITIONS.md) for sources, tonal choices and reconstruction limits. See [the historical catalogue](../docs/CATALOGUE_30.md), including source links; for current tuning results see `../docs/CATALOGUE_30_TUNING.json`. The historical notes below describe the original ten examples.
+- `organs/`: 50 documented self-contained instruments. See [additions 31–40](../docs/CATALOGUE_40_ADDITIONS.md) and [additions 41–50](../docs/CATALOGUE_50_ADDITIONS.md) for sources, tonal choices and reconstruction limits. See [the historical catalogue](../docs/CATALOGUE_30.md), including source links; for current tuning results see `../docs/CATALOGUE_30_TUNING.json`. The historical notes below describe the original ten examples.
 
 See [ORGAN_RESEARCH.md](../docs/ORGAN_RESEARCH.md) for all source links and model mappings, and [TONAL_RESEARCH.md](../docs/TONAL_RESEARCH.md) for the editorial voicing profiles.
 
 For the original ten instruments, acoustic source positions were updated previously; see [LAYOUT_RESEARCH.md](../docs/LAYOUT_RESEARCH.md) for per-instrument placement decisions, sources, and limitations. See the new catalogue for the twenty additional instruments.
 
-The 40 catalogue organs include deterministic stereo positions for individual pipes. The within-zone placements are editorial approximations. See [the pipe stereo guide](../docs/PIPE_STEREO.md) for the layouts and width settings.
+The 50 catalogue organs include deterministic stereo positions for individual pipes. The within-zone placements are editorial approximations. See [the pipe stereo guide](../docs/PIPE_STEREO.md) for the layouts and width settings.
 
 ## 01 Harlton - Bishop and Starr 1869 — 4 stops
 
