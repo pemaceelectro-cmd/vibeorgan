@@ -1,0 +1,107 @@
+# How VibeOrgan works
+
+[Français](README.md) · English
+
+For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md).
+
+VibeOrgan synthesizes a pipe organ from physical models. The same instrument can be edited in Studio, played in real time in a native application, or used to render a MIDI score to WAV.
+
+## Applications and start-up
+
+From the repository root, install the Python dependencies with Tkinter available, then start the application you want.
+
+```powershell
+python -m pip install -r python/requirements.txt
+cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-core --config Release --target vibeorgan_native
+python python/vibeorgan_studio.py
+python python/vibeorgan_midi_offline.py
+```
+
+| Application | Use | Entry point |
+|---|---|---|
+| **VibeOrgan Studio** | Build voices, assemble them into stops, then arrange the manuals, the registration and the room. | [vibeorgan_studio.py](../python/vibeorgan_studio.py) |
+| **MIDI Offline** | Open a MIDI score, assign its tracks and channels to divisions, preview and export to WAV. | [vibeorgan_midi_offline.py](../python/vibeorgan_midi_offline.py) |
+| **CLAP, VST3 and standalone** | Load an instrument and play from a MIDI keyboard, an audio host or the built-in console. | [VibeOrgan.cpp](../cpp/VibeOrgan.cpp) |
+
+The Windows build instructions and the iPlug2 dependencies are in the [main README](../README.md).
+
+## Working documents
+
+- **`.organ.json` instrument** (schema 6). It contains the registration, the MIDI compasses, the couplers, the pipe parameters and the acoustics. The voice banks are embedded. The same file opens in Studio, MIDI Offline, the plug-ins and the standalone.
+- **Voices and stops.** A voice provides the parameters of a pipe model. A stop has sections that start at defined notes. Each section gives the active pipes, their gains and their detunings. A mixture can thus change ranks along the keyboard.
+- **`.midi.json` project**. It keeps the edited score, a copy of the organ, the track/channel assignments and the render settings.
+
+Studio's **MIDI Offline…** button passes on a copy of the current organ, including changes already applied to the organ but not yet saved to disk. Drafts open in the voice or stop editors must first be applied in Studio.
+
+[Organ model](../python/organ_model.py) · [Stop sections](../python/section_stop.py) · [MIDI projects](../python/midi_score.py) · [Studio transfer](../python/offline_bridge.py)
+
+## Path of a note
+
+```text
+MIDI note or console key
+  → played division and coupled divisions
+  → drawn stops and sections matching the note
+  → flue or reed pipe synthesis
+  → pipe mix per acoustic zone
+  → direct sound and early reflections per zone
+  → shared late reverberation, then stereo output
+```
+
+Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation combines the energy from the zones in a feedback delay network.
+
+### Python preview and rendering
+
+Studio uses [StopAudio](../python/stop_audio.py) to prepare and preview the pipes. MIDI Offline converts the score's ticks to seconds from the tempo map, then renders blocks whose boundaries follow the events. This path supports MIDI sustain, registration changes and the reverberation tail. The WAV file is produced at 48 kHz.
+
+[MIDI timeline](../python/midi_score.py) · [Rendering and WAV export](../python/midi_render.py) · [Acoustic bus](../python/zone_audio.py)
+
+### Native real-time rendering
+
+When an instrument is opened, `OrganDocument.cpp` reads the JSON and prepares the coefficients in memory, outside the audio thread. The callback adopts the prepared engine at the start of a block. It applies the console commands and splits rendering at the positions of the MIDI events supplied by the host. The engine runs at 48 kHz and converts the output to the supported host rate. The three native applications use this C++ engine without starting Python. The state saved by a host goes through the plug-in's serialization.
+
+[Native loading](../cpp/src/OrganDocument.cpp) · [Engine](../cpp/src/OrganEngine.cpp) · [Exchange between threads](../cpp/src/RealtimeExchange.h) · [Output conversion](../cpp/src/OutputRateConverter.h)
+
+## Code map
+
+| To follow… | Start in… | Then read… |
+|---|---|---|
+| An action in Studio | [`StudioApp`](../python/vibeorgan_studio.py), which installs the editors and the audio controller | [`organ_editor.py`](../python/organ_editor.py), [`registration_editor.py`](../python/registration_editor.py), [`stop_editor.py`](../python/stop_editor.py) or [`voice_editor.py`](../python/voice_editor.py), depending on the object changed |
+| Previewing a stop or a registration | [`StopAudio.prepare` and `publish_registration`](../python/stop_audio.py), which prepare the pipes to play | [`StopAudio.callback`](../python/stop_audio.py) for the audio blocks and [`ZoneBus`](../python/zone_audio.py) for spatialization |
+| Exporting a score | [`MidiScore`](../python/midi_score.py) for the events, the tempo and saving the project | [`midi_render.render`](../python/midi_render.py) for the timeline, then `OfflineEngine` for the notes, the registration and block rendering |
+| Opening a native instrument | [`VibeOrgan::LoadBank`](../cpp/VibeOrgan.cpp) | [`organ::compileDocument`](../cpp/src/OrganDocument.cpp) for reading and preparing the coefficients, then [`Engine::load`](../cpp/src/OrganEngine.cpp) for initializing the engine |
+| A native console command | [`ConsolePanel`](../cpp/ui/ConsolePanel.cpp) for display and interaction | [`ConsoleControls.h`](../cpp/src/ConsoleControls.h) for the command state, then [`ProcessBlock`](../cpp/VibeOrgan.cpp) where this state is applied to the engine |
+
+### Following a note in the code
+
+1. In Python, `Organ.sounding_divisions` determines which divisions may speak for the note and manual played. Couplers are direct and each division must cover the note. `Organ.stops_for_key` then keeps the active stops whose level is positive. [Routing and registration](../python/organ_model.py)
+2. The stop selects the section matching the note. This section determines which ranks speak. The parameters of the rank and its voice feed the pipe model. [Sections and stops](../python/section_stop.py)
+3. Rendering keeps the state of each pipe through attack, sustain and release. The Python models are in [`flue_dsp.py`](../python/flue_dsp.py) for flue pipes and [`organ_reed_numba.py`](../python/organ_reed_numba.py) for reeds. The matching native DSP code is in [`PipeModel.h`](../cpp/src/dsp/PipeModel.h).
+4. Signals are grouped by zone before rendering the direct sound, the early reflections and the late reverberation. To follow this step, read [`NativeZoneBus`](../python/native_monitor.py) for the native Python path (and [`ZoneBus.render`](../python/zone_audio.py) for the reference engine) and [`Engine::renderInternal`](../cpp/src/OrganEngineRender.cpp) with [`RoomAcoustics.h`](../cpp/src/dsp/RoomAcoustics.h) in C++.
+
+In the plug-in, `ProcessMidiMsg` queues the MIDI events. `ProcessBlock` applies them at their position in the block, rendering the samples between two events. A console key targets a division directly through the engine. An instrument is prepared before it is published to the audio thread. Any change to the callback must keep this path free of disk reads, allocation, logging and blocking locks. [iPlug2 integration](../cpp/VibeOrgan.cpp) · [Engine interface](../cpp/src/OrganEngine.h) · [Exchange between threads](../cpp/src/RealtimeExchange.h)
+
+### Where to make changes and what to check
+
+| Change | Code to check | Targeted regression |
+|---|---|---|
+| Instrument format | `Organ.encode` and `Organ.decode` in Python, `compileDocument` and [`OrganSchema.h`](../cpp/src/OrganSchema.h) in native code | [`test_organ_model.py`](../python/test_organ_model.py) and loading an existing file in the native tests |
+| Compasses or couplers | `Organ.sounding_divisions` in Python and `OrganEngineControls.cpp` in native code | [`test_couplers.py`](../python/test_couplers.py) and [`console_test.cpp`](../cpp/tests/console_test.cpp) |
+| Pipe models, filters or tuning | Python DSP, `PipeModel.h` and [`CoefficientDesign.cpp`](../cpp/src/CoefficientDesign.cpp) | [Coefficient comparison](../python/tests/compare_native_coefficients.py) and [native tuning test](../cpp/tests/tuning_engine_test.cpp) |
+| MIDI import, routing or export | `midi_score.py` for the events and assignments, `midi_render.py` for rendering | From `python/`, run `python -m pytest -q tests/test_offline.py` |
+
+The coefficient comparison covers parameter preparation and filter response. To check rendering behavior, also use the audio regressions of the implementation concerned. [Native coefficient preparation](NATIVE_COEFFICIENT_PORT.md)
+
+## Examples and validation
+
+`examples/organs/` contains 30 documented organs and a subfolder of demonstrations. The recipes and their sources describe the dispositions reproduced. Voicing, mixture breaks and rooms may involve simulation choices. The catalogue's reference tuning is A440 in equal temperament. Pitch and temperament can be set in the applications and are not fields of the instrument document.
+
+[Catalogue and historical sources](CATALOGUE_30.md) · [Python recipes](../python/catalogue_30.py) · [File generation](../python/export_organs.py)
+
+From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_catalogue_30.py` compares the delivered instruments with the recipes and the tuning report. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
+
+[Maintenance guide](MAINTENANCE.md) · [Native test configuration](../README.md#core-regression-without-iplug2)
+
+## Archives
+
+The [Studio V31](README_STUDIO.md), [MIDI Offline V5](README_MIDI.en.md) and [integration audit](AUDIT_INTEGRATION.md) documents describe the earlier versions and their merger.

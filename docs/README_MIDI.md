@@ -1,5 +1,7 @@
 # Organ MIDI Offline V5
 
+Français · [English](README_MIDI.en.md)
+
 Python 3.10+ avec Tkinter. Décompresser le dossier complet, puis :
 
     python -m pip install -r requirements.txt
