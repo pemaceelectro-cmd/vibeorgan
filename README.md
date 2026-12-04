@@ -1,12 +1,13 @@
 # VibeOrgan 0.1.0
 
-VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.0.1 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.1.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
-- `cpp/`: shared native engine and iPlug2 adapter for all three formats.
+- `cpp/`: shared native engine and iPlug2 adapter for all three formats. `cpp/installer/` contains the Windows installers.
+- `cpp_studio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [cpp_studio/README.md](cpp_studio/README.md).
 - `examples/`: editable organs, voices, stops and acoustic presets.
 - `docs/`: documentation and historical audits (old names in historical reports are intentional).
 - `dependencies/`: install iPlug2 here, or specify its location to CMake.
@@ -39,6 +40,23 @@ Use a new build directory rather than the old OrganNative solution. The static M
 
 ### Opening an instrument in the native applications
 Open the existing `.organ.json` directly. `OrganDocument.cpp` resolves the registration, compass, voice banks, pipe detuning and per-key gains; `CoefficientDesign.cpp` designs Butterworth filters and resonances; `PipeCompiler.cpp` prepares fractional delays, geometry, radiation and harmonic trims, while `RoomCompiler.cpp` prepares microphone image paths and acoustic coefficients in C++17. Coefficients are assembled in memory and loaded by the shared DSP engine. There is no child process, Python installation, generated coefficient file or source-root dependency. The JSON file is not modified. The preparation takes place outside the audio callback, synchronously when opening a file. The supported rates are 44100, 48000, 88200, 96000, 176400 and 192000 Hz. The physical DSP runs at 48000 Hz and the final stereo FIR converter adapts to supported host rates. A host reset clears the current voices. Host sessions still store compiled coefficients and registration internally (not an editable instrument file). No changes to the existing VibeOrgan plugin IDs, application version or instrument schema were made.
+
+## Windows installers
+Two Inno Setup 6 scripts produce the Windows x64 installers. Both ask at start-up whether to install for all users (administrator rights, `C:\Program Files`) or for the current user only (`%LOCALAPPDATA%\Programs`). They silently uninstall a previous installation of the same product first (`cpp/installer/UninstallPrevious.iss`) and stop if one of its files is in use. Each product has a fixed `AppGuid`: never change it. The version is `AppVersion` in each script; keep it equal to `PLUG_VERSION_STR` in `cpp/config.h`.
+
+| Installer | Prerequisite build | Contents |
+| --- | --- | --- |
+| `cpp/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build-release` (files read from `build-release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
+| `cpp/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build-studio-release` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
+
+For Studio, CMake copies only `studio.tcl`, `editors.tcl`, the icon and `factory-voices` next to the executable. Place `libportaudio64bit.dll`, `tcl86t.dll`, `tk86t.dll`, `zlib1.dll`, `vcruntime140.dll` and the Tcl/Tk `lib` folder in `build-studio-release` before compiling the installer. From the repository root:
+
+```powershell
+ISCC.exe cpp\installer\VibeOrgan.iss
+ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
+```
+
+The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
 
 ## Core regression without iPlug2
 ```powershell

@@ -185,7 +185,7 @@ Si le SDK JSON n'est pas disponible, il est possible de tester le DSP indépenda
 
 ```bash
 PYTHONPATH=python python python/tests/reference_compile_organ.py \
-  'examples/organs/02 Le Havre - Sacre Coeur.organ.json' /tmp/reference.bank
+  'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json' /tmp/reference.bank
 g++ -std=c++17 -O3 -Icpp/src -DTILE_TEST_BANK \
   cpp/src/OrganEngine.cpp cpp/src/OrganEngineControls.cpp \
   cpp/src/OrganEngineRender.cpp cpp/tests/render_tile_test.cpp -pthread -o /tmp/render_tile_test

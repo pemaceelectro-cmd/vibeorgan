@@ -3,7 +3,8 @@
 ## Project Structure
 
 - `python/` contains VibeOrgan Studio, MIDI Offline, editors, and DSP. Regression scripts sit alongside the modules, with additional tests and the reference coefficient compiler in `python/tests/`.
-- `cpp/src/` contains the shared C++17 engine and instrument loader. `cpp/ui/` contains the native UI, and `cpp/tests/` contains CTest regressions. `cpp/VibeOrgan.cpp` integrates the engine with iPlug2.
+- `cpp/src/` contains the shared C++17 engine and instrument loader. `cpp/ui/` contains the native UI, and `cpp/tests/` contains CTest regressions. `cpp/VibeOrgan.cpp` integrates the engine with iPlug2. `cpp/installer/` contains the Inno Setup installers described in `README.md`.
+- `cpp_studio/` contains VibeOrgan Studio Native, a C++17 desktop application (Tcl/Tk interface, PortAudio) that links the same `organ_core`. See `cpp_studio/README.md` for its build and tests.
 - `examples/` contains editable organs, voices, stops, and acoustic presets. See `docs/` for maintenance notes and validation reports.
 
 ## Current Architecture
