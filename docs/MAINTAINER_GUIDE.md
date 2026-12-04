@@ -118,7 +118,7 @@ python -m pytest -q tests/test_native_migration.py tests/test_offline.py \
     tests/test_maintenance_refactor.py
 ```
 
-On Linux, use Xvfb or a real display for `tests/gui_smoke.py` and `tests/test_bridge.py` (the geometry smoke test assumes 800 x 600). On Windows, validate the actual audio device and all three iPlug2 targets in addition to the core.
+`python run_regression.py --gui` also runs `tests/gui_smoke.py` and `tests/test_bridge.py`. Both check that the MIDI Offline and piano roll windows fit the screen; on Linux, run them under Xvfb (`-screen 0 800x600x24`) or on a real display. On Windows, validate the actual audio device and all three iPlug2 targets in addition to the core.
 
 For behavior-preserving refactors, retain a build of the preceding revision and run from the root:
 

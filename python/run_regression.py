@@ -16,8 +16,10 @@ SUITES = (
     ('test_tonal_styles.py', False), ('test_full_registrations.py', False),
     ('test_audit_fixes.py', True),
     ('test_vox_humana.py', False), ('test_preview_wet.py', True), ('test_instrument_placement.py', True),
+    ('test_compositions.py', False), ('test_shared_fdn.py', False),
 )
-GUI_SUITES = ('test_keyboard.py', 'test_break_controls.py', 'test_ui_audit.py')
+GUI_SUITES = ('test_keyboard.py', 'test_break_controls.py', 'test_ui_audit.py',
+              'tests/gui_smoke.py', 'tests/test_bridge.py')
 
 
 def run(gui=False):

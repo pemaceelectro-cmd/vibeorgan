@@ -1,4 +1,4 @@
-"""Transfer and GUI integration tests (run under Xvfb on Linux)."""
+"""Transfer and GUI integration tests (a desktop display, or Xvfb on Linux)."""
 import io, json, pathlib, sys, tempfile
 from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as td:
             button(root, 'Open MIDI').invoke()
         tree = next(c for c in descendants(root) if isinstance(c, ttk.Treeview) and 'channel' in c['columns'])
         assert tree.set('0:0', 'division') != 'Muted'
-        assert root.winfo_width() <= 800 and root.winfo_height() <= 600
+        assert root.winfo_width() <= root.winfo_screenwidth() and root.winfo_height() <= root.winfo_screenheight()
         root.destroy()
     with patch.object(tk.Tk, 'mainloop', check):
         midi.gui(snapshot)
