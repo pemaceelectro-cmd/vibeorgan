@@ -167,7 +167,7 @@ Soubasse 16|Subbass
 Flûte 8|Open Flute
 Flûte 4|Flute 4
 Fourniture IV|Fourniture IV
-Trompette 8|Trompette''')), 'Inventory disposition of 36 stops; source states dismantled, A435 equal temperament. Simulation uses A440; Cornet treble and mixture breaks inferred. Quintaton and open 16-foot flute timbres approximated.', 3),
+Trompette 8|Trompette''')), 'Inventory disposition of 36 stops; source states dismantled, A435 equal temperament. Simulation uses A440; Cornet treble and mixture breaks inferred. Quintaton and open 16-foot flute timbres approximated.', 1.5),
     InstrumentSpec('08 Chester - St Werburgh', 'https://www.stwerburghchester.co.uk/about-st-werburghs/parish-music/technical-specifications/', '03 Parish Church Stone', (
         div('great', '''Double Open Diapason 16|Principal Bass
 Open Diapason I 8|Principal
@@ -203,7 +203,7 @@ Octave Diapason (fr 27) 8|Principal
 Geigen Diapason (fr 11) 8|Principal
 Flute Bass (from 28) 8|Bourdon
 Fifteenth (from 11) 4|Octave
-Trombone 16|Bombarde''')), 'Binns/Sixsmith specification, 35 speaking controls; borrowing and extensions are rendered as independent pipes. Published 10-foot Quint interpreted as 10 2/3. Harmonic Bass is a 16 + 10 2/3 resultant approximation. Mixture lowest pitches follow published intervals; breaks inferred. Two diapasons share one generic model with different gains.', 0),
+Trombone 16|Bombarde''')), 'Binns/Sixsmith specification, 35 speaking controls; borrowing and extensions are rendered as independent pipes. Published 10-foot Quint interpreted as 10 2/3. Harmonic Bass is a 16 + 10 2/3 resultant approximation. Mixture lowest pitches follow published intervals; breaks inferred. Two diapasons share one generic model with different gains.', -1.5),
 )
 
 # Explicit editorial profiles, not assertions about measured historical spectra.

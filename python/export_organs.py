@@ -1,6 +1,7 @@
 """Build autonomous examples from published stop dispositions.
 No external voice/stop files are required at playback; sources are only build inputs.
 """
+from flue_level_curve import follow_level_curve
 from pathlib import Path
 from catalogue_30 import RECIPES as ORIGINAL_CATALOGUE, ORIGINAL
 from catalogue_additions import ADDITIONS, ABSENT_KEYS, DEFAULT_TREBLE_STOPS, DERIVED, STOP_MODELS
@@ -75,6 +76,7 @@ def build_organ(recipe, files, voices):
             for pipe in (p for region in stop.sections.values() for p in region.pipes):
                 for note in ABSENT_KEYS.get(recipe.name[:2], ()):
                     pipe.curve[note] = 0.
+            follow_level_curve(stop, *organ.compasses[d.id])
             organ.add_stop(stop, enabled)
     # Pedalboards without their own ranks are playable through a coupler.
     if any(d.id == "pedal" and not d.stops for d in recipe.divisions):

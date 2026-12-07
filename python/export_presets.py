@@ -15,6 +15,7 @@ from section_stop import Stop
 from stop_io import Voice
 from mutation_ranks import RANKS, derive_rank
 from example_names import english_file_label
+from flue_level_curve import follow_level_curve
 
 ROOT = Path(__file__).resolve().parent
 
@@ -139,7 +140,7 @@ def build_stop(recipe, voices):
             voice_id = stop.add_voice(voices[pipe.voice])
             stop.add_pipe(region.start, voice_id, gain=db_to_gain(pipe.db),
                           detune_cents=pipe.cents)
-    return stop
+    return follow_level_curve(stop)
 
 
 def export(root=ROOT.parent / 'examples'):

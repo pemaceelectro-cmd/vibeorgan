@@ -93,7 +93,8 @@ def export_styles(root, voices, stops):
         stop_dir.mkdir(parents=True, exist_ok=True)
         for voice in library.values():
             write_json_atomic(voice_dir / voice.source, voice.encode())
+        from flue_level_curve import follow_level_curve
         for path in stops:
-            stop = styled_stop(Stop.decode(read_json(path)), library)
+            stop = follow_level_curve(styled_stop(Stop.decode(read_json(path)), library))
             stop.name += f' [{style.title()}]'
             stop.save(stop_dir / path.name)
