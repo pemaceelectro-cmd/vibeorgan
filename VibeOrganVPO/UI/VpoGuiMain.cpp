@@ -133,6 +133,14 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM w, LPARAM l) 
                 ReleaseCapture();
         }
         return 0;
+    case WM_CONTEXTMENU:
+        // Keyboard requests (-1, -1) and child windows keep the default behaviour.
+        if (const auto screen = messagePoint(l);
+            reinterpret_cast<HWND>(w) == window && (screen.x != -1 || screen.y != -1)) {
+            canvas.ContextMenu(clientPoint(window, l), screen);
+            return 0;
+        }
+        break;
     case WM_MOUSELEAVE:
         canvas.ClearHover();
         return 0;

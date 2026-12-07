@@ -321,3 +321,25 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   upgrade over a previous version. After the change, CTest `^vibeorgan_vpo_` passed 11/11.
 - Next action: test an
   interactive install.
+
+## Console right-click MIDI Learn and Unlearn (2026-12-07)
+
+- Right-click on a console control opens a menu: **MIDI Learn** (stops, couplers and
+  tremulants: toggle, on, off; keyboards: keyboard; shoes and crescendo: continuous; pistons,
+  Set, Cancel, Prev, Next: activation), **MIDI Unlearn** (greyed when the control has no
+  learned assignment) and **Cancel MIDI Learn** while a learn is armed.
+- `UI/Canvas.*`: `Control::SetContextMenu` and `Canvas::ContextMenu`, which copies the handler
+  before running it because the menu's modal loop lets the display timer rebuild the controls.
+  `UI/VpoGuiMain.cpp` routes `WM_CONTEXTMENU` from the main window (not from child windows or
+  the keyboard). `UI/ConsoleTab.cpp`: `learnable()` and `showLearnMenu()`.
+- `UI/ConsoleController.*`: new commands `ConsoleMidiLearn` and `ConsoleMidiUnlearn`. A console
+  learn is resolved on the control thread with `MidiLearnDecision::Replace` as soon as a
+  proposal arrives (`finishConsoleLearn`), saved, and reported in the console status. The MIDI
+  page learn keeps its manual Replace / Keep / Cancel decision. `ConsoleSnapshot` gains
+  `learnedTargets` and `learnTarget`; `MidiLearn::request()` exposes the armed request.
+- No audio-thread change.
+- Tests: `vibeorgan_vpo_ui` covers console learn by CC, toggling through the learned CC,
+  unlearn and cancel. `ctest -R "^vibeorgan_vpo_"` in `build/vpo`: 11/11 passed.
+- Not run: manual right-click in the GUI, physical MIDI hardware, touch (press-and-hold does not
+  open the menu because pointer messages are handled directly).
+- Next action: try the menu by hand in `VibeOrganVPOApp.exe`.

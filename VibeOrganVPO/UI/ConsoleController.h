@@ -38,6 +38,17 @@ struct MonitorCommand { bool synchronize; };
 struct ApplyRegistrations { std::string document; };
 // Removes an entry of SettingsSnapshot::learned.
 struct RemoveLearnedBinding { std::size_t index; };
+// Right-click MIDI Learn on a console control. The first captured input is assigned at once
+// and replaces conflicting assignments; the label names the control in the status line.
+struct ConsoleMidiLearn {
+    MidiLearnRequest request;
+    std::string label;
+};
+// Removes every learned assignment of a console control.
+struct ConsoleMidiUnlearn {
+    MidiControlTarget target;
+    std::string label;
+};
 struct RegistrationFile { std::filesystem::path path; bool save; };
 struct ApplyAudioSettings {
     std::string document;
@@ -85,7 +96,7 @@ struct SettingsSnapshot {
 using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEnabled, ViewSettings, ApplyMidiSettings, MidiFile,
                                MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
                                ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings,
-                               RemoveLearnedBinding>;
+                               RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn>;
 
 struct ControllerOptions {
     std::filesystem::path sessionPath; // Empty: no persistence.

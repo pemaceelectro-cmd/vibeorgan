@@ -78,6 +78,10 @@ public:
     bool armed() const {
         return request_.has_value() && !proposal_;
     }
+    // The armed request, kept until it is resolved or cancelled.
+    const std::optional<MidiLearnRequest> &request() const {
+        return request_;
+    }
     const std::optional<MidiLearnProposal> &proposal() const {
         return proposal_;
     }

@@ -36,6 +36,104 @@ std::wstring installedOrgansFolder() {
     }
     return {};
 }
+
+std::wstring menuText(const std::string &text) {
+    std::wstring result;
+    const int size = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, nullptr, 0);
+    if (size > 1) {
+        result.resize(static_cast<std::size_t>(size - 1));
+        MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, result.data(), size);
+    }
+    // A single ampersand would underline the next letter.
+    for (std::size_t i = 0; (i = result.find(L'&', i)) != std::wstring::npos; i += 2)
+        result.insert(i, 1, L'&');
+    return result;
+}
+
+bool continuousTarget(MidiControlKind kind) {
+    return kind == MidiControlKind::Expression || kind == MidiControlKind::Crescendo;
+}
+
+bool keyboardTarget(MidiControlKind kind) {
+    return kind == MidiControlKind::Manual || kind == MidiControlKind::Pedalboard;
+}
+
+// Stops, couplers and tremulants accept a toggle or separate on and off messages.
+bool switchTarget(MidiControlKind kind) {
+    return kind == MidiControlKind::Stop || kind == MidiControlKind::Coupler ||
+           kind == MidiControlKind::Tremulant;
+}
+}
+
+template <typename T>
+T *ConsoleTab::learnable(Canvas &g, T *control, MidiControlKind kind, std::string id,
+                         std::string label) {
+    if (id.empty() && (keyboardTarget(kind) || switchTarget(kind) || continuousTarget(kind) ||
+                       kind == MidiControlKind::Piston))
+        return control;
+    control->SetContextMenu(
+        [this, &g, target = MidiControlTarget{kind, std::move(id)}, label](POINT screen) {
+            showLearnMenu(g.GetWindow(), screen, target, label);
+        });
+    return control;
+}
+
+void ConsoleTab::showLearnMenu(HWND owner, POINT screen, const MidiControlTarget &target,
+                               const std::string &label) {
+    enum : UINT { Learn = 1, LearnOn, LearnOff, Unlearn, CancelLearn };
+    bool learned = false;
+    bool armed = false;
+    if (snapshot_) {
+        learned = std::find(snapshot_->learnedTargets.begin(), snapshot_->learnedTargets.end(),
+                            target) != snapshot_->learnedTargets.end();
+        armed = snapshot_->learnTarget.has_value();
+    }
+    const auto menu = CreatePopupMenu();
+    if (!menu)
+        return;
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, menuText(label).c_str());
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    if (switchTarget(target.kind)) {
+        AppendMenuW(menu, MF_STRING, Learn, L"MIDI Learn (toggle)");
+        AppendMenuW(menu, MF_STRING, LearnOn, L"MIDI Learn (on)");
+        AppendMenuW(menu, MF_STRING, LearnOff, L"MIDI Learn (off)");
+    } else {
+        AppendMenuW(menu, MF_STRING, Learn, L"MIDI Learn");
+    }
+    AppendMenuW(menu, MF_STRING | (learned ? 0u : MF_GRAYED), Unlearn, L"MIDI Unlearn");
+    if (armed)
+        AppendMenuW(menu, MF_STRING, CancelLearn, L"Cancel MIDI Learn");
+    const auto choice = static_cast<UINT>(TrackPopupMenu(
+        menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, screen.x, screen.y, 0, owner,
+        nullptr));
+    DestroyMenu(menu);
+
+    MidiLearnMode mode = MidiLearnMode::Activation;
+    if (keyboardTarget(target.kind))
+        mode = MidiLearnMode::Keyboard;
+    else if (continuousTarget(target.kind))
+        mode = MidiLearnMode::Continuous;
+    else if (switchTarget(target.kind))
+        mode = MidiLearnMode::Toggle;
+    switch (choice) {
+    case LearnOn:
+        mode = MidiLearnMode::Activation;
+        [[fallthrough]];
+    case Learn:
+        post(ConsoleMidiLearn{{target, mode}, label});
+        break;
+    case LearnOff:
+        post(ConsoleMidiLearn{{target, MidiLearnMode::Deactivation}, label});
+        break;
+    case Unlearn:
+        post(ConsoleMidiUnlearn{target, label});
+        break;
+    case CancelLearn:
+        post(MidiLearnDecision::Cancel);
+        break;
+    default:
+        break;
+    }
 }
 
 std::vector<ConsoleTab::Slot> ConsoleTab::jambItems(int division) const {
@@ -181,10 +279,12 @@ void ConsoleTab::build(Canvas &g) {
         for (std::size_t i = 0; i < column.pistons.size() && i < item.pistons.size(); ++i) {
             const int piston = item.pistons[i];
             const auto id = model->divisionalPistons[piston];
-            divisionals_[piston] =
+            divisionals_[piston] = learnable(
+                g,
                 add(new ConsoleButton(toBounds(column.pistons[i]), std::to_string(i + 1),
                                       ButtonStyle::Piston, font,
-                                      [this, id] { post(ConsoleCommand{PressPiston{id}}); }));
+                                      [this, id] { post(ConsoleCommand{PressPiston{id}}); })),
+                MidiControlKind::Piston, id, item.label + " piston " + std::to_string(i + 1));
         }
         const auto items = jambItems(division);
         for (std::size_t s = 0; s < column.slots.size(); ++s) {
@@ -196,30 +296,43 @@ void ConsoleTab::build(Canvas &g) {
             switch (slot.kind) {
             case Slot::Kind::Stop: {
                 const int stop = slot.index;
-                stops_[stop] = add(new ConsoleButton(
-                    bounds, model->stops[stop].name, ButtonStyle::Drawstop, font, [this, stop] {
-                        post(ConsoleCommand{SetStop{builtLayout_->stops[stop].id,
-                                                    !snapshot_->stops[stop]}});
-                    }));
+                stops_[stop] = learnable(
+                    g,
+                    add(new ConsoleButton(
+                        bounds, model->stops[stop].name, ButtonStyle::Drawstop, font, [this, stop] {
+                            post(ConsoleCommand{SetStop{builtLayout_->stops[stop].id,
+                                                        !snapshot_->stops[stop]}});
+                        })),
+                    MidiControlKind::Stop, model->stops[stop].id,
+                    "Stop: " + model->stops[stop].name + " (" + item.label + ")");
                 break;
             }
             case Slot::Kind::Tremulant: {
                 const int d = slot.index;
-                tremulants_[d] = add(
-                    new ConsoleButton(bounds, "Tremulant", ButtonStyle::Tremulant, font, [this, d] {
-                        post(SetTremulantEnabled{builtLayout_->divisions[d].tremulantId,
-                                                 !snapshot_->tremulants[d]});
-                    }));
+                tremulants_[d] = learnable(
+                    g,
+                    add(new ConsoleButton(bounds, "Tremulant", ButtonStyle::Tremulant, font,
+                                          [this, d] {
+                                              post(SetTremulantEnabled{
+                                                  builtLayout_->divisions[d].tremulantId,
+                                                  !snapshot_->tremulants[d]});
+                                          })),
+                    MidiControlKind::Tremulant, model->divisions[d].tremulantId,
+                    "Tremulant: " + model->divisions[d].label);
                 break;
             }
             case Slot::Kind::Coupler: {
                 const int coupler = slot.index;
-                couplers_[coupler] = add(new ConsoleButton(
-                    bounds, model->couplers[coupler].label, ButtonStyle::Coupler, font,
-                    [this, coupler] {
-                        post(ConsoleCommand{SetCoupler{builtLayout_->couplers[coupler].id,
-                                                       !snapshot_->couplers[coupler]}});
-                    }));
+                couplers_[coupler] = learnable(
+                    g,
+                    add(new ConsoleButton(
+                        bounds, model->couplers[coupler].label, ButtonStyle::Coupler, font,
+                        [this, coupler] {
+                            post(ConsoleCommand{SetCoupler{builtLayout_->couplers[coupler].id,
+                                                           !snapshot_->couplers[coupler]}});
+                        })),
+                    MidiControlKind::Coupler, model->couplers[coupler].id,
+                    "Coupler: " + model->couplers[coupler].label);
                 break;
             }
             }
@@ -241,27 +354,40 @@ void ConsoleTab::build(Canvas &g) {
                               }));
     }
     bankLabel_ = add(new TextView(toBounds(geometry.bank), "", font, TextView::Tone::Normal, true));
-    set_ = add(new ConsoleButton(toBounds(geometry.set), "Set", ButtonStyle::Action, font, [this] {
-        post(ConsoleCommand{ArmCombinationSet{!snapshot_->setArmed}});
-    }));
+    set_ = learnable(
+        g, add(new ConsoleButton(toBounds(geometry.set), "Set", ButtonStyle::Action, font, [this] {
+            post(ConsoleCommand{ArmCombinationSet{!snapshot_->setArmed}});
+        })),
+        MidiControlKind::CombinationSet, "", "Set combination");
     for (std::size_t i = 0; i < geometry.generals.size(); ++i) {
         const auto id = model->generalPistons[i];
-        generals_.push_back(add(new ConsoleButton(toBounds(geometry.generals[i]),
-                                                  std::to_string(i + 1), ButtonStyle::Piston, font,
-                                                  [this, id] {
-                                                      post(ConsoleCommand{PressPiston{id}});
-                                                  })));
+        generals_.push_back(learnable(
+            g,
+            add(new ConsoleButton(toBounds(geometry.generals[i]), std::to_string(i + 1),
+                                  ButtonStyle::Piston, font,
+                                  [this, id] { post(ConsoleCommand{PressPiston{id}}); })),
+            MidiControlKind::Piston, id, "General piston " + std::to_string(i + 1)));
     }
-    cancel_ = add(new ConsoleButton(toBounds(geometry.cancel), "Cancel", ButtonStyle::Action, font,
-                                    [this] { post(ConsoleCommand{GeneralCancel{}}); }));
-    previous_ = add(new ConsoleButton(toBounds(geometry.previous),
-                                      std::string(previousArrow) + " Prev", ButtonStyle::Action,
-                                      font, [this] {
-                                          post(ConsoleCommand{NavigateRegistration{false}});
-                                      }));
-    next_ = add(new ConsoleButton(toBounds(geometry.next), std::string("Next ") + nextArrow,
-                                  ButtonStyle::Action, font,
-                                  [this] { post(ConsoleCommand{NavigateRegistration{true}}); }));
+    cancel_ = learnable(g,
+                        add(new ConsoleButton(toBounds(geometry.cancel), "Cancel",
+                                              ButtonStyle::Action, font,
+                                              [this] { post(ConsoleCommand{GeneralCancel{}}); })),
+                        MidiControlKind::GeneralCancel, "", "General cancel");
+    previous_ = learnable(g,
+                          add(new ConsoleButton(toBounds(geometry.previous),
+                                                std::string(previousArrow) + " Prev",
+                                                ButtonStyle::Action, font, [this] {
+                                                    post(ConsoleCommand{
+                                                        NavigateRegistration{false}});
+                                                })),
+                          MidiControlKind::PreviousRegistration, "", "Previous registration");
+    next_ = learnable(g,
+                      add(new ConsoleButton(toBounds(geometry.next),
+                                            std::string("Next ") + nextArrow, ButtonStyle::Action,
+                                            font, [this] {
+                                                post(ConsoleCommand{NavigateRegistration{true}});
+                                            })),
+                      MidiControlKind::NextRegistration, "", "Next registration");
 
     // Keyboards, generated from the divisions' compasses.
     const auto addKeyboard = [&](int division, const KeyboardGeometry &row, bool pedal) {
@@ -269,11 +395,15 @@ void ConsoleTab::build(Canvas &g) {
         add(new TextView(toBounds(row.label), item.label, font, TextView::Tone::Title));
         const auto id = item.id;
         keyboards_.emplace_back(
-            division, add(new KeyboardView(toBounds(row.keys), item.low, item.high, pedal,
+            division,
+            learnable(g,
+                      add(new KeyboardView(toBounds(row.keys), item.low, item.high, pedal,
                                            [this, id](int note, bool down) {
                                                post(ConsoleCommand{
                                                    SetKey{id, note, down, KeySource::Console}});
-                                           })));
+                                           })),
+                      pedal ? MidiControlKind::Pedalboard : MidiControlKind::Manual, id,
+                      "Keyboard: " + item.label));
     };
     for (std::size_t i = 0; i < geometry.manuals.size(); ++i)
         addKeyboard(model->manuals[i], geometry.manuals[i], false);
@@ -283,16 +413,24 @@ void ConsoleTab::build(Canvas &g) {
     // Expression shoes, then the crescendo pedal.
     for (std::size_t i = 0; i < model->expressions.size(); ++i) {
         const auto id = model->expressions[i].id;
-        expressions_.push_back(add(new ShoeControl(
-            toBounds(geometry.sliders[i]), model->expressions[i].label, font, 0, [this, id](double v) {
-                post(ConsoleCommand{SetExpression{id, v}});
-            })));
+        expressions_.push_back(learnable(
+            g,
+            add(new ShoeControl(toBounds(geometry.sliders[i]), model->expressions[i].label, font,
+                                0,
+                                [this, id](double v) {
+                                    post(ConsoleCommand{SetExpression{id, v}});
+                                })),
+            MidiControlKind::Expression, id, "Expression: " + model->expressions[i].label));
     }
     const auto crescendoId = model->crescendoId;
-    crescendo_ = add(new ShoeControl(toBounds(geometry.sliders.back()), "Cresc.", font,
-                                     model->crescendoLevels, [this, crescendoId](double v) {
-                                         post(ConsoleCommand{SetCrescendo{crescendoId, v}});
-                                     }));
+    crescendo_ = learnable(g,
+                           add(new ShoeControl(toBounds(geometry.sliders.back()), "Cresc.", font,
+                                               model->crescendoLevels,
+                                               [this, crescendoId](double v) {
+                                                   post(ConsoleCommand{
+                                                       SetCrescendo{crescendoId, v}});
+                                               })),
+                           MidiControlKind::Crescendo, crescendoId, "Crescendo");
     apply(*snapshot_);
 }
 

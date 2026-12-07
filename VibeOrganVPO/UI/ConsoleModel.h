@@ -1,11 +1,13 @@
 #pragma once
 
 #include "Console/OrganConsole.h"
+#include "MIDI/MidiLearn.h"
 
 #include <bitset>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -82,6 +84,10 @@ struct ConsoleSnapshot {
     bool setArmed = false;
     bool canNavigate = false;
     bool cancelled = false;
+
+    // MIDI Learn from the console: targets with a learned assignment, and the armed target.
+    std::vector<MidiControlTarget> learnedTargets;
+    std::optional<MidiControlTarget> learnTarget;
 
     // Application status, independent of the organ.
     bool loading = false;

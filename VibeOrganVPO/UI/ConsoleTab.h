@@ -30,6 +30,11 @@ private:
     void apply(const ConsoleSnapshot &snapshot);
     std::vector<Slot> jambItems(int division) const;
     void openOrgan(Canvas &g);
+    // Right-click menu with MIDI Learn and MIDI Unlearn for one console control.
+    template <typename T>
+    T *learnable(Canvas &g, T *control, MidiControlKind kind, std::string id, std::string label);
+    void showLearnMenu(HWND owner, POINT screen, const MidiControlTarget &target,
+                       const std::string &label);
     void post(UiCommand command) {
         controller_.post(std::move(command));
     }

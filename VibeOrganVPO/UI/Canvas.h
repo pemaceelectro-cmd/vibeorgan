@@ -4,6 +4,7 @@
 #include <objidl.h>
 #include <gdiplus.h>
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <vector>
@@ -51,6 +52,8 @@ public:
     void SetIgnoreMouse(bool ignore) { ignore_ = ignore; }
     void Invalidate();
     void AllowMultiplePointers() { multiple_ = true; }
+    // Called on a right-click over the control with the click position in screen coordinates.
+    void SetContextMenu(std::function<void(POINT)> handler) { contextMenu_ = std::move(handler); }
 
 protected:
     Bounds mRECT;
@@ -60,6 +63,7 @@ private:
     Canvas *canvas_ = nullptr;
     bool ignore_ = false;
     bool multiple_ = false;
+    std::function<void(POINT)> contextMenu_;
 };
 
 class Canvas {
@@ -83,6 +87,7 @@ public:
     void CancelPointers();
     void ClearHover();
     void Wheel(POINT position, float delta);
+    void ContextMenu(POINT position, POINT screen);
 
     void Gradient(Bounds r, Color top, Color bottom, float radius);
     void FillRect(Color color, Bounds r);

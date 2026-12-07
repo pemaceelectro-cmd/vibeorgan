@@ -384,6 +384,39 @@ void testController(const std::filesystem::path &organ, const std::filesystem::p
                  "the restored binding");
     check(midi.send("keys", note(pitch, false)), "Release the learning note");
 
+    // Right-click MIDI Learn on the console assigns the first input at once; Unlearn removes it.
+    const MidiControlTarget stopTarget{MidiControlKind::Stop, layout->stops[stop].id};
+    const auto stopLearned = [&](const ConsoleSnapshot &s) {
+        return std::find(s.learnedTargets.begin(), s.learnedTargets.end(), stopTarget) !=
+               s.learnedTargets.end();
+    };
+    MidiPacket control;
+    control.bytes = {0xBF, 20, 127};
+    control.size = 3;
+    controller.post(ConsoleMidiLearn{{stopTarget, MidiLearnMode::Toggle}, "Test stop"});
+    waitFor(controller, [&](const auto &s) { return s.learnTarget == stopTarget; },
+            "console MIDI Learn");
+    check(midi.send("keys", control), "Send a control change to console MIDI Learn");
+    snapshot = waitFor(controller, [&](const auto &s) { return !s.learnTarget && stopLearned(s); },
+                       "the console learned assignment");
+    check(snapshot->status.find("MIDI assigned") != std::string::npos,
+          "The status reports the console assignment");
+    const bool beforeLearned = snapshot->stops[stop];
+    check(midi.send("keys", control), "Send the learned control change");
+    waitFor(controller, [&](const auto &s) { return s.stops[stop] != beforeLearned; },
+            "the learned control change toggling the stop");
+    controller.post(ConsoleMidiUnlearn{stopTarget, "Test stop"});
+    snapshot = waitFor(controller, [&](const auto &s) { return !stopLearned(s); },
+                       "console MIDI Unlearn");
+    check(snapshot->status.find("MIDI assignment removed") != std::string::npos,
+          "The status reports the console removal");
+    controller.post(ConsoleMidiLearn{{stopTarget, MidiLearnMode::Activation}, "Test stop"});
+    waitFor(controller, [&](const auto &s) { return s.learnTarget.has_value(); },
+            "console MIDI Learn before cancel");
+    controller.post(MidiLearnDecision::Cancel);
+    waitFor(controller, [&](const auto &s) { return !s.learnTarget && !stopLearned(s); },
+            "cancelled console MIDI Learn");
+
     controller.post(ViewSettings{SettingsPage::Registrations});
     settings = waitSettings(controller, [](const auto &s) {
         return s.page == SettingsPage::Registrations && !s.document.empty();

@@ -71,6 +71,9 @@ struct ConsoleController::Runtime {
     bool saveFailed = false;
     SettingsPage page = SettingsPage::Console;
     std::string settingsStatus;
+    // MIDI Learn started from the console resolves itself; its result shows in the status.
+    bool consoleLearn = false;
+    std::string midiNotice;
     std::string settingsDocument;
     std::uint64_t documentRevision = 0;
     Clock::time_point nextSettingsRefresh{};
@@ -150,13 +153,39 @@ struct ConsoleController::Runtime {
         } else if (const auto *request = std::get_if<MidiLearnRequest>(&command)) {
             if (!bridge->loaded() || !bridge->midi().learn().arm(*request))
                 throw std::invalid_argument("Select a compatible MIDI Learn target and mode");
+            consoleLearn = false;
+            midiNotice.clear();
             settingsStatus = "Move the hardware control or press a key";
+        } else if (const auto *learn = std::get_if<ConsoleMidiLearn>(&command)) {
+            if (!bridge->loaded() || !bridge->midi().learn().arm(learn->request))
+                throw std::invalid_argument("MIDI Learn is not available for " + learn->label);
+            consoleLearn = true;
+            midiNotice = "MIDI Learn: " + learn->label + ": move a hardware control or press a key";
+            settingsStatus = midiNotice;
+        } else if (const auto *unlearn = std::get_if<ConsoleMidiUnlearn>(&command)) {
+            if (!bridge->loaded())
+                return true;
+            auto &learn = bridge->midi().learn();
+            std::vector<MidiRouter::BindingId> removed;
+            for (const auto &[id, binding] : learn.assignments())
+                if (binding.target == unlearn->target)
+                    removed.push_back(id);
+            for (const auto id : removed)
+                learn.remove(id);
+            midiNotice = removed.empty() ? unlearn->label + " has no learned MIDI assignment"
+                                         : "MIDI assignment removed from " + unlearn->label;
+            settingsStatus = midiNotice;
+            save();
+            refreshDocument();
         } else if (const auto *decision = std::get_if<MidiLearnDecision>(&command)) {
             if (!bridge->loaded())
                 return true;
             auto &learn = bridge->midi().learn();
             if (*decision == MidiLearnDecision::Cancel) {
                 learn.cancel();
+                if (consoleLearn)
+                    midiNotice = "MIDI Learn cancelled";
+                consoleLearn = false;
                 settingsStatus = "MIDI Learn cancelled";
             } else if (learn.resolve(*decision)) {
                 settingsStatus = "MIDI binding saved";
@@ -184,6 +213,36 @@ struct ConsoleController::Runtime {
         }
         nextSettingsRefresh = {};
         return true;
+    }
+
+    // Assigns the input captured by a console MIDI Learn, replacing conflicting assignments.
+    void finishConsoleLearn() {
+        if (!consoleLearn)
+            return;
+        if (!bridge->loaded() || !bridge->midi().learn().request()) {
+            consoleLearn = false; // Cancelled by a reload or by the MIDI page.
+            changed = true;
+            return;
+        }
+        auto &learn = bridge->midi().learn();
+        if (!learn.proposal())
+            return;
+        const auto replaced = learn.proposal()->conflicts.size();
+        consoleLearn = false;
+        changed = true;
+        nextSettingsRefresh = {};
+        const auto id = learn.resolve(MidiLearnDecision::Replace);
+        if (!id) {
+            midiNotice = "MIDI Learn failed: the captured input cannot drive this control";
+            return;
+        }
+        midiNotice = "MIDI assigned: " + describeMidiInput(learn.assignments().at(*id).input);
+        if (replaced)
+            midiNotice += " (replaced " + std::to_string(replaced) + " assignment" +
+                          (replaced > 1 ? "s)" : ")");
+        settingsStatus = midiNotice;
+        save();
+        refreshDocument();
     }
 
     void configureOrgan(VpoSettings next) {
@@ -692,6 +751,7 @@ struct ConsoleController::Runtime {
         for (const auto &[id, setting] : console.state().registration.tremulants)
             tremulantDepths[id] = setting.depth > 0 ? setting.depth : 0.1;
         layout = buildLayoutModel(console.definition(), bridge->organName(), path);
+        midiNotice.clear();
         save();
         refreshDocument();
     }
@@ -771,6 +831,8 @@ struct ConsoleController::Runtime {
             text += "  |  " + audioStatus;
         if (!notice.empty())
             text += "  |  " + notice;
+        if (!midiNotice.empty())
+            text += "  |  " + midiNotice;
         return text;
     }
 
@@ -786,6 +848,12 @@ struct ConsoleController::Runtime {
         if (bridge->loaded() && layout) {
             snapshot->layout = layout;
             captureConsoleState(bridge->console(), *snapshot);
+            auto &midi = bridge->midi();
+            for (const auto &[id, binding] : midi.learn().assignments())
+                if (midi.router().hasBinding(id))
+                    snapshot->learnedTargets.push_back(binding.target);
+            if (consoleLearn && midi.learn().request())
+                snapshot->learnTarget = midi.learn().request()->target;
         }
         snapshot->loading = loading.has_value();
         snapshot->audioRunning = audioRunning;
@@ -900,6 +968,7 @@ void ConsoleController::run() {
             runtime.finishLoad();
             runtime.finishAudioChange();
             runtime.bridge->poll();
+            runtime.finishConsoleLearn();
         } catch (const std::exception &failure) {
             runtime.error = describe(failure);
             runtime.changed = true;

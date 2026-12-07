@@ -181,6 +181,17 @@ void Canvas::Wheel(POINT p, float delta) {
         control->OnMouseWheel(x, y, {0}, delta);
 }
 
+void Canvas::ContextMenu(POINT p, POINT screen) {
+    auto *control = hit(p.x / scale_, p.y / scale_);
+    if (!control || !control->contextMenu_)
+        return;
+    CancelPointers();
+    ClearHover();
+    // The menu runs a modal loop in which the display timer may rebuild the controls.
+    const auto handler = control->contextMenu_;
+    handler(screen);
+}
+
 void Canvas::Gradient(Bounds r, Color top, Color bottom, float radius) {
     if (r.W() <= 0 || r.H() <= 0)
         return;
