@@ -4,6 +4,9 @@
 - The shared engine accepts one to four divisions and up to 64 stops per instrument.
 - On an Intel Core i7-7700HQ, the tutti of the example organs exceeds real time at every buffer size, even with four render threads; see `PERFORMANCE_REPORT.md`. The cost comes from the shared engine's per-pipe synthesis.
 - The render pool (`render_threads`, automatic by default) uses normal-priority worker threads. An occasional block can take 30–50 ms when the system preempts a worker. Set `render_threads` to 1 in the session file to render on the audio thread only.
+- **Panic** resets the engine at once: sound and reverb tails stop within one block, which can click. It is an emergency control, not a musical release.
+- The bundled PortAudio DLL has no ASIO support. Driver selection covers the host APIs it contains (MME, DirectSound, WASAPI, WDM-KS).
+- Couplers do not cascade: a coupled key never drives a further coupler, as on a mechanical console. Coupler cycles are reported, not followed.
 - A MIDI input loss (full port queue or driver error) releases every key held on that input; the Performance tab counts these losses per loaded organ.
 - The graphical application has been checked with the mouse at 800 x 600 and 1280 x 800. Physical multitouch and moving between monitors with different DPI settings remain unverified. Touch input uses Win32 pointer messages.
 - Without a configured crescendo, the Console tab installs a 12-level default derived from stop names and rank pitches. The session then stores it as the organ's crescendo.

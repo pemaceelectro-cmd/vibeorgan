@@ -68,3 +68,7 @@ In **Audio Settings**, select the driver and device. Enter the sample rate, buff
 ## Performance
 
 Rendering cost grows with the number of sounding pipes. On a 4-core laptop CPU (i7-7700HQ), large registrations with full chords, such as the tutti of the example organs, exceed real time at every buffer size. A larger buffer absorbs short peaks but does not reduce the load. VPO shares pipe rendering across several threads by default (`render_threads` in the session file). See [the performance report](PERFORMANCE_REPORT.md) for measurements and the `vibeorgan_vpo_benchmark` tool.
+
+## Project documents
+
+[FINAL_REPORT.md](FINAL_REPORT.md) summarizes the state of the project. [TEST_REPORT.md](TEST_REPORT.md) and [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) give the validation and measurements, [KNOWN_ISSUES.md](KNOWN_ISSUES.md) the limitations, [ARCHITECTURE.md](ARCHITECTURE.md) the design and [ROADMAP.md](ROADMAP.md) the next steps.

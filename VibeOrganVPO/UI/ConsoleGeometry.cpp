@@ -161,7 +161,9 @@ ConsoleGeometry computeConsoleGeometry(const GeometryInput &input) {
         const float pedalScale =
             std::min((keysRight - keysLeft) / (end - start), std::max(scale * 1.7f, 14.f));
         float left = centre - (end - start) * pedalScale * .5f;
-        left = std::clamp(left, keysLeft, keysRight - (end - start) * pedalScale);
+        // Rounding can put the right bound a fraction below the left one: keep them ordered.
+        left = std::clamp(left, keysLeft,
+                          std::max(keysLeft, keysRight - (end - start) * pedalScale));
         const Rect keys{left, y, left + (end - start) * pedalScale, y + pedalHeight};
         g.pedals.push_back({{g.keyboardArea.l, y, g.keyboardArea.l + labelWidth, keys.b}, keys});
         y += pedalHeight + rowGap;

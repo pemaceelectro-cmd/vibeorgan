@@ -2,7 +2,8 @@
 
 Review of the VibeOrgan VPO state left by OpenAI Codex (stages 1–11), performed by Claude
 Code on 2026-12-07 (Phase 1). Claims were checked against the code, a fresh build and the
-tests. Severity tags refer to `AUDIT_CLAUDE.md`.
+tests. Severity tags refer to `AUDIT_CLAUDE.md`. This review describes the state at takeover;
+the outcome of phases 2–5 is in `FINAL_REPORT.md`.
 
 ## Information recovered
 

@@ -188,10 +188,10 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
         if (rankMetadata) {
             auto &stopRanks = ranks.emplace_back();
             for (const auto &[firstNote, section] : sections) {
-                StopSectionRanks entry{firstNote, {}};
+                StopSectionRanks sectionRanks{firstNote, {}};
                 for (const auto &pipe : at(*section, "pipes"))
-                    entry.frequencyMultipliers.push_back(voices.at(text(pipe, "voice_id")).ratio);
-                stopRanks.push_back(std::move(entry));
+                    sectionRanks.frequencyMultipliers.push_back(voices.at(text(pipe, "voice_id")).ratio);
+                stopRanks.push_back(std::move(sectionRanks));
             }
         }
         for (int n = 0; n < 128; ++n) {

@@ -8,6 +8,11 @@
 
 #include <algorithm>
 #include <chrono>
+#ifdef _MSC_VER
+#include <crtdbg.h>
+#endif
+#include <exception>
+#include <cstdlib>
 #include <functional>
 #include <iostream>
 #include <set>
@@ -180,17 +185,39 @@ void testGeometry(const ConsoleLayoutModel *model, float w, float h, const std::
               label + ": pedal keys too narrow");
 }
 
+// Sanitizer and Debug builds run many times slower: VPO_TEST_TIMEOUT_SCALE stretches waits.
+std::chrono::steady_clock::duration timeout(int seconds) {
+    double scale = 1;
+    if (const char *text = std::getenv("VPO_TEST_TIMEOUT_SCALE"))
+        scale = std::max(1., std::atof(text));
+    return std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+        std::chrono::duration<double>(seconds * scale));
+}
+
+// VPO_TEST_TRACE prints each wait and phase, to locate a failure in slow builds.
+void trace(const std::string &what) {
+    if (std::getenv("VPO_TEST_TRACE"))
+        std::cerr << what << std::endl;
+}
+
+[[noreturn]] void timedOut(const std::string &what) {
+    // Report first: unwinding through live controller threads may end the process.
+    std::cerr << "Timed out waiting for " << what << std::endl;
+    throw std::runtime_error("Timed out waiting for " + what);
+}
+
 template <typename Predicate>
 std::shared_ptr<const ConsoleSnapshot> waitFor(const ConsoleController &controller,
                                                Predicate predicate, const std::string &what) {
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    trace("Waiting for " + what);
+    const auto deadline = std::chrono::steady_clock::now() + timeout(30);
     while (std::chrono::steady_clock::now() < deadline) {
         auto snapshot = controller.snapshot();
         if (snapshot && predicate(*snapshot))
             return snapshot;
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
-    throw std::runtime_error("Timed out waiting for " + what);
+    timedOut(what);
 }
 
 int indexOf(const std::vector<std::string> &items, const std::string &id) {
@@ -210,14 +237,15 @@ MidiPacket note(int pitch, bool down) {
 template <class Predicate>
 std::shared_ptr<const SettingsSnapshot> waitSettings(ConsoleController &controller,
                                                       Predicate ready, const char *description) {
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    trace(std::string("Waiting for ") + description);
+    const auto deadline = std::chrono::steady_clock::now() + timeout(10);
     do {
         auto snapshot = controller.settingsSnapshot();
         if (snapshot && ready(*snapshot))
             return snapshot;
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     } while (std::chrono::steady_clock::now() < deadline);
-    throw std::runtime_error(std::string("Timed out waiting for ") + description);
+    timedOut(description);
 }
 
 void testController(const std::filesystem::path &organ, const std::filesystem::path &other) {
@@ -462,6 +490,17 @@ void testJsonForm() {
 }
 
 int main(int argc, char **argv) {
+    // Report aborts instead of exiting silently (Debug CRT checks and std::terminate).
+#ifdef _MSC_VER
+    for (const int kind : {_CRT_WARN, _CRT_ERROR, _CRT_ASSERT}) {
+        _CrtSetReportMode(kind, _CRTDBG_MODE_FILE);
+        _CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
+    }
+#endif
+    std::set_terminate([] {
+        std::cerr << "VPO console tab test: std::terminate called" << std::endl;
+        std::abort();
+    });
     try {
         testJsonForm();
         check(argc == 2, "Usage: vibeorgan_vpo_ui_test <examples/organs>");
@@ -484,7 +523,9 @@ int main(int argc, char **argv) {
             for (const auto &[w, h] : sizes)
                 testGeometry(model.get(), w, h, name);
         }
+        trace("Layouts checked"); // Progress marker for slow builds.
         testIdleController();
+        trace("Idle controller checked"); // Progress marker for slow builds.
         testController(examples / "02 French Romantic - Le Havre - Sacre Coeur.organ.json",
                        examples / "47 French Romantic - Paris - Saint Antoine des Quinze Vingts.organ.json");
         std::cout << "VPO console tab: " << paths.size() << " organs at " << sizes.size()

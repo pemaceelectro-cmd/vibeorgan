@@ -9,3 +9,7 @@
 - Limit every change to the requested scope. Use English for names, comments, technical documentation and UI text.
 - Update `PROGRESS.md` after each stage.
 - Report a test as passed only after running it and observing a pass.
+- Read `CLAUDE.md` (build, sanitizer and benchmark commands) and `FINAL_REPORT.md` before changing VPO.
+- Do not change synthesis parameters or the sound of existing organs; verify parallel rendering stays equivalent (`testRenderThreads`).
+- Velocity distinguishes Note On from Note Off only; it must never change pipe level.
+- Never claim compatibility with a commercial console or MIDI device that was not tested.

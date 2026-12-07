@@ -7,7 +7,8 @@ subdirectory of `cpp/CMakeLists.txt` (`ORGAN_BUILD_VPO=ON`) and linked to the sh
 
 ## Resume checklist (fresh context)
 
-1. Read `PROGRESS.md` (last section = current phase and next action).
+1. Read `FINAL_REPORT.md` (state at the end of the takeover), then `PROGRESS.md` (last
+   section = latest work and next action).
 2. Read `AUDIT_CLAUDE.md` (open issues by severity) and `CODEX_HANDOFF_REVIEW.md`.
 3. Only then open source files, targeting the ones those documents name.
 
@@ -19,7 +20,7 @@ in `PROGRESS.md`.
 2. Critical and real-time safety fixes — done 2026-12-07.
 3. Missing features — done 2026-12-07.
 4. Performance and GUI — done 2026-12-07 (`PERFORMANCE_REPORT.md`).
-5. Final tests and documentation (`FINAL_REPORT.md`, `PERFORMANCE_REPORT.md`, ...).
+5. Final tests and documentation — done 2026-12-07 (`FINAL_REPORT.md`, `TEST_REPORT.md`).
 
 ## Hard rules
 
@@ -58,6 +59,13 @@ Add `-DORGAN_TEST_BANK=<path to a .organ.json>` to enable the extra fixture-base
 in `examples/organs/02*Le Havre*.organ.json`. MSVC/Ninja incremental trees have missed
 header dependencies before: use a fresh build tree when validating shared engine changes.
 
+Debug + AddressSanitizer (about 14x slower; `vibeorgan_vpo_ui` takes ~20 min): configure with
+`-DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS_DEBUG=/MDd /Zi /Od /Ob0 /fsanitize=address"` (same
+for `CMAKE_C_FLAGS_DEBUG`; `/RTC1` is incompatible) and run CTest from the vcvars environment so
+that `clang_rt.asan_dynamic-x86_64.dll` is on PATH. `VPO_TEST_TIMEOUT_SCALE=20` stretches the UI
+test waits; `VPO_TEST_TRACE=1` prints its phases. Benchmark: `vibeorgan_vpo_benchmark
+[--threads N] [--buffer F] [--seconds S] <organ>...` (see `PERFORMANCE_REPORT.md`).
+
 ## Map
 
 | Path | Role |
@@ -70,4 +78,4 @@ header dependencies before: use a fresh build tree when validating shared engine
 | `UI/` | Win32/GDI+ app; `ConsoleController` owns the control thread. |
 | `Application/` | CLI entry (`Main.cpp`) and `VpoSession`. |
 | `Tests/` | CTest executables; `test_windows_gui.py` is a test-only desktop smoke. |
-| `../cpp/src` | Shared engine. VPO added `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, rank metadata and acoustic overrides (uncommitted). |
+| `../cpp/src` | Shared engine. VPO added `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, rank metadata and acoustic overrides. |

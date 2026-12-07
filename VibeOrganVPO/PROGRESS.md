@@ -271,3 +271,33 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Next action: Phase 5 — Debug and AddressSanitizer builds, full CTest with `ORGAN_TEST_BANK`,
   Python, Studio Native and plugin regressions, then `TEST_REPORT.md`, `FINAL_REPORT.md` and
   the other final documents.
+
+## Claude Code takeover — Phase 5: final tests and documentation (2026-12-07)
+
+- Phase 4 committed (`fad4d1b`). Phase 5 changes are not committed yet.
+- Fixes: U1, inverted `std::clamp` bounds in the pedalboard placement (`UI/ConsoleGeometry.cpp`),
+  found by the Debug + AddressSanitizer build. L4, the C4456 shadowing warning in
+  `cpp/src/OrganDocument.cpp`, fixed by a rename with no behaviour change.
+- Test helpers in `Tests/UiTest.cpp`: `VPO_TEST_TIMEOUT_SCALE` and `VPO_TEST_TRACE`. The test
+  now reports `std::terminate` and Debug CRT assertions on stderr. Before this change it exited
+  with code 3 and printed nothing, which hid U1 for two runs.
+- Tests run (all on 2026-12-07, details in `TEST_REPORT.md`):
+  - Fresh Release `build-claude-p5` with `ORGAN_TEST_BANK`: 20/20, again 20/20 after the fixes.
+  - Debug + ASan `build-claude-asan`: 19/20 at first (U1), then the UI test passed alone under ASan.
+  - Desktop smoke test: passed.
+  - Python `run_regression.py`: 22/22.
+  - Fresh Studio CLI: 13/13.
+  - Fresh iPlug2 tree: five targets built.
+  - CLAP and VST3 hosts with Chester: 24 passed checks each.
+- Documents: `FINAL_REPORT.md` is new. `TEST_REPORT.md` has a new final section, and the Codex
+  results are kept below it as historical. `AUDIT_CLAUDE.md` gives the final status.
+  `KNOWN_ISSUES.md` adds Panic, ASIO and couplers (L2, L6, L7). `ROADMAP.md` puts engine
+  throughput first. `CLAUDE.md` adds the ASan and benchmark commands. `AGENTS.md`, `README.md`
+  and `CODEX_HANDOFF_REVIEW.md` were also updated.
+- Not run: `VibeOrganVPOApp` under ASan, the Studio Tcl/Tk desktop, the installer, physical MIDI,
+  touch, ASIO, other machines.
+- Remaining issues: P1 (tutti beyond real time, shared engine), P2 (pool tail latency), and the
+  M4 remainder (JSON editors).
+- Next action: none in the takeover scope. Follow `ROADMAP.md`. The highest-value item is engine
+  throughput in `cpp/src` (`OrganEngineRender.cpp`, `mixPipe`), and it must keep the output
+  identical.

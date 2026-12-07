@@ -6,9 +6,9 @@ measurement probe. Each item says whether it was **confirmed** (read in code or 
 or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
 unless they start with `cpp/`.
 
-**Status after Phase 4 (2026-12-07):** H1–H4, M1–M3, M5, L1 fixed; M4 mostly fixed; M6 and
-L5 addressed; L3 measured as negligible; L8 documented. Open: M4 remainder, L2, L4, L6, L7.
-New: P1 (tutti beyond real time) and P2 (render pool tail latency). See the "Resolution" lines
+**Final status (Phase 5, 2026-12-07):** H1–H4, M1–M3, M5, L1, L4 and U1 fixed; M4 mostly
+fixed; M6, L2, L5, L6, L7 documented in `KNOWN_ISSUES.md`; L3 measured as negligible; L8
+corrected in `TEST_REPORT.md`. Open: M4 remainder (JSON editors listed below), P1, P2. See the "Resolution" lines
 and `PROGRESS.md`.
 
 No Critical code defect (crash, memory corruption, allocation or lock in the audio
@@ -152,6 +152,7 @@ callback) was found in the parts read. The parts not read in depth are listed at
   thread (`SessionAutosave::saveIfChanged`). Adds jitter to MIDI polling; use a dirty flag.
   **Measured in Phase 4:** median 0.07–0.11 ms, maximum 0.20 ms per check. Left unchanged.
 - **L4** New warning C4456 (`entry` shadows a local) in `cpp/src/OrganDocument.cpp:191`.
+  **Fixed in Phase 5** (renamed; no behaviour change).
 - **L5** (documented in Phase 3) Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
   (`cpp/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
   the VPO docs do not say so.
@@ -171,6 +172,13 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - **P2** (measured, intermittent) With the render pool, occasional 33–48 ms blocks occur;
   workers run at normal priority. `render_threads = 1` avoids it at the cost of 2.5–3× more
   load on the audio thread.
+
+## Found in Phase 5
+
+- **U1** (confirmed by the Debug AddressSanitizer build) `UI/ConsoleGeometry.cpp`: the pedalboard
+  placement called `std::clamp` with an upper bound that float rounding could put just below
+  the lower bound. Undefined behaviour; in Release the result differed by a fraction of a pixel.
+  Fixed by ordering the bounds.
 
 ## Verified as correct (Phase 1 reading)
 

@@ -1,10 +1,44 @@
 # VibeOrgan VPO test report
 
-## Environment
+## Final validation after the Claude Code takeover (2026-12-07)
+
+Every check below was executed on 2026-12-07 on the final code of the takeover, on Windows 10
+Home 19045 (Intel Core i7-7700HQ), Visual Studio 2026 Community, MSVC 19.52, Ninja, Python
+3.14.6. The Le Havre organ is the fixture unless stated.
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Release, fresh tree, with `ORGAN_TEST_BANK` | `build-claude-p5` (core, VPO, Python native library) | 20/20 CTest passed, rebuilt incrementally after the last fixes and passed again. Warnings: C4702 (existing, `NativeBankReader.h`); C4456 is fixed. |
+| Debug + AddressSanitizer | `build-claude-asan` (`/fsanitize=address`, `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`) | 19/20 passed on the first run; no AddressSanitizer report. `vibeorgan_vpo_ui` aborted on a Debug STL check: `std::clamp` received inverted bounds in `UI/ConsoleGeometry.cpp` (pedalboard placement, float rounding). Fixed; the test then passed under ASan (58 organs at 11 sizes and the controller round trips). |
+| Desktop smoke | `Tests/test_windows_gui.py` on `build-claude-p5/VibeOrganVPO/VibeOrganVPOApp.exe` | Passed: icon, six tabs, resize, native room and zone forms, JSON toggle, session restore, isolated PATH. |
+| Offline benchmark | `vibeorgan_vpo_benchmark`, both organs, 1 and 4 threads | Completed; see `PERFORMANCE_REPORT.md`. The tutti exceeds real time on this CPU. |
+| Python | `VIBEORGAN_NATIVE_LIBRARY=build-claude-p5/vibeorgan_native.dll python python/run_regression.py` | 22/22 suites passed. |
+| Studio Native | fresh `build-claude-studio-cli` (`-DSTUDIO_GUI=OFF`) | 13/13 CTest passed. The Tcl/Tk desktop build was not rebuilt. |
+| CLAP, VST3, standalone | fresh `build-claude-plugins` (iPlug2, `IPLUG_DEPLOY_PLUGINS=OFF`) | All five targets built (`VibeOrgan-clap`, `-vst3`, `-app`, `VibeOrganVPO`, `VibeOrganVPOApp`). |
+| Plugin hosts | `build-hosts/clap_test_host.exe` and `vst3_test_host.exe` with the Chester bank compiled by `build-claude-p5/organ_compile_test.exe` | Both exit 0 with 24 passed checks each. The host executables are the existing `build-hosts` binaries of `cpp/tools/plugin_hosts`; they were not rebuilt. |
+
+Test helpers added in the takeover: `VPO_TEST_TIMEOUT_SCALE` stretches the UI test waits and
+`VPO_TEST_TRACE` prints its phases and waits; the UI test now reports `std::terminate` and
+Debug CRT assertions on stderr instead of exiting silently.
+
+### Not tested
+
+- Physical MIDI devices (WinMM reports no MIDI input on this machine), hot-plug of real
+  devices, manufacturer feedback protocols. No commercial console compatibility is claimed.
+- Live audio under heavy load, ASIO (not in the bundled PortAudio build), interfaces other
+  than the default Windows output, sample rates other than 48 kHz in the live app.
+- Touch screens and mixed-DPI multi-monitor moves, Linux, macOS.
+- The installer, the legacy standalone app's window, DAW hosting, the Studio Tcl/Tk desktop.
+- `VibeOrganVPOApp` itself under AddressSanitizer (only the CTest executables were built
+  with the sanitizer).
+
+## Earlier validation by Codex (stages 1–11, not re-run unless listed above)
+
+### Environment
 
 Validation ran on Windows x64 on 2026-12-07 with Visual Studio 2026, MSVC 19.52, Ninja and CMake 4.5.1. The Release build used the repository's nlohmann/json 3.12.0 header. The PortAudio DLL matched the non-ASIO PortAudio V19.7.0-devel binary installed with python-sounddevice. The Windows test machine reported a Realtek audio output and the Microsoft GS Wavetable MIDI output. WinMM reported zero MIDI inputs. MIDI device tests used the simulated backend.
 
-## VPO results
+### VPO results
 
 | Scope | Executed check and observation |
 | --- | --- |
@@ -16,7 +50,7 @@ Validation ran on Windows x64 on 2026-12-07 with Visual Studio 2026, MSVC 19.52,
 | JSON and instruments | `vibeorgan_vpo_session` passed, including profile and registration round trips, unavailable endpoints, atomic saves, transposition and session acoustic overrides. `organ_documents_48k` compiled the 58 example instruments. The CLI missing-instrument and missing-session cases ran. |
 | GUI | `vibeorgan_vpo_ui` passed with 58 instrument layouts at 11 sizes and control-thread settings checks. The staged Windows executable passed the desktop smoke test. It verified the icon, navigation through all six tabs at 800 × 600, resizing to 1280 × 800, applying and saving PortAudio and VibeVerb edits, and reopening the saved session with pitch and transposition restored. |
 
-## Existing applications and shared DSP
+### Existing applications and shared DSP
 
 | Scope | Executed check and observation |
 | --- | --- |
@@ -28,7 +62,7 @@ Validation ran on Windows x64 on 2026-12-07 with Visual Studio 2026, MSVC 19.52,
 
 The initial incremental legacy builds produced intermittent plugin silence and a Studio workflow failure. Ninja's dependency database had no header record for the existing `OrganEngine.cpp.obj` and the build output still contained the localized MSVC include lines. Fresh builds recompiled every engine object and cleared the Studio, CLAP and VST3 failures without DSP changes. The shared core now declares the private-layout header as an explicit build dependency for its three engine translation units. The VPO CLI also now applies the room and zone overrides saved by the GUI, and discards overrides when switching instruments.
 
-## Commands executed
+### Commands executed
 
 Run the build commands from an x64 Visual Studio developer prompt. The example uses the local test machine's PortAudio import library and DLL paths.
 
@@ -74,7 +108,7 @@ $env:ORGAN_TEST_FILE = $fixture
 python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_migration.py python/tests/test_maintenance_refactor.py
 ```
 
-## Validation limits
+### Validation limits
 
 - Physical MIDI inputs, multi-device physical reconnect and manufacturer-specific feedback were unavailable. The WinMM enumeration check saw only the Windows software synth output. The simulated-device tests cover the corresponding control and routing behavior.
 - Physical multitouch, mixed-DPI multi-monitor moves, Linux and macOS binaries and non-Windows audio were not tested. WSL did not provide a usable Linux environment on this machine.
