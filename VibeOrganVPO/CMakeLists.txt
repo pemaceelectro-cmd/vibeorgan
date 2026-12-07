@@ -1,4 +1,5 @@
 add_library(vibeorgan_vpo_model STATIC
+    Application/TimerResolution.cpp
     Application/VpoSession.cpp
     Audio/VpoAudioHost.cpp
     Configuration/MidiJson.cpp

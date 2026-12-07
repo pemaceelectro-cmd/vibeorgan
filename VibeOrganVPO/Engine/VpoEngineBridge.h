@@ -89,6 +89,10 @@ private:
     struct Playback;
     struct ControlInstrument;
     void publishState(bool urgent = false);
+    void flushPending();
+
+    // Length of the fade applied to the outgoing organ when another one is installed.
+    static constexpr float fadeSeconds = 0.03f;
 
     MidiBackend &backend_;
     const VpoAudioFormat format_;
@@ -98,5 +102,6 @@ private:
     std::optional<double> wetDb_;
     std::uint64_t panicCount_ = 0;
     std::uint64_t revision_ = 0;
+    bool batching_ = false; // Inside a MIDI poll.
 };
 }

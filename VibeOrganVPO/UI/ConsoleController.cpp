@@ -1,5 +1,7 @@
 #include "UI/ConsoleController.h"
 
+#include "Application/TimerResolution.h"
+
 #include "Configuration/JsonCodec.h"
 #include "OutputRateConverter.h"
 
@@ -46,6 +48,15 @@ struct ConsoleController::Runtime {
     };
     std::optional<Loading> loading;
     std::optional<std::filesystem::path> queuedLoad;
+
+    // The replacement bridge must outlive the loader task that reads it.
+    struct AudioChange {
+        std::unique_ptr<VpoEngineBridge> replacement;
+        VpoSettings settings;
+        VpoAudioSelection selection;
+        std::future<VpoEngineBridge::PreparedOrgan> prepared;
+    };
+    std::optional<AudioChange> audioChange;
 
     std::string audioStatus;
     VpoAudioSelection audioSelection;
@@ -241,8 +252,10 @@ struct ConsoleController::Runtime {
         return true;
     }
 
+    // Phase one runs on the control thread and starts compiling the organ for the new
+    // stream format on a loader thread. The current stream and MIDI keep running.
     void configureAudio(VpoSettings next) {
-        if (loading)
+        if (loading || audioChange)
             throw std::runtime_error("Wait until the organ has finished loading");
         if (owner.options_.liveAudio && !audio)
             audio = std::make_unique<VpoAudioHost>();
@@ -250,18 +263,59 @@ struct ConsoleController::Runtime {
                                                                      : std::vector<VpoAudioDevice>{});
         if (resolved.fallback)
             throw std::runtime_error("Selected audio output is unavailable or has too few channels");
-        captureSettings();
-        next.registrations = settings.registrations;
-        next.mapping = settings.mapping;
-        next.console = settings.console;
         auto replacement = std::make_unique<VpoEngineBridge>(backend, resolved.format);
         replacement->setGainDb(next.gainDb);
         if (next.wetDb)
             replacement->setWetDb(*next.wetDb);
-        std::unique_ptr<SessionBindings> nextBindings;
+        AudioChange change{std::move(replacement), std::move(next), resolved.selection, {}};
         if (bridge->loaded()) {
-            auto prepared = replacement->prepare(settings.organ, next.tuning, next.acoustics);
-            replacement->install(std::move(prepared), {}, next.console, false);
+            const VpoEngineBridge &source = *change.replacement;
+            change.prepared = std::async(
+                std::launch::async, [&source, path = settings.organ, tuning = change.settings.tuning,
+                                     acoustics = change.settings.acoustics] {
+                    return source.prepare(path, tuning, acoustics);
+                });
+        }
+        audioChange = std::move(change);
+        settingsStatus = "Applying audio settings...";
+        changed = true;
+        finishAudioChange();
+    }
+
+    // Phase two: install the prepared organ, restart the stream and swap the bridges.
+    void finishAudioChange() {
+        if (!audioChange || (audioChange->prepared.valid() &&
+                             audioChange->prepared.wait_for(0s) != std::future_status::ready))
+            return;
+        auto change = std::move(*audioChange);
+        audioChange.reset();
+        changed = true;
+        nextSettingsRefresh = {};
+        try {
+            applyAudioChange(change);
+            settingsStatus = "Audio settings applied";
+        } catch (const std::exception &failure) {
+            error = describe(failure);
+            settingsStatus = error;
+        }
+        if (queuedLoad) {
+            const auto path = *queuedLoad;
+            queuedLoad.reset();
+            beginLoad(path);
+        }
+    }
+
+    void applyAudioChange(AudioChange &change) {
+        auto &next = change.settings;
+        auto &replacement = change.replacement;
+        // Registrations and mappings may have changed while the organ was compiling.
+        captureSettings();
+        next.registrations = settings.registrations;
+        next.mapping = settings.mapping;
+        next.console = settings.console;
+        std::unique_ptr<SessionBindings> nextBindings;
+        if (change.prepared.valid()) {
+            replacement->install(change.prepared.get(), {}, next.console, false);
             auto &console = replacement->console();
             console.restoreRegistration(next.registrations);
             nextBindings = std::make_unique<SessionBindings>(next, console, replacement->midi(),
@@ -270,7 +324,7 @@ struct ConsoleController::Runtime {
         if (audio) {
             audio->stop();
             try {
-                audio->start(*replacement, resolved.selection);
+                audio->start(*replacement, change.selection);
             } catch (...) {
                 try {
                     audio->start(*bridge, audioSelection);
@@ -285,7 +339,7 @@ struct ConsoleController::Runtime {
         bindings = std::move(nextBindings);
         bridge = std::move(replacement);
         settings = std::move(next);
-        audioSelection = resolved.selection;
+        audioSelection = change.selection;
         audioRunning = audio && audio->active();
         audioStatus = audioRunning ? "Audio " + std::to_string(bridge->format().sampleRate) + " Hz"
                                    : "Audio off";
@@ -333,10 +387,10 @@ struct ConsoleController::Runtime {
             settings.wetDb = next.wetDb;
             save();
             refreshDocument();
+            settingsStatus = "Audio settings applied";
         } else {
             configureAudio(std::move(next));
         }
-        settingsStatus = "Audio settings applied";
         return true;
     }
 
@@ -517,7 +571,7 @@ struct ConsoleController::Runtime {
 
     void beginLoad(const std::filesystem::path &requested) {
         const auto path = std::filesystem::absolute(requested).lexically_normal();
-        if (loading) {
+        if (loading || audioChange) {
             queuedLoad = path;
             return;
         }
@@ -712,6 +766,8 @@ struct ConsoleController::Runtime {
         // The loader thread reads the bridge: finish it before the bridge is destroyed.
         if (loading)
             loading->prepared.wait();
+        if (audioChange && audioChange->prepared.valid())
+            audioChange->prepared.wait();
     }
 };
 
@@ -752,6 +808,7 @@ std::shared_ptr<const SettingsSnapshot> ConsoleController::settingsSnapshot() co
 }
 
 void ConsoleController::run() {
+    const ScopedTimerResolution timerResolution;
     Runtime runtime(*this);
     try {
         runtime.start();
@@ -799,6 +856,7 @@ void ConsoleController::run() {
         pending.clear();
         try {
             runtime.finishLoad();
+            runtime.finishAudioChange();
             runtime.bridge->poll();
         } catch (const std::exception &failure) {
             runtime.error = describe(failure);

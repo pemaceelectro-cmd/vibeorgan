@@ -1,8 +1,12 @@
+#include "Application/TimerResolution.h"
 #include "Application/VpoSession.h"
 #include "MIDI/MidiInput.h"
 
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
 #include <iostream>
+#include <mutex>
 #include <stdexcept>
 #include <thread>
 
@@ -487,12 +491,67 @@ void testFeedback() {
 }
 }
 
+// WinMM addresses are enumeration indices: removing one device renumbers the others.
+class RenumberingBackend : public SimulatedMidiBackend {
+public:
+    std::vector<MidiEndpoint> endpoints() override {
+        auto result = SimulatedMidiBackend::endpoints();
+        for (auto &endpoint : result)
+            endpoint.address += offset;
+        return result;
+    }
+    unsigned offset = 0;
+};
+
+void testRenumberedEndpoint(const char *instrument) {
+    VpoSession session(instrument);
+    const auto &division = session.console().definition().manuals.front().division;
+    const auto &held = session.console().state().heldKeys.at(division.name);
+    const auto pitch = static_cast<std::uint8_t>(division.low);
+    auto router = session.makeMidiRouter();
+    router.addManual({division.name, "keys", 0});
+    RenumberingBackend backend;
+    MidiDeviceManager manager(backend, router);
+    backend.connect("keys");
+    manager.poll();
+    check(backend.send("keys", packet({0x90, pitch, 100})), "send renumbered key");
+    manager.poll();
+    check(held.test(pitch), "renumbered device key");
+    backend.offset = 1;
+    manager.poll();
+    check(held.test(pitch), "an address change alone must not release a connected device");
+    check(backend.send("keys", packet({0x80, pitch, 0})), "renumbered device stays open");
+    manager.poll();
+    check(!held.any(), "renumbered device release");
+}
+
+void testControlLoopTimer() {
+#ifdef _WIN32
+    using namespace std::chrono;
+    const ScopedTimerResolution resolution;
+    std::mutex mutex;
+    std::condition_variable wake;
+    constexpr int waits = 100;
+    const auto start = steady_clock::now();
+    for (int i = 0; i < waits; ++i) {
+        std::unique_lock<std::mutex> lock(mutex);
+        wake.wait_for(lock, 1ms, [] { return false; });
+    }
+    const auto mean = duration<double, std::milli>(steady_clock::now() - start).count() / waits;
+    std::cout << "Control loop 1 ms wait: mean " << mean << " ms\n";
+    check(mean < 4, "the control loop must wake about every millisecond");
+#endif
+}
+
 int main(int argc, char **argv) {
     try {
         check(argc <= 3, "expected at most two instrument fixture paths");
         testConcurrentQueue();
-        if (argc >= 2)
+        testControlLoopTimer();
+        if (argc >= 2) {
             testKeys(argv[1]);
+            testRenumberedEndpoint(argv[1]);
+        }
         if (argc == 3)
             testLearn(argv[2]);
         testMappings();

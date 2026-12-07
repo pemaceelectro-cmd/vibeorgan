@@ -76,10 +76,11 @@ void MidiFeedback::updateConnections() {
         });
     };
     for (auto it = connections_.begin(); it != connections_.end();) {
+        // Endpoint addresses can shift when another device is removed: match by ID only.
         const auto present = std::any_of(endpoints.begin(), endpoints.end(), [&](const auto &port) {
-            return port.id == it->first && port.address == it->second.address;
+            return port.id == it->first;
         });
-        if (present && used(it->first)) {
+        if (present && it->second.port->connected() && used(it->first)) {
             ++it;
         } else {
             invalidate(it->first);
@@ -89,7 +90,7 @@ void MidiFeedback::updateConnections() {
     for (const auto &endpoint : endpoints) {
         if (used(endpoint.id) && !connections_.count(endpoint.id))
             if (auto port = backend_.openOutput(endpoint))
-                connections_.emplace(endpoint.id, Connection{endpoint.address, std::move(port)});
+                connections_.emplace(endpoint.id, Connection{std::move(port)});
     }
 }
 

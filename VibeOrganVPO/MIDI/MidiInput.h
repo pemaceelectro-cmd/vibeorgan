@@ -188,6 +188,7 @@ struct MidiEndpoint {
 class MidiPort {
 public:
     virtual ~MidiPort() = default;
+    // Return false once the device has gone, so the manager releases its keys.
     virtual bool service() {
         return true;
     }
@@ -203,6 +204,10 @@ public:
     virtual ~MidiOutputPort() = default;
     // bytes contains one complete MIDI message.
     virtual Result send(const MidiBytes &bytes) = 0;
+    // False once the device has gone; the connection is then reopened by endpoint ID.
+    virtual bool connected() const {
+        return true;
+    }
 };
 
 class MidiBackend {
@@ -229,7 +234,6 @@ public:
 
 private:
     struct Connection {
-        unsigned address;
         std::unique_ptr<MidiPort> port;
         std::vector<std::uint8_t> sysex;
     };

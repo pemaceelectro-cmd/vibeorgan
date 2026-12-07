@@ -149,3 +149,44 @@ cmake -S cpp -B build-claude-p1 -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUIL
 cmake --build build-claude-p1 --parallel 6 || exit /b 2
 ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 ```
+
+## Claude Code takeover — Phase 2: critical and real-time fixes (2026-12-07)
+
+- Baseline committed on branch `vpo-claude-takeover` (`6833cf3`) at the user's request.
+  Phase 2 changes are not committed yet.
+- H1: `Application/TimerResolution.{h,cpp}` (`timeBeginPeriod(1)` RAII) held by
+  `ConsoleController::run()` and the CLI play loop in `Application/Main.cpp`.
+- H2: `Engine/VpoEngineBridge.cpp` merges the states of one MIDI poll (`batching_`,
+  `ControlInstrument::pending`, `flushPending()`) and applies queued states together in
+  `render()` (`Transitions`, `Instrument::deferred`), in both cases unless a key or stop
+  changes twice. Panic still publishes an urgent state.
+- H3: `MIDI/SystemMidiBackend.cpp` caches input/output enumeration for 500 ms, invalidated by
+  `MIM_CLOSE`/`MOM_CLOSE`; `open()` re-resolves the endpoint ID; failed opens back off 1 s.
+- M3: `MIDI/MidiDeviceManager.cpp` and `MIDI/MidiFeedback.cpp` match connections by ID; new
+  `MidiOutputPort::connected()`; the simulated ports report removal through `service()` /
+  `connected()`.
+- M1: 30 ms fade of the outgoing organ in `render()`; `install()` waits for silence, at most
+  250 ms, and stops waiting after 25 ms without rendered callbacks.
+- M2: `UI/ConsoleController.cpp` `configureAudio()` now compiles on a loader thread;
+  `finishAudioChange()`/`applyAudioChange()` complete it from the control loop.
+- L1: clearing the wet override restores `Engine::defaultWetDb()`.
+- Tests added: `testChordOnset`, `testOrganChangeFade` (`Tests/AudioTest.cpp`),
+  `testRenumberedEndpoint`, `testControlLoopTimer` (`Tests/MidiTest.cpp`). With the old
+  bridge restored temporarily, `testChordOnset` failed ("A chord received in one MIDI poll
+  must start together") and `testOrganChangeFade` failed ("The outgoing organ was cut without
+  a fade"); both pass with the fix.
+- Tests run (incremental Release build in `build-claude-p1`, no new compiler warnings): all
+  14 CTest entries passed. `vibeorgan_vpo_midi` measured mean 1.87 ms per 1 ms wait (15.5 ms
+  before). The 256-frame offline timing printed by `vibeorgan_vpo_audio` was mean 1.98–2.04 ms,
+  p95 2.77–2.93 ms, max 2.94–4.04 ms against a 5.80 ms deadline (two runs).
+- Not run: fresh build tree, Debug, sanitizers, GUI desktop smoke, live audio or physical
+  MIDI, Python/Studio/plugin regressions. The WinMM changes (cache, close notifications,
+  backoff) compile and are exercised only through the simulated backend: no WinMM input
+  device exists on this machine.
+- Remaining issues: M4 (JSON editors), M5 (performance metrics), M6 (overflow releases a
+  device's keys, needs a counter), L2–L8. See `AUDIT_CLAUDE.md`.
+- Files to examine next: `UI/SettingsView.cpp`, `UI/ConsoleController.cpp`
+  (`refreshDocument`), `Audio/VpoAudioHost.cpp` (telemetry), `MIDI/MidiInput.h` (queue loss
+  counter), `KNOWN_ISSUES.md` and `ROADMAP.md` (stale).
+- Next action: Phase 3 — native editors for crescendo, MIDI mappings with conflicts, and room
+  and zone levels; MIDI loss counter; document the 1–4 division limit; refresh `ROADMAP.md`.

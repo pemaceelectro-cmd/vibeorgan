@@ -6,6 +6,9 @@ measurement probe. Each item says whether it was **confirmed** (read in code or 
 or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
 unless they start with `cpp/`.
 
+**Status after Phase 2 (2026-12-07):** H1, H2, H3, H4, M1, M2, M3 and L1 are fixed; see
+the "Resolution" line under each item and `PROGRESS.md`. Open: M4, M5, M6, L2–L8.
+
 No Critical code defect (crash, memory corruption, allocation or lock in the audio
 callback) was found in the parts read. The parts not read in depth are listed at the end.
 
@@ -25,6 +28,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
   after `MidiCommandQueue::push`), and use a high-resolution waitable timer
   (`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`) or `timeBeginPeriod(1)` for the periodic work.
   Re-measure with an audio stream open.
+- **Resolution (Phase 2):** `Application/TimerResolution.*` holds `timeBeginPeriod(1)` for the
+  controller thread and the CLI play loop. Measured in `vibeorgan_vpo_midi`: mean 1.87 ms per
+  1 ms wait. An event-driven wake from the MIDI callback remains a possible refinement.
 
 ### H2 — Chords are serialized and a MIDI burst builds latency (confirmed by reading)
 
@@ -37,6 +43,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - Fix: keep the "complete tap" guarantee but coalesce. Either publish once per control
   batch unless a key toggles twice in the batch, or in `render()` merge consecutive queued
   states while no key/stop would change twice. Add a test: chord onset spread ≤ one quantum.
+- **Resolution (Phase 2):** both layers merge states unless a key or stop changes twice
+  (`Transitions` in `Engine/VpoEngineBridge.cpp`). `testChordOnset` fails on the old code and
+  passes now; the existing short-tap test still passes.
 
 ### H3 — Full WinMM enumeration and open retries on every poll (confirmed by reading)
 
@@ -50,6 +59,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
   `midiInOpen` attempts against busy drivers.
 - Fix: rescan at a low rate (e.g. 2 Hz) or on `WM_DEVICECHANGE`; back off failed opens per
   endpoint. Keep the existing loss/recovery semantics.
+- **Resolution (Phase 2):** `SystemMidiBackend` caches both enumerations for 500 ms,
+  invalidated when a port closes; open re-resolves the ID against a fresh enumeration and
+  failed opens are retried after 1 s.
 
 ### H4 — The whole VPO is uncommitted (confirmed)
 
@@ -58,6 +70,7 @@ callback) was found in the parts read. The parts not read in depth are listed at
   `OrganEngineState.h`, `cpp/CMakeLists.txt`, `cpp_studio/src/PortAudioApi.h`,
   `README.md`) are unstaged. About 470 kB of source could be lost.
 - Fix: the user should commit (or branch) before Phase 2 edits. Not done by Claude.
+- **Resolution:** committed by request on branch `vpo-claude-takeover` (`6833cf3`).
 
 ## Medium
 
@@ -68,6 +81,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - Effect: a click and an instant loss of the reverb tail if notes or tails are sounding.
 - Fix: keep the retired instrument for a short fade (≈ 20–50 ms) inside `render()` using
   stack buffers, then retire it; or fade out before the swap.
+- **Resolution (Phase 2):** 30 ms linear fade of the outgoing instrument in `render()`;
+  `install()` waits for silence (or for a stalled stream). `testOrganChangeFade` fails on the
+  old code and passes now.
 
 ### M2 — Audio reconfiguration blocks the control thread for the whole organ compile (confirmed)
 
@@ -76,6 +92,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - Effect: for the compile time (seconds on large organs) MIDI is not polled; releases made
   during that time are not heard until the swap (old bridge keeps its frozen state).
 - Fix: prepare on the loader thread as `beginLoad()` does, then swap on completion.
+- **Resolution (Phase 2):** `configureAudio` starts the compile on a loader thread;
+  `finishAudioChange` installs, restarts the stream and swaps the bridges. Loads requested
+  meanwhile are queued.
 
 ### M3 — Device identity tied to the WinMM index (confirmed by reading)
 
@@ -85,6 +104,8 @@ callback) was found in the parts read. The parts not read in depth are listed at
   reopened and their held notes are released.
 - Fix: keep an open connection while its stable `id` is still present; only use the
   address to open.
+- **Resolution (Phase 2):** input and feedback connections match by ID only; liveness comes
+  from `MidiPort::service()` / `MidiOutputPort::connected()`. `testRenumberedEndpoint` covers it.
 
 ### M4 — Several editors are raw JSON (confirmed)
 
@@ -110,7 +131,8 @@ callback) was found in the parts read. The parts not read in depth are listed at
 
 - **L1** Wet override cleared back to "authored" is never re-applied:
   `Instrument::apply` only calls `setWetDb` when `state.wet` has a value
-  (`Engine/VpoEngineBridge.cpp`). Store the authored wet and send it.
+  (`Engine/VpoEngineBridge.cpp`). **Fixed in Phase 2:** clearing it restores
+  `Engine::defaultWetDb()`.
 - **L2** Panic calls `Engine::reset()` on the audio thread: allocation-free (checked), but
   it cuts sound and tails instantly (click) and clears large delay lines in one block.
   Acceptable for an emergency control; document it.

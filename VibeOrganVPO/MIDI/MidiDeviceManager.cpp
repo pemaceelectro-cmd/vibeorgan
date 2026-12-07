@@ -83,9 +83,11 @@ void MidiDeviceManager::panic() {
 void MidiDeviceManager::poll() {
     const auto endpoints = backend_.endpoints();
     for (auto it = connections_.begin(); it != connections_.end();) {
+        // Endpoint addresses can shift when another device is removed: match by ID only.
+        // A removed and reinserted device is detected by its port's service().
         bool present = false;
         for (const auto &endpoint : endpoints)
-            if (endpoint.id == it->first && endpoint.address == it->second.address)
+            if (endpoint.id == it->first)
                 present = true;
         if (present && it->second.port->service()) {
             ++it;
@@ -98,7 +100,7 @@ void MidiDeviceManager::poll() {
         if (connections_.count(endpoint.id))
             continue;
         if (auto port = backend_.open(endpoint))
-            connections_.emplace(endpoint.id, Connection{endpoint.address, std::move(port), {}});
+            connections_.emplace(endpoint.id, Connection{std::move(port), {}});
     }
     for (auto &[id, connection] : connections_) {
         // A busy device cannot monopolize one poll.
@@ -188,6 +190,10 @@ struct SimulatedMidiBackend::Port : MidiPort {
     ~Port() override {
         *receiver = nullptr;
     }
+    // The device entry shares the receiver while it is connected.
+    bool service() override {
+        return receiver.use_count() > 1;
+    }
     std::shared_ptr<MidiPort *> receiver;
 };
 
@@ -231,6 +237,9 @@ struct SimulatedMidiBackend::Output {
                 return Result::Disconnected;
             output->messages.push_back(bytes);
             return Result::Sent;
+        }
+        bool connected() const override {
+            return output->connected;
         }
         std::shared_ptr<Output> output;
     };

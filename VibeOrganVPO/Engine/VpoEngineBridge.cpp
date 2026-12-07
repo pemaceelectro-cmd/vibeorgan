@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <chrono>
 #include <stdexcept>
+#include <thread>
 #include <tuple>
 
 namespace vpo {
@@ -30,6 +32,29 @@ struct State {
 struct Update {
     State state;
     std::uint64_t sequence = 0;
+};
+
+// Keys and stops that changed since a reference state. Two successive states can be merged
+// when the second changes none of them again: a chord then starts on one sample, while a
+// press and release of the same key stay separate so that a short tap is still heard.
+struct Transitions {
+    organ::Engine::KeyMasks keys{};
+    organ::Engine::StopMask stops;
+
+    void add(const State &from, const State &to) noexcept {
+        for (std::size_t d = 0; d < keys.size(); ++d)
+            for (std::size_t w = 0; w < keys[d].size(); ++w)
+                keys[d][w] |= from.keys[d][w] ^ to.keys[d][w];
+        stops |= from.stops ^ to.stops;
+    }
+
+    bool conflicts(const State &from, const State &to) const noexcept {
+        for (std::size_t d = 0; d < keys.size(); ++d)
+            for (std::size_t w = 0; w < keys[d].size(); ++w)
+                if ((from.keys[d][w] ^ to.keys[d][w]) & keys[d][w])
+                    return true;
+        return ((from.stops ^ to.stops) & stops).any();
+    }
 };
 
 // One control producer and one audio consumer. On overflow, an authoritative
@@ -112,16 +137,52 @@ struct Instrument {
         }
         if (state.gain != current.gain)
             engine->setGainDb(state.gain);
-        if (state.wet && state.wet != current.wet)
-            engine->setWetDb(*state.wet);
+        if (state.wet != current.wet)
+            engine->setWetDb(state.wet ? *state.wet : engine->defaultWetDb());
         current = state;
+    }
+
+    // Audio thread: the update held back by a conflicting transition comes first.
+    bool takeUpdate(Update &update) noexcept {
+        if (deferred) {
+            update = *deferred;
+            deferred.reset();
+            return true;
+        }
+        return updates.next(update);
     }
 
     std::unique_ptr<organ::Engine> engine;
     int divisions;
     StateQueue updates;
     State current;
+    std::optional<Update> deferred; // Audio thread.
+    // Organ replacement: the control thread requests a fade and waits for silence.
+    std::atomic<bool> fadeOut{false};
+    std::atomic<bool> silent{false};
+    float fadeGain = 1.f; // Audio thread.
 };
+
+// Ramp the outgoing organ to silence so that the swap does not click. If the stream is
+// not running, the rendered-callback count stalls and the swap proceeds at once.
+void fadeOut(Instrument &instrument, const std::atomic<std::uint64_t> &renderedCallbacks) {
+    using namespace std::chrono;
+    instrument.fadeOut.store(true, std::memory_order_release);
+    const auto start = steady_clock::now();
+    auto lastProgress = start;
+    auto rendered = renderedCallbacks.load(std::memory_order_acquire);
+    while (!instrument.silent.load(std::memory_order_acquire)) {
+        std::this_thread::sleep_for(1ms);
+        const auto now = steady_clock::now();
+        const auto current = renderedCallbacks.load(std::memory_order_acquire);
+        if (current != rendered) {
+            rendered = current;
+            lastProgress = now;
+        }
+        if (now - lastProgress > 25ms || now - start > 250ms)
+            break;
+    }
+}
 
 void checkLevel(double value) {
     if (!std::isfinite(value) || value < -80 || value > 24)
@@ -144,6 +205,7 @@ struct VpoEngineBridge::Playback {
     organ::RealtimeExchange<Instrument> instruments;
     static_assert(std::atomic<unsigned>::is_always_lock_free, "Statistics must be lock-free");
     std::atomic<unsigned> notes{0}, pipes{0}, releasing{0};
+    std::atomic<std::uint64_t> rendered{0}; // Callbacks, read by the control thread.
     unsigned blocks = 0; // Audio thread.
     std::uint64_t retiredOverflows = 0; // Control thread.
 };
@@ -195,6 +257,7 @@ struct VpoEngineBridge::ControlInstrument {
     std::array<const ExpressionPedal *, organ::maxDivisions> expressionPedals{};
     Instrument *audio = nullptr; // The control thread only touches its publication queue.
     State last;
+    std::optional<State> pending; // Merged states of the current MIDI poll.
 };
 
 VpoEngineBridge::VpoEngineBridge(MidiBackend &backend, VpoAudioFormat format)
@@ -265,6 +328,7 @@ void VpoEngineBridge::install(PreparedOrgan prepared, const std::optional<std::s
     if (control_) {
         playback_->retiredOverflows += control_->audio->updates.overflows();
         console().setObserver({});
+        fadeOut(*control_->audio, playback_->rendered);
     }
     playback_->instruments.publish(std::move(instrument));
     control_ = std::move(next);
@@ -291,10 +355,31 @@ MidiControls &VpoEngineBridge::midi() {
 
 void VpoEngineBridge::poll() {
     if (control_) {
-        control_->midi.poll();
+        // States produced by one MIDI poll are merged where no key or stop changes twice.
+        batching_ = true;
+        try {
+            control_->midi.poll();
+        } catch (...) {
+            batching_ = false;
+            flushPending();
+            throw;
+        }
+        batching_ = false;
+        flushPending();
         control_->audio->updates.reclaim();
     }
     playback_->instruments.reclaim();
+}
+
+void VpoEngineBridge::flushPending() {
+    if (!control_ || !control_->pending)
+        return;
+    auto &control = *control_;
+    if (control.pending->values() != control.last.values()) {
+        control.audio->updates.publish(*control.pending, false);
+        control.last = *control.pending;
+    }
+    control.pending.reset();
 }
 
 void VpoEngineBridge::publishState(bool urgent) {
@@ -302,8 +387,25 @@ void VpoEngineBridge::publishState(bool urgent) {
         return;
     auto &control = *control_;
     auto next = control.capture(gainDb_, wetDb_, panicCount_);
-    if (urgent || next.values() != control.last.values()) {
-        control.audio->updates.publish(next, urgent);
+    if (urgent) {
+        // Panic supersedes everything merged so far.
+        control.pending.reset();
+        control.audio->updates.publish(next, true);
+        control.last = next;
+        return;
+    }
+    if (batching_) {
+        if (control.pending) {
+            Transitions merged;
+            merged.add(control.last, *control.pending);
+            if (merged.conflicts(*control.pending, next))
+                flushPending();
+        }
+        control.pending = next;
+        return;
+    }
+    if (next.values() != control.last.values()) {
+        control.audio->updates.publish(next, false);
         control.last = next;
     }
 }
@@ -349,15 +451,35 @@ void VpoEngineBridge::render(float *output, std::size_t frames) noexcept {
     // are audible in order. Tile storage stays on the audio thread stack.
     constexpr int quantum = 64;
     constexpr int tile = 256;
+    constexpr unsigned maxMerged = 128;
+    const float fadeStep = 1.f / (fadeSeconds * static_cast<float>(format_.sampleRate));
     std::array<float, tile> left{}, right{};
     while (frames) {
+        // Apply queued states together until one would change a key or stop again.
+        Transitions changed;
+        bool hasUpdate = false;
         Update update;
-        const bool hasUpdate = instrument->updates.next(update);
-        if (hasUpdate)
+        for (unsigned merged = 0; merged < maxMerged && instrument->takeUpdate(update); ++merged) {
+            if (hasUpdate && changed.conflicts(instrument->current, update.state)) {
+                instrument->deferred = update;
+                break;
+            }
+            changed.add(instrument->current, update.state);
             instrument->apply(update.state);
+            hasUpdate = true;
+        }
         const auto count =
             static_cast<int>(std::min<std::size_t>(frames, hasUpdate ? quantum : tile));
         instrument->engine->render(left.data(), right.data(), count);
+        if (instrument->fadeOut.load(std::memory_order_acquire)) {
+            for (int i = 0; i < count; ++i) {
+                instrument->fadeGain = std::max(0.f, instrument->fadeGain - fadeStep);
+                left[i] *= instrument->fadeGain;
+                right[i] *= instrument->fadeGain;
+            }
+            if (instrument->fadeGain == 0.f)
+                instrument->silent.store(true, std::memory_order_release);
+        }
         std::fill_n(output, count * channels, 0.f);
         for (int i = 0; i < count; ++i) {
             output[i * channels + format_.left] = left[i];
@@ -366,6 +488,7 @@ void VpoEngineBridge::render(float *output, std::size_t frames) noexcept {
         output += count * channels;
         frames -= count;
     }
+    playback_->rendered.fetch_add(1, std::memory_order_release);
     // Activity changes slowly relative to the render quantum.
     if (changed || ++playback_->blocks % 8 == 0) {
         unsigned notes = 0;

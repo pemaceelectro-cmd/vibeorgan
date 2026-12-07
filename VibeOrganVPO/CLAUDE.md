@@ -16,7 +16,7 @@ record changes, tests run, results, remaining issues, files to examine and the n
 in `PROGRESS.md`.
 
 1. Codex handoff recovery and initial audit — done 2026-12-07.
-2. Critical and real-time safety fixes.
+2. Critical and real-time safety fixes — done 2026-12-07.
 3. Missing features.
 4. Performance and GUI.
 5. Final tests and documentation (`FINAL_REPORT.md`, `PERFORMANCE_REPORT.md`, ...).

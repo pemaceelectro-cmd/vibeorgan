@@ -1,3 +1,4 @@
+#include "Application/TimerResolution.h"
 #include "Application/VpoSession.h"
 #include "Audio/VpoAudioHost.h"
 #include "Configuration/SessionSerializer.h"
@@ -249,6 +250,7 @@ void play(vpo::VpoSettings settings, const std::filesystem::path &destination,
     std::cout << "Listening for MIDI. P for panic, Q or Ctrl+C to quit.\n" << std::flush;
     auto nextStatus = std::chrono::steady_clock::now();
     auto nextSave = nextStatus + 1s;
+    const vpo::ScopedTimerResolution timerResolution;
     while (!interrupted.load(std::memory_order_relaxed)) {
         const auto now = std::chrono::steady_clock::now();
         if (now >= nextStatus) {

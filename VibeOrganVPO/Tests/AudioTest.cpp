@@ -12,6 +12,7 @@
 #include <new>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 
 namespace {
 thread_local bool inCallback = false;
@@ -536,6 +537,93 @@ void testExpressionAndTremulant(const std::filesystem::path &path) {
 }
 }
 
+// Notes queued together must start in the same render quantum, not one quantum apart.
+void testChordOnset(const std::filesystem::path &path) {
+    SimulatedMidiBackend midi;
+    midi.connect("keys");
+    VpoEngineBridge bridge(midi, {rate, frames, 3, 1});
+    bridge.setWetDb(-80);
+    bridge.load(path);
+    const auto pitch = soundingPitch(bridge);
+    for (const auto &coupler : bridge.console().definition().couplers)
+        check(bridge.console().apply(SetCoupler{coupler.id, false}), "Close test coupler");
+    bridge.poll();
+    constexpr int chord = 12;
+    constexpr int smallBlock = 8;
+    std::array<float, smallBlock * channels> output{};
+    // Activity statistics are refreshed once every eight callbacks, so after eight
+    // 8-frame callbacks they show the state of one of them. Applying one state per
+    // callback would show at most eight keys.
+    const auto onset = [&](const char *description) {
+        for (int i = 0; i < 8; ++i)
+            bridge.render(output.data(), smallBlock);
+        check(bridge.playbackStats().notes == chord, description);
+    };
+    for (int i = 0; i < chord; ++i)
+        check(midi.send("keys", note(pitch + i, 100)), "Queue a chord note");
+    bridge.poll();
+    onset("A chord received in one MIDI poll must start together");
+
+    for (int i = 0; i < chord; ++i)
+        check(midi.send("keys", note(pitch + i, 0)), "Queue a chord release");
+    bridge.poll();
+    Block block;
+    sound(bridge, block, 4);
+    check(bridge.playbackStats().notes == 0, "Chord release");
+    // Console commands outside a MIDI poll publish one state each.
+    auto &console = bridge.console();
+    const auto &division = console.definition().manuals.at(0).division.name;
+    for (int i = 0; i < chord; ++i)
+        check(console.apply(SetKey{division, pitch + i, true}), "Press a console key");
+    onset("Queued console states must be applied in the same quantum");
+}
+
+// Installing another organ fades the sounding one instead of cutting it.
+void testOrganChangeFade(const std::filesystem::path &path) {
+    SimulatedMidiBackend midi;
+    midi.connect("keys");
+    VpoEngineBridge bridge(midi, {rate, frames, 3, 1});
+    bridge.setWetDb(-80);
+    bridge.load(path);
+    const auto pitch = soundingPitch(bridge);
+    bridge.poll();
+    for (int i = 0; i < 4; ++i)
+        send(midi, bridge, pitch + i, 100);
+    Block block;
+    const auto steady = sound(bridge, block, 60);
+    check(steady > 1e-4f, "Organ change test chord sounds");
+
+    static constexpr int window = 64;
+    std::vector<float> peaks;
+    peaks.reserve(100000);
+    std::atomic<bool> stop{false};
+    std::thread consumer([&] {
+        std::array<float, window * channels> output{};
+        while (!stop.load() && peaks.size() < peaks.capacity()) {
+            bridge.render(output.data(), window);
+            float maximum = 0;
+            for (std::size_t i = 0; i < output.size(); i += channels)
+                maximum = std::max({maximum, std::abs(output[i + 1]), std::abs(output[i + 3])});
+            peaks.push_back(maximum);
+        }
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    try {
+        bridge.load(path);
+    } catch (...) {
+        stop.store(true);
+        consumer.join();
+        throw;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    stop.store(true);
+    consumer.join();
+    const auto silent = std::find_if(peaks.begin(), peaks.end(),
+                                     [&](float peak) { return peak <= steady * 1e-6f; });
+    check(silent != peaks.end() && silent != peaks.begin(), "The outgoing organ never stopped");
+    check(*(silent - 1) < steady * 0.25f, "The outgoing organ was cut without a fade");
+}
+
 int main(int argc, char **argv) {
     try {
         check(argc == 2, "Expected the Le Havre fixture path");
@@ -544,6 +632,8 @@ int main(int argc, char **argv) {
         testCombinationRecall(argv[1]);
         testNoRetrigger(argv[1]);
         testExpressionAndTremulant(argv[1]);
+        testChordOnset(argv[1]);
+        testOrganChangeFade(argv[1]);
         return 0;
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

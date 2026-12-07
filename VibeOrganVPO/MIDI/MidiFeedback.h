@@ -75,7 +75,6 @@ private:
         MidiBytes sent;
     };
     struct Connection {
-        unsigned address;
         std::unique_ptr<MidiOutputPort> port;
     };
     struct Echo {

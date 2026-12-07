@@ -9,8 +9,13 @@
 #include <mmddk.h>
 
 #include <algorithm>
-#include <atomic>
 #endif
+
+#include <atomic>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <optional>
 
 namespace vpo {
 namespace {
@@ -42,6 +47,9 @@ std::string interfaceId(UINT id, MMRESULT (WINAPI *message)(Handle, UINT, DWORD_
 
 class WinMidiPort final : public MidiPort {
 public:
+    explicit WinMidiPort(std::shared_ptr<std::atomic<bool>> topologyChanged)
+        : topologyChanged_(std::move(topologyChanged)) {}
+
     bool start(unsigned address) {
         if (midiInOpen(&handle_, address, reinterpret_cast<DWORD_PTR>(&receive),
                        reinterpret_cast<DWORD_PTR>(this),
@@ -93,6 +101,7 @@ private:
         auto &port = *reinterpret_cast<WinMidiPort *>(instance);
         if (event == MIM_CLOSE) {
             port.closed_.store(true);
+            port.topologyChanged_->store(true);
         } else if (event == MIM_ERROR) {
             port.queue.lose();
         } else if (event == MIM_DATA || event == MIM_MOREDATA) {
@@ -119,12 +128,16 @@ private:
     }
 
     HMIDIIN handle_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> topologyChanged_;
     std::atomic<bool> closed_{false};
     std::array<Buffer, 32> buffers_;
 };
 
 class WinMidiOutput final : public MidiOutputPort {
 public:
+    explicit WinMidiOutput(std::shared_ptr<std::atomic<bool>> topologyChanged)
+        : topologyChanged_(std::move(topologyChanged)) {}
+
     bool open(unsigned address) {
         return midiOutOpen(&handle_, address, reinterpret_cast<DWORD_PTR>(&receive),
                            reinterpret_cast<DWORD_PTR>(this),
@@ -134,6 +147,7 @@ public:
     ~WinMidiOutput() override {
         if (!handle_)
             return;
+        closing_ = true;
         midiOutReset(handle_);
         if (prepared_)
             midiOutUnprepareHeader(handle_, &header_, sizeof(header_));
@@ -175,9 +189,12 @@ public:
 
 private:
     static void CALLBACK receive(HMIDIOUT, UINT message, DWORD_PTR instance, DWORD_PTR, DWORD_PTR) {
+        auto &port = *reinterpret_cast<WinMidiOutput *>(instance);
         if (message == MOM_DONE) {
-            auto &port = *reinterpret_cast<WinMidiOutput *>(instance);
             port.done_.store(true, std::memory_order_release);
+        } else if (message == MOM_CLOSE && !port.closing_) {
+            port.closed_.store(true);
+            port.topologyChanged_->store(true);
         }
     }
 
@@ -189,7 +206,14 @@ private:
         return Result::Disconnected;
     }
 
+    bool connected() const override {
+        return !closed_.load();
+    }
+
     HMIDIOUT handle_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> topologyChanged_;
+    std::atomic<bool> closed_{false};
+    bool closing_ = false;
     MIDIHDR header_{};
     std::atomic<bool> done_{true};
     bool prepared_ = false;
@@ -200,52 +224,22 @@ private:
 class SystemMidiBackend final : public MidiBackend {
 public:
     std::vector<MidiEndpoint> endpoints() override {
-        std::vector<MidiEndpoint> result;
-#ifdef _WIN32
-        std::map<std::string, unsigned> occurrences;
-        const auto count = midiInGetNumDevs();
-        for (UINT address = 0; address < count; ++address) {
-            MIDIINCAPSW caps{};
-            if (midiInGetDevCapsW(address, &caps, sizeof(caps)) != MMSYSERR_NOERROR)
-                continue;
-            auto name = utf8(caps.szPname);
-            const auto path = interfaceId(address, midiInMessage);
-            const auto base = path.empty() ? "winmm:product:" + std::to_string(caps.wMid) + "/" +
-                                                 std::to_string(caps.wPid) + "/" + name
-                                           : "winmm:interface:" + path;
-            result.push_back(
-                {base + "#" + std::to_string(++occurrences[base]), std::move(name), address});
-        }
-#endif
-        return result;
+        return inputs_.get(*changed_, [] { return enumerate(false); });
     }
 
     std::vector<MidiEndpoint> outputEndpoints() override {
-        std::vector<MidiEndpoint> result;
-#ifdef _WIN32
-        std::map<std::string, unsigned> occurrences;
-        const auto count = midiOutGetNumDevs();
-        for (UINT address = 0; address < count; ++address) {
-            MIDIOUTCAPSW caps{};
-            if (midiOutGetDevCapsW(address, &caps, sizeof(caps)) != MMSYSERR_NOERROR)
-                continue;
-            auto name = utf8(caps.szPname);
-            const auto path = interfaceId(address, midiOutMessage);
-            const auto base = path.empty() ? "winmm:out:product:" + std::to_string(caps.wMid) +
-                                                 "/" + std::to_string(caps.wPid) + "/" + name
-                                           : "winmm:out:interface:" + path;
-            result.push_back(
-                {base + "#" + std::to_string(++occurrences[base]), std::move(name), address});
-        }
-#endif
-        return result;
+        return outputs_.get(*changed_, [] { return enumerate(true); });
     }
 
     std::unique_ptr<MidiOutputPort> openOutput(const MidiEndpoint &endpoint) override {
 #ifdef _WIN32
-        auto port = std::make_unique<WinMidiOutput>();
-        if (port->open(endpoint.address))
+        const auto address = currentAddress(endpoint.id, true);
+        if (!address)
+            return {};
+        auto port = std::make_unique<WinMidiOutput>(changed_);
+        if (port->open(*address))
             return port;
+        retryAt_[endpoint.id] = Clock::now() + retryDelay;
 #else
         (void)endpoint;
 #endif
@@ -254,14 +248,98 @@ public:
 
     std::unique_ptr<MidiPort> open(const MidiEndpoint &endpoint) override {
 #ifdef _WIN32
-        auto port = std::make_unique<WinMidiPort>();
-        if (port->start(endpoint.address))
+        const auto address = currentAddress(endpoint.id, false);
+        if (!address)
+            return {};
+        auto port = std::make_unique<WinMidiPort>(changed_);
+        if (port->start(*address))
             return port;
+        retryAt_[endpoint.id] = Clock::now() + retryDelay;
 #else
         (void)endpoint;
 #endif
         return {};
     }
+
+private:
+    using Clock = std::chrono::steady_clock;
+    // Enumeration queries every driver, so the control loop reuses it between rescans.
+    // A port closing invalidates both lists at once.
+    static constexpr auto rescanInterval = std::chrono::milliseconds(500);
+    // A port that failed to open (for example, in use by another application) is not
+    // retried on every control poll.
+    static constexpr auto retryDelay = std::chrono::seconds(1);
+
+    struct CachedEndpoints {
+        template <typename Enumerate>
+        std::vector<MidiEndpoint> get(std::atomic<bool> &changed, Enumerate enumerate) {
+            const auto now = Clock::now();
+            if (changed.exchange(false) || now >= validUntil) {
+                endpoints = enumerate();
+                validUntil = now + rescanInterval;
+            }
+            return endpoints;
+        }
+        std::vector<MidiEndpoint> endpoints;
+        Clock::time_point validUntil{};
+    };
+
+    static std::vector<MidiEndpoint> enumerate(bool outputs) {
+        std::vector<MidiEndpoint> result;
+#ifdef _WIN32
+        std::map<std::string, unsigned> occurrences;
+        const auto count = outputs ? midiOutGetNumDevs() : midiInGetNumDevs();
+        for (UINT address = 0; address < count; ++address) {
+            std::string name;
+            WORD manufacturer = 0, product = 0;
+            if (outputs) {
+                MIDIOUTCAPSW caps{};
+                if (midiOutGetDevCapsW(address, &caps, sizeof(caps)) != MMSYSERR_NOERROR)
+                    continue;
+                name = utf8(caps.szPname);
+                manufacturer = caps.wMid;
+                product = caps.wPid;
+            } else {
+                MIDIINCAPSW caps{};
+                if (midiInGetDevCapsW(address, &caps, sizeof(caps)) != MMSYSERR_NOERROR)
+                    continue;
+                name = utf8(caps.szPname);
+                manufacturer = caps.wMid;
+                product = caps.wPid;
+            }
+            const auto path =
+                outputs ? interfaceId(address, midiOutMessage) : interfaceId(address, midiInMessage);
+            const std::string prefix = outputs ? "winmm:out:" : "winmm:";
+            const auto base = path.empty() ? prefix + "product:" + std::to_string(manufacturer) +
+                                                 "/" + std::to_string(product) + "/" + name
+                                           : prefix + "interface:" + path;
+            result.push_back(
+                {base + "#" + std::to_string(++occurrences[base]), std::move(name), address});
+        }
+#else
+        (void)outputs;
+#endif
+        return result;
+    }
+
+    // Addresses shift when devices come and go: resolve the ID against a fresh enumeration
+    // so that a stale cached address never opens a different device.
+    std::optional<unsigned> currentAddress(const std::string &id, bool outputs) {
+        const auto retry = retryAt_.find(id);
+        if (retry != retryAt_.end()) {
+            if (Clock::now() < retry->second)
+                return std::nullopt;
+            retryAt_.erase(retry);
+        }
+        for (const auto &endpoint : enumerate(outputs))
+            if (endpoint.id == id)
+                return endpoint.address;
+        return std::nullopt;
+    }
+
+    std::shared_ptr<std::atomic<bool>> changed_ = std::make_shared<std::atomic<bool>>(false);
+    CachedEndpoints inputs_, outputs_;
+    std::map<std::string, Clock::time_point> retryAt_;
 };
 }
 
