@@ -1,0 +1,10 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Single MIDI keyboard",
+  "keyboards": {
+    "manual1": {
+      "channel": 0
+    }
+  }
+}

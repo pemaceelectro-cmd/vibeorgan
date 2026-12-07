@@ -20,5 +20,6 @@ int Pa_OpenStream(PaStream**,const PaStreamParameters*,const PaStreamParameters*
 int Pa_StartStream(PaStream*); int Pa_IsStreamActive(PaStream*); int Pa_AbortStream(PaStream*); int Pa_CloseStream(PaStream*);
 }
 constexpr unsigned long paFloat32=1, paNoFlag=0;
+constexpr unsigned long paOutputUnderflow=0x04, paOutputOverflow=0x08;
 constexpr int paContinue=0, paComplete=1;
 #endif

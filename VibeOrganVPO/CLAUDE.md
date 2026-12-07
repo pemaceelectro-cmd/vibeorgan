@@ -1,0 +1,73 @@
+# VibeOrgan VPO — Claude Code instructions
+
+VibeOrgan VPO is a standalone C++17 virtual pipe organ in this directory, built as a
+subdirectory of `cpp/CMakeLists.txt` (`ORGAN_BUILD_VPO=ON`) and linked to the shared
+`organ_core` engine. Phases 1–11 were written with OpenAI Codex; Claude Code took over on
+2026-12-07. Also follow `AGENTS.md` here and at the repository root.
+
+## Resume checklist (fresh context)
+
+1. Read `PROGRESS.md` (last section = current phase and next action).
+2. Read `AUDIT_CLAUDE.md` (open issues by severity) and `CODEX_HANDOFF_REVIEW.md`.
+3. Only then open source files, targeting the ones those documents name.
+
+The takeover is organised in five phases. Do only the phase the user asks for, then
+record changes, tests run, results, remaining issues, files to examine and the next action
+in `PROGRESS.md`.
+
+1. Codex handoff recovery and initial audit — done 2026-12-07.
+2. Critical and real-time safety fixes.
+3. Missing features.
+4. Performance and GUI.
+5. Final tests and documentation (`FINAL_REPORT.md`, `PERFORMANCE_REPORT.md`, ...).
+
+## Hard rules
+
+- Never duplicate the audio engine. Reuse `organ_core`, VibeVerb and the existing
+  `.organ.json` / `.stop.json` / `.voice.json` schemas. Do not change the synthesis
+  parameters or the sound of existing organs.
+- Audio callback (`VpoAudioHost::Impl::render` → `VpoEngineBridge::render` → `organ::Engine`):
+  no allocation, free, disk, JSON, blocking lock, device I/O, UI call or logging.
+- Velocity must not change pipe level (it only distinguishes on/off).
+- Do not delete uncommitted work. The whole `VibeOrganVPO/` tree and the shared-core edits
+  in `cpp/src` were uncommitted at takeover; commit only when the user asks.
+- English only for code, comments, docs and UI. Four-space indent, `.clang-format`, LF.
+- Never report a test as passed without running it. Never claim hardware compatibility
+  with a commercial console that was not tested.
+- Save tokens: target files, run focused tests before the full suite, no cosmetic refactors.
+
+## Build and test (Windows, Git Bash or PowerShell)
+
+The machine has Visual Studio 18 (2026) Community, MSVC 19.52, CMake on PATH, Ninja
+bundled with VS. Neither `cl` nor `ninja` is on PATH: wrap commands in a `.cmd` that first
+calls `"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"`.
+A working script is described in `PROGRESS.md` (Phase 1). From the repository root:
+
+```bat
+cmake -S cpp -B build-claude-p1 -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON ^
+  -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON ^
+  -DVPO_PORTAUDIO_LIBRARY=%CD%/build-studio/local-deps/portaudio.lib ^
+  -DVPO_PORTAUDIO_RUNTIME=%CD%/build-studio/libportaudio64bit.dll
+cmake --build build-claude-p1 --parallel 6
+ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
+ctest --test-dir build-claude-p1 -C Release -R "^vibeorgan_vpo_" --output-on-failure
+```
+
+Add `-DORGAN_TEST_BANK=<path to a .organ.json>` to enable the extra fixture-based tests
+(`vibeorgan_vpo_load`, legacy core tests). Default fixture for VPO tests: the Le Havre organ
+in `examples/organs/02*Le Havre*.organ.json`. MSVC/Ninja incremental trees have missed
+header dependencies before: use a fresh build tree when validating shared engine changes.
+
+## Map
+
+| Path | Role |
+| --- | --- |
+| `Engine/VpoEngineBridge.*` | Control→audio state queue, organ hand-off, render entry. Real-time critical. |
+| `Audio/VpoAudioHost.*` | PortAudio stream and callback telemetry. Real-time critical. |
+| `Console/OrganConsole.*` | Console model: keys, stops, couplers, pistons, crescendo. |
+| `MIDI/` | WinMM backend, per-port queues, router, learn, feedback, monitor. |
+| `Configuration/` | JSON formats (`FORMATS.md`), atomic save, session bindings. |
+| `UI/` | Win32/GDI+ app; `ConsoleController` owns the control thread. |
+| `Application/` | CLI entry (`Main.cpp`) and `VpoSession`. |
+| `Tests/` | CTest executables; `test_windows_gui.py` is a test-only desktop smoke. |
+| `../cpp/src` | Shared engine. VPO added `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, rank metadata and acoustic overrides (uncommitted). |

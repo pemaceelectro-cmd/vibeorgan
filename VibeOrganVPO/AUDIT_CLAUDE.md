@@ -1,0 +1,152 @@
+# VibeOrgan VPO — independent audit (Claude Code)
+
+Phase 1 audit, 2026-12-07. Method: targeted reading of the real-time path, the control
+thread, the MIDI backend and the console model; a fresh Release build; CTest; one
+measurement probe. Each item says whether it was **confirmed** (read in code or measured)
+or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
+unless they start with `cpp/`.
+
+No Critical code defect (crash, memory corruption, allocation or lock in the audio
+callback) was found in the parts read. The parts not read in depth are listed at the end.
+
+## High
+
+### H1 — MIDI is polled every ~15.5 ms, not every 1 ms (confirmed, measured)
+
+- Files: `UI/ConsoleController.cpp` (`run()`: `wake_.wait_for(lock, 1ms, ...)`),
+  `Application/Main.cpp` (`std::this_thread::sleep_for(1ms)`).
+- Cause: no `timeBeginPeriod`/high-resolution timer anywhere. A probe built with the same
+  MSVC measured `condition_variable::wait_for(1ms)` at mean 15.53 ms, p50 15.49, p95 16.05,
+  max 25.83 ms (300 waits, no audio stream open). WinMM callbacks only fill the port queue;
+  nothing wakes the control thread.
+- Effect: up to ~16 ms of added MIDI→sound latency and the same amount of jitter. The
+  documentation states 1 ms.
+- Fix: wake the control thread from the MIDI input callback (signal an event/condition
+  after `MidiCommandQueue::push`), and use a high-resolution waitable timer
+  (`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`) or `timeBeginPeriod(1)` for the periodic work.
+  Re-measure with an audio stream open.
+
+### H2 — Chords are serialized and a MIDI burst builds latency (confirmed by reading)
+
+- Files: `Engine/VpoEngineBridge.cpp` (`OrganConsole` observer → `publishState()` per
+  command; `render()` applies one queued update per 64-frame quantum).
+- Cause: every console command (each Note On) publishes one complete state. The audio
+  thread applies at most one state per 64 frames. A 10-note chord received in one poll is
+  spread over 10 × 1.33 ms = 13 ms at 48 kHz, and a dense stream can queue up to 128 states
+  (≈ 171 ms) before the overflow path collapses them.
+- Fix: keep the "complete tap" guarantee but coalesce. Either publish once per control
+  batch unless a key toggles twice in the batch, or in `render()` merge consecutive queued
+  states while no key/stop would change twice. Add a test: chord onset spread ≤ one quantum.
+
+### H3 — Full WinMM enumeration and open retries on every poll (confirmed by reading)
+
+- Files: `MIDI/MidiDeviceManager.cpp` (`poll()` calls `backend_.endpoints()`),
+  `MIDI/SystemMidiBackend.cpp` (`endpoints()`: `midiInGetNumDevs`, `midiInGetDevCapsW`,
+  two `DRV_QUERYDEVICEINTERFACE*` driver queries, string/map allocations per device).
+- Cause: topology is rediscovered on every control-loop iteration, and `backend_.open()`
+  is retried on every iteration for any present endpoint that failed to open (port in use
+  by another application or still held by the previous bridge during an audio change).
+- Effect: avoidable CPU and driver calls on the thread that delivers notes; repeated
+  `midiInOpen` attempts against busy drivers.
+- Fix: rescan at a low rate (e.g. 2 Hz) or on `WM_DEVICECHANGE`; back off failed opens per
+  endpoint. Keep the existing loss/recovery semantics.
+
+### H4 — The whole VPO is uncommitted (confirmed)
+
+- `VibeOrganVPO/` is untracked and the shared-core changes (`cpp/src/OrganDocument.*`,
+  `OrganEngine.h`, `OrganEngineControls.cpp`, `OrganEngineRender.cpp`,
+  `OrganEngineState.h`, `cpp/CMakeLists.txt`, `cpp_studio/src/PortAudioApi.h`,
+  `README.md`) are unstaged. About 470 kB of source could be lost.
+- Fix: the user should commit (or branch) before Phase 2 edits. Not done by Claude.
+
+## Medium
+
+### M1 — Organ change cuts the old organ abruptly (confirmed by reading)
+
+- File: `Engine/VpoEngineBridge.cpp` (`render()`: the new `Instrument` replaces the old one
+  at the next block; the old engine is never rendered again).
+- Effect: a click and an instant loss of the reverb tail if notes or tails are sounding.
+- Fix: keep the retired instrument for a short fade (≈ 20–50 ms) inside `render()` using
+  stack buffers, then retire it; or fade out before the swap.
+
+### M2 — Audio reconfiguration blocks the control thread for the whole organ compile (confirmed)
+
+- File: `UI/ConsoleController.cpp` (`configureAudio()` calls `replacement->prepare()`
+  synchronously).
+- Effect: for the compile time (seconds on large organs) MIDI is not polled; releases made
+  during that time are not heard until the swap (old bridge keeps its frozen state).
+- Fix: prepare on the loader thread as `beginLoad()` does, then swap on completion.
+
+### M3 — Device identity tied to the WinMM index (confirmed by reading)
+
+- File: `MIDI/MidiDeviceManager.cpp` (`poll()` keeps a connection only if
+  `endpoint.address == connection.address`).
+- Effect: unplugging one device shifts WinMM indices; other open devices are closed and
+  reopened and their held notes are released.
+- Fix: keep an open connection while its stable `id` is still present; only use the
+  address to open.
+
+### M4 — Several editors are raw JSON (confirmed)
+
+- Files: `UI/SettingsView.cpp`, `UI/ConsoleController.cpp` (`refreshDocument()`).
+- MIDI mappings and feedback frames, stored combinations, crescendo steps, piston
+  configuration, VibeVerb room and zones are edited as JSON text. The required scope asks
+  for a professional GUI; these need native controls (at least crescendo, mappings list
+  with conflict display, room/zone levels).
+
+### M5 — Performance view is incomplete for the required metrics (confirmed)
+
+- Files: `Audio/VpoAudioHost.cpp`, `UI/SettingsView.cpp`.
+- CPU is the mean since stream start; there is no recent-window load, no percentiles, no
+  memory usage, no MIDI port-queue loss counter. Required by the performance scope.
+
+### M6 — MIDI port-queue overflow drops every held note of that device (confirmed, by design)
+
+- File: `MIDI/MidiDeviceManager.cpp`, `MIDI/MidiInput.h` (`MidiCommandQueue`, 256 packets).
+- On loss, all keys owned by the endpoint are released. Safe against stuck notes, but a
+  held chord stops. With H1 fixed, overflow should be very rare; add a counter (M5).
+
+## Low
+
+- **L1** Wet override cleared back to "authored" is never re-applied:
+  `Instrument::apply` only calls `setWetDb` when `state.wet` has a value
+  (`Engine/VpoEngineBridge.cpp`). Store the authored wet and send it.
+- **L2** Panic calls `Engine::reset()` on the audio thread: allocation-free (checked), but
+  it cuts sound and tails instantly (click) and clears large delay lines in one block.
+  Acceptable for an emergency control; document it.
+- **L3** Autosave encodes and compares the full session JSON every second on the control
+  thread (`SessionAutosave::saveIfChanged`). Adds jitter to MIDI polling; use a dirty flag.
+- **L4** New warning C4456 (`entry` shadows a local) in `cpp/src/OrganDocument.cpp:191`.
+- **L5** Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
+  (`cpp/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
+  the VPO docs do not say so.
+- **L6** The bundled PortAudio DLL is a non-ASIO build. Driver selection covers the host
+  APIs present in that DLL (MME, DirectSound, WASAPI, WDM-KS) only.
+- **L7** Couplers are non-cascading (a coupled key never drives another route) and cycles
+  are only reported. This matches mechanical practice and avoids feedback, but it should
+  be stated in the user documentation.
+- **L8** `ctest` runs 14 tests without `ORGAN_TEST_BANK`; reports cite 19.
+
+## Verified as correct (Phase 1 reading)
+
+- `VpoEngineBridge::render` → `StateQueue::next`, `RealtimeExchange::consume`,
+  `Instrument::apply`, `Engine::render`: no allocation, free, lock, I/O or logging. The
+  exchange retires old objects to the control thread; `active` is reserved at load;
+  denormals are flushed by `ScopedDenormals` in the engine render.
+- `StateQueue` is single-producer (control thread) / single-consumer (audio). Each update
+  is a complete state, and the overflow path publishes a newer authoritative snapshot, so
+  a lost intermediate state cannot leave a key stuck.
+- The audio host is destroyed before the bridge (`Runtime` member order) and the loader
+  thread is joined before the bridge is destroyed; `configureAudio` refuses to run while a
+  load is pending, so the loader's bridge reference cannot dangle.
+- Velocity is ignored: only key masks reach the engine.
+- `setDirectRegistration` applies resolved keys and stops together, so redundant sources
+  (octave + unison couplers) drive one pipe gate without retriggering.
+
+## Not yet audited in depth
+
+`MIDI/MidiRouter.cpp` (RPN/NRPN, SysEx decoding details), `MIDI/MidiLearn.cpp`,
+`MIDI/MidiFeedback.cpp` (echo window), `Configuration/*` (schema validation edge cases),
+`UI/Canvas.cpp`, `UI/ConsoleWidgets.cpp`, `UI/VpoGuiMain.cpp` (touch, DPI), the tuning and
+temperament path of the core under VPO, tremulant/division index alignment in
+`ControlInstrument::capture`. No sanitizer or Debug build has been run yet.

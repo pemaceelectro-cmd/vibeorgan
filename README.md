@@ -7,6 +7,7 @@ Project architecture and operation: [English](docs/README.en.md), [French](docs/
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
 - `cpp/`: shared native engine and iPlug2 adapter for all three formats. `cpp/installer/` contains the Windows installers.
+- `VibeOrganVPO/`: standalone virtual pipe organ with its own Windows console and portable command-line target. See the [VPO build and user guide](VibeOrganVPO/README.md).
 - `cpp_studio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [cpp_studio/README.md](cpp_studio/README.md).
 - `examples/`: editable organs, voices, stops and acoustic presets.
 - `docs/`: documentation and historical audits (old names in historical reports are intentional).

@@ -1,0 +1,47 @@
+{
+  "format": "vpo-session",
+  "version": 1,
+  "organ": "../../examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json",
+  "audio": {
+    "sample_rate": 48000,
+    "buffer_frames": 256,
+    "left": 0,
+    "right": 1
+  },
+  "console": {
+    "banks": 2
+  },
+  "profile": {
+    "format": "vpo-console",
+    "version": 1,
+    "name": "Single MIDI keyboard",
+    "keyboards": {
+      "manual1": {
+        "channel": 0
+      }
+    }
+  },
+  "mapping": {
+    "default_keyboards": false,
+    "keyboards": {
+      "manual1": "great"
+    }
+  },
+  "registrations": {
+    "format": "vpo-registration",
+    "version": 1,
+    "banks": 2,
+    "active_bank": 0,
+    "slots": [
+      {
+        "bank": 0,
+        "piston": "piston/1",
+        "registration": {
+          "stops": {
+            "stop/5:great/10:Bourdon 16/1": true
+          }
+        }
+      }
+    ]
+  }
+}

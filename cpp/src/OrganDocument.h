@@ -1,8 +1,29 @@
 #pragma once
 #include <filesystem>
 #include <string>
+#include <vector>
+
 namespace organ {
+// Stop sections in compass order, with rank ratios in document order.
+struct StopSectionRanks {
+    int firstNote;
+    std::vector<double> frequencyMultipliers;
+};
+using StopRanks = std::vector<std::vector<StopSectionRanks>>;
+
+// Optional per-session replacements for the authored VibeVerb settings, as JSON.
+struct AcousticOverrides {
+    std::string room;
+    std::string zones;
+};
+
+AcousticOverrides authoredAcoustics(const std::filesystem::path &path);
+
 // Prepare coefficients off the audio thread from the canonical JSON document.
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency);
 std::string compileDocument(const std::filesystem::path &path, int rate);
+// On success, ranks are returned in the same stop order as the compiled bank.
+std::string compileDocument(const std::filesystem::path &path, int rate, StopRanks &ranks);
+std::string compileDocument(const std::filesystem::path &path, int rate, StopRanks &ranks,
+                            const AcousticOverrides &acoustics);
 }

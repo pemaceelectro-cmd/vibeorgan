@@ -97,6 +97,12 @@ struct Engine::Impl {
     uint16_t held[16][128]{};
     uint16_t directHeld[4][128]{};
     Trem trem[4];
+    struct Expression {
+        double gain = 1.;
+        double target = 1.;
+    };
+    std::array<Expression, maxDivisions> expression{};
+    bool expressionActive = false;
     void updatePan(Pipe &pipe, int frames) const noexcept;
 
     void updateActivePan(int zone = -1) noexcept;

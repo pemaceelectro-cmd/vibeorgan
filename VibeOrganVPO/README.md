@@ -1,0 +1,63 @@
+# VibeOrgan VPO
+
+VibeOrgan VPO is a standalone virtual pipe organ built on the C++17 VibeOrgan engine. It opens the same self-contained `.organ.json` instruments as VibeOrgan Studio. The Windows application uses Win32 and GDI+ for the interface, WinMM for MIDI, and optional PortAudio v19 for live playback. Both VPO executables run without Python or iPlug2.
+
+## Build and install
+
+Use CMake 3.22 or later, a C++17 compiler and nlohmann/json. CMake looks for `dependencies/json/include/nlohmann/json.hpp`, then an installed package, then downloads the pinned version. For Windows x64, open an x64 Visual Studio developer shell with the Windows SDK installed.
+
+```powershell
+cmake -S cpp -B build-vpo-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF
+cmake --build build-vpo-release --config Release
+ctest --test-dir build-vpo-release -C Release --output-on-failure
+cmake --install build-vpo-release --config Release --component VibeOrganVPO --prefix stage-vpo
+```
+
+For live audio on Windows, supply `-DVPO_PORTAUDIO_LIBRARY=C:/path/to/portaudio.lib` and, with a shared library, `-DVPO_PORTAUDIO_RUNTIME=C:/path/to/the/matching.dll` at configure time. The import library and DLL must match the executable architecture. The install step copies the supplied DLL and dependency notices alongside the application. An unbundled PortAudio DLL must be installed where the Windows loader can find it. A build without PortAudio can load instruments and edit settings. Live playback requires PortAudio.
+
+Run `stage-vpo/VibeOrganVPOApp.exe` for the desktop console or `stage-vpo/VibeOrganVPO.exe --help` for the command line. The staged directory is a portable installation. Keep the audio DLL with the executable and copy any desired example `.organ.json` instruments from `examples/organs`.
+
+For Linux or macOS, use the same CMake commands with the platform C++ toolchain and a locally installed PortAudio library if playback is needed. The portable target is `VibeOrganVPO`. The current graphical and physical MIDI backends are Windows-specific. The simulated MIDI backend is available to the tests on all platforms. See [TEST_REPORT.md](TEST_REPORT.md) for environments actually exercised.
+
+The optional desktop smoke test uses Python's standard library to drive the installed
+Windows window. Python is only a test tool. The test needs an interactive desktop
+and a working default PortAudio output.
+
+```powershell
+$organ = (Get-ChildItem 'examples/organs/02*Le Havre*.organ.json')[0].FullName
+python VibeOrganVPO/Tests/test_windows_gui.py stage-vpo/VibeOrganVPOApp.exe $organ
+```
+
+## Load an organ
+
+In **Console** or **Organ Settings**, click **Load organ…** and select a complete `.organ.json` file. Try the Le Havre example in `examples/organs`. The console displays its manuals, pedalboard, stops and couplers. Enable a stop before playing a manual, and use **Panic** to release stuck notes and clear tails.
+
+The application restores the last saved instrument and settings when reopened. Pass `--session path.vpo.json` to the graphical executable to use a separate session file. To inspect an instrument without opening a stream, pass its path to the command-line executable. Use `--list-audio`, `--list-midi`, `--play` and `--resume` for terminal playback and recovery.
+
+## MIDI and MIDI Learn
+
+1. Open **MIDI Settings**, choose default input and output endpoints, then click **Set ports**. **All inputs** accepts messages on every available input. By default channel 1 drives the first division and subsequent channels drive the remaining divisions in document order.
+2. Select a console target under **MIDI Learn**. Choose **Keyboard** for a manual or pedalboard, **Continuous** for a pedal, or an activation, deactivation or toggle mode for a switch or piston.
+3. Click **Learn**, then press a key or move the hardware control. Use **Replace conflicts** to replace overlapping routes, **Keep both** to let them coexist, or **Cancel learn** to discard the proposal. The monitor shows received and transmitted messages.
+4. For explicit channel ranges, multiple port roles, mappings and feedback frames, edit the profile and organ mapping and click **Apply mappings**. The `default` port role follows the endpoint selectors. Use **Import profile** and **Export profile** for portable hardware profiles. Organ-specific assignments and learned mappings live in the session.
+
+See [configuration formats](Configuration/FORMATS.md) for examples and the accepted keys.
+
+## Registrations
+
+In **Console**, choose a bank, draw the desired stops, click **Set**, and press a general or divisional piston to record it. Press the piston again to recall it. **Prev** and **Next** cycle through compatible stored general combinations in the current bank.
+
+In **Registrations**, select a piston and use **Store current** or **Recall**. Choose **Read console** to refresh the editor with the current live registration. **Apply edits** validates changes to the registration, crescendo and piston configuration. Use **Import** and **Export** for `.registration.json` files.
+
+## Audio and organ settings
+
+In **Audio Settings**, select the driver and device. Enter the sample rate, buffer size, left and right output channels, master level and wet level. Channel numbers shown here start at 1. Buffer 0 uses the driver default. Leaving **Wet** empty uses the instrument's authored setting. Click **Apply audio** to commit the changes. The room editor controls the instrument's VibeVerb settings through a session override.
+
+**Organ Settings** provides reference pitch, temperament, transposition and the acoustic zone editor. Click **Apply organ** to commit. Session overrides leave the source instrument file intact. **Performance** shows callback timing, estimated output latency, active notes and pipes, release voices, incidents and state queue overflows.
+
+## Third-party licenses and distribution
+
+- **nlohmann/json** is compiled into both executables under the MIT license. Commercial and open-source redistribution are permitted by that license with the copyright and permission notice retained. The install component includes the project's copy of the notice. Include any additional notices supplied with the exact dependency version used for a release. [nlohmann/json 3.12.0 license](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT).
+- **PortAudio v19** is optional and uses the MIT license. Retain the copyright and permission notices when distributing it. Audit the selected binary and host backends separately. The PortAudio license does not grant rights to separately licensed SDKs or components included by a binary distributor. [PortAudio project license](https://portaudio.com/license.html).
+- **Win32, WinMM and GDI+** are supplied by Windows. The VPO installation uses the system DLLs and the system Segoe UI font. The executable embeds the existing VibeOrgan icon from the repository. [Microsoft GDI+ documentation](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-gdi-start).
+- A VPO package contains neither the legacy plugin SDKs nor Python or Tcl/Tk. The VibeOrgan plugin and Studio packages have their own dependency notices under [cpp/installer](../cpp/installer). The third-party MIT licenses cover their respective components. The checked-out VibeOrgan source and its icon and instrument assets have no repository-wide license file identifying redistribution terms. Confirm those project and asset rights before publishing a commercial or open-source package.

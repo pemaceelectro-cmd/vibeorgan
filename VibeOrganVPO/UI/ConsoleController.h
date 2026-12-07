@@ -1,0 +1,126 @@
+#pragma once
+
+#include "UI/ConsoleModel.h"
+#include "Configuration/SessionSerializer.h"
+
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <filesystem>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <thread>
+#include <variant>
+
+namespace vpo {
+class MidiBackend;
+}
+
+namespace vpo::ui {
+struct LoadOrgan {
+    std::filesystem::path path;
+};
+struct Panic {};
+// Switches a tremulant on with its last depth, or off.
+struct SetTremulantEnabled {
+    std::string id;
+    bool enabled;
+};
+enum class SettingsPage { Console, Midi, Registrations, Audio, Organ, Performance };
+struct ViewSettings { SettingsPage page; };
+struct ApplyMidiSettings { std::string document; };
+struct SelectMidiPorts {
+    std::optional<std::string> input, output;
+};
+struct MidiFile { std::filesystem::path path; bool save; };
+struct MonitorCommand { bool synchronize; };
+struct ApplyRegistrations { std::string document; };
+struct RegistrationFile { std::filesystem::path path; bool save; };
+struct ApplyAudioSettings {
+    std::string document;
+    std::optional<std::string> driver, device;
+};
+struct ApplyOrganSettings {
+    std::string document;
+    int temperament;
+};
+struct SettingsSnapshot {
+    VpoAudioFormat audioFormat;
+    double gainDb = 0;
+    std::optional<double> wetDb;
+    double a4 = 440;
+    int transpose = 0;
+    AudioPerformance performance;
+    PlaybackStats playback;
+    bool audioRunning = false;
+    std::filesystem::path organPath;
+    std::string organInfo;
+    int temperament = 0;
+    std::vector<VpoAudioDevice> devices;
+    std::optional<std::string> driver, device;
+    SettingsPage page = SettingsPage::Console;
+    unsigned bank = 0, banks = 0;
+    bool canNavigate = false;
+    std::vector<std::string> pistons, reversibles;
+    std::string document;
+    std::string status;
+    std::vector<MidiEndpoint> inputs, outputs;
+    std::optional<std::string> midiInput, midiOutput;
+    std::vector<std::pair<std::string, MidiControlTarget>> targets;
+    std::vector<std::string> monitor;
+    std::vector<MidiRouter::BindingId> conflicts;
+    bool learnArmed = false;
+    bool learnReady = false;
+    bool loaded = false;
+    std::uint64_t documentRevision = 0;
+};
+using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEnabled, ViewSettings, ApplyMidiSettings, MidiFile,
+                               MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
+                               ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings>;
+
+struct ControllerOptions {
+    std::filesystem::path sessionPath; // Empty: no persistence.
+    bool liveAudio = true;
+    std::optional<std::filesystem::path> organ; // Otherwise the session's organ.
+};
+
+// Owns the engine bridge, audio host and MIDI services on one control thread.
+// The view posts commands and reads immutable snapshots; it never touches console
+// structures that the control or audio threads modify.
+class ConsoleController {
+public:
+    ConsoleController(std::unique_ptr<MidiBackend> backend, ControllerOptions options);
+    ~ConsoleController();
+    ConsoleController(const ConsoleController &) = delete;
+    ConsoleController &operator=(const ConsoleController &) = delete;
+
+    // Thread-safe. Commands run in order on the control thread.
+    void post(UiCommand command);
+    // Thread-safe. Cheap to poll from the display timer.
+    std::uint64_t revision() const noexcept {
+        return revision_.load(std::memory_order_acquire);
+    }
+    std::shared_ptr<const ConsoleSnapshot> snapshot() const;
+    std::shared_ptr<const SettingsSnapshot> settingsSnapshot() const;
+
+private:
+    struct Runtime;
+    void run();
+
+    std::unique_ptr<MidiBackend> backend_;
+    const ControllerOptions options_;
+
+    mutable std::mutex commandMutex_;
+    std::condition_variable wake_;
+    std::deque<UiCommand> commands_;
+    bool stopping_ = false;
+
+    mutable std::mutex snapshotMutex_;
+    std::shared_ptr<const ConsoleSnapshot> snapshot_;
+    std::shared_ptr<const SettingsSnapshot> settingsSnapshot_;
+    std::atomic<std::uint64_t> revision_{0};
+
+    std::thread thread_;
+};
+}

@@ -1,0 +1,51 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Console with MIDI feedback",
+  "ports": {
+    "console": {
+      "input": "replace-with-console-input-id",
+      "output": "replace-with-console-output-id"
+    }
+  },
+  "keyboards": {
+    "manual1": {
+      "port": "console",
+      "channel": 0
+    }
+  },
+  "controls": {
+    "drawstop1": {
+      "device": "console",
+      "type": "control_change",
+      "channel": 7,
+      "number": 20,
+      "mode": "explicit_on_off"
+    }
+  },
+  "feedback": {
+    "drawstopLamp": {
+      "port": "console",
+      "echo_port": "console",
+      "on": [
+        183,
+        20,
+        127
+      ],
+      "off": [
+        183,
+        20,
+        0
+      ]
+    },
+    "position": {
+      "port": "console",
+      "on": [
+        183,
+        21,
+        0
+      ],
+      "value_byte": 2
+    }
+  }
+}

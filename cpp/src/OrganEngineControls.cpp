@@ -238,6 +238,39 @@ void Engine::reset() noexcept {
     for (auto &t : p->trem)
         t.reset();
 }
+void Engine::setDirectRegistration(const KeyMasks &keys, const StopMask &stops) noexcept {
+    bool stopsChanged = false;
+    for (std::size_t i = 0; i < p->stops.size(); ++i) {
+        stopsChanged |= p->stops[i].enabled != stops[i];
+        p->stops[i].enabled = stops[i];
+    }
+    std::bitset<128> changed;
+    for (std::size_t d = 0; d < p->divs.size(); ++d) {
+        for (int n = 0; n < 128; ++n) {
+            const auto down = static_cast<std::uint16_t>((keys[d][n / 64] >> (n % 64)) & 1);
+            if (p->directHeld[d][n] != down) {
+                p->directHeld[d][n] = down;
+                changed.set(n);
+            }
+        }
+    }
+    if (stopsChanged)
+        p->updateAll();
+    else
+        for (int n = 0; n < 128; ++n)
+            if (changed[n])
+                p->updateNote(n);
+}
+
+void Engine::setDivisionExpression(int division, double position) noexcept {
+    if (division < 0 || division >= int(p->divs.size()) || !std::isfinite(position))
+        return;
+    auto &expression = p->expression[division];
+    constexpr double closedDb = -24.;
+    expression.target = std::pow(10., closedDb * (1. - std::clamp(position, 0., 1.)) / 20.);
+    p->expressionActive |= expression.target != 1. || expression.gain != 1.;
+}
+
 void Engine::setStop(int s, bool e) noexcept {
     if (s < 0 || s >= int(p->stops.size()))
         return;
@@ -352,6 +385,10 @@ void Engine::setGainDb(double db) noexcept {
 }
 int Engine::activePipes() const noexcept {
     return int(p->active.size());
+}
+int Engine::releasingPipes() const noexcept {
+    return static_cast<int>(std::count_if(p->active.begin(), p->active.end(),
+                                          [&](int id) { return !p->pipes[id].gate; }));
 }
 Engine::KeyMasks Engine::heldKeys() const noexcept {
     return p->keyMasks;

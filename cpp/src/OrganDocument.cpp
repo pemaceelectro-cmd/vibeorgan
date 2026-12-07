@@ -7,14 +7,13 @@
 #include <locale>
 #include <set>
 #include <sstream>
+#include <utility>
 
 namespace fs = std::filesystem;
 namespace organ {
 using namespace document;
-std::string compileDocument(const fs::path &path, int outputRate) {
-    if (!OutputRateConverter::supported(outputRate))
-        throw std::runtime_error("Unsupported sample rate");
-    constexpr int sr = OutputRateConverter::calibratedRate;
+namespace {
+J readOrgan(const fs::path &path) {
     auto filename = path.filename().u8string();
     if (filename.size() < 11 || filename.substr(filename.size() - 11) != ".organ.json")
         fail("expected .organ.json");
@@ -33,9 +32,31 @@ std::string compileDocument(const fs::path &path, int outputRate) {
         return true;
     });
     format(root, "organ-studio-organ", 6);
-    auto &acoustics = at(root, "acoustics");
+    return root;
+}
+
+std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks *rankMetadata,
+                                const AcousticOverrides &overrides = {}) {
+    StopRanks ranks;
+    if (!OutputRateConverter::supported(outputRate))
+        throw std::runtime_error("Unsupported sample rate");
+    constexpr int sr = OutputRateConverter::calibratedRate;
+    auto root = readOrgan(path);
+    auto acoustics = at(root, "acoustics");
     if (text(acoustics, "engine") != "VibeVerb 5.1")
         fail("unsupported acoustics");
+    if (!overrides.room.empty())
+        acoustics["room"] = J::parse(overrides.room);
+    if (!overrides.zones.empty()) {
+        auto edited = J::parse(overrides.zones);
+        const auto &authored = at(acoustics, "zones");
+        if (!edited.is_array() || edited.size() != authored.size())
+            fail("acoustic zone count must match the instrument");
+        for (std::size_t i = 0; i < edited.size(); ++i)
+            if (text(edited[i], "id") != text(authored[i], "id"))
+                fail("acoustic zone IDs and order must match the instrument");
+        acoustics["zones"] = std::move(edited);
+    }
     auto &r = at(acoustics, "room");
     for (auto &b : schema::room)
         val(r, b.name, b.lo, b.hi);
@@ -164,6 +185,15 @@ std::string compileDocument(const fs::path &path, int outputRate) {
         }
         if (!sections.count(0))
             fail("missing initial section");
+        if (rankMetadata) {
+            auto &stopRanks = ranks.emplace_back();
+            for (const auto &[firstNote, section] : sections) {
+                StopSectionRanks entry{firstNote, {}};
+                for (const auto &pipe : at(*section, "pipes"))
+                    entry.frequencyMultipliers.push_back(voices.at(text(pipe, "voice_id")).ratio);
+                stopRanks.push_back(std::move(entry));
+            }
+        }
         for (int n = 0; n < 128; ++n) {
             struct Resolved {
                 const Voice *v;
@@ -197,6 +227,29 @@ std::string compileDocument(const fs::path &path, int outputRate) {
         }
     }
     out << "END\n";
-    return out.str();
+    auto bank = out.str();
+    if (rankMetadata)
+        *rankMetadata = std::move(ranks);
+    return bank;
+}
+}
+
+std::string compileDocument(const fs::path &path, int outputRate) {
+    return compileDocumentImpl(path, outputRate, nullptr);
+}
+
+std::string compileDocument(const fs::path &path, int outputRate, StopRanks &ranks) {
+    return compileDocumentImpl(path, outputRate, &ranks);
+}
+
+AcousticOverrides authoredAcoustics(const fs::path &path) {
+    const auto root = readOrgan(path);
+    const auto &acoustics = at(root, "acoustics");
+    return {at(acoustics, "room").dump(), at(acoustics, "zones").dump()};
+}
+
+std::string compileDocument(const fs::path &path, int outputRate, StopRanks &ranks,
+                            const AcousticOverrides &acoustics) {
+    return compileDocumentImpl(path, outputRate, &ranks, acoustics);
 }
 }

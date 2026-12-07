@@ -9,6 +9,7 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(ORGAN_BUILD_APPS "Build iPlug2 CLAP, VST3 and standalone" ON)
+option(ORGAN_BUILD_VPO "Build the standalone VibeOrgan VPO application" OFF)
 # Prefer a local single-header copy, then a system package, then a pinned SDK.
 set(VIBEORGAN_JSON_INCLUDE_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/../dependencies/json/include"
@@ -48,6 +49,10 @@ add_library(organ_core STATIC
     src/dsp/PipeModel.h
     src/dsp/RoomAcoustics.h
     src/dsp/Tremulant.h)
+# Keep every translation unit that uses the private engine layout in sync,
+# including on localized MSVC/Ninja installations that miss showIncludes dependencies.
+set_source_files_properties(src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
+    PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/OrganEngineState.h")
 target_include_directories(organ_core PUBLIC src)
 find_package(Threads REQUIRED)
 target_link_libraries(organ_core PRIVATE nlohmann_json::nlohmann_json PUBLIC Threads::Threads)
@@ -229,3 +234,7 @@ if(BUILD_TESTING)
 endif()
 add_executable(organ_pipe_profile tests/profile_pipe.cpp)
 target_link_libraries(organ_pipe_profile PRIVATE organ_core nlohmann_json::nlohmann_json)
+
+if(ORGAN_BUILD_VPO)
+    add_subdirectory(../VibeOrganVPO VibeOrganVPO)
+endif()

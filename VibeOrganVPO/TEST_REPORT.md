@@ -1,0 +1,82 @@
+# VibeOrgan VPO test report
+
+## Environment
+
+Validation ran on Windows x64 on 2026-12-07 with Visual Studio 2026, MSVC 19.52, Ninja and CMake 4.5.1. The Release build used the repository's nlohmann/json 3.12.0 header. The PortAudio DLL matched the non-ASIO PortAudio V19.7.0-devel binary installed with python-sounddevice. The Windows test machine reported a Realtek audio output and the Microsoft GS Wavetable MIDI output. WinMM reported zero MIDI inputs. MIDI device tests used the simulated backend.
+
+## VPO results
+
+| Scope | Executed check and observation |
+| --- | --- |
+| Release integration | A fresh CMake tree built `VibeOrganVPO`, `VibeOrganVPOApp`, the shared core and the regression executables with plugin builds disabled. All 19 CTest entries passed. The deliberately invalid `IPLUG2_DIR` was unused. A second fresh tree built the two VPO targets together with the legacy CLAP, VST3 and standalone targets. |
+| Portable installation | `cmake --install` staged both Windows executables, the supplied PortAudio DLL, the README and dependency notices. `dumpbin /dependents` on both executables and the PortAudio DLL showed Windows system dependencies and the supplied audio DLL. The staged CLI loaded Le Havre with a Windows-only PATH and returned exit 1 for an absent document. The staged GUI started and restored its session with the same restricted PATH. |
+| Build without PortAudio | A separate Release tree with GUI and plugin targets disabled built `VibeOrganVPO`. The CLI help, Le Havre load and missing-session recovery CTest checks passed. |
+| MIDI | `vibeorgan_vpo_midi` passed. Tests exercised multiple simulated devices, channel and note routing, overlapping ownership, mappings, MIDI Learn conflict decisions, velocity-zero Note On, disconnect and reconnect, MIDI feedback and echo handling, loss of a Note Off, and queue recovery. |
+| Musical console | `vibeorgan_vpo_console`, `vibeorgan_vpo_audio` and `vibeorgan_vpo_registration` passed. Checks covered multiple and cyclic couplers, stop changes during held chords, expression and tremulants, crescendo, general and divisional combinations, sequencer navigation, release voices, state queue overflow and Panic. The audio test exercised exchange of a new organ during rendering. |
+| JSON and instruments | `vibeorgan_vpo_session` passed, including profile and registration round trips, unavailable endpoints, atomic saves, transposition and session acoustic overrides. `organ_documents_48k` compiled the 58 example instruments. The CLI missing-instrument and missing-session cases ran. |
+| GUI | `vibeorgan_vpo_ui` passed with 58 instrument layouts at 11 sizes and control-thread settings checks. The staged Windows executable passed the desktop smoke test. It verified the icon, navigation through all six tabs at 800 × 600, resizing to 1280 × 800, applying and saving PortAudio and VibeVerb edits, and reopening the saved session with pitch and transposition restored. |
+
+## Existing applications and shared DSP
+
+| Scope | Executed check and observation |
+| --- | --- |
+| Studio Native | The fresh Release tree passed all 13 CTest checks, including the four Studio workflow, calibration, editor and scope tests. `vibeorgan_studio.exe examples --smoke` completed its 800 × 600 desktop workflow and exited 0. |
+| Python Studio and MIDI Offline | `python/tests/gui_smoke.py` opened and checked MIDI Offline and the piano roll. `python/tests/test_bridge.py` passed the Studio-to-MIDI Offline transfer, registration, acoustics and routing checks. The targeted pytest command passed 13 tests and 4 subtests with Le Havre set as the offline fixture. |
+| VibeVerb | The shared late-field, zone routing, wet/dry, filter and tail checks ran in the Python numerical suite and the C++ rendering tests. The Python runner passed all 22 suites against the rebuilt native DLL. The installed VPO GUI also applied and saved a room absorption change and an acoustic zone gain change. |
+| CLAP and VST3 | Both host executables returned 0 with the Chester bank after the clean build. They verified activation, state round trips and rejection, audible render, release, pitch, block-size and instance determinism, no stuck note on restart, and tuning at 44.1 and 96 kHz. |
+| Legacy standalone | The clean `VibeOrgan-app` executable opened a visible VibeOrgan window and closed with exit 0. This separate startup check did not play its console. |
+
+The initial incremental legacy builds produced intermittent plugin silence and a Studio workflow failure. Ninja's dependency database had no header record for the existing `OrganEngine.cpp.obj` and the build output still contained the localized MSVC include lines. Fresh builds recompiled every engine object and cleared the Studio, CLAP and VST3 failures without DSP changes. The shared core now declares the private-layout header as an explicit build dependency for its three engine translation units. The VPO CLI also now applies the room and zone overrides saved by the GUI, and discards overrides when switching instruments.
+
+## Commands executed
+
+Run the build commands from an x64 Visual Studio developer prompt. The example uses the local test machine's PortAudio import library and DLL paths.
+
+```powershell
+$fixture = (Get-ChildItem 'examples/organs/02*Le Havre*.organ.json')[0].FullName
+$audio = "-DVPO_PORTAUDIO_LIBRARY=$PWD/build-studio/local-deps/portaudio.lib"
+$dll = "-DVPO_PORTAUDIO_RUNTIME=$PWD/build-studio/libportaudio64bit.dll"
+cmake -S cpp -B build-vpo-validation -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON -DIPLUG2_DIR=C:/missing-iplug $audio $dll
+cmake --build build-vpo-validation --config Release --parallel 6
+ctest --test-dir build-vpo-validation -C Release --output-on-failure -j 4
+cmake --install build-vpo-validation --config Release --component VibeOrganVPO --prefix build-vpo-validation/stage
+python VibeOrganVPO/Tests/test_windows_gui.py build-vpo-validation/stage/VibeOrganVPOApp.exe $fixture
+
+cmake -S cpp -B build-vpo-validation/offline -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF -DVPO_BUILD_GUI=OFF -DBUILD_TESTING=ON
+cmake --build build-vpo-validation/offline --config Release --target VibeOrganVPO --parallel 3
+ctest --test-dir build-vpo-validation/offline -C Release --output-on-failure -R 'vibeorgan_vpo_(help|load|missing_organ)$'
+
+cmake -S cpp -B build-vpo-validation/integrated -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_APPS=ON -DORGAN_BUILD_VPO=ON -DIPLUG_DEPLOY_PLUGINS=OFF $audio $dll
+cmake --build build-vpo-validation/integrated --config Release --parallel 6 --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app VibeOrganVPO VibeOrganVPOApp
+cmake -P build-vpo-validation/compile-plugin-fixture.cmake
+build-hosts/clap_test_host.exe build-vpo-validation/integrated/out/VibeOrgan.clap build-vpo-validation/plugin-check/chester.bank build-vpo-validation/plugin-check
+build-hosts/vst3_test_host.exe build-vpo-validation/integrated/out/VibeOrgan.vst3 build-vpo-validation/plugin-check/chester.bank build-vpo-validation/plugin-check
+```
+
+The `compile-plugin-fixture.cmake` script ran `build-vpo-validation/organ_compile_test.exe 48000 "examples/organs/08 English Romantic - Chester - St Werburgh.organ.json"` via `execute_process(OUTPUT_FILE ...)` to preserve the bank encoding. The plugin hosts came from the existing `build-hosts` tree for [cpp/tools/plugin_hosts](../cpp/tools/plugin_hosts).
+
+```powershell
+$tcl = "$env:LOCALAPPDATA/Python/pythoncore-3.14-64/tcl"
+cmake -S cpp_studio -B build-vpo-validation/studio -G Ninja -DCMAKE_BUILD_TYPE=Release "-DSTUDIO_TCL=$tcl/tcl86t.lib" "-DSTUDIO_TK=$tcl/tk86t.lib" "-DSTUDIO_PORTAUDIO=$PWD/build-studio/local-deps/portaudio.lib"
+cmake --build build-vpo-validation/studio --config Release --parallel 4
+cmake -E copy_if_different build-studio/tcl86t.dll build-studio/tk86t.dll build-studio/zlib1.dll build-studio/libportaudio64bit.dll build-vpo-validation/studio/
+ctest --test-dir build-vpo-validation/studio -C Release --output-on-failure -j 4
+
+$env:TCL_LIBRARY = "$tcl/tcl8.6"
+$env:TK_LIBRARY = "$tcl/tk8.6"
+build-vpo-validation/studio/vibeorgan_studio.exe (Resolve-Path examples).Path --smoke
+
+$env:VIBEORGAN_NATIVE_LIBRARY = (Resolve-Path build-vpo-validation/vibeorgan_native.dll).Path
+python python/run_regression.py
+python python/tests/gui_smoke.py
+python python/tests/test_bridge.py
+$env:ORGAN_TEST_FILE = $fixture
+python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_migration.py python/tests/test_maintenance_refactor.py
+```
+
+## Validation limits
+
+- Physical MIDI inputs, multi-device physical reconnect and manufacturer-specific feedback were unavailable. The WinMM enumeration check saw only the Windows software synth output. The simulated-device tests cover the corresponding control and routing behavior.
+- Physical multitouch, mixed-DPI multi-monitor moves, Linux and macOS binaries and non-Windows audio were not tested. WSL did not provide a usable Linux environment on this machine.
+- CLAP and VST3 were exercised with the project's Windows test hosts. DAW-specific scanning, editor hosting and commercial installer/signing workflows were outside the available test setup.
+- Release distribution rights for the project code, icon and instrument assets still require confirmation. Third-party terms and the staged dependency notices are described in [README.md](README.md).

@@ -1,6 +1,7 @@
 #pragma once
 #include "PipeStereo.h"
 #include <array>
+#include <bitset>
 #include <vector>
 #include <string>
 #include <memory>
@@ -60,6 +61,8 @@ public:
     void setCoupler(int played, int sounding, bool enabled) noexcept;
     void setRoute(int channel, int division) noexcept; // zero based, -1 muted
     void setTremulant(int division, double rate, double depth) noexcept;
+    // Open at 1, closed at 0. Smoothed at the division's acoustic zone inputs.
+    void setDivisionExpression(int division, double position) noexcept;
     // Tuning changes are deferred until all physical pipes have released.
     bool setTuning(double a4, int temperament) noexcept;
     void setWetDb(double db) noexcept;
@@ -73,9 +76,13 @@ public:
     void renderMonitor(const double *sources, int frames, double *stereo) noexcept;
     void setMonitorWet(double wet) noexcept;
     int activePipes() const noexcept;
+    int releasingPipes() const noexcept;
     // Physical keys held, before couplers; only read on the audio thread.
     using KeyMasks = std::array<std::array<std::uint64_t, 2>, maxDivisions>;
+    using StopMask = std::bitset<maxStops>;
     KeyMasks heldKeys() const noexcept;
+    // Replace the direct-key layer and stops together before updating pipe gates.
+    void setDirectRegistration(const KeyMasks &keys, const StopMask &stops) noexcept;
 
 private:
     void renderInternal(float *left, float *right, int frames, float *dry = nullptr) noexcept;

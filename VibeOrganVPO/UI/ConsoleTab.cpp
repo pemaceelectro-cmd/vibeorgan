@@ -1,0 +1,368 @@
+#include "UI/ConsoleTab.h"
+
+#include <algorithm>
+#include <string>
+
+#include <windows.h>
+#include <commdlg.h>
+
+namespace vpo::ui {
+namespace {
+const char *const previousArrow = "\xe2\x80\xb9";
+const char *const nextArrow = "\xe2\x80\xba";
+
+// Keep the main actions consistent with the English console labels.
+UINT_PTR CALLBACK englishDialogButtons(HWND hook, UINT message, WPARAM, LPARAM data) {
+    if (message == WM_NOTIFY && reinterpret_cast<const NMHDR *>(data)->code == CDN_INITDONE) {
+        const auto dialog = GetParent(hook);
+        SetDlgItemTextW(dialog, IDOK, L"&Open");
+        SetDlgItemTextW(dialog, IDCANCEL, L"Cancel");
+    }
+    return 0;
+}
+
+// The installers record their example organs folder; per-user installs take precedence.
+std::wstring installedOrgansFolder() {
+    for (const auto root : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) {
+        wchar_t folder[MAX_PATH]{};
+        DWORD size = sizeof(folder);
+        if (RegGetValueW(root, L"Software\\VibeOrgan", L"OrgansDir", RRF_RT_REG_SZ, nullptr, folder,
+                         &size) == ERROR_SUCCESS &&
+            GetFileAttributesW(folder) != INVALID_FILE_ATTRIBUTES)
+            return folder;
+    }
+    return {};
+}
+}
+
+std::vector<ConsoleTab::Slot> ConsoleTab::jambItems(int division) const {
+    const auto &model = *builtLayout_;
+    const auto &item = model.divisions[division];
+    std::vector<Slot> slots;
+    for (const int stop : item.stops)
+        slots.push_back({Slot::Kind::Stop, stop});
+    slots.push_back({Slot::Kind::Tremulant, division});
+    for (const int coupler : item.couplers)
+        slots.push_back({Slot::Kind::Coupler, coupler});
+    return slots;
+}
+
+void ConsoleTab::Layout(Canvas &g) {
+    if (!snapshot_) {
+        shownRevision_ = controller_.revision();
+        snapshot_ = controller_.snapshot();
+    }
+    build(g);
+}
+
+void ConsoleTab::Tick(Canvas &g) {
+    const auto revision = controller_.revision();
+    if (revision != shownRevision_) {
+        shownRevision_ = revision;
+        auto latest = controller_.snapshot();
+        if (latest) {
+            rebuild_ |= !snapshot_ || latest->layout != builtLayout_;
+            snapshot_ = std::move(latest);
+            if (!rebuild_)
+                apply(*snapshot_);
+        }
+    }
+    if (rebuild_) {
+        rebuild_ = false;
+        build(g);
+    }
+}
+
+void ConsoleTab::build(Canvas &g) {
+    // Controls are about to be destroyed: return their keys to the console first.
+    g.RemoveAllControls();
+    navigation_(g);
+    title_ = status_ = bankLabel_ = nullptr;
+    set_ = cancel_ = previous_ = next_ = nullptr;
+    stops_.clear();
+    couplers_.clear();
+    tremulants_.clear();
+    generals_.clear();
+    divisionals_.clear();
+    keyboards_.clear();
+    expressions_.clear();
+    crescendo_ = nullptr;
+
+    auto layout = snapshot_ ? snapshot_->layout : nullptr;
+    if (layout != builtLayout_) {
+        std::string caption = "VibeOrgan VPO";
+        if (layout)
+            caption += " | " + layout->organName;
+        g.SetWindowTitle(caption.c_str());
+    }
+    builtLayout_ = std::move(layout);
+    const ConsoleLayoutModel *model = builtLayout_.get();
+    const auto geometry = computeConsoleGeometry(
+        geometryInput(model, static_cast<float>(g.Width()), static_cast<float>(g.Height())));
+    const float font = geometry.fontSize;
+    const auto add = [&g](auto *control) {
+        g.AttachControl(control);
+        return control;
+    };
+
+    std::vector<Rect> panels, wells;
+    std::vector<Backdrop::Caption> captions;
+    if (model) {
+        for (const auto &column : geometry.columns)
+            panels.push_back(column.frame);
+        panels.push_back(geometry.keyslip);
+        for (const auto *rows : {&geometry.manuals, &geometry.pedals})
+            for (const auto &row : *rows)
+                wells.push_back({row.keys.l - 3, row.keys.t - 2, row.keys.r + 3, row.keys.b + 2});
+    } else {
+        panels.push_back(geometry.jambs);
+        const Rect message{geometry.jambs.l, geometry.jambs.t, geometry.jambs.r,
+                           (geometry.jambs.t + geometry.jambs.b) * .5f};
+        captions.push_back({message, "Load an organ (.organ.json) to build its console.",
+                            font * 1.2f, true});
+        captions.push_back({{message.l, message.b, message.r, message.b + font * 2.5f},
+                            "Stops, couplers, keyboards and pistons follow its composition.", font,
+                            true});
+    }
+    add(new Backdrop(toBounds(geometry.bounds), panels, wells, captions, geometry.header));
+
+    // Header.
+    add(new TextView(toBounds(geometry.brand), "VibeOrgan VPO", font * 1.25f,
+                     TextView::Tone::Title));
+    auto *tab = add(new ConsoleButton(toBounds(geometry.tab), "Console", ButtonStyle::Tab, font, {}));
+    tab->SetIgnoreMouse(true); // The current tab indicator, not a button.
+    title_ = add(new TextView(toBounds(geometry.title), "", font * 1.15f, TextView::Tone::Title));
+    status_ = add(new TextView(toBounds(geometry.status), "", font * .92f, TextView::Tone::Muted));
+    add(new ConsoleButton(toBounds(geometry.load), "Load organ...", ButtonStyle::Action, font,
+                          [this, &g] { openOrgan(g); }));
+    add(new ConsoleButton(toBounds(geometry.panic), "Panic", ButtonStyle::Danger, font, [this, &g] {
+        g.CancelPointers();
+        post(Panic{});
+    }));
+    if (!model) {
+        if (snapshot_)
+            apply(*snapshot_);
+        return;
+    }
+
+    stops_.assign(model->stops.size(), nullptr);
+    couplers_.assign(model->couplers.size(), nullptr);
+    tremulants_.assign(model->divisions.size(), nullptr);
+    divisionals_.assign(model->divisionalPistons.size(), nullptr);
+
+    // Jambs, generated from the composition.
+    for (std::size_t c = 0; c < geometry.columns.size(); ++c) {
+        const int division = model->jambs[c];
+        const auto &item = model->divisions[division];
+        const auto &column = geometry.columns[c];
+        auto &page = pages_[item.id];
+        page = std::min(page, column.pages - 1);
+        const auto heading = column.pages > 1 ? item.label + "  " + std::to_string(page + 1) + "/" +
+                                                    std::to_string(column.pages)
+                                              : item.label;
+        add(new TextView(toBounds(column.title), heading, font * 1.05f, TextView::Tone::Title));
+        if (column.pages > 1) {
+            const auto pages = column.pages;
+            const auto id = item.id;
+            add(new ConsoleButton(toBounds(column.previous), previousArrow, ButtonStyle::Page,
+                                  font * 1.3f, [this, id, pages] {
+                                      pages_[id] = (pages_[id] + pages - 1) % pages;
+                                      rebuild_ = true; // Never destroy a control in its handler.
+                                  }));
+            add(new ConsoleButton(toBounds(column.next), nextArrow, ButtonStyle::Page, font * 1.3f,
+                                  [this, id, pages] {
+                                      pages_[id] = (pages_[id] + 1) % pages;
+                                      rebuild_ = true;
+                                  }));
+        }
+        for (std::size_t i = 0; i < column.pistons.size() && i < item.pistons.size(); ++i) {
+            const int piston = item.pistons[i];
+            const auto id = model->divisionalPistons[piston];
+            divisionals_[piston] =
+                add(new ConsoleButton(toBounds(column.pistons[i]), std::to_string(i + 1),
+                                      ButtonStyle::Piston, font,
+                                      [this, id] { post(ConsoleCommand{PressPiston{id}}); }));
+        }
+        const auto items = jambItems(division);
+        for (std::size_t s = 0; s < column.slots.size(); ++s) {
+            const std::size_t index = page * column.slots.size() + s;
+            if (index >= items.size())
+                break;
+            const auto slot = items[index];
+            const auto bounds = toBounds(column.slots[s]);
+            switch (slot.kind) {
+            case Slot::Kind::Stop: {
+                const int stop = slot.index;
+                stops_[stop] = add(new ConsoleButton(
+                    bounds, model->stops[stop].name, ButtonStyle::Drawstop, font, [this, stop] {
+                        post(ConsoleCommand{SetStop{builtLayout_->stops[stop].id,
+                                                    !snapshot_->stops[stop]}});
+                    }));
+                break;
+            }
+            case Slot::Kind::Tremulant: {
+                const int d = slot.index;
+                tremulants_[d] = add(
+                    new ConsoleButton(bounds, "Tremulant", ButtonStyle::Tremulant, font, [this, d] {
+                        post(SetTremulantEnabled{builtLayout_->divisions[d].tremulantId,
+                                                 !snapshot_->tremulants[d]});
+                    }));
+                break;
+            }
+            case Slot::Kind::Coupler: {
+                const int coupler = slot.index;
+                couplers_[coupler] = add(new ConsoleButton(
+                    bounds, model->couplers[coupler].label, ButtonStyle::Coupler, font,
+                    [this, coupler] {
+                        post(ConsoleCommand{SetCoupler{builtLayout_->couplers[coupler].id,
+                                                       !snapshot_->couplers[coupler]}});
+                    }));
+                break;
+            }
+            }
+        }
+    }
+
+    // Keyslip: combination memory and sequencer.
+    if (model->banks > 1) {
+        const unsigned banks = model->banks;
+        add(new ConsoleButton(toBounds(geometry.bankPrevious), previousArrow, ButtonStyle::Page,
+                              font * 1.3f, [this, banks] {
+                                  post(ConsoleCommand{
+                                      SelectCombinationBank{(snapshot_->bank + banks - 1) % banks}});
+                              }));
+        add(new ConsoleButton(toBounds(geometry.bankNext), nextArrow, ButtonStyle::Page, font * 1.3f,
+                              [this, banks] {
+                                  post(ConsoleCommand{
+                                      SelectCombinationBank{(snapshot_->bank + 1) % banks}});
+                              }));
+    }
+    bankLabel_ = add(new TextView(toBounds(geometry.bank), "", font, TextView::Tone::Normal, true));
+    set_ = add(new ConsoleButton(toBounds(geometry.set), "Set", ButtonStyle::Action, font, [this] {
+        post(ConsoleCommand{ArmCombinationSet{!snapshot_->setArmed}});
+    }));
+    for (std::size_t i = 0; i < geometry.generals.size(); ++i) {
+        const auto id = model->generalPistons[i];
+        generals_.push_back(add(new ConsoleButton(toBounds(geometry.generals[i]),
+                                                  std::to_string(i + 1), ButtonStyle::Piston, font,
+                                                  [this, id] {
+                                                      post(ConsoleCommand{PressPiston{id}});
+                                                  })));
+    }
+    cancel_ = add(new ConsoleButton(toBounds(geometry.cancel), "Cancel", ButtonStyle::Action, font,
+                                    [this] { post(ConsoleCommand{GeneralCancel{}}); }));
+    previous_ = add(new ConsoleButton(toBounds(geometry.previous),
+                                      std::string(previousArrow) + " Prev", ButtonStyle::Action,
+                                      font, [this] {
+                                          post(ConsoleCommand{NavigateRegistration{false}});
+                                      }));
+    next_ = add(new ConsoleButton(toBounds(geometry.next), std::string("Next ") + nextArrow,
+                                  ButtonStyle::Action, font,
+                                  [this] { post(ConsoleCommand{NavigateRegistration{true}}); }));
+
+    // Keyboards, generated from the divisions' compasses.
+    const auto addKeyboard = [&](int division, const KeyboardGeometry &row, bool pedal) {
+        const auto &item = model->divisions[division];
+        add(new TextView(toBounds(row.label), item.label, font, TextView::Tone::Title));
+        const auto id = item.id;
+        keyboards_.emplace_back(
+            division, add(new KeyboardView(toBounds(row.keys), item.low, item.high, pedal,
+                                           [this, id](int note, bool down) {
+                                               post(ConsoleCommand{
+                                                   SetKey{id, note, down, KeySource::Console}});
+                                           })));
+    };
+    for (std::size_t i = 0; i < geometry.manuals.size(); ++i)
+        addKeyboard(model->manuals[i], geometry.manuals[i], false);
+    for (std::size_t i = 0; i < geometry.pedals.size(); ++i)
+        addKeyboard(model->pedalboards[i], geometry.pedals[i], true);
+
+    // Expression shoes, then the crescendo pedal.
+    for (std::size_t i = 0; i < model->expressions.size(); ++i) {
+        const auto id = model->expressions[i].id;
+        expressions_.push_back(add(new ShoeControl(
+            toBounds(geometry.sliders[i]), model->expressions[i].label, font, 0, [this, id](double v) {
+                post(ConsoleCommand{SetExpression{id, v}});
+            })));
+    }
+    const auto crescendoId = model->crescendoId;
+    crescendo_ = add(new ShoeControl(toBounds(geometry.sliders.back()), "Cresc.", font,
+                                     model->crescendoLevels, [this, crescendoId](double v) {
+                                         post(ConsoleCommand{SetCrescendo{crescendoId, v}});
+                                     }));
+    apply(*snapshot_);
+}
+
+void ConsoleTab::apply(const ConsoleSnapshot &snapshot) {
+    const auto *model = snapshot.layout.get();
+    if (title_)
+        title_->SetText(model ? model->organName : "No organ loaded", TextView::Tone::Title);
+    if (status_) {
+        if (!snapshot.error.empty())
+            status_->SetText(snapshot.error, TextView::Tone::Error);
+        else
+            status_->SetText(snapshot.status, TextView::Tone::Muted);
+    }
+    if (!model || model != builtLayout_.get())
+        return;
+    for (std::size_t i = 0; i < stops_.size(); ++i)
+        if (stops_[i]) {
+            stops_[i]->SetLit(snapshot.stops[i]);
+            stops_[i]->SetMarked(snapshot.effectiveStops[i] && !snapshot.stops[i]);
+        }
+    for (std::size_t i = 0; i < couplers_.size(); ++i)
+        if (couplers_[i]) {
+            couplers_[i]->SetLit(snapshot.couplers[i]);
+            couplers_[i]->SetMarked(snapshot.effectiveCouplers[i] && !snapshot.couplers[i]);
+        }
+    for (std::size_t i = 0; i < tremulants_.size(); ++i)
+        if (tremulants_[i])
+            tremulants_[i]->SetLit(snapshot.tremulants[i]);
+    for (std::size_t i = 0; i < generals_.size(); ++i) {
+        generals_[i]->SetLit(snapshot.generalActive[i]);
+        generals_[i]->SetMarked(snapshot.generalStored[i]);
+    }
+    for (std::size_t i = 0; i < divisionals_.size(); ++i)
+        if (divisionals_[i]) {
+            divisionals_[i]->SetLit(snapshot.divisionalActive[i]);
+            divisionals_[i]->SetMarked(snapshot.divisionalStored[i]);
+        }
+    set_->SetLit(snapshot.setArmed);
+    previous_->SetActive(snapshot.canNavigate);
+    next_->SetActive(snapshot.canNavigate);
+    bankLabel_->SetText("Bank " + std::to_string(snapshot.bank + 1) + "/" +
+                            std::to_string(model->banks),
+                        TextView::Tone::Normal);
+    for (const auto &[division, keyboard] : keyboards_)
+        keyboard->SetKeys(snapshot.held[division], snapshot.sounding[division]);
+    for (std::size_t i = 0; i < expressions_.size(); ++i)
+        expressions_[i]->SetValue(snapshot.expression[i], 0);
+    crescendo_->SetValue(snapshot.crescendo, snapshot.crescendoLevel);
+}
+
+void ConsoleTab::openOrgan(Canvas &g) {
+    g.CancelPointers();
+    const auto owner = g.GetWindow();
+    wchar_t file[32768]{};
+    std::wstring folder;
+    if (builtLayout_ && !builtLayout_->organPath.empty())
+        folder = builtLayout_->organPath.parent_path().wstring();
+    else
+        folder = installedOrgansFolder();
+    OPENFILENAMEW dialog{};
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = owner;
+    dialog.lpstrTitle = L"Load organ";
+    dialog.lpstrFilter = L"VibeOrgan instruments (*.organ.json)\0*.organ.json\0"
+                         L"JSON files (*.json)\0*.json\0";
+    dialog.nFilterIndex = 1;
+    dialog.lpstrFile = file;
+    dialog.nMaxFile = static_cast<DWORD>(sizeof(file) / sizeof(*file));
+    dialog.lpstrInitialDir = folder.empty() ? nullptr : folder.c_str();
+    dialog.Flags = OFN_EXPLORER | OFN_ENABLEHOOK | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST |
+                   OFN_NOCHANGEDIR | OFN_ENABLESIZING;
+    dialog.lpfnHook = englishDialogButtons;
+    if (GetOpenFileNameW(&dialog))
+        post(LoadOrgan{std::filesystem::path(file)});
+}
+}

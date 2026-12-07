@@ -1,0 +1,26 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Drawstops using Note On and Note Off",
+  "ports": {
+    "drawstops": {
+      "input": "replace-with-drawstop-input-id"
+    }
+  },
+  "controls": {
+    "drawstop1": {
+      "device": "drawstops",
+      "type": "note_on",
+      "channel": 7,
+      "number": 36,
+      "mode": "momentary"
+    },
+    "drawstop2": {
+      "device": "drawstops",
+      "type": "note_on",
+      "channel": 7,
+      "number": 37,
+      "mode": "momentary"
+    }
+  }
+}

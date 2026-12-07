@@ -1,0 +1,151 @@
+# VibeOrgan VPO progress
+
+- Reviewed the shared DSP, instrument format, console interfaces and native build dependencies.
+- Added the opt-in CMake target, module directories and the English command-line entry point.
+- Built the Release x64 target with Visual Studio 2026 MSVC and Ninja.
+- Ran `vibeorgan_vpo_help` and `vibeorgan_vpo_load` through CTest. Both passed. The load test uses the repository's Le Havre instrument fixture.
+- Verified that an absent organ document reports a load error and exits with status 1.
+
+## Console model
+
+- Added the VPO session and console definitions, runtime state and typed command dispatch.
+- Exposed validated stop section and rank metadata through the shared document compiler. The console builds from the prepared instrument and uses the existing JSON schema.
+- Added in-memory pistons, cumulative crescendo behavior and configurable pedal assignments.
+- Rebuilt the Release x64 executable and console-model tests with MSVC and Ninja. All five selected CTest checks passed: VPO help, instrument loading, console model, core console regression and shared organ document validation.
+
+## MIDI input
+
+- Added WinMM multi-port input and an injectable simulated backend. Endpoint IDs prefer Windows interface paths and fall back to device capabilities and occurrence.
+- Added MIDI 1.0 normalization, configurable mapping actions and per-manual or pedalboard routing into the VPO session. Track key ownership per device and channel with shared ownership of overlapping destination keys.
+- Added bounded per-port queues and recovery for disconnections, stream errors and overflow. Clear the affected source state and leave other devices' keys active.
+- Built the Release x64 targets with MSVC and Ninja. The VPO MIDI CTest passed with the Le Havre fixture, covering concurrent queue producers, routing, mapping modes, fragmented SysEx, reconnection and lost Note Off recovery.
+- Ran the full CTest suite in the same build. All 13 tests passed.
+
+### MIDI verification
+
+- Preserved the current RPN/NRPN data when an input repeats the active selector and added regression coverage for repeated selection.
+- Validated configured SysEx framing and length against the decoder's limit.
+- Enabled WinMM input status notifications and queued short messages delivered with MIM_MOREDATA.
+- Rebuilt Release x64 with MSVC and Ninja. All four targeted VPO tests passed with the Le Havre fixture configured, and the full CTest suite passed all 13 tests.
+
+## MIDI learn, feedback and monitor
+
+- Added `MidiLearn` for full keyboards and pedalboards, console switches, pistons, continuous pedals and registration navigation. Proposals report conflicting sources and support replacement, coexistence and cancellation. Editing keyboards reconciles keys held during the change.
+- Added independent output mappings, configurable MIDI and SysEx frames, complete and differential synchronization, rate limiting, and paired-input echo filtering. Added WinMM output and a simulated output backend.
+- Added bounded input and output monitoring and connected the services through `VpoSession::makeMidiControls` for control-thread use by a future frontend.
+- Built Release x64 with MSVC and Ninja in a fresh build directory. The four targeted VPO tests and all 13 CTest checks passed. Simulated tests cover learned controls, conflict decisions, registration navigation, output pacing, resynchronization, configured SysEx replies and bounded monitor history. Physical device and manufacturer protocol validation remain pending.
+
+## Standalone audio and engine bridge
+
+- Connected the VPO console and MIDI router to the shared native engine. The bridge preserves the authored pipe data and uses the existing tuning, output-rate conversion, polyphony and VibeVerb processing. MIDI velocity only determines whether a note starts or releases.
+- Added separate preparation and installation APIs. A loader thread can prepare a replacement while control and audio continue, and the control thread reclaims retired instruments after the real-time exchange.
+- Added bounded console state publication with overflow recovery and a Panic reset for queued MIDI, momentary sources, held notes, pipe state and acoustic tails.
+- Added live PortAudio playback with device and host API selection, stream rate and buffer size, stereo output routing, master gain and wet/dry control. Verified a muted Windows WASAPI stream could start and close at 48 kHz on the available Realtek output.
+- Added an automated Le Havre audio test driven by simulated MIDI. It checks real output, short notes, velocity independence, release, disconnect, overflow, Panic, and engine replacement during rendering. The C++ allocation guard observed no ordinary allocations or frees in the tested renders.
+- Measured 400 blocks of 256 frames at 44.1 kHz with 12 keys, native tuning at A4 415 Hz, Werckmeister III and wet/dry at -4 dB. Two runs measured 2.27 and 2.50 ms mean, 3.05 and 3.51 ms at p95, and 4.35 and 12.25 ms maximum. The callback period was 5.80 ms. These timings measure rendering without hardware and include scheduling variability.
+- Built Release x64 with MSVC, Ninja and PortAudio. All five targeted VPO tests and all 14 CTest checks passed.
+
+## Musical console behavior
+
+- Preserved the authored direct unison routes and added session controls for upper and lower octave couplers. The console reports active inter-division cycles. Coupled keys do not feed additional routes, and valid intra-manual octaves remain available.
+- Tracked console and MIDI ownership independently and resolved each sounding key from its original division and pitch sources. The bridge publishes one native update for resolved keys and stops so redundant paths do not retrigger a pipe. Pipe ranks, compass and attack or release remain under the shared engine.
+- Connected division expression to the existing VibeVerb zone inputs using smoothed attenuation. Continued to use the native division wind-pressure tremulants.
+- Built Release x64 with MSVC, Ninja and PortAudio. All five targeted VPO tests and all 14 CTest checks passed. The Le Havre regressions cover concurrent manuals and octave sources, cycle detection, held-chord stop changes, coupled MIDI disconnect, waveform continuity under redundant sources, expression smoothing and division-local tremulants.
+
+## Registration and combination memory
+
+- Added configurable session banks with general and divisional combinations, one-shot Set, General Cancel, a wrapping general sequencer, and configurable reversible pistons. Divisional recall follows the played division for couplers.
+- Added partial registration import through typed console commands. Recall matches stable IDs, ignores unavailable controls and invalid tremulant settings, and skips incompatible slots in the sequencer. Each successful recall publishes one coherent manual registration.
+- Added programmable crescendo levels with stop and coupler additions and removals. The sequence overlays the manual registration and restores its current values when the pedal returns to zero.
+- Connected these controls to MIDI Learn and feedback. The simulated tests verify bank, Set, General Cancel, divisional and reversible indicators and repeated controller-value handling.
+- Built Release x64 with MSVC, Ninja and PortAudio. All six targeted VPO tests and all 15 CTest checks passed. The Le Havre audio regression checks recalls and crescendo changes on a held chord, including native pipe attacks and release tails.
+
+## Persistent configuration
+
+- Added version 1 hardware profiles, registration banks and complete VPO sessions using the project's JSON library. Kept the shared voice, stop and organ formats.
+- Separated portable hardware roles and feedback frames from organ-specific bindings. MIDI Learn replacements, bank selections and the manual registration are included in the live session snapshot. Missing MIDI endpoints remain bound by ID and reconnect when available.
+- Added validated atomic saves, startup restore, a missing-organ recovery message, and standalone import/export for hardware profiles and registrations. Saved audio endpoints resolve by device and driver name with a system stereo fallback.
+- Added seven generic MIDI profiles, a Le Havre registration file and a complete session example. Documented format fields, limits and recovery behavior in Configuration/FORMATS.md.
+- Built Release x64 with MSVC, Ninja and PortAudio. All eight targeted VPO tests and all 17 CTest checks passed. Tests cover invalid and incomplete documents, atomic replacement failure, unavailable endpoints, MIDI Learn round-trips and startup with an unavailable organ.
+- Verified a muted Windows WASAPI session through initial autosave, startup with no arguments, and console and registration exports. The test restored the driver, level, keyboard assignment and two combination banks.
+
+## Graphical Console tab
+
+- Built `VibeOrganVPOApp` as a resizable native Win32 application with GDI+ drawing. Kept the shared keyboard geometry and gray palette. The Windows target builds with `ORGAN_BUILD_APPS=OFF` and an invalid `IPLUG2_DIR`; it requires no iPlug2 checkout.
+- The Console tab loads shared `.organ.json` instruments and builds the jambs, stops, couplers, tremulants, manuals, pedalboard, expression shoes, crescendo, combination banks and pistons from the loaded console. It provides registration navigation and Panic.
+- The controller owns console state, audio, MIDI and autosave on its control thread. The UI posts commands and renders immutable snapshots. The canvas invalidates changed controls and double-buffers the dirty region. Mouse and touch capture release notes on exit, cancellation, focus loss and layout changes.
+- Built Release x64 with MSVC, Ninja and PortAudio. All 18 CTest checks and all 22 Python regression suites passed. The UI regression covers 58 example instruments at 11 sizes and checks controller updates with simulated MIDI.
+- Opened Le Havre in the native window and inspected captures at 800 x 600 and 1280 x 800. Verified mouse stop toggling, key press and release when dragging outside the keyboard, bank switching and storing a general piston. The saved session confirmed the bank and piston slot. Physical multitouch and moving between monitors with different DPI settings remain unverified.
+
+## MIDI Settings
+
+- Added input and output selection, a validated profile and organ mapping editor for keyboards, controls and feedback frames, profile import and export, and a live MIDI monitor.
+- Connected MIDI Learn to the selected console target and mode. Conflicting bindings can be replaced, kept together or cancelled. The control thread applies all changes and publishes immutable settings snapshots.
+- Built the Windows Release application. The MIDI, session and UI CTest checks passed.
+
+## Registrations
+
+- Added bank switching, store and recall on selected pistons, sequencer navigation, and registration import and export.
+- Added an editor for manual registrations, stored slots, crescendo steps, bank count and piston configuration using the existing session fields.
+- Built the Windows Release application. The registration, session and UI CTest checks passed.
+
+## Audio Settings
+
+- Added driver and output selection, sample rate, buffer size, stereo routing, master level, wet/dry and validated VibeVerb room settings.
+- Prepare the replacement engine before restarting PortAudio. If the requested stream fails to start, attempt to restore the previous stream before reporting the error.
+- Built the Windows Release application. The audio, session, UI and shared instrument compiler CTest checks passed.
+
+## Organ Settings
+
+- Added instrument loading and metadata, reference pitch, temperament, transposition and the acoustic zone editor.
+- Acoustic edits use the shared document compiler and preserve zone identities. Session overrides leave the authored organ document intact.
+- Built the Windows Release application. Six targeted CTest checks passed, covering console, audio, instrument loading, session persistence, UI and shared instrument compilation.
+
+## Performance
+
+- Added stream CPU load, mean and maximum callback time, estimated output latency, active notes and pipes, release voices, state queue overflows and audio incidents.
+- The callback publishes lock-free atomic counters. The control thread samples telemetry and the UI receives it through immutable snapshots.
+- Built the Windows Release application. The audio, UI and real-time exchange CTest checks passed.
+
+## Configuration verification
+
+- Inspected all six tabs with Le Havre in an 800 x 600 window. Changed the PortAudio buffer, master level, VibeVerb room absorption, acoustic zone gain, reference pitch and transposition through the visible settings fields and verified the resulting session file.
+- Added controller coverage for port selection, MIDI Learn conflicts, settings snapshots, audio reconfiguration and transposed keys. The audio test now checks activity, release and overflow counters.
+- All 18 CTest checks passed in the full Windows Release build. All 22 Python regression suites passed with the rebuilt native library. MIDI feedback and conflict detection use simulated devices in the automated tests. Physical MIDI hardware and multitouch remain unverified.
+
+## First Release validation
+
+- Built and staged both VPO executables on Windows x64, with and without the legacy plugin targets. Tested CLI help and loading without PortAudio, and verified the installed CLI and GUI with a Windows-only PATH.
+- Added the Win32 desktop smoke test and regression coverage for missing CLI instruments, acoustic preference persistence and transposition. The CLI now applies saved acoustic overrides and clears them for a different instrument. The Release build passed 19 CTest checks.
+- Verified all six VPO tabs at 800 x 600, the shared icon, room and zone changes, and session restoration. Studio Native passed 13 CTest checks and its desktop smoke. Both plugin hosts reported zero failures after clean rebuilds, and the legacy standalone opened and closed normally.
+- The Python runner passed 22 suites against the rebuilt native DLL. The targeted pytest run passed 13 tests and 4 subtests, and the Studio and MIDI Offline Tk checks also passed.
+- Recorded the tested commands, environmental limits and distribution findings in [TEST_REPORT.md](TEST_REPORT.md) and [README.md](README.md).
+
+## Claude Code takeover — Phase 1: handoff recovery and initial audit (2026-12-07)
+
+- Changes: added `CLAUDE.md` (here and a root pointer `../CLAUDE.md`), `CODEX_HANDOFF_REVIEW.md`
+  and `AUDIT_CLAUDE.md`. No source code was modified. Uncommitted Codex work was left intact.
+- Tests run: fresh Release build `build-claude-p1` (Ninja, MSVC 19.52, PortAudio, no
+  `ORGAN_TEST_BANK`): 77/77 targets built; `ctest -j 4` passed 14/14 (34 s), including the nine
+  `vibeorgan_vpo_*` tests. A standalone probe measured `condition_variable::wait_for(1ms)` at
+  mean 15.53 ms, p95 16.05 ms, max 25.83 ms on this machine.
+- Not run: Debug, sanitizers, GUI smoke, Python regressions, Studio Native, plugin hosts, live audio.
+- Results: no Critical defect found in the code read; 4 High, 6 Medium, 8 Low issues
+  (see `AUDIT_CLAUDE.md`). Main risks: MIDI polled at ~15.5 ms (H1), chord serialization by
+  the 64-frame update quantum (H2), WinMM enumeration every poll (H3), everything uncommitted (H4).
+- Files to examine next: `UI/ConsoleController.cpp` (`run`, `configureAudio`),
+  `Application/Main.cpp` (play loop), `Engine/VpoEngineBridge.cpp` (`render`, `publishState`),
+  `MIDI/MidiDeviceManager.cpp` (`poll`), `MIDI/SystemMidiBackend.cpp` (`receive`, `endpoints`).
+- Next action: ask the user to commit the current tree, then Phase 2 — fix H1, H2, H3, M3, M2,
+  M1, L1 in that order with a regression test for each, rebuild fresh, rerun the VPO tests.
+
+Build script used (save as a `.cmd`, run from anywhere):
+
+```bat
+@echo off
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" >nul
+cd /d C:\Users\pemac\Documents\Code\VibeOrgan
+cmake -S cpp -B build-claude-p1 -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON "-DVPO_PORTAUDIO_LIBRARY=%CD%/build-studio/local-deps/portaudio.lib" "-DVPO_PORTAUDIO_RUNTIME=%CD%/build-studio/libportaudio64bit.dll" || exit /b 1
+cmake --build build-claude-p1 --parallel 6 || exit /b 2
+ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
+```

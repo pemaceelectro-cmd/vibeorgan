@@ -1,0 +1,102 @@
+#pragma once
+
+#include "Console/OrganConsole.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <string>
+
+namespace vpo {
+class MidiBackend;
+class MidiControls;
+struct PlaybackStats {
+    unsigned notes = 0;
+    unsigned pipes = 0;
+    unsigned releasing = 0;
+    std::uint64_t overflows = 0;
+};
+struct VpoAudioFormat {
+    int sampleRate = 48000;
+    unsigned long bufferFrames = 256; // Zero lets the driver pick the size.
+    int left = 0;
+    int right = 1;
+    int channels() const noexcept {
+        return (left > right ? left : right) + 1;
+    }
+};
+
+struct VpoTuning {
+    double a4 = 440;
+    int temperament = 0;
+};
+
+// The control thread owns loading, console changes and MIDI polling.
+// The stream must stop before destroying the bridge.
+class VpoEngineBridge {
+public:
+    class PreparedOrgan {
+    public:
+        PreparedOrgan(PreparedOrgan &&) noexcept;
+        ~PreparedOrgan();
+
+    private:
+        friend class VpoEngineBridge;
+        struct Data;
+        explicit PreparedOrgan(std::unique_ptr<Data> data);
+        std::unique_ptr<Data> data_;
+    };
+
+    VpoEngineBridge(MidiBackend &backend, VpoAudioFormat format = {});
+    ~VpoEngineBridge();
+    VpoEngineBridge(const VpoEngineBridge &) = delete;
+    VpoEngineBridge &operator=(const VpoEngineBridge &) = delete;
+
+    const VpoAudioFormat &format() const noexcept {
+        return format_;
+    }
+    // Prepare may run on a loader thread while control and audio continue.
+    PreparedOrgan prepare(const std::filesystem::path &path,
+                          const std::optional<VpoTuning> &tuning = {},
+                          const organ::AcousticOverrides &acoustics = {}) const;
+    void install(PreparedOrgan prepared, const std::optional<std::string> &midiInput = {},
+                 ConsoleOptions options = {}, bool defaultMidiRoutes = true);
+    void load(const std::filesystem::path &path, const std::optional<std::string> &midiInput = {},
+              const std::optional<VpoTuning> &tuning = {});
+    OrganConsole &console();
+    MidiControls &midi();
+    bool loaded() const noexcept {
+        return control_ != nullptr;
+    }
+    const std::string &organName() const;
+    // Increases after every applied console command, organ installation and Panic.
+    std::uint64_t revision() const noexcept {
+        return revision_;
+    }
+    void poll();
+    void setGainDb(double gain);
+    // The engine's wet/dry control, from -80 dB (fully dry) to +24 dB.
+    void setWetDb(double wet);
+    void panic();
+
+    // Single audio consumer, interleaved floats using format().channels().
+    void render(float *output, std::size_t frames) noexcept;
+    PlaybackStats playbackStats() const noexcept;
+
+private:
+    struct Playback;
+    struct ControlInstrument;
+    void publishState(bool urgent = false);
+
+    MidiBackend &backend_;
+    const VpoAudioFormat format_;
+    std::unique_ptr<Playback> playback_;
+    std::unique_ptr<ControlInstrument> control_;
+    double gainDb_ = 0;
+    std::optional<double> wetDb_;
+    std::uint64_t panicCount_ = 0;
+    std::uint64_t revision_ = 0;
+};
+}

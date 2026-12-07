@@ -209,6 +209,21 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
         }
         for (int i = 0; i < frames; ++i) {
             auto &zones = zonesByFrame[i];
+            if (p->expressionActive) {
+                bool active = false;
+                for (auto &pedal : p->expression) {
+                    pedal.gain += p->sm * (pedal.target - pedal.gain);
+                    if (std::abs(pedal.target - pedal.gain) < 1e-8)
+                        pedal.gain = pedal.target;
+                    active |= pedal.gain != 1.;
+                }
+                p->expressionActive = active;
+                for (std::size_t z = 0; z < p->rooms.size(); ++z) {
+                    const double gain = p->expression[p->rooms[z].division].gain;
+                    zones[z] *= gain;
+                    zones[z + sideOffset] *= gain;
+                }
+            }
 
             if (dry) {
                 double mono = 0.;

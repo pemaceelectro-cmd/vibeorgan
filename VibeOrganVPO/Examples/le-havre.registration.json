@@ -1,0 +1,17 @@
+{
+  "format": "vpo-registration",
+  "version": 1,
+  "banks": 2,
+  "active_bank": 0,
+  "slots": [
+    {
+      "bank": 0,
+      "piston": "piston/1",
+      "registration": {
+        "stops": {
+          "stop/5:great/10:Bourdon 16/1": true
+        }
+      }
+    }
+  ]
+}
