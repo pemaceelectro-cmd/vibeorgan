@@ -17,7 +17,7 @@
 ## Build and Run Locally
 
 - From the repository root, run `python -m pip install -r python/requirements.txt`, build the core library as described in `README.md`, then launch Studio with `python python/vibeorgan_studio.py` or MIDI Offline with `python python/vibeorgan_midi_offline.py`.
-- For native Windows builds, set up Visual Studio 2022 with C++, CMake, iPlug2, and nlohmann/json as described in `README.md`. Configure with `cmake -S cpp -B build -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF`. Run `cmake --build build --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app` to build the plugins and standalone app.
+- For native Windows builds, set up Visual Studio 2022 with C++, CMake, iPlug2, and nlohmann/json as described in `README.md`. Configure with `cmake -S cpp -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF`. Run `cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app` to build the plugins and standalone app.
 
 ## Coding Style
 
@@ -26,7 +26,7 @@ Use four spaces for Python, C++, and CMake. Follow `.editorconfig` for UTF-8, LF
 ## Testing
 
 - Run `python python/run_regression.py` for Python regressions. Add `--gui` on a desktop with Tkinter. Name new Python tests `test_*.py`. For focused pytest checks, run `python -m pytest -q tests/test_offline.py` from `python/`.
-- Follow the README’s core-only CMake setup, including `ORGAN_TEST_BANK`, then run `ctest --test-dir build-core -C Release --output-on-failure`. For instrument-loading changes, exercise an existing `.organ.json` example because Python and native applications share this format.
+- Follow the README’s core-only CMake setup, including `ORGAN_TEST_BANK`, then run `ctest --test-dir build/core -C Release --output-on-failure`. For instrument-loading changes, exercise an existing `.organ.json` example because Python and native applications share this format.
 
 ## Commits and Pull Requests
 

@@ -176,9 +176,9 @@ python -m pytest -q tests/test_fast_tanh.py
 Pour le C++ complet, avec nlohmann/json installé, mais sans iPlug2 :
 
 ```bash
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-core --config Release
-ctest --test-dir build-core -C Release --output-on-failure
+cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release
+ctest --test-dir build/core -C Release --output-on-failure
 ```
 
 Si le SDK JSON n'est pas disponible, il est possible de tester le DSP indépendamment à partir d'une banque interne de référence générée par l'outil de développement Python (ce n'est pas une dépendance d'exécution des plugins) :

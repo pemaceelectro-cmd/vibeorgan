@@ -22,17 +22,17 @@ Requirements: CMake 3.22+, a C++17 compiler, Tcl/Tk 8.6 for the desktop view, an
 From the VibeOrgan project root on Linux/macOS:
 
 ```sh
-cmake -S cpp_studio -B build-studio -DCMAKE_BUILD_TYPE=Release
-cmake --build build-studio --config Release -j 4
-./build-studio/vibeorgan_studio
+cmake -S cpp_studio -B build/studio -DCMAKE_BUILD_TYPE=Release
+cmake --build build/studio --config Release -j 4
+./build/studio/vibeorgan_studio
 ```
 
 On Windows (Visual Studio 2022 and the x64 Tcl/Tk 8.6 and PortAudio libraries installed):
 
 ```powershell
-cmake -S cpp_studio -B build-studio -A x64
-cmake --build build-studio --config Release
-.\build-studio\Release\vibeorgan_studio.exe
+cmake -S cpp_studio -B build/studio -A x64
+cmake --build build/studio --config Release
+.\build\studio\Release\vibeorgan_studio.exe
 ```
 
 If CMake cannot discover the libraries, specify their actual installation paths with `-DSTUDIO_TCL=...`, `-DSTUDIO_TK=...`, `-DSTUDIO_TCL_HEADERS=...`, and `-DSTUDIO_PORTAUDIO=...`. On Windows use the matching x64 import libraries (`.lib`), not the DLLs, for these CMake values; the corresponding DLLs and Tcl/Tk script-library directories must be available at runtime (for example via PATH, TCL_LIBRARY and TK_LIBRARY). The executable expects `studio.tcl` and `editors.tcl` alongside it; CMake copies both when building the application. Windows is not tested in this environment.
@@ -40,8 +40,8 @@ If CMake cannot discover the libraries, specify their actual installation paths 
 For an offline-only build, no Tcl/Tk or PortAudio is needed:
 
 ```sh
-cmake -S cpp_studio -B build-studio-cli -DSTUDIO_GUI=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-studio-cli --config Release --target studio_cli studio_test
+cmake -S cpp_studio -B build/studio-cli -DSTUDIO_GUI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/studio-cli --config Release --target studio_cli studio_test
 ```
 
 Studio starts with new voice, stop and organ documents. Pass a folder as an optional first argument to set the starting locations for file dialogs and the voice catalogue.
@@ -95,21 +95,21 @@ The only engine implementation remains in `../cpp/src`. The Studio never calls P
 ## CLI and tests
 
 ```sh
-./build-studio/studio_cli validate "examples/voices/01 Principal.voice.organ"
-./build-studio/studio_cli project path/to/instrument.organ.json path/to/score.mid project.midi.json
-./build-studio/studio_cli render project.midi.json output.wav
-./build-studio/studio_cli tune-bank "examples/voices/01 Principal.voice.organ" tuned.voice.organ tuning-report.json
-ctest --test-dir build-studio -C Release --output-on-failure -R studio_
+./build/studio/studio_cli validate "examples/voices/01 Principal.voice.organ"
+./build/studio/studio_cli project path/to/instrument.organ.json path/to/score.mid project.midi.json
+./build/studio/studio_cli render project.midi.json output.wav
+./build/studio/studio_cli tune-bank "examples/voices/01 Principal.voice.organ" tuned.voice.organ tuning-report.json
+ctest --test-dir build/studio -C Release --output-on-failure -R studio_
 ```
 
 The `tune-bank` command writes a separate output bank and JSON report; exit code 3 indicates at least one eligible row could not be verified (its offset remains unchanged).
 
-Optional audio-device test (opens an actual or virtual stereo output, returns 77 if no compatible device exists): `./build-studio/studio_audio_test ./examples`.
+Optional audio-device test (opens an actual or virtual stereo output, returns 77 if no compatible device exists): `./build/studio/studio_audio_test ./examples`.
 
 Desktop smoke test (Linux):
 
 ```sh
-xvfb-run -a -s '-screen 0 800x600x24' ./build-studio/vibeorgan_studio ./examples --smoke
+xvfb-run -a -s '-screen 0 800x600x24' ./build/studio/vibeorgan_studio ./examples --smoke
 ```
 
 ## Extended native editor controls

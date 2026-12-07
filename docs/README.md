@@ -12,8 +12,8 @@ Depuis la racine du dépôt, installez les dépendances Python avec Tkinter disp
 
 ```powershell
 python -m pip install -r python/requirements.txt
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-core --config Release --target vibeorgan_native
+cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release --target vibeorgan_native
 python python/vibeorgan_studio.py
 python python/vibeorgan_midi_offline.py
 ```

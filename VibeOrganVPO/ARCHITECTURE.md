@@ -123,12 +123,12 @@ Without an organ argument, the application restores the organ and settings of th
 From the repository root in a configured C++17 build environment:
 
 ```powershell
-cmake -S cpp -B build-vpo -DORGAN_BUILD_APPS=OFF -DORGAN_BUILD_VPO=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build-vpo --config Release
-ctest --test-dir build-vpo -C Release -R '^vibeorgan_vpo_' --output-on-failure
+cmake -S cpp -B build/vpo -DORGAN_BUILD_APPS=OFF -DORGAN_BUILD_VPO=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/vpo --config Release
+ctest --test-dir build/vpo -C Release -R '^vibeorgan_vpo_' --output-on-failure
 ```
 
-The executable is under `build-vpo/VibeOrganVPO`, in the `Release` subdirectory for multi-configuration generators. Passing a shared `.organ.json` file by itself displays instrument metadata. Install PortAudio v19 for live playback. CMake can also accept a library path through `VPO_PORTAUDIO_LIBRARY` and an optional Windows DLL to copy beside the executable through `VPO_PORTAUDIO_RUNTIME`.
+The executable is under `build/vpo/VibeOrganVPO`, in the `Release` subdirectory for multi-configuration generators. Passing a shared `.organ.json` file by itself displays instrument metadata. Install PortAudio v19 for live playback. CMake can also accept a library path through `VPO_PORTAUDIO_LIBRARY` and an optional Windows DLL to copy beside the executable through `VPO_PORTAUDIO_RUNTIME`.
 
 ```powershell
 VibeOrganVPO --list-audio

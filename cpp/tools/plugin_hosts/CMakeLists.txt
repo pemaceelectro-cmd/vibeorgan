@@ -1,5 +1,5 @@
 # Minimal VST3 and CLAP test hosts for the VibeOrgan plug-ins (Windows).
-# Standalone project: cmake -S cpp/tools/plugin_hosts -B build-hosts -G "Visual Studio 17 2022" -A x64
+# Standalone project: cmake -S cpp/tools/plugin_hosts -B build/hosts -G "Visual Studio 17 2022" -A x64
 cmake_minimum_required(VERSION 3.20)
 project(VibeOrganPluginHosts CXX)
 

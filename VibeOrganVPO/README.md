@@ -7,15 +7,15 @@ VibeOrgan VPO is a standalone virtual pipe organ built on the C++17 VibeOrgan en
 Use CMake 3.22 or later, a C++17 compiler and nlohmann/json. CMake looks for `dependencies/json/include/nlohmann/json.hpp`, then an installed package, then downloads the pinned version. For Windows x64, open an x64 Visual Studio developer shell with the Windows SDK installed.
 
 ```powershell
-cmake -S cpp -B build-vpo-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF
-cmake --build build-vpo-release --config Release
-ctest --test-dir build-vpo-release -C Release --output-on-failure
-cmake --install build-vpo-release --config Release --component VibeOrganVPO --prefix stage-vpo
+cmake -S cpp -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF
+cmake --build build/vpo --config Release
+ctest --test-dir build/vpo -C Release --output-on-failure
+cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo
 ```
 
 For live audio on Windows, supply `-DVPO_PORTAUDIO_LIBRARY=C:/path/to/portaudio.lib` and, with a shared library, `-DVPO_PORTAUDIO_RUNTIME=C:/path/to/the/matching.dll` at configure time. The import library and DLL must match the executable architecture. The install step copies the supplied DLL and dependency notices alongside the application. An unbundled PortAudio DLL must be installed where the Windows loader can find it. A build without PortAudio can load instruments and edit settings. Live playback requires PortAudio.
 
-Run `stage-vpo/VibeOrganVPOApp.exe` for the desktop console or `stage-vpo/VibeOrganVPO.exe --help` for the command line. The staged directory is a portable installation. Keep the audio DLL with the executable and copy any desired example `.organ.json` instruments from `examples/organs`.
+Run `build/stage/vpo/VibeOrganVPOApp.exe` for the desktop console or `build/stage/vpo/VibeOrganVPO.exe --help` for the command line. The staged directory is a portable installation. Keep the audio DLL with the executable and copy any desired example `.organ.json` instruments from `examples/organs`.
 
 To build the Windows installer, stage a build configured with PortAudio as above, then run `ISCC.exe cpp\installerpo\VibeOrganVPO.iss` from the repository root ([Inno Setup 6](https://jrsoftware.org/isinfo.php)). The output is `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. It installs both executables, the PortAudio DLL and the licenses, plus, as an optional component, all of `examples/organs` (including `compositions`) into an `Organs` folder. The setup records that folder under `Software\VibeOrgan\VPO\OrgansDir`, and the console's **Load organ…** dialog opens in it. Pass `/DBuildDir=<folder>` or `/DOrgansDir=<folder>` to ISCC to use other inputs.
 
@@ -27,7 +27,7 @@ and a working default PortAudio output.
 
 ```powershell
 $organ = (Get-ChildItem 'examples/organs/02*Le Havre*.organ.json')[0].FullName
-python VibeOrganVPO/Tests/test_windows_gui.py stage-vpo/VibeOrganVPOApp.exe $organ
+python VibeOrganVPO/Tests/test_windows_gui.py build/stage/vpo/VibeOrganVPOApp.exe $organ
 ```
 
 ## Load an organ

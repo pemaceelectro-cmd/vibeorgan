@@ -1,6 +1,6 @@
 ; VibeOrgan VPO installer: desktop console, command-line tool and example organs (Windows x64).
 ; Build from the repository root after staging a Release build with PortAudio:
-;   cmake --install <build tree> --config Release --component VibeOrganVPO --prefix stage-vpo
+;   cmake --install <build tree> --config Release --component VibeOrganVPO --prefix build/stage/vpo
 ;   ISCC.exe cpp\installer\vpo\VibeOrganVPO.iss
 ; Output: build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe
 ;
@@ -17,7 +17,7 @@
 #define AppExe "VibeOrganVPOApp.exe"
 #define PreviousFiles "<app>\VibeOrganVPOApp.exe|<app>\VibeOrganVPO.exe"
 #ifndef BuildDir
-  #define BuildDir "..\..\..\stage-vpo"
+  #define BuildDir "..\..\..\build\stage\vpo"
 #endif
 #ifndef OrgansDir
   #define OrgansDir "..\..\..\examples\organs"

@@ -7,8 +7,8 @@ Two small command-line hosts that load the VibeOrgan plug-in, restore a session 
 From a Visual Studio developer prompt (vcvars64), at the repository root:
 
 ```
-cmake -S cpp/tools/plugin_hosts -B build-hosts -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build-hosts
+cmake -S cpp/tools/plugin_hosts -B build/hosts -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/hosts
 ```
 
 The VST3 SDK and CLAP headers come from `dependencies/iPlug2/Dependencies/IPlug` (override with `-DIPLUG_DEPS=...`).
@@ -18,9 +18,9 @@ The VST3 SDK and CLAP headers come from `dependencies/iPlug2/Dependencies/IPlug`
 The plug-in state stores a compiled bank, not the `.organ.json` file. Compile the organ first:
 
 ```
-build/organ_compile_test.exe 48000 "examples/organs/08 English Romantic - Chester - St Werburgh.organ.json" > chester.bank
-build-hosts/clap_test_host.exe build/out/VibeOrgan.clap chester.bank out_dir
-build-hosts/vst3_test_host.exe build/out/VibeOrgan.vst3 chester.bank out_dir
+build/release/organ_compile_test.exe 48000 "examples/organs/08 English Romantic - Chester - St Werburgh.organ.json" > chester.bank
+build/hosts/clap_test_host.exe build/release/out/VibeOrgan.clap chester.bank out_dir
+build/hosts/vst3_test_host.exe build/release/out/VibeOrgan.vst3 chester.bank out_dir
 ```
 
 The exit code is 0 when every check passes. Reference renders are written as `out_dir/<FORMAT>_chord_48k.wav`.

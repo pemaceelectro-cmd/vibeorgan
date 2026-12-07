@@ -21,10 +21,10 @@
 Build the independent core as described in README. With Python dependencies installed **only for developer comparison**:
 
 ```
-python python/tests/compare_native_coefficients.py build-core/organ_compile_test "examples/organs/02 Le Havre - Sacre Coeur.organ.json"
+python python/tests/compare_native_coefficients.py build/core/organ_compile_test "examples/organs/02 Le Havre - Sacre Coeur.organ.json"
 ```
 
-On Windows use `build-core/Release/organ_compile_test.exe`.
+On Windows use `build/core/Release/organ_compile_test.exe`.
 
 ## Remaining limitations
 - Actual iPlug2 wrappers, Windows linker, DAW and GUI have not been built or tested in this environment. Boost headers are an additional build dependency, not an installed runtime dependency. No binaries provided.

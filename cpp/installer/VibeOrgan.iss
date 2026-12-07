@@ -1,5 +1,5 @@
 ; VibeOrgan installer: standalone application, VST3 and CLAP plug-ins (Windows x64).
-; Build from the repository root after building build-release:
+; Build from the repository root after building build\release:
 ;   ISCC.exe cpp\installer\VibeOrgan.iss
 ; Output: build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe
 ;
@@ -14,7 +14,7 @@
 #define AppGuid "{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}"
 #define PreviousFiles "<app>\VibeOrgan.exe|<cf>\VST3\VibeOrgan.vst3\Contents\x86_64-win\VibeOrgan.vst3|<cf>\CLAP\VibeOrgan.clap"
 #ifndef BuildDir
-  #define BuildDir "..\..\build-release\out"
+  #define BuildDir "..\..\build\release\out"
 #endif
 ; Testing only: ISCC /DPluginRoot=<folder> redirects the plug-in folders.
 #ifndef OrgansDir

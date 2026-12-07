@@ -322,6 +322,26 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Next action: test an
   interactive install.
 
+## Build folder layout (2026-12-07)
+
+- Every build tree now lives under `build/`: `core`, `release` (plug-ins, standalone, VPO),
+  `studio`, `vpo`, `hosts`, `stage/vpo`, `installer`, `archive`. The table is in the root
+  `README.md` ("Build folders"). The 19 former `build-*` trees and `stage-vpo` were removed;
+  release packages and hand-made scripts from them are in `build/archive`.
+- PortAudio and the Studio runtime files moved from `build-studio` to `dependencies/local`
+  (ignored except its `README.md`). `VibeOrganVPO/CMakeLists.txt` and `cpp_studio/CMakeLists.txt`
+  find them there; Studio copies its DLLs and Tcl/Tk `lib` beside the executable.
+- The three `.iss` scripts, `python/native_abi.py` (`build/core` first) and the current docs
+  use the new paths. Historical reports keep the old tree names.
+- CMake files rewritten without changing their output: `cpp/CMakeLists.txt` in sections with an
+  `organ_tool()` helper and the iPlug2 block moved to `cpp/cmake/VibeOrganPlugin.cmake`;
+  `VibeOrganVPO/CMakeLists.txt` with `vpo_executable()` (PortAudio DLL copy) and
+  `VibeOrganVPO/Tests/CMakeLists.txt` with `vpo_test()`; `cpp_studio/CMakeLists.txt` with
+  `studio_test()`, one global MSVC CRT setting and no duplicate copy steps. New cache path
+  `VIBEORGAN_LOCAL_DEPS` (default `dependencies/local`). Checked: same CTest names, commands
+  and properties (`ctest --show-only=json-v1`), same output files, same VPO staging; core 9/9,
+  VPO 20/20, Studio 13/13, release 20/20.
+
 ## Console right-click MIDI Learn and Unlearn (2026-12-07)
 
 - Right-click on a console control opens a menu: **MIDI Learn** (stops, couplers and

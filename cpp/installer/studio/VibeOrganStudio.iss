@@ -1,5 +1,5 @@
 ; VibeOrgan Studio (C++) installer - Windows x64.
-; Build from the repository root after building build-studio-release:
+; Build from the repository root after building build\studio:
 ;   ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
 ; Output: build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe
 ;
@@ -19,7 +19,7 @@
   #define ExamplesDir "..\..\..\examples"
 #endif
 #ifndef BuildDir
-  #define BuildDir "..\..\..\build-studio-release"
+  #define BuildDir "..\..\..\build\studio"
 #endif
 
 [Setup]

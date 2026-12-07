@@ -11,20 +11,37 @@ Project architecture and operation: [English](docs/README.en.md), [French](docs/
 - `cpp_studio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [cpp_studio/README.md](cpp_studio/README.md).
 - `examples/`: editable organs, voices, stops and acoustic presets.
 - `docs/`: documentation and historical audits (old names in historical reports are intentional).
-- `dependencies/`: install iPlug2 here, or specify its location to CMake.
+- `dependencies/`: install iPlug2 here, or specify its location to CMake. `dependencies/local/` holds the local PortAudio and Tcl/Tk binaries (not versioned).
+- `build/`: all build trees and outputs (not versioned), see [Build folders](#build-folders).
+
+## Build folders
+Every build tree lives under `build/` (ignored by Git), one folder per product:
+
+| Folder | Source and options | Used by |
+| --- | --- | --- |
+| `build/core` | `cpp`, `-DORGAN_BUILD_APPS=OFF` (+ `ORGAN_TEST_BANK` for the regression) | Python native library, core CTest |
+| `build/release` | `cpp`, plug-ins, standalone and VPO (`-DORGAN_BUILD_VPO=ON`) | `cpp/installer/VibeOrgan.iss` (`build/release/out`) |
+| `build/studio` | `cpp_studio`, Release | `cpp/installer/studio/VibeOrganStudio.iss` |
+| `build/vpo` | `cpp`, `-DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF` | VPO tests, staged with `cmake --install` to `build/stage/vpo` |
+| `build/stage/vpo` | VPO staging folder | `cpp/installer/vpo/VibeOrganVPO.iss` |
+| `build/hosts` | `cpp/tools/plugin_hosts` | CLAP/VST3 test hosts |
+| `build/installer` | ISCC output | `*-Setup-<version>-Windows-x64.exe` |
+| `build/archive` | previous release packages | kept by hand |
+
+Use another subfolder of `build/` (for example `build/asan`) for a temporary tree, and delete it when done. The VPO and Studio CMake files find PortAudio and their runtime DLLs in `dependencies/local` automatically (`-DVIBEORGAN_LOCAL_DEPS=<folder>` selects another folder). The iPlug2 targets are defined in `cpp/cmake/VibeOrganPlugin.cmake`.
 
 ## Python applications
 From the project root, build the shared native library (ABI 2) before launching Studio or MIDI Offline. The Python applications use C++ synthesis and acoustics by default; Python remains responsible for the editing interface, event scheduling and analysis. Install CMake and a C++17 compiler (Visual Studio Build Tools on Windows).
 
 ```powershell
 python -m pip install -r python/requirements.txt
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-core --config Release --target vibeorgan_native
+cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release --target vibeorgan_native
 python python/vibeorgan_studio.py
 python python/vibeorgan_midi_offline.py
 ```
 
-The loader finds `build-core/Release/vibeorgan_native.dll` on Windows or `build-core/libvibeorgan_native.so` on Linux automatically. Set `VIBEORGAN_NATIVE_LIBRARY` to an absolute path for a custom build. The explicit `VIBEORGAN_NATIVE=0` developer switch restores the legacy Python/Numba reference paths; it is not an automatic fallback. See [migration report](docs/upgrade/PYTHON_MIGRATION_REPORT.md) and [tuning report](docs/upgrade/NATIVE_TUNING_REPORT.md).
+The loader finds `build/core/Release/vibeorgan_native.dll` on Windows or `build/core/libvibeorgan_native.so` on Linux automatically. Set `VIBEORGAN_NATIVE_LIBRARY` to an absolute path for a custom build. The explicit `VIBEORGAN_NATIVE=0` developer switch restores the legacy Python/Numba reference paths; it is not an automatic fallback. See [migration report](docs/upgrade/PYTHON_MIGRATION_REPORT.md) and [tuning report](docs/upgrade/NATIVE_TUNING_REPORT.md).
 
 Save the instrument normally in Studio and open the same `.organ.json` in the MIDI editor or any native application. The obsolete separate native export has been removed. The MIDI editor retains `.midi.json` for complete musical projects.
 
@@ -33,8 +50,8 @@ Install Visual Studio 2022 Desktop development with C++, CMake, Git, and iPlug2 
 
 ```powershell
 git clone --recursive https://github.com/iPlug2/iPlug2.git dependencies/iPlug2
-cmake -S cpp -B build -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
-cmake --build build --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app
+cmake -S cpp -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
+cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app
 ```
 
 Use a new build directory rather than the old OrganNative solution. The static MSVC CRT remains configured as /MT or /MTd. No SDK or compiled plugin is bundled.
@@ -47,10 +64,10 @@ Two Inno Setup 6 scripts produce the Windows x64 installers. Both ask at start-u
 
 | Installer | Prerequisite build | Contents |
 | --- | --- | --- |
-| `cpp/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build-release` (files read from `build-release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
-| `cpp/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build-studio-release` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
+| `cpp/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build/release` (files read from `build/release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
+| `cpp/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build/studio` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
 
-For Studio, CMake copies only `studio.tcl`, `editors.tcl`, the icon and `factory-voices` next to the executable. Place `libportaudio64bit.dll`, `tcl86t.dll`, `tk86t.dll`, `zlib1.dll`, `vcruntime140.dll` and the Tcl/Tk `lib` folder in `build-studio-release` before compiling the installer. From the repository root:
+For Studio, CMake copies only `studio.tcl`, `editors.tcl`, the icon and `factory-voices` next to the executable. On Windows it also copies `libportaudio64bit.dll`, `tcl86t.dll`, `tk86t.dll`, `zlib1.dll`, `vcruntime140.dll` and the Tcl/Tk `lib` folder from `dependencies/local` (see [its README](dependencies/local/README.md)), so `build/studio` is complete for the installer. From the repository root:
 
 ```powershell
 ISCC.exe cpp\installer\VibeOrgan.iss
@@ -61,9 +78,9 @@ The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows
 
 ## Core regression without iPlug2
 ```powershell
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"
-cmake --build build-core --config Release
-ctest --test-dir build-core -C Release --output-on-failure
+cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"
+cmake --build build/core --config Release
+ctest --test-dir build/core -C Release --output-on-failure
 ```
 
 ## Limitations

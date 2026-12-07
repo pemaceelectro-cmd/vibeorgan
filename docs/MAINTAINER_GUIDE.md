@@ -103,9 +103,9 @@ In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the z
 From the root (PowerShell or shell, adjust environment variable syntax):
 
 ```sh
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-core --config Release
-ctest --test-dir build-core -C Release --output-on-failure
+cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release
+ctest --test-dir build/core -C Release --output-on-failure
 python -m pip install -r python/requirements.txt
 ```
 

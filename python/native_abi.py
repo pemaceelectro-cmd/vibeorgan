@@ -25,7 +25,7 @@ def _load():
     root = Path(__file__).resolve().parent.parent
     custom = os.environ.get('VIBEORGAN_NATIVE_LIBRARY')
     names = ('vibeorgan_native.dll', 'libvibeorgan_native.so', 'libvibeorgan_native.dylib')
-    folders = [root / 'python', root / 'build-core', root / 'build-core' / 'Release', root / 'build', root / 'build' / 'Release']
+    folders = [root / 'python', root / 'build' / 'core', root / 'build' / 'core' / 'Release', root / 'build-core', root / 'build-core' / 'Release']
     paths = [Path(custom)] if custom else [d / name for d in folders for name in names]
     path = next((p for p in paths if p.is_file()), None)
     if path is None:

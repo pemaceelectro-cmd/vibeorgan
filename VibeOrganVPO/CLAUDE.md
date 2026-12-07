@@ -45,14 +45,17 @@ calls `"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build
 A working script is described in `PROGRESS.md` (Phase 1). From the repository root:
 
 ```bat
-cmake -S cpp -B build-claude-p1 -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON ^
-  -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON ^
-  -DVPO_PORTAUDIO_LIBRARY=%CD%/build-studio/local-deps/portaudio.lib ^
-  -DVPO_PORTAUDIO_RUNTIME=%CD%/build-studio/libportaudio64bit.dll
-cmake --build build-claude-p1 --parallel 6
-ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
-ctest --test-dir build-claude-p1 -C Release -R "^vibeorgan_vpo_" --output-on-failure
+cmake -S cpp -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON ^
+  -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON
+cmake --build build/vpo --parallel 6
+ctest --test-dir build/vpo -C Release --output-on-failure -j 4
+ctest --test-dir build/vpo -C Release -R "^vibeorgan_vpo_" --output-on-failure
 ```
+
+PortAudio (`portaudio.lib`, `libportaudio64bit.dll`) is found in `dependencies/local`. Every
+build tree goes under `build/` (layout in the root `README.md`, section "Build folders"); put
+temporary trees in `build/<name>` and delete them when done. Older reports name the former
+`build-claude-*` and `build-vpo-*` trees, which no longer exist.
 
 Add `-DORGAN_TEST_BANK=<path to a .organ.json>` to enable the extra fixture-based tests
 (`vibeorgan_vpo_load`, legacy core tests). Default fixture for VPO tests: the Le Havre organ
