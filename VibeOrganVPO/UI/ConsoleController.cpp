@@ -162,6 +162,15 @@ struct ConsoleController::Runtime {
                 save();
                 refreshDocument();
             }
+        } else if (const auto *removal = std::get_if<RemoveLearnedBinding>(&command)) {
+            captureSettings();
+            auto next = settings;
+            auto &learned = next.mapping.learned;
+            if (removal->index >= learned.size())
+                throw std::invalid_argument("Select a learned MIDI assignment");
+            learned.erase(learned.begin() + static_cast<std::ptrdiff_t>(removal->index));
+            configureMidi(std::move(next));
+            settingsStatus = "MIDI assignment removed";
         } else if (const auto *monitor = std::get_if<MonitorCommand>(&command)) {
             if (bridge->loaded()) {
                 if (monitor->synchronize)
@@ -443,6 +452,25 @@ struct ConsoleController::Runtime {
                 add("Combination bank", MidiControlKind::CombinationBank, "");
                 add("General cancel", MidiControlKind::GeneralCancel, "");
                 auto &midi = bridge->midi();
+                if (bindings) {
+                    VpoSettings current = settings;
+                    bindings->capture(current, bridge->console(), midi);
+                    const auto &learned = current.mapping.learned;
+                    for (std::size_t i = 0; i < learned.size(); ++i) {
+                        const auto target = std::find_if(
+                            snapshot->targets.begin(), snapshot->targets.end(),
+                            [&](const auto &entry) { return entry.second == learned[i].target; });
+                        auto line = (target != snapshot->targets.end() ? target->first
+                                                                       : learned[i].target.id) +
+                                    ": " + describeMidiInput(learned[i].input);
+                        for (std::size_t j = 0; j < learned.size(); ++j)
+                            if (j != i && midiInputsOverlap(learned[i].input, learned[j].input)) {
+                                line += "  [conflict]";
+                                break;
+                            }
+                        snapshot->learned.push_back(std::move(line));
+                    }
+                }
                 for (const auto &entry : midi.monitor().history())
                     snapshot->monitor.push_back(formatMidiMonitorEntry(entry));
                 snapshot->learnArmed = midi.learn().armed();
@@ -459,6 +487,7 @@ struct ConsoleController::Runtime {
             snapshot->bank = console.state().combinations.activeBank();
             snapshot->banks = console.state().combinations.bankCount();
             snapshot->canNavigate = console.canNavigate();
+            snapshot->crescendoLevels = console.definition().crescendo.steps.size();
             for (const auto &piston : console.definition().pistons)
                 snapshot->pistons.push_back(piston.id);
             for (const auto &piston : console.definition().reversiblePistons)
@@ -467,6 +496,8 @@ struct ConsoleController::Runtime {
         if (page == SettingsPage::Performance) {
             snapshot->audioRunning = audioRunning;
             snapshot->playback = bridge->playbackStats();
+            if (bridge->loaded())
+                snapshot->midiInputLosses = bridge->midi().inputLosses();
             if (audio)
                 snapshot->performance = audio->performance();
         }
@@ -698,7 +729,13 @@ struct ConsoleController::Runtime {
             console.apply(SetTremulant{tremulant->id, setting});
             return;
         }
-        console.apply(std::get<ConsoleCommand>(command));
+        const auto &consoleCommand = std::get<ConsoleCommand>(command);
+        const bool applied = console.apply(consoleCommand);
+        if (std::holds_alternative<ProgramCrescendoLevel>(consoleCommand)) {
+            // The registration editor shows the crescendo: keep it in step.
+            settingsStatus = applied ? "Crescendo updated" : "Select a crescendo level";
+            refreshDocument();
+        }
     }
 
     void save() {

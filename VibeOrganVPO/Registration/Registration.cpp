@@ -51,7 +51,36 @@ std::size_t CrescendoSequence::level(double position) const {
     return static_cast<std::size_t>(std::clamp(position, 0., 1.) * steps.size());
 }
 
+void CrescendoSequence::program(std::size_t index, const Registration &target) {
+    if (index > steps.size())
+        throw std::out_of_range("Crescendo level out of range");
+    Registration drawn{target.stops, target.couplers, {}};
+    for (auto *values : {&drawn.stops, &drawn.couplers})
+        for (auto &entry : *values)
+            entry.second = false;
+    applyLevels(drawn, index);
+    CrescendoStep step;
+    const auto difference = [](const auto &now, const auto &wanted, auto &add, auto &remove) {
+        for (const auto &[id, enabled] : wanted) {
+            if (enabled && !now.at(id))
+                add.push_back(id);
+            else if (!enabled && now.at(id))
+                remove.push_back(id);
+        }
+    };
+    difference(drawn.stops, target.stops, step.stopIds, step.removeStopIds);
+    difference(drawn.couplers, target.couplers, step.couplerIds, step.removeCouplerIds);
+    if (index == steps.size())
+        steps.push_back(std::move(step));
+    else
+        steps[index] = std::move(step);
+}
+
 void CrescendoSequence::apply(Registration &registration, double position) const {
+    applyLevels(registration, level(position));
+}
+
+void CrescendoSequence::applyLevels(Registration &registration, std::size_t count) const {
     const auto set = [](auto &values, const auto &ids, bool enabled) {
         for (const auto &id : ids) {
             const auto entry = values.find(id);
@@ -59,8 +88,7 @@ void CrescendoSequence::apply(Registration &registration, double position) const
                 entry->second = enabled;
         }
     };
-    const auto count = level(position);
-    for (std::size_t i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < count && i < steps.size(); ++i) {
         const auto &step = steps[i];
         set(registration.stops, step.stopIds, true);
         set(registration.couplers, step.couplerIds, true);

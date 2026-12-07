@@ -67,21 +67,39 @@ void SettingsView::navigate(Canvas &canvas) {
 void SettingsView::closeFields() {
     choices_.clear();
     displayedMonitor_.clear();
+    for (auto window : formWindows_)
+        DestroyWindow(window);
+    formWindows_.clear();
+    formFields_.clear();
     for (auto field : fields_)
         DestroyWindow(field);
     fields_.clear();
     editor_ = monitor_ = input_ = output_ = target_ = mode_ = nullptr;
+    zone_ = learned_ = crescendo_ = nullptr;
 }
 
 void SettingsView::Layout(Canvas &canvas) {
-    const auto draft = editor_ ? read(editor_) : std::string{};
+    std::string draft;
+    if (editor_) {
+        try {
+            draft = currentDocument();
+        } catch (const std::exception &) {
+            draft = read(editor_);
+        }
+    }
     const auto revision = shownDocument_;
+    const auto element = formElement_;
     build(canvas);
-    if (editor_ && revision && revision == shownDocument_)
+    if (editor_ && revision && revision == shownDocument_) {
         write(editor_, draft);
+        formDocument_ = draft;
+        formElement_ = element;
+        rebuildForm();
+    }
 }
 
 void SettingsView::build(Canvas &canvas) {
+    canvas_ = &canvas;
     closeFields();
     shownDocument_ = 0;
     if (page_ == SettingsPage::Console) {
@@ -126,6 +144,26 @@ void SettingsView::Tick(Canvas &canvas) {
         console_.Tick(canvas);
         return;
     }
+    if (toggleRequested_) {
+        toggleRequested_ = false;
+        std::string document;
+        try {
+            document = currentDocument();
+        } catch (const std::exception &failure) {
+            status_->SetText(failure.what(), TextView::Tone::Error);
+            return;
+        }
+        advanced_ = !advanced_;
+        const auto element = formElement_;
+        build(canvas);
+        if (editor_) {
+            write(editor_, document);
+            formDocument_ = document;
+            formElement_ = element;
+            rebuildForm();
+        }
+        return;
+    }
     auto latest = controller_.settingsSnapshot();
     if (latest && latest->page == page_ && latest != snapshot_) {
         snapshot_ = std::move(latest);
@@ -147,8 +185,10 @@ void SettingsView::ChoiceChanged(HWND field) {
         return;
     if (page_ == SettingsPage::Audio && field == driver_)
         updateAudio(*snapshot_);
-    if (page_ == SettingsPage::Registrations && field == piston_)
+    if (page_ == SettingsPage::Registrations && (field == piston_ || field == crescendo_))
         updateRegistrations(*snapshot_);
+    if (page_ == SettingsPage::Organ && field == zone_)
+        selectZone();
 }
 
 ConsoleButton *SettingsView::button(Canvas &canvas, Rect bounds, std::string text,
@@ -218,18 +258,35 @@ void SettingsView::midiPage(Canvas &g) {
     button(g, {w - 110, 42, w - 14, 74}, "Set ports", [this] {
         post(SelectMidiPorts{port(selected(input_)), port(selected(output_))});
     });
-    label(g, {14, 80, middle - 8, 110}, "Keyboard assignments, mappings and feedback");
+    label(g, {14, 80, middle - 8, 110}, advanced_ ? "Keyboard assignments, mappings and feedback"
+                                                  : "Learned assignments");
     label(g, {middle + 8, 80, w - 14, 110}, "MIDI monitor");
-    editor_ = field(g, {14, 111, middle - 8, h - 143}, false);
+    editor(g, {14, 111, middle - 8, h - 143});
+    if (!advanced_) {
+        learned_ = child(g, L"LISTBOX", WS_TABSTOP | WS_VSCROLL | LBS_NOINTEGRALHEIGHT | LBS_NOTIFY,
+                         {14, 111, middle - 8, h - 143});
+        fields_.push_back(learned_);
+    }
     monitor_ = field(g, {middle + 8, 111, w - 14, h - 143}, false, true);
     float x = 14;
     const auto action = [&](float width, const char *text, std::function<void()> fn) {
         button(g, {x, h - 137, x + width, h - 104}, text, std::move(fn));
         x += width + 6;
     };
-    action(106, "Apply mappings", [this] { post(ApplyMidiSettings{read(editor_)}); });
-    action(102, "Import profile", [this, &g] { file(g, false); });
-    action(102, "Export profile", [this, &g] { file(g, true); });
+    if (advanced_) {
+        action(106, "Apply mappings", [this] { post(ApplyMidiSettings{read(editor_)}); });
+    } else {
+        action(106, "Remove", [this] {
+            const auto index = SendMessageW(learned_, LB_GETCURSEL, 0, 0);
+            if (index >= 0)
+                post(RemoveLearnedBinding{static_cast<std::size_t>(index)});
+        });
+    }
+    action(98, "Import profile", [this, &g] { file(g, false); });
+    action(98, "Export profile", [this, &g] { file(g, true); });
+    const auto toggleWidth = middle - 8 - x;
+    if (toggleWidth >= 60)
+        advancedButton(g, {x, h - 137, middle - 8, h - 104});
     x = middle + 8;
     action(82, "Clear", [this] { post(MonitorCommand{false}); });
     action(112, "Resend feedback", [this] { post(MonitorCommand{true}); });
@@ -283,6 +340,17 @@ void SettingsView::updateMidi(const SettingsSnapshot &s) {
         targets.push_back({s.targets[i].first, std::to_string(i)});
     updateChoices(target_, std::move(targets), {});
     updateDocument(s);
+    if (learned_ && (!snapshot_ || snapshot_->learned != s.learned || !SendMessageW(learned_, LB_GETCOUNT, 0, 0))) {
+        const auto index = SendMessageW(learned_, LB_GETCURSEL, 0, 0);
+        SendMessageW(learned_, LB_RESETCONTENT, 0, 0);
+        for (const auto &line : s.learned)
+            SendMessageW(learned_, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(wide(line).c_str()));
+        if (s.learned.empty())
+            SendMessageW(learned_, LB_ADDSTRING, 0,
+                         reinterpret_cast<LPARAM>(L"No learned assignments. Use MIDI Learn below."));
+        else
+            SendMessageW(learned_, LB_SETCURSEL, std::min<LRESULT>(index, s.learned.size() - 1), 0);
+    }
     if (!snapshot_ || s.monitor != displayedMonitor_) {
         displayedMonitor_ = s.monitor;
         std::string log;
@@ -303,7 +371,138 @@ void SettingsView::updateDocument(const SettingsSnapshot &s) {
     if (editor_ && s.documentRevision != shownDocument_) {
         write(editor_, s.document);
         shownDocument_ = s.documentRevision;
+        if (formDocument_ != s.document)
+            formElement_ = page_ == SettingsPage::Organ ? 0 : -1;
+        formDocument_ = s.document;
+        rebuildForm();
     }
+}
+
+HWND SettingsView::child(Canvas &canvas, const wchar_t *type, DWORD style, Rect r) {
+    const auto px = [&](float n) { return static_cast<int>(n * canvas.Scale()); };
+    const auto window = CreateWindowExW(
+        std::wstring(type) == L"STATIC" ? 0 : WS_EX_CLIENTEDGE, type, nullptr,
+        WS_CHILD | WS_VISIBLE | style, px(r.l), px(r.t), px(r.r - r.l), px(r.b - r.t),
+        canvas.GetWindow(), nullptr, GetModuleHandleW(nullptr), nullptr);
+    SendMessageW(window, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
+    return window;
+}
+
+void SettingsView::editor(Canvas &canvas, Rect bounds) {
+    editor_ = field(canvas, bounds, false);
+    formArea_ = bounds;
+    if (!advanced_ && (formPage() || page_ == SettingsPage::Midi))
+        ShowWindow(editor_, SW_HIDE);
+}
+
+ConsoleButton *SettingsView::advancedButton(Canvas &canvas, Rect bounds) {
+    const bool midi = page_ == SettingsPage::Midi;
+    const char *text = advanced_ ? (midi ? "List" : "Edit as fields") : (midi ? "JSON" : "Edit as JSON");
+    return button(canvas, bounds, text, [this] { toggleRequested_ = true; });
+}
+
+// Lays out one label and edit field per setting in as many columns as the area needs.
+void SettingsView::rebuildForm() {
+    for (auto window : formWindows_)
+        DestroyWindow(window);
+    formWindows_.clear();
+    formFields_.clear();
+    if (!canvas_ || advanced_ || !formPage() || formDocument_.empty())
+        return;
+    std::vector<FormEntry> entries;
+    float top = formArea_.t;
+    try {
+        if (page_ == SettingsPage::Organ) {
+            const auto names = formElementNames(formDocument_);
+            std::vector<Choice> zones;
+            for (std::size_t i = 0; i < names.size(); ++i)
+                zones.push_back({names[i], std::to_string(i)});
+            if (zone_) {
+                choices_.erase(zone_);
+                updateChoices(zone_, std::move(zones), std::to_string(formElement_));
+            }
+            if (names.empty())
+                return;
+            formElement_ = std::clamp(formElement_, 0, static_cast<int>(names.size()) - 1);
+        }
+        entries = formEntries(formDocument_, formElement_);
+    } catch (const std::exception &failure) {
+        if (status_)
+            status_->SetText(failure.what(), TextView::Tone::Error);
+        return;
+    }
+    // Prefer readable labels: shrink rows down to 21 px before adding a column.
+    constexpr float tallRow = 26, shortRow = 21, minimumCell = 190;
+    const float width = formArea_.r - formArea_.l, height = formArea_.b - top;
+    std::size_t scalars = 0, lists = 0;
+    for (const auto &entry : entries)
+        (entry.kind == FormEntry::Kind::NumberList ? lists : scalars)++;
+    auto columns = std::max<std::size_t>(1, static_cast<std::size_t>(width / minimumCell));
+    const auto rowsFor = [&](std::size_t count) { return (scalars + count - 1) / count + lists; };
+    while (columns < 6 && rowsFor(columns) * shortRow > height)
+        ++columns;
+    const float row = std::clamp(height / rowsFor(columns), shortRow, tallRow);
+    const float cell = width / columns;
+    std::size_t index = 0;
+    float y = top;
+    const auto add = [&](const FormEntry &entry, Rect bounds, float labelWidth) {
+        auto *name = child(*canvas_, L"STATIC", SS_LEFTNOWORDWRAP | SS_CENTERIMAGE | SS_ENDELLIPSIS,
+                           {bounds.l, bounds.t, bounds.l + labelWidth - 4, bounds.b});
+        SetWindowTextW(name, wide(entry.label).c_str());
+        auto *edit = child(*canvas_, L"EDIT",
+                           WS_TABSTOP | ES_AUTOHSCROLL | (entry.readOnly ? ES_READONLY : 0),
+                           {bounds.l + labelWidth, bounds.t, bounds.r - 8, bounds.b});
+        SetWindowTextW(edit, wide(entry.text).c_str());
+        formWindows_.push_back(name);
+        formWindows_.push_back(edit);
+        formFields_.emplace_back(entry, edit);
+    };
+    for (const auto &entry : entries) {
+        if (entry.kind == FormEntry::Kind::NumberList)
+            continue;
+        const float x = formArea_.l + (index % columns) * cell;
+        y = top + (index / columns) * row;
+        add(entry, {x, y + 1, x + cell, y + row - 2}, cell * .58f);
+        ++index;
+    }
+    y = top + ((index + columns - 1) / columns) * row;
+    for (const auto &entry : entries) {
+        if (entry.kind != FormEntry::Kind::NumberList)
+            continue;
+        add(entry, {formArea_.l, y + 1, formArea_.r, y + row - 2}, std::max(cell * .58f, 130.f));
+        y += row;
+    }
+}
+
+std::vector<FormEntry> SettingsView::formValues() const {
+    std::vector<FormEntry> values;
+    for (const auto &[entry, edit] : formFields_) {
+        auto value = entry;
+        value.text = read(edit);
+        values.push_back(std::move(value));
+    }
+    return values;
+}
+
+std::string SettingsView::currentDocument() const {
+    if (!advanced_ && formPage() && !formDocument_.empty())
+        return applyForm(formDocument_, formValues(), formElement_);
+    return editor_ ? read(editor_) : std::string{};
+}
+
+void SettingsView::selectZone() {
+    const auto value = selected(zone_);
+    if (value.empty() || std::stoi(value) == formElement_)
+        return;
+    try {
+        formDocument_ = applyForm(formDocument_, formValues(), formElement_);
+    } catch (const std::exception &failure) {
+        status_->SetText(failure.what(), TextView::Tone::Error);
+        SendMessageW(zone_, CB_SETCURSEL, formElement_, 0);
+        return;
+    }
+    formElement_ = std::stoi(value);
+    rebuildForm();
 }
 
 void SettingsView::registrationsPage(Canvas &g) {
@@ -344,8 +543,20 @@ void SettingsView::registrationsPage(Canvas &g) {
         else
             post(ConsoleCommand{RecallPiston{id}});
     });
-    label(g, {14, 119, w - 14, 145}, "Registration, crescendo and piston configuration");
-    editor_ = field(g, {14, 146, w - 14, h - 67}, false);
+    label(g, {14, 119, 130, 147}, "Crescendo level");
+    crescendo_ = field(g, {134, 119, w - 360, 147}, true);
+    storeLevel_ = button(g, {w - 350, 117, w - 130, 150}, "Store registration in level", [this] {
+        const auto level = selected(crescendo_);
+        if (!level.empty())
+            post(ConsoleCommand{ProgramCrescendoLevel{std::stoul(level), false}});
+    });
+    removeLevel_ = button(g, {w - 124, 117, w - 14, 150}, "Remove level", [this] {
+        const auto level = selected(crescendo_);
+        if (!level.empty())
+            post(ConsoleCommand{ProgramCrescendoLevel{std::stoul(level), true}});
+    });
+    label(g, {14, 154, w - 14, 180}, "Registration, crescendo and piston configuration");
+    editor_ = field(g, {14, 181, w - 14, h - 67}, false);
     button(g, {14, h - 61, 110, h - 28}, "Apply edits", [this] {
         post(ApplyRegistrations{read(editor_)});
     });
@@ -365,6 +576,16 @@ void SettingsView::updateRegistrations(const SettingsSnapshot &s) {
     for (const auto &id : s.reversibles)
         items.push_back({"Reversible: " + id, id});
     updateChoices(piston_, std::move(items), {});
+    std::vector<Choice> levels;
+    for (std::size_t i = 0; i < s.crescendoLevels; ++i)
+        levels.push_back({"Level " + std::to_string(i + 1) + " of " +
+                              std::to_string(s.crescendoLevels), std::to_string(i)});
+    levels.push_back({"New level " + std::to_string(s.crescendoLevels + 1),
+                      std::to_string(s.crescendoLevels)});
+    updateChoices(crescendo_, std::move(levels), {});
+    const auto level = selected(crescendo_);
+    storeLevel_->SetActive(s.loaded && !level.empty());
+    removeLevel_->SetActive(!level.empty() && std::stoul(level) < s.crescendoLevels);
     const auto id = selected(piston_);
     previous_->SetActive(s.canNavigate);
     next_->SetActive(s.canNavigate);
@@ -395,7 +616,8 @@ void SettingsView::audioPage(Canvas &g) {
     label(g, {14, 139, w - 14, 164},
           "Channels start at 1. Buffer 0 uses the driver default. Blank Wet uses the organ setting.", 12);
     label(g, {14, 166, w - 14, 191}, "VibeVerb room parameters");
-    editor_ = field(g, {14, 193, w - 14, h - 67}, false);
+    editor(g, {14, 193, w - 14, h - 67});
+    advancedButton(g, {136, h - 60, 252, h - 27});
     button(g, {14, h - 60, 130, h - 27}, "Apply audio", [this] {
         try {
             const auto channel = [](HWND field) {
@@ -411,7 +633,7 @@ void SettingsView::audioPage(Canvas &g) {
                             ",\"buffer_frames\":" + read(buffer_) + ",\"left\":" + channel(left_) +
                             ",\"right\":" + channel(right_) + "},\"gain_db\":" + read(gain_) +
                             ",\"wet_db\":" + (wet.empty() ? "null" : wet);
-            const auto room = read(editor_);
+            const auto room = currentDocument();
             if (!room.empty())
                 document += ",\"room\":" + room;
             auto driver = port(selected(driver_));
@@ -428,8 +650,8 @@ void SettingsView::audioPage(Canvas &g) {
                 }
             }
             post(ApplyAudioSettings{document + "}", std::move(driver), std::move(device)});
-        } catch (const std::exception &) {
-            status_->SetText("Enter valid left and right channel numbers", TextView::Tone::Error);
+        } catch (const std::exception &failure) {
+            status_->SetText(failure.what(), TextView::Tone::Error);
         }
     });
     status_ = new TextView({14, h - 25, w - 14, h - 1}, "", 13, TextView::Tone::Normal);
@@ -497,15 +719,23 @@ void SettingsView::organPage(Canvas &g) {
     pitch_ = field(g, {117, 139, 231, 167}, false, false, true);
     label(g, {251, 139, 417, 166}, "Transpose (semitones)");
     transpose_ = field(g, {420, 139, 512, 167}, false, false, true);
-    label(g, {14, 172, w - 14, 196}, "VibeVerb acoustic zones");
-    editor_ = field(g, {14, 198, w - 14, h - 67}, false);
+    label(g, {14, 172, 200, 196}, "VibeVerb acoustic zones");
+    if (!advanced_)
+        zone_ = field(g, {204, 170, w - 14, 198}, true);
+    editor(g, {14, 204, w - 14, h - 67});
     button(g, {14, h - 60, 130, h - 27}, "Apply organ", [this] {
         const auto mode = selected(temperament_);
-        if (!mode.empty())
+        if (mode.empty())
+            return;
+        try {
             post(ApplyOrganSettings{"{\"a4_hz\":" + read(pitch_) +
                                     ",\"transpose\":" + read(transpose_) +
-                                    ",\"zones\":" + read(editor_) + "}", std::stoi(mode)});
+                                    ",\"zones\":" + currentDocument() + "}", std::stoi(mode)});
+        } catch (const std::exception &failure) {
+            status_->SetText(failure.what(), TextView::Tone::Error);
+        }
     });
+    advancedButton(g, {136, h - 60, 252, h - 27});
     status_ = new TextView({14, h - 25, w - 14, h - 1}, "", 13, TextView::Tone::Normal);
     g.AttachControl(status_);
 }
@@ -530,7 +760,8 @@ void SettingsView::performancePage(Canvas &g) {
     const float top = 56, step = std::min(86.f, (h - top - 48) / 4);
     constexpr std::array names{"Audio CPU", "Average block time", "Maximum block time",
                                "Estimated output latency", "Active notes", "Active pipes",
-                               "Pipes in release", "Audio incidents", "State queue overflows"};
+                               "Pipes in release", "Audio incidents", "State queue overflows",
+                               "MIDI input losses"};
     meters_.clear();
     std::vector<Rect> panels;
     for (std::size_t i = 0; i < names.size(); ++i) {
@@ -538,7 +769,8 @@ void SettingsView::performancePage(Canvas &g) {
         const float x = 14 + (i % 3) * (width + 6), y = top + (i / 3) * step;
         panels.push_back({x, y, x + width, y + step - 5});
     }
-    g.AttachControl(new Backdrop({0, 40, w, top + 3 * step}, std::move(panels), {}, {}, {}));
+    const float rows = static_cast<float>((names.size() + 2) / 3);
+    g.AttachControl(new Backdrop({0, 40, w, top + rows * step}, std::move(panels), {}, {}, {}));
     for (std::size_t i = 0; i < names.size(); ++i) {
         const float width = (w - 40) / 3;
         const float x = 14 + (i % 3) * (width + 6), y = top + (i / 3) * step;
@@ -548,7 +780,7 @@ void SettingsView::performancePage(Canvas &g) {
         meters_.push_back(meter);
         g.AttachControl(meter);
     }
-    status_ = new TextView({14, top + 3 * step + 8, w - 14, top + 3 * step + 37},
+    status_ = new TextView({14, top + rows * step + 8, w - 14, top + rows * step + 37},
                            "", 13, TextView::Tone::Normal);
     g.AttachControl(status_);
 }
@@ -565,7 +797,7 @@ void SettingsView::updatePerformance(const SettingsSnapshot &s) {
                             format(p.maximumMs, " ms"), format(p.latencyMs, " ms"),
                             std::to_string(activity.notes), std::to_string(activity.pipes),
                             std::to_string(activity.releasing), std::to_string(p.incidents),
-                            std::to_string(activity.overflows)};
+                            std::to_string(activity.overflows), std::to_string(s.midiInputLosses)};
     for (std::size_t i = 0; i < values.size(); ++i)
         meters_[i]->SetText(values[i], TextView::Tone::Title);
     status_->SetText(s.audioRunning ? "Audio stream running | Block timings since stream start"

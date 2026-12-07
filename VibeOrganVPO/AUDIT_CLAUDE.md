@@ -6,8 +6,9 @@ measurement probe. Each item says whether it was **confirmed** (read in code or 
 or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
 unless they start with `cpp/`.
 
-**Status after Phase 2 (2026-12-07):** H1, H2, H3, H4, M1, M2, M3 and L1 are fixed; see
-the "Resolution" line under each item and `PROGRESS.md`. Open: M4, M5, M6, L2–L8.
+**Status after Phase 3 (2026-12-07):** H1–H4, M1–M3, L1 fixed; M4 mostly fixed; M6 and L5
+addressed; L8 documented. Open: M4 remainder, M5, L2–L4, L6, L7. See the "Resolution" lines
+and `PROGRESS.md`.
 
 No Critical code defect (crash, memory corruption, allocation or lock in the audio
 callback) was found in the parts read. The parts not read in depth are listed at the end.
@@ -114,6 +115,11 @@ callback) was found in the parts read. The parts not read in depth are listed at
   configuration, VibeVerb room and zones are edited as JSON text. The required scope asks
   for a professional GUI; these need native controls (at least crescendo, mappings list
   with conflict display, room/zone levels).
+- **Resolution (Phase 3):** native room and zone forms (`UI/JsonForm`, JSON still available
+  through **Edit as JSON**), crescendo stage programming from the console registration
+  (`ProgramCrescendoLevel`), learned-assignment list with overlap marks and removal. Still JSON:
+  profile port roles, explicit keyboard ranges, feedback frames, stored combinations, piston
+  configuration.
 
 ### M5 — Performance view is incomplete for the required metrics (confirmed)
 
@@ -126,6 +132,8 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - File: `MIDI/MidiDeviceManager.cpp`, `MIDI/MidiInput.h` (`MidiCommandQueue`, 256 packets).
 - On loss, all keys owned by the endpoint are released. Safe against stuck notes, but a
   held chord stops. With H1 fixed, overflow should be very rare; add a counter (M5).
+- **Resolution (Phase 3):** behaviour kept (it prevents stuck notes); losses are counted by
+  `MidiDeviceManager::inputLosses()` and shown in the Performance tab.
 
 ## Low
 
@@ -139,7 +147,7 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - **L3** Autosave encodes and compares the full session JSON every second on the control
   thread (`SessionAutosave::saveIfChanged`). Adds jitter to MIDI polling; use a dirty flag.
 - **L4** New warning C4456 (`entry` shadows a local) in `cpp/src/OrganDocument.cpp:191`.
-- **L5** Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
+- **L5** (documented in Phase 3) Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
   (`cpp/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
   the VPO docs do not say so.
 - **L6** The bundled PortAudio DLL is a non-ASIO build. Driver selection covers the host

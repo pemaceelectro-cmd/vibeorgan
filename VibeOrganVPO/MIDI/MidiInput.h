@@ -228,6 +228,11 @@ public:
     ~MidiDeviceManager();
     void poll();
     void panic();
+    // Input batches dropped by a full port queue or a driver error since construction.
+    // Each loss released the keys held by that endpoint.
+    std::uint64_t inputLosses() const noexcept {
+        return inputLosses_;
+    }
     // Return false to suppress routing, for example when receiving a feedback echo.
     using InputFilter = std::function<bool(const std::string &, const MidiBytes &)>;
     void setInputFilter(InputFilter filter) { inputFilter_ = std::move(filter); }
@@ -243,6 +248,7 @@ private:
     MidiRouter &router_;
     InputFilter inputFilter_;
     std::map<std::string, Connection> connections_;
+    std::uint64_t inputLosses_ = 0;
 };
 
 // Topology and injection are controlled by the test thread.

@@ -1,6 +1,7 @@
 #include "Application/TimerResolution.h"
 #include "Application/VpoSession.h"
 #include "MIDI/MidiInput.h"
+#include "MIDI/MidiLearn.h"
 
 #include <algorithm>
 #include <chrono>
@@ -101,6 +102,7 @@ void testKeys(const char *instrument) {
     check(!backend.send("first", packet({0x80, pitch, 0})), "overflow loses note off");
     manager.poll();
     check(!router.state().active("first", 0, pitch) && held.any(), "scoped overflow recovery");
+    check(manager.inputLosses() == 1, "count the lost input batch");
     backend.disconnect("second");
     manager.poll();
     check(!held.any(), "disconnect releases final owner");
@@ -525,6 +527,36 @@ void testRenumberedEndpoint(const char *instrument) {
     check(!held.any(), "renumbered device release");
 }
 
+void testLearnedOverlap() {
+    MidiRule cc;
+    cc.device = "panel";
+    cc.channel = 0;
+    cc.type = MidiType::ControlChange;
+    cc.number = 20;
+    auto otherNumber = cc;
+    otherNumber.number = 21;
+    auto anyDevice = cc;
+    anyDevice.device.reset();
+    auto upper = cc;
+    upper.minimum = 64;
+    auto lower = cc;
+    lower.maximum = 63;
+    check(midiInputsOverlap(cc, anyDevice), "an any-device rule overlaps a device rule");
+    check(!midiInputsOverlap(cc, otherNumber), "different controller numbers do not overlap");
+    check(!midiInputsOverlap(upper, lower), "disjoint value ranges do not overlap");
+    const MidiManual keys{"great", "panel", 0, 36, 96};
+    MidiRule noteRule;
+    noteRule.device = "panel";
+    noteRule.channel = 0;
+    noteRule.type = MidiType::NoteOn;
+    noteRule.number = 60;
+    check(midiInputsOverlap(keys, noteRule), "a note rule inside a keyboard range overlaps");
+    noteRule.number = 100;
+    check(!midiInputsOverlap(keys, noteRule), "a note rule outside the keyboard range");
+    check(describeMidiInput(cc) == "panel, channel 1, CC 20", "describe a controller");
+    check(describeMidiInput(keys) == "panel, channel 1, notes 36-96", "describe a keyboard");
+}
+
 void testControlLoopTimer() {
 #ifdef _WIN32
     using namespace std::chrono;
@@ -548,6 +580,7 @@ int main(int argc, char **argv) {
         check(argc <= 3, "expected at most two instrument fixture paths");
         testConcurrentQueue();
         testControlLoopTimer();
+        testLearnedOverlap();
         if (argc >= 2) {
             testKeys(argv[1]);
             testRenumberedEndpoint(argv[1]);

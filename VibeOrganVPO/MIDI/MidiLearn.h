@@ -59,6 +59,12 @@ struct LearnedMidiBinding {
     std::variant<MidiManual, MidiRule> input;
 };
 
+using MidiInputSource = std::variant<MidiManual, MidiRule>;
+// Short English description of a learned source, for lists and conflict reports.
+std::string describeMidiInput(const MidiInputSource &input);
+// True when one incoming message could match both sources.
+bool midiInputsOverlap(const MidiInputSource &first, const MidiInputSource &second);
+
 // Runs on the console owner thread. The router and console must outlive the learner.
 // One active learner owns the router's message observer.
 class MidiLearn {

@@ -194,6 +194,30 @@ void testConsole(const organ::Engine &engine, const organ::StopRanks &ranks) {
     require(!effective.stops.at(great) && !effective.stops.at(swell) &&
                 effective.couplers.at(coupler) && effective.couplers.at(other),
             "Returning to zero restores edits made to the manual registration");
+    // Program levels from drawn registrations: level 1 = great, level 2 = swell only.
+    apply(SetCrescendo{pedal, 0});
+    apply(ConfigureCrescendo{});
+    apply(SetStop{great, true});
+    apply(SetStop{swell, false});
+    apply(SetCoupler{coupler, false});
+    apply(SetCoupler{other, false});
+    apply(ProgramCrescendoLevel{0});
+    apply(SetStop{great, false});
+    apply(SetStop{swell, true});
+    apply(ProgramCrescendoLevel{1});
+    require(!console.apply(ProgramCrescendoLevel{3}), "Reject a crescendo level beyond the end");
+    apply(SetStop{swell, false});
+    apply(SetCrescendo{pedal, 0.5});
+    effective = console.effectiveRegistration();
+    require(effective.stops.at(great) && !effective.stops.at(swell),
+            "A programmed level draws its captured registration");
+    apply(SetCrescendo{pedal, 1});
+    effective = console.effectiveRegistration();
+    require(!effective.stops.at(great) && effective.stops.at(swell),
+            "A later programmed level replaces the earlier levels' stops");
+    apply(ProgramCrescendoLevel{0, true});
+    require(console.definition().crescendo.steps.size() == 1, "Remove a crescendo level");
+    require(!console.apply(ProgramCrescendoLevel{1, true}), "Reject removing a missing level");
     apply(SetCrescendo{pedal, 1});
     apply(GeneralCancel{});
     require(console.generalCancelled() && !state.activePiston &&

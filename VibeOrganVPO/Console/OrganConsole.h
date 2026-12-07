@@ -149,12 +149,18 @@ struct PressReversiblePiston {
 struct ConfigureCrescendo {
     std::vector<CrescendoStep> steps;
 };
+// Store the manual registration as crescendo level index + 1 (index == level count appends a
+// level), or remove that level.
+struct ProgramCrescendoLevel {
+    std::size_t index;
+    bool remove = false;
+};
 
 using ConsoleCommand =
     std::variant<SetKey, ReleaseKeys, SetStop, SetCoupler, SetTremulant, SetExpression,
                  SetCrescendo, CapturePiston, RecallPiston, NavigateRegistration, PressPiston,
                  SelectCombinationBank, StoreCombination, ArmCombinationSet, GeneralCancel,
-                 PressReversiblePiston, ConfigureCrescendo>;
+                 PressReversiblePiston, ConfigureCrescendo, ProgramCrescendoLevel>;
 
 struct KeyActivations {
     organ::Engine::KeyMasks keys{};
@@ -214,6 +220,7 @@ private:
     bool applyCommand(const GeneralCancel &command);
     bool applyCommand(const PressReversiblePiston &command);
     bool applyCommand(const ConfigureCrescendo &command);
+    bool applyCommand(const ProgramCrescendoLevel &command);
 
     const ConsolePiston *piston(const std::string &id) const;
     const ReversiblePiston *reversible(const std::string &id) const;

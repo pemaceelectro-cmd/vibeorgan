@@ -42,6 +42,8 @@ class Desktop:
         api.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                                      ctypes.c_int, ctypes.c_int, wintypes.UINT]
         api.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        api.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+        api.IsWindowVisible.argtypes = [wintypes.HWND]
         api.SendMessageW.restype = ctypes.c_ssize_t
 
     def window(self, process):
@@ -83,6 +85,23 @@ class Desktop:
             result.append(child)
         return result
 
+    def labelled(self, hwnd, label):
+        """Return the native form field that follows the STATIC label with this text."""
+        def find():
+            child = None
+            found = False
+            name = ctypes.create_unicode_buffer(64)
+            while child := self.api.FindWindowExW(hwnd, child, None, None):
+                self.api.GetClassNameW(child, name, 64)
+                if found and name.value == "Edit":
+                    return child
+                found = name.value == "Static" and self.read(child) == label
+            return None
+        return wait_for(find, f"the form field {label}")
+
+    def visible(self, field):
+        return bool(self.api.IsWindowVisible(field))
+
     def read(self, field):
         count = self.api.SendMessageW(field, 0x000E, 0, 0)
         value = ctypes.create_unicode_buffer(count + 1)
@@ -94,12 +113,17 @@ class Desktop:
         assert self.api.SendMessageW(field, 0x000C, 0, ctypes.addressof(buffer))
 
     def tab(self, hwnd, index, fields):
+        previous = set(self.edits(hwnd))
         self.click(hwnd, 7 + (index + 0.5) * (self.width - 14) / TAB_COUNT, self.height + 18)
+        if previous:
+            wait_for(lambda: not previous & set(self.edits(hwnd)),
+                     f"tab {index} to replace the previous fields")
         if fields == 0:
             wait_for(lambda: not self.edits(hwnd), f"tab {index} to clear its edit fields")
             return []
+        # Native forms add fields once their document arrives: wait for at least this many.
         return wait_for(
-            lambda: (edits if len(edits := self.edits(hwnd)) == fields and
+            lambda: (edits if len(edits := self.edits(hwnd)) >= fields and
                      self.read(edits[0]) else None), f"tab {index} and its settings")
 
     def close(self, hwnd, process):
@@ -128,24 +152,30 @@ def verify(app, fixture, session):
         desktop.resize(hwnd, 800, 600)
         desktop.tab(hwnd, 1, 2)
         desktop.tab(hwnd, 2, 1)
-        fields = desktop.tab(hwnd, 3, 7)
+        fields = desktop.tab(hwnd, 3, 8)
+        wall = desktop.labelled(hwnd, "Wall absorb.")
+        assert not desktop.visible(fields[6]), "The room JSON editor is hidden by default"
         desktop.write(fields[1], "512")
         desktop.write(fields[4], "-24")
-        room = json.loads(desktop.read(fields[6]))
-        room["wall_absorption"] = 0.22
-        desktop.write(fields[6], json.dumps(room))
+        desktop.write(wall, "0.22")
         desktop.click(hwnd, 68, desktop.height - 44)
         audio = wait_for(lambda: data if (data := saved()).get("gain_db") == -24 else None,
                          "applied audio preferences")
         assert audio["audio"]["buffer_frames"] == 512
         assert audio["acoustics"]["room"]["wall_absorption"] == 0.22
+        # "Edit as JSON" shows the raw document with the same values, and returns.
+        desktop.click(hwnd, 194, desktop.height - 44)
+        editor = wait_for(lambda: (e[6] if len(e := desktop.edits(hwnd)) == 7 and
+                                   desktop.visible(e[6]) else None), "the room JSON editor")
+        assert json.loads(desktop.read(editor))["wall_absorption"] == 0.22
+        desktop.click(hwnd, 194, desktop.height - 44)
+        wait_for(lambda: len(desktop.edits(hwnd)) > 7, "the room form")
 
-        fields = desktop.tab(hwnd, 4, 3)
+        fields = desktop.tab(hwnd, 4, 4)
+        gain = desktop.labelled(hwnd, "Gain (dB)")
         desktop.write(fields[0], "415")
         desktop.write(fields[1], "2")
-        zones = json.loads(desktop.read(fields[2]))
-        zones[0]["gain_db"] = -1
-        desktop.write(fields[2], json.dumps(zones))
+        desktop.write(gain, "-1")
         desktop.click(hwnd, 68, desktop.height - 44)
         organ = wait_for(lambda: data if (data := saved()).get("tuning", {}).get("a4") == 415
                          else None, "applied organ preferences")
@@ -166,7 +196,7 @@ def verify(app, fixture, session):
         hwnd = desktop.window(process)
         wait_for(lambda: "Le Havre" in desktop.title(hwnd), "the restored organ")
         desktop.resize(hwnd, 800, 600)
-        fields = desktop.tab(hwnd, 4, 3)
+        fields = desktop.tab(hwnd, 4, 4)
         assert float(desktop.read(fields[0])) == 415
         assert desktop.read(fields[1]) == "2"
         desktop.close(hwnd, process)
@@ -183,7 +213,8 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="vpo-desktop-", dir=args.app.resolve().parent) as temp:
         verify(args.app.resolve(), args.fixture.resolve(), Path(temp) / "smoke.vpo.json")
-    print("PASS: Win32 icon, six tabs, resize, audio and organ edits, session restore, isolated PATH")
+    print("PASS: Win32 icon, six tabs, resize, native room and zone forms, JSON toggle, "
+          "session restore, isolated PATH")
 
 
 if __name__ == "__main__":

@@ -52,7 +52,8 @@ endif()
 add_library(vibeorgan_vpo_ui STATIC
     UI/ConsoleController.cpp
     UI/ConsoleGeometry.cpp
-    UI/ConsoleModel.cpp)
+    UI/ConsoleModel.cpp
+    UI/JsonForm.cpp)
 target_include_directories(vibeorgan_vpo_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../cpp/ui")
 target_link_libraries(vibeorgan_vpo_ui PUBLIC vibeorgan_vpo_model PRIVATE nlohmann_json::nlohmann_json)
 

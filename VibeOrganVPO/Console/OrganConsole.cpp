@@ -529,4 +529,18 @@ bool OrganConsole::applyCommand(const ConfigureCrescendo &command) {
     definition_.crescendo.steps = command.steps;
     return true;
 }
+
+bool OrganConsole::applyCommand(const ProgramCrescendoLevel &command) {
+    auto &steps = definition_.crescendo.steps;
+    if (command.remove) {
+        if (command.index >= steps.size())
+            return false;
+        steps.erase(steps.begin() + static_cast<std::ptrdiff_t>(command.index));
+        return true;
+    }
+    if (command.index > steps.size())
+        return false;
+    definition_.crescendo.program(command.index, state_.registration);
+    return true;
+}
 }

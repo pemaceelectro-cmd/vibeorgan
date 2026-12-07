@@ -111,6 +111,7 @@ void MidiDeviceManager::poll() {
                 i = 256;
                 break;
             case MidiCommandQueue::Result::Lost:
+                ++inputLosses_;
                 connection.sysex.clear();
                 router_.recover(id);
                 break;

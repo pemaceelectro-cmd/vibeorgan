@@ -30,7 +30,7 @@ python VibeOrganVPO/Tests/test_windows_gui.py stage-vpo/VibeOrganVPOApp.exe $org
 
 ## Load an organ
 
-In **Console** or **Organ Settings**, click **Load organ…** and select a complete `.organ.json` file. Try the Le Havre example in `examples/organs`. The console displays its manuals, pedalboard, stops and couplers. Enable a stop before playing a manual, and use **Panic** to release stuck notes and clear tails.
+In **Console** or **Organ Settings**, click **Load organ…** and select a complete `.organ.json` file. Try the Le Havre example in `examples/organs`. The console displays its manuals, pedalboard, stops and couplers. Enable a stop before playing a manual, and use **Panic** to release stuck notes and clear tails. The shared engine accepts instruments with one to four divisions (manuals and pedal) and up to 64 stops.
 
 The application restores the last saved instrument and settings when reopened. Pass `--session path.vpo.json` to the graphical executable to use a separate session file. To inspect an instrument without opening a stream, pass its path to the command-line executable. Use `--list-audio`, `--list-midi`, `--play` and `--resume` for terminal playback and recovery.
 
@@ -39,7 +39,8 @@ The application restores the last saved instrument and settings when reopened. P
 1. Open **MIDI Settings**, choose default input and output endpoints, then click **Set ports**. **All inputs** accepts messages on every available input. By default channel 1 drives the first division and subsequent channels drive the remaining divisions in document order.
 2. Select a console target under **MIDI Learn**. Choose **Keyboard** for a manual or pedalboard, **Continuous** for a pedal, or an activation, deactivation or toggle mode for a switch or piston.
 3. Click **Learn**, then press a key or move the hardware control. Use **Replace conflicts** to replace overlapping routes, **Keep both** to let them coexist, or **Cancel learn** to discard the proposal. The monitor shows received and transmitted messages.
-4. For explicit channel ranges, multiple port roles, mappings and feedback frames, edit the profile and organ mapping and click **Apply mappings**. The `default` port role follows the endpoint selectors. Use **Import profile** and **Export profile** for portable hardware profiles. Organ-specific assignments and learned mappings live in the session.
+4. **Learned assignments** lists each learned control with its MIDI source and marks assignments that overlap another one with `[conflict]`. Select one and click **Remove** to delete it.
+5. For explicit channel ranges, multiple port roles, mappings and feedback frames, click **JSON**, edit the profile and organ mapping and click **Apply mappings**. Click **List** to return to the assignments. The `default` port role follows the endpoint selectors. Use **Import profile** and **Export profile** for portable hardware profiles. Organ-specific assignments and learned mappings live in the session.
 
 See [configuration formats](Configuration/FORMATS.md) for examples and the accepted keys.
 
@@ -49,11 +50,13 @@ In **Console**, choose a bank, draw the desired stops, click **Set**, and press 
 
 In **Registrations**, select a piston and use **Store current** or **Recall**. Choose **Read console** to refresh the editor with the current live registration. **Apply edits** validates changes to the registration, crescendo and piston configuration. Use **Import** and **Export** for `.registration.json` files.
 
+To program the crescendo, draw the stops and couplers for a stage on the console, choose the stage under **Crescendo level** and click **Store registration in level**. Choose **New level** to append a stage. Each stage sounds exactly the registration stored in it when the pedal reaches it. **Remove level** deletes the selected stage.
+
 ## Audio and organ settings
 
-In **Audio Settings**, select the driver and device. Enter the sample rate, buffer size, left and right output channels, master level and wet level. Channel numbers shown here start at 1. Buffer 0 uses the driver default. Leaving **Wet** empty uses the instrument's authored setting. Click **Apply audio** to commit the changes. The room editor controls the instrument's VibeVerb settings through a session override.
+In **Audio Settings**, select the driver and device. Enter the sample rate, buffer size, left and right output channels, master level and wet level. Channel numbers shown here start at 1. Buffer 0 uses the driver default. Leaving **Wet** empty uses the instrument's authored setting. Click **Apply audio** to commit the changes. The **VibeVerb room parameters** fields control the instrument's VibeVerb settings through a session override. Lists such as the RT60 bands are comma-separated. **Edit as JSON** shows the same settings as a document; **Edit as fields** returns to the form.
 
-**Organ Settings** provides reference pitch, temperament, transposition and the acoustic zone editor. Click **Apply organ** to commit. Session overrides leave the source instrument file intact. **Performance** shows callback timing, estimated output latency, active notes and pipes, release voices, incidents and state queue overflows.
+**Organ Settings** provides reference pitch, temperament, transposition and the acoustic zone fields. Choose a zone in the list beside **VibeVerb acoustic zones** to edit its position, gain and width; zone IDs are read-only. Click **Apply organ** to commit. Session overrides leave the source instrument file intact. **Performance** shows callback timing, estimated output latency, active notes and pipes, release voices, incidents, state queue overflows and MIDI input losses (input batches dropped by a full port queue or a driver error since the organ was loaded; each loss releases the keys held on that input).
 
 ## Third-party licenses and distribution
 

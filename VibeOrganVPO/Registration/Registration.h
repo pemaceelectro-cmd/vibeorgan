@@ -74,5 +74,11 @@ struct CrescendoSequence {
 
     std::size_t level(double position) const;
     void apply(Registration &registration, double position) const;
+    // Program level index + 1 (index at most steps.size(), which appends a level) so that,
+    // starting with every stop and coupler off, levels 1 to index + 1 draw exactly the stops
+    // and couplers drawn in target. Later levels keep their own changes.
+    void program(std::size_t index, const Registration &target);
+    // Apply the changes of the first count levels.
+    void applyLevels(Registration &registration, std::size_t count) const;
 };
 }

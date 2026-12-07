@@ -4,6 +4,7 @@
 #include "MIDI/MidiInput.h"
 #include "UI/ConsoleController.h"
 #include "UI/ConsoleGeometry.h"
+#include "UI/JsonForm.h"
 
 #include <algorithm>
 #include <chrono>
@@ -337,8 +338,22 @@ void testController(const std::filesystem::path &organ, const std::filesystem::p
     waitSettings(controller, [](const auto &s) { return s.learnReady && !s.conflicts.empty(); },
                  "a learned binding with a conflict");
     controller.post(MidiLearnDecision::Replace);
-    waitSettings(controller, [](const auto &s) { return s.status == "MIDI binding saved"; },
-                 "replacement binding");
+    settings = waitSettings(controller, [](const auto &s) {
+        return s.status == "MIDI binding saved" && s.learned.size() == 1;
+    }, "replacement binding");
+    check(settings->learned.front().find("keys, channel") != std::string::npos,
+          "The learned assignment names its source");
+    controller.post(RemoveLearnedBinding{0});
+    waitSettings(controller, [](const auto &s) { return s.learned.empty(); },
+                 "removal of the learned assignment");
+    controller.post(MidiLearnRequest{{MidiControlKind::Manual, division.id}, MidiLearnMode::Keyboard});
+    waitSettings(controller, [](const auto &s) { return s.learnArmed; }, "MIDI Learn again");
+    check(midi.send("keys", note(pitch, false)) && midi.send("keys", note(pitch, true)),
+          "Send a note to MIDI Learn again");
+    waitSettings(controller, [](const auto &s) { return s.learnReady; }, "a second proposal");
+    controller.post(MidiLearnDecision::Replace);
+    waitSettings(controller, [](const auto &s) { return s.learned.size() == 1; },
+                 "the restored binding");
     check(midi.send("keys", note(pitch, false)), "Release the learning note");
 
     controller.post(ViewSettings{SettingsPage::Registrations});
@@ -402,8 +417,53 @@ void testIdleController() {
 }
 }
 
+void testJsonForm() {
+    const std::string room = R"({"width": 14, "wet": 0.45, "mic_l": "Wide cardioid",
+        "rt60_bands": [4.0, 3.8], "nested": {"kept": true}})";
+    auto entries = formEntries(room);
+    check(entries.size() == 4, "Form lists numbers, text and number lists only");
+    for (auto &entry : entries) {
+        if (entry.key == "width")
+            entry.text = "20";
+        else if (entry.key == "rt60_bands")
+            entry.text = "2.5, 2";
+    }
+    const auto edited = formEntries(applyForm(room, entries));
+    const auto value = [&](const char *key) {
+        return std::find_if(edited.begin(), edited.end(),
+                            [&](const auto &entry) { return entry.key == key; })->text;
+    };
+    check(value("width") == "20" && value("rt60_bands") == "2.5, 2.0" && value("wet") == "0.45",
+          "Form values are applied and integers stay integers");
+    check(applyForm(room, entries).find("\"kept\"") != std::string::npos,
+          "Members without a field are preserved");
+    for (auto &entry : entries)
+        if (entry.key == "wet")
+            entry.text = "wide";
+    bool rejected = false;
+    try {
+        applyForm(room, entries);
+    } catch (const std::invalid_argument &) {
+        rejected = true;
+    }
+    check(rejected, "A non-numeric value is rejected");
+    const std::string zones = R"([{"id": "a", "name": "Great", "gain_db": 0}, {"id": "b", "gain_db": -3}])";
+    check(formElementNames(zones) == std::vector<std::string>{"Great", "b"}, "Zone names");
+    const auto gain = [](auto &&items) {
+        return std::find_if(items.begin(), items.end(),
+                            [](const auto &entry) { return entry.key == "gain_db"; });
+    };
+    auto zone = formEntries(zones, 1);
+    gain(zone)->text = "-6";
+    const auto applied = applyForm(zones, zone, 1);
+    const auto first = formEntries(applied, 0), second = formEntries(applied, 1);
+    check(gain(second)->text == "-6" && gain(first)->text == "0",
+          "Editing one zone leaves the others unchanged");
+}
+
 int main(int argc, char **argv) {
     try {
+        testJsonForm();
         check(argc == 2, "Usage: vibeorgan_vpo_ui_test <examples/organs>");
         const std::filesystem::path examples = argv[1];
         const auto paths = organs(examples);

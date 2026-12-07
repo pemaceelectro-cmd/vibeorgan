@@ -36,6 +36,8 @@ struct SelectMidiPorts {
 struct MidiFile { std::filesystem::path path; bool save; };
 struct MonitorCommand { bool synchronize; };
 struct ApplyRegistrations { std::string document; };
+// Removes an entry of SettingsSnapshot::learned.
+struct RemoveLearnedBinding { std::size_t index; };
 struct RegistrationFile { std::filesystem::path path; bool save; };
 struct ApplyAudioSettings {
     std::string document;
@@ -69,6 +71,10 @@ struct SettingsSnapshot {
     std::optional<std::string> midiInput, midiOutput;
     std::vector<std::pair<std::string, MidiControlTarget>> targets;
     std::vector<std::string> monitor;
+    // Learned MIDI assignments as "target: source", marked when they overlap another one.
+    std::vector<std::string> learned;
+    std::uint64_t midiInputLosses = 0;
+    std::size_t crescendoLevels = 0;
     std::vector<MidiRouter::BindingId> conflicts;
     bool learnArmed = false;
     bool learnReady = false;
@@ -77,7 +83,8 @@ struct SettingsSnapshot {
 };
 using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEnabled, ViewSettings, ApplyMidiSettings, MidiFile,
                                MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
-                               ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings>;
+                               ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings,
+                               RemoveLearnedBinding>;
 
 struct ControllerOptions {
     std::filesystem::path sessionPath; // Empty: no persistence.

@@ -38,6 +38,9 @@ public:
     MidiMonitor &monitor() {
         return monitor_;
     }
+    std::uint64_t inputLosses() const noexcept {
+        return devices_.inputLosses();
+    }
 
 private:
     MidiRouter router_;

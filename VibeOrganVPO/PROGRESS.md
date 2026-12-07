@@ -190,3 +190,45 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   counter), `KNOWN_ISSUES.md` and `ROADMAP.md` (stale).
 - Next action: Phase 3 — native editors for crescendo, MIDI mappings with conflicts, and room
   and zone levels; MIDI loss counter; document the 1–4 division limit; refresh `ROADMAP.md`.
+
+## Claude Code takeover — Phase 3: missing features (2026-12-07)
+
+- Phase 2 committed (`0721468`). Phase 3 changes are not committed yet.
+- Native room and zone editors: `UI/JsonForm.{h,cpp}` (SDK-independent, in `vibeorgan_vpo_ui`)
+  turns numbers, text and number lists into form entries and applies edits while preserving
+  other members; zone IDs are read-only. `UI/SettingsView.cpp` lays the fields out in a grid
+  (rows shrink to 21 px before a column is added), keeps a zone selector on Organ Settings and
+  an **Edit as JSON** / **Edit as fields** toggle, rebuilt from `Tick` and never inside a handler.
+- Crescendo programming: `CrescendoSequence::program`/`applyLevels`
+  (`Registration/Registration.*`), console command `ProgramCrescendoLevel`
+  (`Console/OrganConsole.*`), Registrations tab row "Crescendo level / Store registration in
+  level / Remove level". The controller refreshes the registration document after a change so
+  that a later **Apply edits** cannot restore a stale crescendo.
+- MIDI assignments: `describeMidiInput` and `midiInputsOverlap` (`MIDI/MidiLearn.*`); the MIDI tab
+  lists learned assignments with `[conflict]` marks and removes the selected one
+  (`RemoveLearnedBinding`). The raw profile/mapping editor stays behind **JSON**.
+- MIDI input loss counter: `MidiDeviceManager::inputLosses()`, `MidiControls::inputLosses()`,
+  shown as "MIDI input losses" in Performance.
+- Documentation: engine limit of 1–4 divisions and 64 stops (README, KNOWN_ISSUES); ROADMAP
+  rewritten; README, ARCHITECTURE and AUDIT updated.
+- Bug found by the new tests and fixed before release: the form's number parser rejected every
+  valid number (skipping trailing blanks after end of input set the stream's fail bit).
+- Tests added: crescendo programming (`RegistrationTest`), loss counter and overlap/description
+  (`MidiTest`), `testJsonForm` and learned-list listing/removal through the controller
+  (`UiTest`). The desktop smoke test now edits the native room and zone fields, checks the JSON
+  toggle and waits for the previous tab's fields to be replaced (its "at least N fields" check
+  had accepted the previous page's fields).
+- Tests run: incremental Release build `build-claude-p1`, all 14 CTest entries passed;
+  `test_windows_gui.py` on `build-claude-p1/VibeOrganVPO/VibeOrganVPOApp.exe` with Le Havre
+  passed three times. Screenshots at 800 x 600 of MIDI Settings, Registrations, Audio Settings
+  and Organ Settings were inspected; truncated labels and a truncated button were fixed. The
+  1 ms wait measured 2.67 ms mean in the last full run (1.87 ms in Phase 2; the machine was
+  busier).
+- Not run: fresh tree, Debug, sanitizers, Python/Studio/plugin regressions, live MIDI hardware.
+- Remaining issues: JSON-only editors listed above (M4 remainder), M5 performance metrics,
+  L2–L4, L6, L7. The Performance tab and touch interaction were not inspected in this phase.
+- Files to examine next: `Audio/VpoAudioHost.cpp` (telemetry), `UI/SettingsView.cpp`
+  (`performancePage`), `Tests/AudioTest.cpp` (timing harness), `UI/Canvas.cpp`,
+  `UI/VpoGuiMain.cpp` (touch, DPI).
+- Next action: Phase 4 — offline benchmark harness for 64–1024 frame buffers and the required
+  scenarios with percentiles and memory, recent-window CPU in Performance, then the GUI audit.

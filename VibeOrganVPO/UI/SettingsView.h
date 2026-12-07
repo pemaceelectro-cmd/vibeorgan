@@ -1,6 +1,7 @@
 #pragma once
 
 #include "UI/ConsoleTab.h"
+#include "UI/JsonForm.h"
 
 namespace vpo::ui {
 class SettingsView {
@@ -38,6 +39,17 @@ private:
                bool singleLine = false);
     std::string selected(HWND field) const;
     void file(Canvas &canvas, bool save);
+    HWND child(Canvas &canvas, const wchar_t *type, DWORD style, Rect bounds);
+    // Native forms for the VibeVerb room and zones. "Edit as JSON" shows the raw editor.
+    bool formPage() const {
+        return page_ == SettingsPage::Audio || page_ == SettingsPage::Organ;
+    }
+    void editor(Canvas &canvas, Rect bounds);
+    void rebuildForm();
+    std::vector<FormEntry> formValues() const;
+    std::string currentDocument() const;
+    void selectZone();
+    ConsoleButton *advancedButton(Canvas &canvas, Rect bounds);
     void post(UiCommand command) { controller_.post(std::move(command)); }
 
     ConsoleController &controller_;
@@ -50,6 +62,16 @@ private:
     std::uint64_t shownDocument_ = 0;
     std::vector<std::string> displayedMonitor_;
     HWND editor_ = nullptr, monitor_ = nullptr, input_ = nullptr, output_ = nullptr;
+    Canvas *canvas_ = nullptr;
+    bool advanced_ = false;          // Raw JSON editor instead of the native form or list.
+    bool toggleRequested_ = false;   // Rebuilt from Tick, never inside a control handler.
+    Rect formArea_{};
+    std::string formDocument_;       // Working copy, including edits of other zones.
+    int formElement_ = -1;
+    std::vector<HWND> formWindows_;
+    std::vector<std::pair<FormEntry, HWND>> formFields_;
+    HWND zone_ = nullptr, learned_ = nullptr, crescendo_ = nullptr;
+    ConsoleButton *storeLevel_ = nullptr, *removeLevel_ = nullptr;
     HWND target_ = nullptr, mode_ = nullptr;
     std::vector<TextView *> meters_;
     HWND rate_ = nullptr, buffer_ = nullptr, left_ = nullptr, right_ = nullptr;

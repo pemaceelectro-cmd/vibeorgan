@@ -344,4 +344,117 @@ std::optional<MidiRouter::BindingId> MidiLearn::resolve(MidiLearnDecision decisi
     cancel();
     return id;
 }
+
+namespace {
+bool sameOrAny(const std::optional<std::string> &a, const std::optional<std::string> &b) {
+    return !a || !b || *a == *b;
+}
+
+bool sameOrAny(const std::optional<int> &a, const std::optional<int> &b) {
+    return !a || !b || *a == *b;
+}
+
+bool noteRule(const MidiRule &rule) {
+    return !rule.type || *rule.type == MidiType::NoteOn || *rule.type == MidiType::NoteOff;
+}
+
+std::pair<int, int> valueRange(const MidiRule &rule) {
+    return rule.value ? std::pair{*rule.value, *rule.value} : std::pair{rule.minimum, rule.maximum};
+}
+
+bool sysexOverlap(const MidiRule &a, const MidiRule &b) {
+    if (a.sysex.empty() || b.sysex.empty())
+        return a.sysex.empty() && b.sysex.empty();
+    if (a.sysex.size() != b.sysex.size())
+        return false;
+    for (std::size_t i = 0; i < a.sysex.size(); ++i)
+        if (a.sysex[i] != b.sysex[i] && a.sysexValueByte != i && b.sysexValueByte != i)
+            return false;
+    return true;
+}
+
+const char *typeName(MidiType type) {
+    switch (type) {
+    case MidiType::NoteOff:
+        return "Note off";
+    case MidiType::NoteOn:
+        return "Note";
+    case MidiType::PolyPressure:
+        return "Poly pressure";
+    case MidiType::ControlChange:
+        return "CC";
+    case MidiType::ProgramChange:
+        return "Program";
+    case MidiType::ChannelPressure:
+        return "Channel pressure";
+    case MidiType::PitchBend:
+        return "Pitch bend";
+    case MidiType::BankSelect:
+        return "Bank select";
+    case MidiType::Rpn:
+        return "RPN";
+    case MidiType::Nrpn:
+        return "NRPN";
+    case MidiType::SysEx:
+        return "SysEx";
+    case MidiType::AllSoundOff:
+        return "All sound off";
+    case MidiType::ResetAllControllers:
+        return "Reset all controllers";
+    case MidiType::AllNotesOff:
+        return "All notes off";
+    }
+    return "Message";
+}
+
+std::string where(const std::optional<std::string> &device, const std::optional<int> &channel) {
+    return (device ? *device : std::string("Any input")) + ", " +
+           (channel ? "channel " + std::to_string(*channel + 1) : std::string("any channel"));
+}
+}
+
+std::string describeMidiInput(const MidiInputSource &input) {
+    if (const auto *manual = std::get_if<MidiManual>(&input))
+        return where(manual->device, manual->channel) + ", notes " + std::to_string(manual->low) +
+               "-" + std::to_string(manual->high);
+    const auto &rule = std::get<MidiRule>(input);
+    std::string text = where(rule.device, rule.channel) + ", ";
+    if (!rule.sysex.empty())
+        return text + "SysEx (" + std::to_string(rule.sysex.size()) + " bytes)";
+    text += rule.type ? typeName(*rule.type) : "Any message";
+    if (rule.number)
+        text += " " + std::to_string(*rule.number);
+    if (rule.value)
+        text += " = " + std::to_string(*rule.value);
+    return text;
+}
+
+bool midiInputsOverlap(const MidiInputSource &first, const MidiInputSource &second) {
+    const auto *manualA = std::get_if<MidiManual>(&first);
+    const auto *manualB = std::get_if<MidiManual>(&second);
+    if (manualA && manualB)
+        return sameOrAny(manualA->device, manualB->device) &&
+               sameOrAny(manualA->channel, manualB->channel) && manualA->low <= manualB->high &&
+               manualB->low <= manualA->high;
+    if (manualA || manualB) {
+        const auto &manual = manualA ? *manualA : *manualB;
+        const auto &rule = std::get<MidiRule>(manualA ? second : first);
+        return rule.sysex.empty() && noteRule(rule) && sameOrAny(manual.device, rule.device) &&
+               sameOrAny(manual.channel, rule.channel) &&
+               (!rule.number || (*rule.number >= manual.low && *rule.number <= manual.high));
+    }
+    const auto &a = std::get<MidiRule>(first);
+    const auto &b = std::get<MidiRule>(second);
+    if (!sameOrAny(a.device, b.device) || !sameOrAny(a.channel, b.channel) || !sysexOverlap(a, b))
+        return false;
+    if (a.type && b.type && *a.type != *b.type)
+        return false;
+    if (a.number && b.number && *a.number != *b.number)
+        return false;
+    if (a.edge && b.edge && *a.edge != *b.edge)
+        return false;
+    const auto [lowA, highA] = valueRange(a);
+    const auto [lowB, highB] = valueRange(b);
+    return lowA <= highB && lowB <= highA;
+}
 }

@@ -1,6 +1,8 @@
 # Known issues and limitations
 
-- `VibeOrganVPOApp` provides six graphical tabs on Windows. Advanced mappings, registration memory, crescendo, room and zone settings use validated JSON editors.
+- `VibeOrganVPOApp` provides six graphical tabs on Windows. Room and zone settings, crescendo stages and learned MIDI assignments have native editors. Profile port roles, explicit keyboard ranges, feedback frames, stored combinations and piston configuration still use validated JSON editors.
+- The shared engine accepts one to four divisions and up to 64 stops per instrument.
+- A MIDI input loss (full port queue or driver error) releases every key held on that input; the Performance tab counts these losses per loaded organ.
 - The graphical application has been checked with the mouse at 800 x 600 and 1280 x 800. Physical multitouch and moving between monitors with different DPI settings remain unverified. Touch input uses Win32 pointer messages.
 - Without a configured crescendo, the Console tab installs a 12-level default derived from stop names and rank pitches. The session then stores it as the organ's crescendo.
 - Long stop names are wrapped on two lines and truncated with an ellipsis when they still do not fit, mainly at 720 x 480.
