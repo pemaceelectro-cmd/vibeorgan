@@ -21,15 +21,18 @@ UINT_PTR CALLBACK englishDialogButtons(HWND hook, UINT message, WPARAM, LPARAM d
     return 0;
 }
 
-// The installers record their example organs folder; per-user installs take precedence.
+// The installers record their example organs folder: the VPO installer first, then the
+// plugin installer. Per-user installs take precedence.
 std::wstring installedOrgansFolder() {
-    for (const auto root : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) {
-        wchar_t folder[MAX_PATH]{};
-        DWORD size = sizeof(folder);
-        if (RegGetValueW(root, L"Software\\VibeOrgan", L"OrgansDir", RRF_RT_REG_SZ, nullptr, folder,
-                         &size) == ERROR_SUCCESS &&
-            GetFileAttributesW(folder) != INVALID_FILE_ATTRIBUTES)
-            return folder;
+    for (const auto *key : {L"Software\\VibeOrgan\\VPO", L"Software\\VibeOrgan"}) {
+        for (const auto root : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) {
+            wchar_t folder[MAX_PATH]{};
+            DWORD size = sizeof(folder);
+            if (RegGetValueW(root, key, L"OrgansDir", RRF_RT_REG_SZ, nullptr, folder, &size) ==
+                    ERROR_SUCCESS &&
+                GetFileAttributesW(folder) != INVALID_FILE_ATTRIBUTES)
+                return folder;
+        }
     }
     return {};
 }

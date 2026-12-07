@@ -1,5 +1,6 @@
 /build/
 /build-*/
+/stage-vpo/
 /cpp/resources/*
 !/cpp/resources/VibeOrgan.ico
 /dependencies/iPlug2/

@@ -17,6 +17,8 @@ For live audio on Windows, supply `-DVPO_PORTAUDIO_LIBRARY=C:/path/to/portaudio.
 
 Run `stage-vpo/VibeOrganVPOApp.exe` for the desktop console or `stage-vpo/VibeOrganVPO.exe --help` for the command line. The staged directory is a portable installation. Keep the audio DLL with the executable and copy any desired example `.organ.json` instruments from `examples/organs`.
 
+To build the Windows installer, stage a build configured with PortAudio as above, then run `ISCC.exe cpp\installerpo\VibeOrganVPO.iss` from the repository root ([Inno Setup 6](https://jrsoftware.org/isinfo.php)). The output is `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. It installs both executables, the PortAudio DLL and the licenses, plus, as an optional component, all of `examples/organs` (including `compositions`) into an `Organs` folder. The setup records that folder under `Software\VibeOrgan\VPO\OrgansDir`, and the console's **Load organ…** dialog opens in it. Pass `/DBuildDir=<folder>` or `/DOrgansDir=<folder>` to ISCC to use other inputs.
+
 For Linux or macOS, use the same CMake commands with the platform C++ toolchain and a locally installed PortAudio library if playback is needed. The portable target is `VibeOrganVPO`. The current graphical and physical MIDI backends are Windows-specific. The simulated MIDI backend is available to the tests on all platforms. See [TEST_REPORT.md](TEST_REPORT.md) for environments actually exercised.
 
 The optional desktop smoke test uses Python's standard library to drive the installed

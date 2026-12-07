@@ -301,3 +301,23 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Next action: none in the takeover scope. Follow `ROADMAP.md`. The highest-value item is engine
   throughput in `cpp/src` (`OrganEngineRender.cpp`, `mixPipe`), and it must keep the output
   identical.
+
+## Windows installer (2026-12-07)
+
+- New Inno Setup script `cpp/installer/vpo/VibeOrganVPO.iss` (own AppId, French/English,
+  all users or current user, shared `UninstallPrevious.iss`) with `Lisez-moi.txt` and
+  `ReadMe.txt`. It installs the `stage-vpo` staging folder (both executables, PortAudio DLL,
+  README, FORMATS, licenses) and, as the optional `organs` component, `examples/organs`
+  recursively (50 organs + 8 compositions) into `{app}\Organs`.
+- `UI/ConsoleTab.cpp`: `installedOrgansFolder()` reads `Software\VibeOrgan\VPO\OrgansDir`
+  first, then the plug-in installer's `Software\VibeOrgan\OrgansDir`, so uninstalling one
+  product does not remove the other's value. `/stage-vpo/` added to `.gitignore`.
+- Tests run: `build-claude-p5` rebuilt (VPO targets), staged, ISCC compiled
+  `build/installer/VibeOrgan-VPO-Setup-0.1.0-Windows-x64.exe` (7.0 MB). Silent per-user
+  install into the scratchpad: 58 `.organ.json` files identical to `examples/organs`
+  (`diff -rq`), registry value written, the installed `VibeOrganVPO.exe` loaded Le Havre.
+  Silent uninstall removed the folder and the registry value.
+- Not run: the wizard UI, an all-users (administrator) install, launching the installed GUI,
+  upgrade over a previous version. After the change, CTest `^vibeorgan_vpo_` passed 11/11.
+- Next action: test an
+  interactive install.

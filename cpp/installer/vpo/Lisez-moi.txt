@@ -1,0 +1,25 @@
+VibeOrgan VPO - Windows x64
+
+Emplacement installe
+  Installation pour tous les utilisateurs :
+    C:\Program Files\VibeOrgan VPO\VibeOrganVPOApp.exe
+  Installation pour l'utilisateur courant :
+    %LOCALAPPDATA%\Programs\VibeOrgan VPO\VibeOrganVPOApp.exe
+
+Lancez VibeOrgan VPO depuis le menu Demarrer. libportaudio64bit.dll doit
+rester a cote de l'executable. VibeOrganVPO.exe est l'outil en ligne de
+commande (VibeOrganVPO.exe --help). La derniere session (orgue, reglages
+audio et MIDI, combinaisons) est enregistree dans
+%LOCALAPPDATA%\VibeOrgan\VPO\last.vpo.json.
+
+Orgues d'exemple : le dossier Organs, a cote de l'executable, contient
+50 orgues (.organ.json) et, dans compositions, 8 modeles de composition.
+Dans l'onglet Console, Load organ... s'ouvre dans ce dossier. Le menu
+Demarrer propose aussi un raccourci vers ce dossier.
+
+Les grosses registrations (tutti) peuvent depasser le temps reel sur un
+processeur portable a 4 coeurs. Voir README.md.
+
+Desinstallation : Parametres Windows > Applications > VibeOrgan VPO.
+
+Les licences des composants tiers sont dans le dossier licenses.
