@@ -116,7 +116,7 @@ Without an organ argument, the application restores the organ and settings of th
 - **Registrations** switches banks, stores or recalls the selected piston, navigates the general sequence and imports or exports registration files. The editor uses the `console` and `registrations` sections of the session format. **Read console** reloads current live values into the editor. `ProgramCrescendoLevel` stores the manual registration as a crescendo stage: `CrescendoSequence::program` computes the additions and removals so that, from an empty registration, the stages up to that one draw exactly the captured stops and couplers.
 - **Audio Settings** selects the PortAudio driver and output and edits rate, buffer, routing and levels. The room form (`UI/JsonForm`) shows the authored VibeVerb values until an override is applied: numbers, text and number lists become fields, other members are preserved, and **Edit as JSON** shows the raw document. Level changes use the bridge's live state publication. Changes to the stream format prepare a replacement on the loader thread, while the current stream and MIDI keep running, before attempting to open a new stream.
 - **Organ Settings** loads instruments and changes reference pitch, temperament, transposition and the acoustics of existing zones. The shared document compiler validates acoustic edits, which are saved with the session. Zone IDs and order are retained; the zone form edits one zone at a time and shows IDs read-only.
-- **Performance** reports callback CPU as a share of the audio deadline and average and maximum callback time since stream start. The latency estimate uses the PortAudio callback's DAC timestamp. Audio incidents count callbacks that exceeded their deadline or reported an output underflow or overflow. State queue overflows count occasions when the bridge superseded a full queue with a complete state. MIDI input losses count batches dropped by a full port queue or a driver error (`MidiDeviceManager::inputLosses`). The callback publishes timing and activity through atomics and the control thread publishes an immutable view snapshot.
+- **Performance** reports callback CPU as a share of the audio deadline and average and maximum callback time since stream start. The latency estimate uses the PortAudio callback's DAC timestamp. Audio incidents count callbacks that exceeded their deadline or reported an output underflow or overflow. CPU, p95, p99 and maximum over the last second come from a 2048-entry per-block history that the callback writes with relaxed atomics and the control thread copies without allocating. Process memory is read on the control thread. State queue overflows count occasions when the bridge superseded a full queue with a complete state. MIDI input losses count batches dropped by a full port queue or a driver error (`MidiDeviceManager::inputLosses`). The callback publishes timing and activity through atomics and the control thread publishes an immutable view snapshot.
 
 ## Build and run
 
@@ -137,3 +137,12 @@ VibeOrganVPO --play "<instrument.organ.json>" --driver 2 --device 8 --rate 48000
 ```
 
 Choose device and driver indices from the local listing. Omitting them uses the default audio device. The native division order supplies the initial MIDI bindings, with MIDI channel 1 playing the first division and subsequent channels playing successive divisions. By default all MIDI input ports can use those bindings and velocity only distinguishes note-on from velocity-zero note-off. Use `--midi` to select one endpoint, and `--gain-db` and `--wet-db` to override the master level and wet/dry balance. Press P for Panic and Q to stop. Terminals in canonical input mode require Enter after the key.
+
+## Render threads
+
+`VpoAudioFormat::renderThreads` (`render_threads` in the session) is passed to
+`Engine::prepareWorkers` when an organ is prepared. Zero resolves to half the logical
+processors, at most four (`resolvedRenderThreads`). The engine's cooperative pool splits large
+pipe groups into contiguous ranges and reduces them in a fixed order; the audio thread takes
+part and waits for the other jobs. The Audio Settings tab keeps the session value, and a change
+rebuilds the stream like a format change. Offline measurements are in `PERFORMANCE_REPORT.md`.

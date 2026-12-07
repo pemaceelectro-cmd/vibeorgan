@@ -232,3 +232,42 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `UI/VpoGuiMain.cpp` (touch, DPI).
 - Next action: Phase 4 — offline benchmark harness for 64–1024 frame buffers and the required
   scenarios with percentiles and memory, recent-window CPU in Performance, then the GUI audit.
+
+## Claude Code takeover — Phase 4: performance and GUI (2026-12-07)
+
+- Phase 3 committed (`897a0e0`). Phase 4 changes are not committed yet.
+- Offline benchmark `Tests/PerformanceBenchmark.cpp` (`vibeorgan_vpo_benchmark`, CTest smoke
+  `vibeorgan_vpo_benchmark_smoke`): eight scenarios (single stop to high polyphony, wet and
+  dry, multi-zone) at 64–1024 frames, mean/p50/p95/p99/max, overruns, pipes, queue overflows,
+  memory, and the control-thread autosave check. Results and method in `PERFORMANCE_REPORT.md`.
+- Render threads: the bridge used to call `prepareWorkers(1)`. It now uses the engine's
+  existing cooperative pool, `render_threads` in the session (0 = automatic, half the logical
+  processors up to 4; 1 = previous behaviour). The Audio Settings apply keeps the session
+  value. `testRenderThreads` (AudioTest) checks 4-thread vs 1-thread tutti output within 1e-5.
+  Speed-up 2.5–3.2× on heavy registrations. Files: `Engine/VpoEngineBridge.*`,
+  `Configuration/SessionSerializer.cpp`, `UI/ConsoleController.cpp`, `Configuration/FORMATS.md`.
+- Performance tab: last-second CPU, p99 (status line: p95, maximum, budget), process memory.
+  `Audio/VpoAudioHost.*` (per-block history, no allocation in the callback or in
+  `performance()`), `Application/ProcessMemory.*` (psapi), `UI/SettingsView.cpp`. Also
+  `VpoEngineBridge::resetWetDb()` for the benchmark.
+- Key measurement: the tutti of Le Havre and Paris exceeds real time on this i7-7700HQ at all
+  buffers even with 4 threads (Le Havre 140 %, Paris 386 % of the deadline at 256 frames).
+  The cost is the shared engine's per-pipe synthesis (about 35–45 µs per pipe per 256 frames
+  on one thread), already visible in `docs/PIPE_STEREO.md`; not changed (sound must not change).
+- GUI audit at 800 x 600: Console and Performance screenshots inspected (MIDI, Registrations,
+  Audio, Organ in Phase 3). Touch: the window handles `WM_POINTER*` per pointer ID, with
+  capture loss and cancel; DPI: per-monitor v2 awareness, `WM_DPICHANGED`. Neither could be
+  exercised physically here (no touch screen, single monitor).
+- Audit: M5 resolved; L3 measured at 0.07–0.11 ms median and left unchanged; new P1 (tutti
+  beyond real time) and P2 (intermittent 33–48 ms pool blocks, workers at normal priority).
+- Tests run: full Release build, CTest 15/15 passed (new benchmark smoke); desktop smoke
+  passed; full benchmark both passes (about 70 min); three repeated 256-frame auto-thread runs
+  on Le Havre to check P2.
+- Not run: live audio under load, ASIO, other CPUs or rates, Debug, sanitizers, Python/Studio/
+  plugin regressions, physical MIDI or touch.
+- Remaining issues: P1, P2, M4 remainder, L2, L4, L6, L7.
+- Files to examine next (Phase 5): `cpp/src/OrganDocument.cpp:191` (C4456), Debug/ASan build of
+  `build-claude-p1` configuration, `python/run_regression.py`, `cpp_studio/README.md`.
+- Next action: Phase 5 — Debug and AddressSanitizer builds, full CTest with `ORGAN_TEST_BANK`,
+  Python, Studio Native and plugin regressions, then `TEST_REPORT.md`, `FINAL_REPORT.md` and
+  the other final documents.

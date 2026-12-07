@@ -18,7 +18,7 @@ in `PROGRESS.md`.
 1. Codex handoff recovery and initial audit — done 2026-12-07.
 2. Critical and real-time safety fixes — done 2026-12-07.
 3. Missing features — done 2026-12-07.
-4. Performance and GUI.
+4. Performance and GUI — done 2026-12-07 (`PERFORMANCE_REPORT.md`).
 5. Final tests and documentation (`FINAL_REPORT.md`, `PERFORMANCE_REPORT.md`, ...).
 
 ## Hard rules

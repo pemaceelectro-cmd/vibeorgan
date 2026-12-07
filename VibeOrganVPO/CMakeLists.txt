@@ -1,4 +1,5 @@
 add_library(vibeorgan_vpo_model STATIC
+    Application/ProcessMemory.cpp
     Application/TimerResolution.cpp
     Application/VpoSession.cpp
     Audio/VpoAudioHost.cpp
@@ -18,7 +19,7 @@ target_include_directories(vibeorgan_vpo_model PUBLIC "${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(vibeorgan_vpo_model PUBLIC organ_core PRIVATE nlohmann_json::nlohmann_json)
 
 if(WIN32)
-    target_link_libraries(vibeorgan_vpo_model PRIVATE winmm)
+    target_link_libraries(vibeorgan_vpo_model PRIVATE winmm psapi)
 endif()
 
 add_executable(VibeOrganVPO Application/Main.cpp)

@@ -1,5 +1,6 @@
 #include "UI/ConsoleController.h"
 
+#include "Application/ProcessMemory.h"
 #include "Application/TimerResolution.h"
 
 #include "Configuration/JsonCodec.h"
@@ -368,6 +369,8 @@ struct ConsoleController::Runtime {
         const auto json = Json::parse(edit->document);
         auto next = settings;
         next.audio = decodeAudio(json.at("stream"));
+        if (!json.at("stream").contains("render_threads")) // Session-file option only.
+            next.audio.format.renderThreads = settings.audio.format.renderThreads;
         next.audio.driver = edit->driver;
         next.audio.device = edit->device;
         const auto level = [](const Json &value) { return real(value, -80., 24.); };
@@ -385,7 +388,8 @@ struct ConsoleController::Runtime {
                                 current.driver == next.audio.driver &&
                                 live.sampleRate == format.sampleRate &&
                                 live.bufferFrames == format.bufferFrames &&
-                                live.left == format.left && live.right == format.right;
+                                live.left == format.left && live.right == format.right &&
+                                live.renderThreads == format.renderThreads;
         if (sameStream && (audioRunning || !owner.options_.liveAudio) &&
             next.acoustics.room == settings.acoustics.room && (next.wetDb || !settings.wetDb)) {
             bridge->setGainDb(next.gainDb);
@@ -500,6 +504,7 @@ struct ConsoleController::Runtime {
                 snapshot->midiInputLosses = bridge->midi().inputLosses();
             if (audio)
                 snapshot->performance = audio->performance();
+            snapshot->memoryMb = processMemoryMb();
         }
         if (page == SettingsPage::Organ && bridge->loaded()) {
             if (loading)

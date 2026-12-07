@@ -2,6 +2,8 @@
 
 #include "Engine/VpoEngineBridge.h"
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -32,6 +34,10 @@ struct VpoAudioHost::Impl {
                   "Audio telemetry must be lock-free");
     std::atomic<std::uint64_t> blocks{0}, elapsedNs{0}, budgetNs{0}, maximumNs{0};
     std::atomic<std::uint64_t> incidents{0}, latencyUs{0};
+    // Per-block history: budget ns in the high 32 bits, elapsed ns in the low 32 bits. The
+    // callback writes one slot and then publishes it with blocks.
+    static constexpr std::size_t historySize = 2048;
+    std::array<std::atomic<std::uint64_t>, historySize> history{};
 
     static int render(const void *, void *output, unsigned long frames,
                       const PaStreamCallbackTimeInfo *time, PaStreamCallbackFlags flags,
@@ -49,6 +55,12 @@ struct VpoAudioHost::Impl {
             self.maximumNs.store(elapsed, std::memory_order_relaxed);
         if (elapsed > budget || (flags & (paOutputUnderflow | paOutputOverflow)))
             self.incidents.fetch_add(1, std::memory_order_relaxed);
+        const auto clamp32 = [](std::uint64_t value) {
+            return std::min<std::uint64_t>(value, 0xffffffffULL);
+        };
+        const auto block = self.blocks.load(std::memory_order_relaxed);
+        self.history[block % historySize].store(clamp32(budget) << 32 | clamp32(elapsed),
+                                                std::memory_order_relaxed);
         if (time) {
             const double seconds = time->outputBufferDacTime - time->currentTime;
             if (std::isfinite(seconds) && seconds >= 0. && seconds < 10.)
@@ -173,6 +185,31 @@ AudioPerformance VpoAudioHost::performance() const noexcept {
         result.maximumMs = impl_->maximumNs.load(std::memory_order_relaxed) / 1e6;
         result.incidents = impl_->incidents.load(std::memory_order_relaxed);
         result.latencyMs = impl_->latencyUs.load(std::memory_order_relaxed) / 1e3;
+        // Control thread: copy the last second of blocks, then sort the copy.
+        const auto perBlock = budget / result.blocks;
+        const auto wanted = perBlock ? 1000000000ULL / perBlock + 1 : 1;
+        const auto count = static_cast<std::size_t>(
+            std::min<std::uint64_t>({result.blocks, wanted, Impl::historySize}));
+        std::array<double, Impl::historySize> times{}; // No allocation: performance() is noexcept.
+        std::uint64_t recentElapsed = 0, recentBudget = 0;
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto slot = impl_->history[(result.blocks - 1 - i) % Impl::historySize].load(
+                std::memory_order_relaxed);
+            recentElapsed += slot & 0xffffffffULL;
+            recentBudget += slot >> 32;
+            times[i] = (slot & 0xffffffffULL) / 1e6;
+        }
+        if (recentBudget) {
+            result.recentCpuPercent = 100. * recentElapsed / recentBudget;
+            result.budgetMs = recentBudget / (1e6 * count);
+            std::sort(times.begin(), times.begin() + count);
+            const auto at = [&](double q) {
+                return times[std::min(count - 1, static_cast<std::size_t>(q * count))];
+            };
+            result.recentP95Ms = at(.95);
+            result.recentP99Ms = at(.99);
+            result.recentMaximumMs = times[count - 1];
+        }
     }
 #endif
     return result;

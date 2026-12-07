@@ -624,6 +624,38 @@ void testOrganChangeFade(const std::filesystem::path &path) {
     check(*(silent - 1) < steady * 0.25f, "The outgoing organ was cut without a fade");
 }
 
+// The cooperative render pool only regroups the pipe summation; the sound must not change.
+void testRenderThreads(const std::filesystem::path &path) {
+    SimulatedMidiBackend midi;
+    VpoEngineBridge serial(midi, {rate, frames, 3, 1, 1});
+    VpoEngineBridge pooled(midi, {rate, frames, 3, 1, 4});
+    for (auto *bridge : {&serial, &pooled}) {
+        bridge->load(path);
+        auto &console = bridge->console();
+        for (const auto &stop : console.definition().stops)
+            check(console.apply(SetStop{stop.id, true}), "Draw the tutti");
+        for (const auto &coupler : console.definition().couplers)
+            check(console.apply(SetCoupler{coupler.id, true}), "Couple the tutti");
+        for (const auto &manual : console.definition().manuals)
+            for (int key = 0; key < 6; ++key)
+                console.apply(SetKey{manual.division.name, manual.division.low + 12 + key * 3, true});
+    }
+    Block expected, actual;
+    double peak = 0, difference = 0;
+    for (int block = 0; block < 40; ++block) {
+        render(serial, expected);
+        render(pooled, actual);
+        for (std::size_t i = 0; i < expected.size(); ++i) {
+            peak = std::max(peak, static_cast<double>(std::abs(expected[i])));
+            difference = std::max(difference, static_cast<double>(std::abs(expected[i] - actual[i])));
+        }
+    }
+    check(serial.playbackStats().pipes > 48, "The tutti did not use the render pool");
+    check(peak > 1e-3, "The tutti was silent");
+    // Float summation order only: far below 16-bit resolution.
+    check(difference <= 1e-5 * std::max(1., peak), "Parallel rendering changed the output");
+}
+
 int main(int argc, char **argv) {
     try {
         check(argc == 2, "Expected the Le Havre fixture path");
@@ -634,6 +666,7 @@ int main(int argc, char **argv) {
         testExpressionAndTremulant(argv[1]);
         testChordOnset(argv[1]);
         testOrganChangeFade(argv[1]);
+        testRenderThreads(argv[1]);
         return 0;
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

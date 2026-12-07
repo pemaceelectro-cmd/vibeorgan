@@ -74,6 +74,7 @@ struct SettingsSnapshot {
     // Learned MIDI assignments as "target: source", marked when they overlap another one.
     std::vector<std::string> learned;
     std::uint64_t midiInputLosses = 0;
+    double memoryMb = 0;
     std::size_t crescendoLevels = 0;
     std::vector<MidiRouter::BindingId> conflicts;
     bool learnArmed = false;

@@ -758,10 +758,11 @@ void SettingsView::performancePage(Canvas &g) {
     const auto h = g.Height(), w = g.Width();
     label(g, {14, 8, w - 14, 39}, "Performance", 20);
     const float top = 56, step = std::min(86.f, (h - top - 48) / 4);
-    constexpr std::array names{"Audio CPU", "Average block time", "Maximum block time",
-                               "Estimated output latency", "Active notes", "Active pipes",
-                               "Pipes in release", "Audio incidents", "State queue overflows",
-                               "MIDI input losses"};
+    constexpr std::array names{"Audio CPU, last second", "Audio CPU since start",
+                               "Block time p99, last second", "Maximum block time",
+                               "Estimated output latency", "Process memory", "Active notes",
+                               "Active pipes", "Pipes in release", "Audio incidents",
+                               "State queue overflows", "MIDI input losses"};
     meters_.clear();
     std::vector<Rect> panels;
     for (std::size_t i = 0; i < names.size(); ++i) {
@@ -793,15 +794,24 @@ void SettingsView::updatePerformance(const SettingsSnapshot &s) {
     };
     const auto &p = s.performance;
     const auto &activity = s.playback;
-    const std::array values{format(p.cpuPercent, " %"), format(p.averageMs, " ms"),
-                            format(p.maximumMs, " ms"), format(p.latencyMs, " ms"),
+    std::ostringstream memory;
+    memory << std::fixed << std::setprecision(0) << s.memoryMb << " MB";
+    const std::array values{format(p.recentCpuPercent, " %"), format(p.cpuPercent, " %"),
+                            format(p.recentP99Ms, " ms"), format(p.maximumMs, " ms"),
+                            format(p.latencyMs, " ms"), memory.str(),
                             std::to_string(activity.notes), std::to_string(activity.pipes),
                             std::to_string(activity.releasing), std::to_string(p.incidents),
                             std::to_string(activity.overflows), std::to_string(s.midiInputLosses)};
     for (std::size_t i = 0; i < values.size(); ++i)
         meters_[i]->SetText(values[i], TextView::Tone::Title);
-    status_->SetText(s.audioRunning ? "Audio stream running | Block timings since stream start"
-                                     : "Audio stream is stopped", TextView::Tone::Normal);
+    std::ostringstream status;
+    if (s.audioRunning)
+        status << std::fixed << std::setprecision(2) << "Audio stream running | Last second: p95 "
+               << p.recentP95Ms << " ms, maximum " << p.recentMaximumMs << " ms, budget "
+               << p.budgetMs << " ms per block";
+    else
+        status << "Audio stream is stopped";
+    status_->SetText(status.str(), TextView::Tone::Normal);
 }
 
 void SettingsView::file(Canvas &g, bool save) {

@@ -6,8 +6,9 @@ measurement probe. Each item says whether it was **confirmed** (read in code or 
 or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
 unless they start with `cpp/`.
 
-**Status after Phase 3 (2026-12-07):** H1–H4, M1–M3, L1 fixed; M4 mostly fixed; M6 and L5
-addressed; L8 documented. Open: M4 remainder, M5, L2–L4, L6, L7. See the "Resolution" lines
+**Status after Phase 4 (2026-12-07):** H1–H4, M1–M3, M5, L1 fixed; M4 mostly fixed; M6 and
+L5 addressed; L3 measured as negligible; L8 documented. Open: M4 remainder, L2, L4, L6, L7.
+New: P1 (tutti beyond real time) and P2 (render pool tail latency). See the "Resolution" lines
 and `PROGRESS.md`.
 
 No Critical code defect (crash, memory corruption, allocation or lock in the audio
@@ -126,6 +127,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - Files: `Audio/VpoAudioHost.cpp`, `UI/SettingsView.cpp`.
 - CPU is the mean since stream start; there is no recent-window load, no percentiles, no
   memory usage, no MIDI port-queue loss counter. Required by the performance scope.
+- **Resolution (Phase 4):** last-second CPU, p95/p99 and maximum from a lock-free per-block
+  history, process memory, MIDI input losses (Phase 3). Offline benchmark in
+  `PERFORMANCE_REPORT.md`.
 
 ### M6 — MIDI port-queue overflow drops every held note of that device (confirmed, by design)
 
@@ -146,6 +150,7 @@ callback) was found in the parts read. The parts not read in depth are listed at
   Acceptable for an emergency control; document it.
 - **L3** Autosave encodes and compares the full session JSON every second on the control
   thread (`SessionAutosave::saveIfChanged`). Adds jitter to MIDI polling; use a dirty flag.
+  **Measured in Phase 4:** median 0.07–0.11 ms, maximum 0.20 ms per check. Left unchanged.
 - **L4** New warning C4456 (`entry` shadows a local) in `cpp/src/OrganDocument.cpp:191`.
 - **L5** (documented in Phase 3) Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
   (`cpp/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
@@ -156,6 +161,16 @@ callback) was found in the parts read. The parts not read in depth are listed at
   are only reported. This matches mechanical practice and avoids feedback, but it should
   be stated in the user documentation.
 - **L8** `ctest` runs 14 tests without `ORGAN_TEST_BANK`; reports cite 19.
+
+## Performance (Phase 4)
+
+- **P1** (measured) The shared engine costs roughly 35–45 µs per sounding pipe per 256 frames
+  on one i7-7700HQ thread. The tutti of Le Havre and Paris, and other registrations above
+  about 150–200 pipes on Paris, exceed real time at every buffer size, even with 4 render
+  threads. Not fixable in VPO without changing the synthesis; see `PERFORMANCE_REPORT.md`.
+- **P2** (measured, intermittent) With the render pool, occasional 33–48 ms blocks occur;
+  workers run at normal priority. `render_threads = 1` avoids it at the cost of 2.5–3× more
+  load on the audio thread.
 
 ## Verified as correct (Phase 1 reading)
 

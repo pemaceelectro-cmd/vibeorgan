@@ -264,8 +264,16 @@ VpoEngineBridge::VpoEngineBridge(MidiBackend &backend, VpoAudioFormat format)
     : backend_(backend), format_(format), playback_(std::make_unique<Playback>()) {
     if (!organ::OutputRateConverter::supported(format.sampleRate) || format.bufferFrames > 65536 ||
         format.left < 0 || format.right < 0 || format.left == format.right || format.left >= 64 ||
-        format.right >= 64)
-        throw std::invalid_argument("Unsupported sample rate, buffer size or output routing");
+        format.right >= 64 || format.renderThreads < 0 || format.renderThreads > 8)
+        throw std::invalid_argument(
+            "Unsupported sample rate, buffer size, output routing or render thread count");
+}
+
+int resolvedRenderThreads(int requested) noexcept {
+    if (requested > 0)
+        return std::min(requested, 8);
+    const auto logical = static_cast<int>(std::thread::hardware_concurrency());
+    return std::clamp(logical / 2, 1, 4);
 }
 
 VpoEngineBridge::~VpoEngineBridge() {
@@ -283,7 +291,7 @@ VpoEngineBridge::prepare(const std::filesystem::path &path,
         throw std::runtime_error("Engine rejected the selected audio rate");
     if (tuning && !engine.setTuning(tuning->a4, tuning->temperament))
         throw std::invalid_argument("Unsupported reference pitch or temperament");
-    engine.prepareWorkers(1);
+    engine.prepareWorkers(resolvedRenderThreads(format_.renderThreads));
     return PreparedOrgan(std::make_unique<PreparedOrgan::Data>(PreparedOrgan::Data{
         std::move(prepared.engine), std::move(prepared.ranks), format_.sampleRate}));
 }
@@ -419,6 +427,11 @@ void VpoEngineBridge::setGainDb(double gain) {
 void VpoEngineBridge::setWetDb(double wet) {
     checkLevel(wet);
     wetDb_ = wet;
+    publishState();
+}
+
+void VpoEngineBridge::resetWetDb() {
+    wetDb_.reset();
     publishState();
 }
 

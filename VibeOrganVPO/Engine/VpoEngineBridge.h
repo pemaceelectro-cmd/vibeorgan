@@ -23,10 +23,17 @@ struct VpoAudioFormat {
     unsigned long bufferFrames = 256; // Zero lets the driver pick the size.
     int left = 0;
     int right = 1;
+    // Threads sharing the pipe rendering, including the audio thread. Zero chooses
+    // automatically (see resolvedRenderThreads).
+    int renderThreads = 0;
     int channels() const noexcept {
         return (left > right ? left : right) + 1;
     }
 };
+
+// The engine's cooperative pool takes 1 to 8 threads. Automatic: one per physical core on a
+// typical two-way SMT processor, at most four, leaving room for the OS and the UI.
+int resolvedRenderThreads(int requested) noexcept;
 
 struct VpoTuning {
     double a4 = 440;
@@ -79,6 +86,8 @@ public:
     void setGainDb(double gain);
     // The engine's wet/dry control, from -80 dB (fully dry) to +24 dB.
     void setWetDb(double wet);
+    // Return to the instrument's authored wet/dry balance.
+    void resetWetDb();
     void panic();
 
     // Single audio consumer, interleaved floats using format().channels().

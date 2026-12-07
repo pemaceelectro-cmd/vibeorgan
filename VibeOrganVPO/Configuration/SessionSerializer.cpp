@@ -42,6 +42,9 @@ AudioSettings audioSettings(const Json &json) {
     const auto channel = [](const Json &item) { return integer(item, 0, 63); };
     format.left = optional(json, "left", channel).value_or(format.left);
     format.right = optional(json, "right", channel).value_or(format.right);
+    format.renderThreads = optional(json, "render_threads", [](const Json &item) {
+                               return integer(item, 0, 8);
+                           }).value_or(format.renderThreads);
     check(format.left != format.right, "Stereo output channels must differ");
     return result;
 }
@@ -50,7 +53,8 @@ Json encodeAudio(const AudioSettings &audio) {
     Json json{{"sample_rate", audio.format.sampleRate},
               {"buffer_frames", audio.format.bufferFrames},
               {"left", audio.format.left},
-              {"right", audio.format.right}};
+              {"right", audio.format.right},
+              {"render_threads", audio.format.renderThreads}};
     put(json, "device", audio.device);
     put(json, "driver", audio.driver);
     return json;

@@ -57,3 +57,12 @@ if(WIN32 AND VPO_PORTAUDIO_LIBRARY AND VPO_PORTAUDIO_RUNTIME)
         vibeorgan_vpo_registration vibeorgan_vpo_session vibeorgan_vpo_ui PROPERTIES
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:VibeOrganVPO>")
 endif()
+
+# Offline render benchmark; the CTest entry is a short smoke run of the same code.
+add_executable(vibeorgan_vpo_benchmark PerformanceBenchmark.cpp)
+target_link_libraries(vibeorgan_vpo_benchmark PRIVATE vibeorgan_vpo_model)
+if(WIN32)
+    target_link_libraries(vibeorgan_vpo_benchmark PRIVATE psapi)
+endif()
+add_test(NAME vibeorgan_vpo_benchmark_smoke
+    COMMAND vibeorgan_vpo_benchmark --quick "${vpo_midi_fixture}")
