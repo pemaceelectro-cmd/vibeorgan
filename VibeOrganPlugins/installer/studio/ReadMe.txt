@@ -18,7 +18,7 @@ Examples: the examples folder, beside the executable, contains
   stops    44 example stops (.stop.json)
   tonal    classical and romantic style variants: for each,
            31 pipes (voice_banks) and 44 stops (stop_library)
-  presets  8 reverb presets (presets\reverb)
+  presets  13 reverb presets (presets\reverb)
 Studio's open dialogs start in organs, voices, stops and
 presets\reverb. The Start menu also has a shortcut to the
 examples folder.

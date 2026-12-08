@@ -60,7 +60,7 @@ def test_ownership():
         template = Organ.load(PRESET_DIR/(name+'.organ.json'))
         assert not template.registration
         assert len(template.layout.zones) == 6
-    print('PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, eight organ templates')
+    print(f'PASS: organ-only acoustic schema, strict nested stop/voice checks, transactional imports, independent copies, custom room round trip, {len(preset_names())} organ templates')
 
 
 def test_examples():

@@ -176,7 +176,7 @@ def measure_presets():
         assert all(np.isfinite(measured)) and min(measured) > 0
         assert measured[3] > measured[7], (name, measured)
         print(f'{name}: target mid {(room.rt60_bands[3]+room.rt60_bands[4])/2:.2f} s, rendered T20x3 mid {(measured[3]+measured[4])/2:.2f} s; octave estimates '+', '.join(f'{v:.2f}' for v in measured), flush=True)
-    print('PASS: eight finite church late impulse responses, positive band decays and HF damping', flush=True)
+    print(f'PASS: {len(preset_names())} finite church late impulse responses, positive band decays and HF damping', flush=True)
 
 
 def check_registration():

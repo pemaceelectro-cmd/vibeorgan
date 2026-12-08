@@ -11,6 +11,7 @@ from catalogue_voicing import extend_voices, SPECIAL as CATALOGUE_SPECIAL
 from organ_model import Organ
 from organ_layout import Layout, load_preset
 from instrument_placement import instrument_zones
+from room_assignments import assign_room
 from shared_fdn_calibration import calibrate
 from section_stop import Stop
 from json_io import read_json
@@ -35,7 +36,7 @@ SPECIAL.update(CATALOGUE_SPECIAL)
 SPECIAL.update(STOP_MODELS)
 SPECIAL.update(EXTRA_STOP_MODELS)
 ABSENT_KEYS = {**ABSENT_KEYS, **EXTRA_ABSENT_KEYS}
-RECIPES = ORIGINAL_CATALOGUE + ADDITIONS + EXTRA
+RECIPES = tuple(map(assign_room, ORIGINAL_CATALOGUE + ADDITIONS + EXTRA))
 
 def model_stop(model, files, voices):
     if model in SPECIAL:

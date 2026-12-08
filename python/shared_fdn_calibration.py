@@ -6,7 +6,8 @@ from functools import lru_cache
 import math
 import numpy as np
 from vibeverb_dsp import Engine, make_targets
-TARGET_C80 = dict(zip(('01', '02', '03', '04', '05', '06', '07', '08'), (3., 1., -1., -3., -4., -6., -3., -7.)))
+TARGET_C80 = dict(zip(('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'),
+                      (3., 1., -1., -3., -4., -6., -3., -7., 1., 2., -2., -3., -4.)))
 SR = 48000
 
 @lru_cache(maxsize=8)

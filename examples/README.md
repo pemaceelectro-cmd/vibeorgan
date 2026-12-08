@@ -24,7 +24,7 @@ The Windows x64 installers of the **[VibeOrgan 0.3.3](https://github.com/pemacee
 
 Source: https://harltonparish.gov.uk/church/churchorgan/
 
-Editorial tonal profile: **Romantic**. Room template: 01 Intimate Chapel (generic).
+Editorial tonal profile: **Romantic**. Room template: 10 Timber-Roofed Village Church (generic).
 
 ### Great — 54 keys, MIDI 36–89, 4 stops
 
@@ -70,7 +70,7 @@ Editorial tonal profile: **Romantic**. Room template: 03 Parish Church Stone (ge
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-moulins-cathedrale-notre-dame-fr-03190-mouli-ndamev1-c/
 
-Editorial tonal profile: **Romantic**. Room template: 03 Parish Church Stone (generic).
+Editorial tonal profile: **Romantic**. Room template: 05 Gothic Cathedral Occupied (generic).
 
 ### Great — 56 keys, MIDI 36–91, 4 stops
 
@@ -95,7 +95,7 @@ Editorial tonal profile: **Romantic**. Room template: 03 Parish Church Stone (ge
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-porto-vecchio-eglise-saint-jean-baptiste-fr-2a247-p_vec-stjbap1-x/
 
-Editorial tonal profile: **Classical**. Room template: 03 Parish Church Stone (generic).
+Editorial tonal profile: **Classical**. Room template: 11 Southern Single-Nave Church (generic).
 
 ### Great — 56 keys, MIDI 36–91, 8 stops
 
@@ -204,7 +204,7 @@ Editorial tonal profile: **Classical**. Room template: 06 Gothic Cathedral Empty
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-sezanne-eglise-saint-denis-fr-51535-sezan-stdeni1-x/
 
-Editorial tonal profile: **Neutral**. Room template: 04 Romanesque Abbey (generic).
+Editorial tonal profile: **Neutral**. Room template: 13 Gothic Collegiate Church (generic).
 
 ### Great — 56 keys, MIDI 36–91, 13 stops
 
@@ -311,7 +311,7 @@ Editorial tonal profile: **Romantic**. Room template: 03 Parish Church Stone (ge
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-lyon-primatiale-saint-jean-baptiste-fr-69123-lyonn-stjbap1-4/
 
-Editorial tonal profile: **Classical**. Room template: 04 Romanesque Abbey (generic).
+Editorial tonal profile: **Classical**. Room template: 05 Gothic Cathedral Occupied (generic).
 
 ### Great — 51 keys, MIDI 36–86, 13 stops
 

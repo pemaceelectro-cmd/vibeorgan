@@ -18,7 +18,7 @@ Exemples : le dossier examples, a cote de l'executable, contient
   stops    44 jeux d'exemple (.stop.json)
   tonal    variantes stylistiques classical et romantic : pour chacune,
            31 tuyaux (voice_banks) et 44 jeux (stop_library)
-  presets  8 presets de reverberation (presets\reverb)
+  presets  13 presets de reverberation (presets\reverb)
 Les fenetres d'ouverture de Studio s'ouvrent dans organs, voices, stops
 et presets\reverb. Le menu Demarrer propose aussi un raccourci vers le
 dossier examples.

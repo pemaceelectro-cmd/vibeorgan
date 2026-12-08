@@ -6,7 +6,7 @@ Ten documented instrument examples: 215 speaking controls across 31 divisions. E
 
 Source: https://harltonparish.gov.uk/church/churchorgan/
 
-Editorial tonal profile: **Romantic**. Room template: 01 Intimate Chapel (generic).
+Editorial tonal profile: **Romantic**. Room template: 10 Timber-Roofed Village Church (generic).
 
 Historical disposition 1869–2004. The 29-key pedal was permanently coupled; no independent pedal ranks. Coupler not simulated.
 
@@ -64,7 +64,7 @@ Duputel 1914–18; inventory disposition after alterations. Source specifies spl
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-moulins-cathedrale-notre-dame-fr-03190-mouli-ndamev1-c/
 
-Editorial tonal profile: **Romantic**. Room template: 03 Parish Church Stone (generic).
+Editorial tonal profile: **Romantic**. Room template: 05 Gothic Cathedral Occupied (generic).
 
 Choir organ, Abbey / Debierre-Gloton. Equal temperament; A440 assumed.
 
@@ -97,7 +97,7 @@ Choir organ, Abbey / Debierre-Gloton. Equal temperament; A440 assumed.
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-porto-vecchio-eglise-saint-jean-baptiste-fr-2a247-p_vec-stjbap1-x/
 
-Editorial tonal profile: **Classical**. Room template: 03 Parish Church Stone (generic).
+Editorial tonal profile: **Classical**. Room template: 11 Southern Single-Nave Church (generic).
 
 Kuhn 1990; equal temperament, A440. Cornet compass not specified; conventional treble assumed.
 
@@ -230,7 +230,7 @@ Choir organ, not the cathedral Grand Organ. Inventory disposition; D indicates t
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-sezanne-eglise-saint-denis-fr-51535-sezan-stdeni1-x/
 
-Editorial tonal profile: **Neutral**. Room template: 04 Romanesque Abbey (generic).
+Editorial tonal profile: **Neutral**. Room template: 13 Gothic Collegiate Church (generic).
 
 Inventory disposition of 36 stops; source states dismantled, A435 equal temperament. Simulation uses A440; Cornet treble and mixture breaks inferred. Quintaton and open 16-foot flute timbres approximated.
 
@@ -357,7 +357,7 @@ Binns/Sixsmith specification, 35 speaking controls; borrowing and extensions are
 
 Source: https://inventaire-des-orgues.fr/detail/orgue-lyon-primatiale-saint-jean-baptiste-fr-69123-lyonn-stjbap1-4/
 
-Editorial tonal profile: **Classical**. Room template: 04 Romanesque Abbey (generic).
+Editorial tonal profile: **Classical**. Room template: 05 Gothic Cathedral Occupied (generic).
 
 Ahrend 1974, French classical design; published compass and 28 stops. Récit C3-D5 corresponds to MIDI 60–86. Mixture breaks and Cornet III composition inferred; actual chromatic windchests approximated by C/C-sharp zones.
 
