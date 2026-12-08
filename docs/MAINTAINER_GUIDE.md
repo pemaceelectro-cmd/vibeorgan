@@ -93,7 +93,7 @@ In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the z
 | Change | Start here | Relevant regression |
 | --- | --- | --- |
 | Sound of one pipe | `PipeCompiler.cpp`, `dsp/PipeModel.h` | `test_native_migration.py`, tuning audits |
-| Pipe character (wind, tremulant, formant) | `OrganDocumentInternal.h` (`pipeCharacter`), `PipeCompiler.cpp`, `dsp/PipeModel.h`, `python/pipe_character.py` | CTest `voice_character_regression`, `test_pipe_character.py`; see `PIPE_CHARACTER.md` |
+| Pipe character (wind, tremulant, formant, chiff) | `OrganDocumentInternal.h` (`pipeCharacter`), `PipeCompiler.cpp`, `dsp/PipeModel.h`, `python/pipe_character.py` | CTest `voice_character_regression`, `test_pipe_character.py`; see `PIPE_CHARACTER.md` |
 | Registration or coupler | `OrganEngineControls.cpp`, `organ_model.py` | CTest `organ_console_regression`, Python offline integration |
 | Performance | `OrganEngineRender.cpp`, `RenderWorkers.h` | `organ_stereo_benchmark`, `organ_upgrade_regression` |
 | Acoustics | `RoomCompiler.cpp`, `dsp/RoomAcoustics.h` | `render_tile_regression`, native monitor comparison |

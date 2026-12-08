@@ -81,8 +81,21 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
                               "jetBias",     "windSustain",  "windDecay",     "chiffAttack",
                               "chiffDecay",  "chiffRelease", "feedbackScale", "excitationScale",
                               "closed"};
+        // Chiff: scale the attack noise peak and keep noiseAttack * noiseSustain,
+        // the steady breath noise, within the compiled bounds.
+        const double noiseAttack =
+            std::min(2., p("noiseAttack") * std::pow(10., v.character.chiffDb / 20));
+        const double noiseSustain =
+            noiseAttack > 0 ? std::min(1., p("noiseAttack") * p("noiseSustain") / noiseAttack)
+                            : p("noiseSustain");
         for (int i = 0; i < 17; ++i)
-            out << p(keys[i]) * (i == detail::FlueParam::LoopBoost ? attenuation : 1) << ' ';
+            out << (i == detail::FlueParam::NoiseAttack    ? noiseAttack
+                    : i == detail::FlueParam::NoiseSustain ? noiseSustain
+                                                           : p(keys[i]) *
+                                                                 (i == detail::FlueParam::LoopBoost
+                                                                      ? attenuation
+                                                                      : 1))
+                << ' ';
         out << '\n';
         delay(out, bore, size);
         delay(out, jet, size);
@@ -164,7 +177,9 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 }
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount) {
-    if (characterCount != 0 && (!character || characterCount != int(std::size(schema::character))))
+    // Callers built before chiff_db pass the first eight fields.
+    if (characterCount != 0 &&
+        (!character || (characterCount != 8 && characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";
     if (!reed && kind != "flue") fail("unknown pipe type");

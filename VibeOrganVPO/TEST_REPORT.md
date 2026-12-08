@@ -1,5 +1,18 @@
 # VibeOrgan VPO test report
 
+## Audible chiff and release 0.3.1 (2026-12-08)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core | `ctest` in `build/core` | 10/10 passed; `voice_character_regression` covers `chiff_db`. |
+| Release tree | `build/release` rebuilt from clean at 0.3.1; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.1. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio`; `--smoke` with `EditorSmoke.tcl` | 14/14 passed; extended GUI smoke passed. |
+| Python | `python run_regression.py --gui` | 29 suites passed. |
+| Coefficients | `tests/compare_native_coefficients.py` on Le Havre | Identical (pipe 1.3e-15). |
+| Installers | Plug-ins, Studio and VPO 0.3.1, from the current `examples` | Built with ISCC; not test-installed. |
+
 ## Pipe character and release 0.3.0 (2026-12-08)
 
 | Scope | Command or tree | Result |

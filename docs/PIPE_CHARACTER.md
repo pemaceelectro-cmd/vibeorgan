@@ -1,6 +1,6 @@
 # Pipe character: wind behaviour, tremulant and the Vox humana formant
 
-This revision adds an optional, voice-wide `character` object, a fixed-frequency formant for the Vox humana, slow wind fluctuation, a wind-dependent flue pitch, a per-voice tremulant response and an irregular tremulant swing. The values are editorial estimates informed by the sources below. They are not measurements of a named instrument, and no listening comparison with real organs was made.
+This revision adds an optional, voice-wide `character` object, a fixed-frequency formant for the Vox humana, slow wind fluctuation, a wind-dependent flue pitch, a per-voice tremulant response, an irregular tremulant swing and a flue chiff level. The values are editorial estimates informed by the sources below. They are not measurements of a named instrument, and no listening comparison with real organs was made.
 
 ## Research
 
@@ -31,6 +31,12 @@ All measurements were made with the native engine at 48 kHz, dry, on the Le Havr
 
 **Wind sensitivity (`wind_sensitivity`).** The pipe's wind becomes 1 + s × (w − 1), where w is the division's tremulant and reservoir pressure. The value 0.6 gives the Vox humana a gentle tremulant on any division. The value 0 removes the tremulant entirely; the regression test checks that this case matches the render with the tremulant off exactly.
 
+**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The factory values bring principals to about −24 dB:
+- The noise follows `noiseAttack` linearly (+6 dB gives +4 to +6 dB of attack noise).
+- A longer `chiffDecay` adds less than 1 dB in this window, so it is not used.
+- With the factory values the steady pitch changes by at most 0.013 cent and the steady level and breath noise by less than 0.1 dB.
+- The pipe speaks slightly sooner: with +6 dB the time to 90 % of the steady level falls from 39 to 35 ms on the Principal at MIDI 60.
+
 **Tremulant irregularity (all organs).** The swing of each tremulant cycle now varies by up to ±12 %. It is interpolated across the cycle so the pressure stays continuous, and the sequence is deterministic. Rate and depth controls are unchanged.
 
 **Vox humana formant (`formant_hz`, `formant_slope`, `formant_gain_db`, `formant_q`).** The compiler adds one RBJ peaking section at F = formant_hz × (f / 139 Hz)^slope after the H2–H8 trims, with the same fade towards Nyquist. It is a coefficient change only, with no runtime cost. A formant always lies above the fundamental, so its gain fades out as the formant falls from 3 f to 1.5 f; otherwise it would boost the fundamental of the highest notes. Before this change the H2–H8 equaliser could not reach the formant in the bass, which lies near H13 to H20. The existing trims were fitted without the formant, so `pipe_character.py` re-solves them so that the compiled response at H2–H8 is unchanged: the maximum deviation is 0.03 dB over the compass. Only harmonics where a trim still acts (Nyquist fade of at least 0.5) are solved. Above MIDI 96 the formant overlaps H7, and on three notes the trim reaches its −36 dB bound.
@@ -53,17 +59,19 @@ Style variants:
 
 `python/pipe_character.py` holds the table and applies it, idempotently, to `factory_presets.json` and every example voice, stop and organ (2,036 embedded voices). Run it again after regenerating examples. The generators (`export_presets`, `export_organs`, `tonal_styles`, `catalogue_voicing`, `mutation_ranks`) carry the parent's `character` through and then apply the table, so a compensated Vox humana is never compensated twice and regeneration reproduces the delivered files. After a change of the table, restore the examples, run this module, then copy the generator output over the 18 organs and 4 tonal files that embed styled Vox humana banks. The `test_zones` and `test_tonal_styles` regressions check that state. `python tune_catalogue.py --update` measures only the configurations missing from `docs/CATALOGUE_TUNING.json`: the 225 changed Vox humana configurations all measured within 2 cents, with no correction.
 
-| Family | Wander depth / rate | Wind pitch (cent per 1 %) | Other |
-| --- | --- | --- | --- |
-| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | |
-| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | |
-| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | |
-| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | |
-| Subbass | 0.004 / 0.8 Hz | 0.50 | |
-| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | |
-| Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | |
-| Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | |
-| Vox humana | 0.004 / 1.2 Hz | — | formant, wind sensitivity 0.6 |
+| Family | Wander depth / rate | Wind pitch (cent per 1 %) | Chiff | Other |
+| --- | --- | --- | --- | --- |
+| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +6 dB | |
+| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +6 dB | |
+| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +6 dB | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +5 dB | |
+| Subbass | 0.004 / 0.8 Hz | 0.50 | +4 dB | |
+| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | +2 dB | |
+| Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | — | |
+| Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | — | |
+| Vox humana | 0.004 / 1.2 Hz | — | — | formant, wind sensitivity 0.6 |
+
+The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. Stopped flutes and the Subbass get less because some of their notes are already near −20 dB; strings were already near −24 dB.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 
@@ -71,14 +79,16 @@ The H2–H8 family profiles in `character_profiles.py` were checked against the 
 
 - The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
 - The fields, bounds and defaults are defined once for C++ in `cpp/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
-- The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load.
+- The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load. `chiff_db` adds nothing to the bank: it changes the compiled `noiseAttack` and `noiseSustain`.
+- `vo_pipe_open_character` takes the nine character values in the order of `schema::character`, or the first eight (then `chiff_db` is 0).
 - The voicing cascade holds up to eight sections: H2–H8 plus the formant.
 
 ## Limitations
 
 - Both voice editors show the character under the per-note parameters, as "6. Pipe character (whole voice)" in Studio (Python) and "Pipe character (whole voice)" in Studio Native. Default values are omitted from the document. "Factory character" and "Loaded character" restore the stored values; "No character" removes the object. Editing the formant does not re-solve the H2–H8 trims; only `pipe_character.py` does that.
 - Single-pipe previews use `vo_pipe_open_character` (an additive ABI 2 function). Studio Native previews through the full engine.
-- The Python reference DSP implements the formant (`harmonic_voicing.formant_of`) but not the wind wander, sensitivity or wind pitch; native DSP is the production path.
+- The Python reference DSP implements the formant (`harmonic_voicing.formant_of`) but not the wind wander, sensitivity, wind pitch or chiff; native DSP is the production path. `tests/reference_compile_organ.py` applies the chiff (`bank_io.chiff_noise`) so that the coefficient comparison covers it.
+- The chiff level is a broadband noise level in the attack window. It does not model the brief overblown partials of a real chiff, and no listening test set the target.
 - The formant is a linear radiation filter. It cannot create partials that the reed source lacks, and it does not model a capped or perforated resonator.
 - Reed pipes keep the model's own pressure-to-pitch behaviour of about 0.4 to 0.8 cent per 1 %.
 - Wind pitch is calibrated against the median of the model families. Individual pipes deviate by about ±25 %.

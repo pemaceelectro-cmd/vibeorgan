@@ -4936,6 +4936,7 @@
           127
         ],
         "character": {
+          "chiff_db": 2.0,
           "wander_depth": 0.006,
           "wander_rate_hz": 1.5,
           "wind_pitch_cents": 0.75

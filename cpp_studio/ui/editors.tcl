@@ -181,6 +181,7 @@ array set ::voiceCharacterLabels {
     wander_rate_hz {Wind wander rate (Hz)}
     wind_sensitivity {Tremulant and wind response}
     wind_pitch_cents {Wind pitch (cents per 1 %)}
+    chiff_db {Chiff (attack noise, dB)}
 }
 
 proc addVoiceCharacterRows {row} {

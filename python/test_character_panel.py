@@ -19,6 +19,7 @@ def test_character_panel():
             factory = dict(voice.voice_library.factory_characters['reed', 'Vox humana'])
             assert controls.values()['formant_hz'] == factory['formant_hz']
             assert 'wind_pitch_cents' not in controls.vars  # flue only
+            assert 'chiff_db' not in controls.vars
             assert not voice.has_unsaved(('reed', 'Vox humana'))
             # A slider edit changes the document, the dirty state and the preview pipe.
             controls.vars['formant_gain_db'].set(6.)
@@ -44,6 +45,7 @@ def test_character_panel():
             root.update()
             assert 'wind_pitch_cents' in voice.character_controls.vars
             assert voice.current_voice_data()['character']['wind_pitch_cents'] == .6
+            assert voice.character_controls.values()['chiff_db'] == 6.
     finally:
         app.close() if hasattr(app, 'close') else None
         try:

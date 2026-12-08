@@ -25,6 +25,7 @@ CHARACTER_BOUNDS = {
     'wander_rate_hz': (.05, 20.),
     'wind_sensitivity': (0., 2.),    # response to tremulant and reservoir pressure
     'wind_pitch_cents': (-5., 5.),   # flue pitch rise per 1 % of wind pressure
+    'chiff_db': (-12., 12.),         # flue attack noise change; steady breath noise kept
 }
 
 
@@ -44,6 +45,13 @@ def validate_character(value):
     if 0 < out.get('formant_hz', 0) < 200:
         raise ValueError('Voice formant frequency out of range')
     return dict(sorted(out.items()))  # canonical key order
+
+
+def chiff_noise(attack, sustain, chiff_db):
+    """Compiled (noiseAttack, noiseSustain) for a chiff change, as in PipeCompiler.cpp:
+    the attack peak is scaled and attack * sustain, the steady breath, is kept."""
+    scaled = min(2., attack * 10 ** (chiff_db / 20))
+    return scaled, (min(1., attack * sustain / scaled) if scaled > 0 else sustain)
 
 
 def voice_character(data):

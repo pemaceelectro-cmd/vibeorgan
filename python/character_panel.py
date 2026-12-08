@@ -21,6 +21,7 @@ FIELDS = (
     ('wander_rate_hz', 'Wind wander rate (Hz)', .05, 20., 1.5, False),
     ('wind_sensitivity', 'Tremulant and wind response', 0., 2., 1., False),
     ('wind_pitch_cents', 'Wind pitch (cents per 1 %)', -5., 5., 0., True),
+    ('chiff_db', 'Chiff (attack noise, dB)', -12., 12., 0., True),
 )
 DEFAULTS = {key: default for key, _, _, _, default, _ in FIELDS}
 

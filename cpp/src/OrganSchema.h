@@ -19,6 +19,7 @@ inline constexpr CharacterBound character[] = {
     {"formant_gain_db", -24, 24, 0, false},  {"formant_q", .5, 20, 4, false},
     {"wander_depth", 0, .05, 0, false},      {"wander_rate_hz", .05, 20, 1.5, false},
     {"wind_sensitivity", 0, 2, 1, false},    {"wind_pitch_cents", -5, 5, 0, true},
+    {"chiff_db", -12, 12, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 5.0199999999999996},

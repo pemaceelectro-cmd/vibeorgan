@@ -11,7 +11,7 @@ import os
 import numpy as np
 from scipy.signal import butter
 from organ_model import Organ
-from bank_io import MODELS
+from bank_io import MODELS, chiff_noise
 from engine_utils import apply_parameters
 from flue_dsp import OrganJetDrive, pipe_delays
 from organ_reed_numba import OrganReed, MECHANICAL_PARAMS
@@ -110,6 +110,7 @@ def export_bank(organ, path, sr=48000):
                         else:
                             p = np.array([getattr(e, key) for key in FLUE])
                             p[2] *= attenuation
+                            p[4], p[5] = chiff_noise(p[4], p[5], dict(r.pipe.definition.character).get('chiff_db', 0.))
                             array(p)
                             bore, jet = pipe_delays(fs, e.freq, e.closed, e.lengthRatio, e.lengthOffset+correction, e.jetRatio, e.jetOffset, size)
                             delay(bore, size)

@@ -576,3 +576,49 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   - This entry is committed after `c328de8`, so the tag no longer points at the head of `main`.
     The difference is again documentation only.
 - Next action: listening comparison of the factory character values with recordings.
+
+## Audible chiff on the example flues (2026-12-08)
+
+- User request: raise the chiff of the examples so that it is slightly audible. This changes the
+  sound of the example organs again (explicit user request).
+- Measure (scratchpad `chiff/measure.py`): energy outside +-f/5 of every harmonic in the first
+  max(60 ms, 6 periods), relative to the steady tone, native engine. Family medians over MIDI
+  36-96 were about -30 dB (principals), -31 to -36 dB (mutations), -32 to -33 dB (open flutes),
+  -34 to -36 dB (stopped flutes, Subbass) and -23 to -26 dB (strings). The noise follows
+  `noiseAttack` linearly; a longer `chiffDecay` adds under 1 dB in that window.
+- New flue-only character field `chiff_db` (-12 to +12 dB, default 0, exact bypass):
+  - `cpp/src/OrganSchema.h` (`schema::character`) and `OrganDocumentInternal.h`.
+  - `PipeCompiler.cpp` multiplies the compiled `noiseAttack` by 10^(dB/20), up to 2, and divides
+    `noiseSustain`, so the steady breath is unchanged. The bank format does not change.
+  - `vo_pipe_open_character` accepts 8 or 9 values.
+  - Python: `bank_io` (`CHARACTER_BOUNDS`, `chiff_noise`), `native_pipe`, `character_panel` and
+    `tests/reference_compile_organ.py`.
+  - Studio Native: label in `editors.tcl`; the field list comes from the schema.
+- Factory values (`python/pipe_character.py`): principals, mixtures and open flutes +6 dB,
+  stopped flutes +5, Subbass +4, strings +2. The aim is a median near -24 dB.
+  - The script added 1,787 `chiff_db` lines to `factory_presets.json` and 235 example files;
+    no other line changed. All 1,769 example flue voices carry it.
+  - The generators reproduce the delivered files: `sync_generated.py` found 0 differences.
+  - The parameter rows do not change, so `docs/CATALOGUE_TUNING.json` stays valid.
+- Measured: Principal +4 to +6 dB of attack noise (MIDI 48/60/72: -29.7/-31.8/-29.2 ->
+  -23.7/-27.7/-24.0 dB); the steady breath is unchanged. Over all factory flues (MIDI 36-96
+  every octave) the steady pitch moves at most 0.013 cent and the steady level under 0.1 dB.
+- Tests run:
+  - CTest `build/core` 10/10, with `voice_character_regression` extended for the chiff.
+  - `test_pipe_character.py` and `test_character_panel.py` passed.
+  - `compare_native_coefficients.py` on Le Havre: identical (pipe 1.3e-15).
+  - `build/studio` CTest 14/14 and Studio Native `--smoke` with `EditorSmoke.tcl` passed.
+  - The full `run_regression.py --gui` passed: 29 suites, including the GUI suites.
+- Listening files: `principal_`, `bourdon_`, `flute_` and `octave_chiff_avant.wav` /
+  `_apres.wav` in the scratchpad folder `ecoute_chiff`.
+- Not done: no listening test set the target. `build/vpo` and `build/release` were not rebuilt
+  with this change. The installers were not rebuilt. Nothing is committed.
+- Files to examine: `cpp/src/PipeCompiler.cpp` (flue parameter loop), `python/pipe_character.py`
+  (family table), `docs/PIPE_CHARACTER.md` (Chiff).
+- Release 0.3.1 (user request: rebuild the installers, commit and release).
+  - Version 0.3.1 in `cpp/config.h`, `cpp/CMakeLists.txt`, `cpp/resources/main.rc`, the three
+    `.iss`, Python window titles and the READMEs.
+  - `build/release` and `build/vpo` rebuilt from clean: release CTest 21/21, hosts 24 checks
+    each (0.3.1), VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14 (see `TEST_REPORT.md`).
+  - Installers built from the current `examples`; not test-installed.
+- Next action: listen to the WAV files and adjust the family chiff values if needed.

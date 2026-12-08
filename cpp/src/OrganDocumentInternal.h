@@ -49,6 +49,8 @@ struct PipeCharacter {
     double windSensitivity = 1;
     // Flue pitch rise in cents per 1 % of wind pressure (tremulant vibrato).
     double windPitchCents = 0;
+    // Flue attack noise (chiff) change in dB; the steady breath noise is kept.
+    double chiffDb = 0;
 };
 inline PipeCharacter pipeCharacter(const J &v) {
     PipeCharacter c;
@@ -67,7 +69,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
         const auto &b = schema::character[i];
         x[i] = j.contains(b.name) ? val(j, b.name, b.lo, b.hi) : b.fallback;
     }
-    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]};
+    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8]};
     if (c.formantHz != 0 && c.formantHz < 200)
         fail("voice formant frequency");
     return c;

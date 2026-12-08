@@ -23,7 +23,8 @@ def test_validation():
     assert io.validate_character(None) == {}
     assert io.validate_character({'wander_depth': .004}) == {'wander_depth': .004}
     for bad in ({'unknown': 1}, {'formant_hz': 150}, {'wander_depth': .2},
-                {'wind_pitch_cents': 9}, {'formant_q': 0}, [], {'wander_rate_hz': 'fast'}):
+                {'wind_pitch_cents': 9}, {'formant_q': 0}, [], {'wander_rate_hz': 'fast'},
+                {'chiff_db': 13}):
         rejected(lambda bad=bad: io.validate_character(bad))
 
 
@@ -62,6 +63,14 @@ def test_compensation_and_idempotence():
 def test_factory_table():
     assert pc.character_for('flue', 'Principal [Romantic]')['wind_pitch_cents'] > 0
     assert 'wind_pitch_cents' not in pc.character_for('reed', 'Trompette')
+    assert pc.character_for('flue', 'Principal')['chiff_db'] == 6
+    assert 0 < pc.character_for('flue', 'Gambe')['chiff_db'] < 6
+    assert 'chiff_db' not in pc.character_for('reed', 'Trompette')
+    # Chiff scales the attack noise peak and keeps the steady breath noise.
+    attack, sustain = io.chiff_noise(.449, .062, 6.)
+    assert abs(attack / .449 - 10 ** .3) < 1e-12 and abs(attack * sustain - .449 * .062) < 1e-15
+    attack, sustain = io.chiff_noise(1.5, .1, 12.)  # the peak is bounded at 2
+    assert attack == 2. and abs(sustain - .075) < 1e-15
     classical = pc.character_for('reed', 'Vox humana [Classical]')
     romantic = pc.character_for('reed', 'Vox humana [Romantic]')
     assert classical['formant_gain_db'] > romantic['formant_gain_db']

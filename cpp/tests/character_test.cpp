@@ -1,5 +1,5 @@
 // Voice character regression: exact bypass, determinism, formant, wind
-// wander, wind sensitivity, tremulant vibrato and validation.
+// wander, wind sensitivity, tremulant vibrato, chiff and validation.
 #include "OrganDocument.h"
 #include "OrganEngine.h"
 #include <nlohmann/json.hpp>
@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
         forEachVoice(defaults, [](Json &voice) {
             voice["character"] = {{"formant_hz", 0},     {"formant_gain_db", 0},
                                   {"wander_depth", 0},   {"wind_sensitivity", 1},
-                                  {"wind_pitch_cents", 0}};
+                                  {"wind_pitch_cents", 0}, {"chiff_db", 0}};
         });
         assert(render(defaults, flue, 60) == reference);
         Json empty = plain;
@@ -132,6 +132,21 @@ int main(int argc, char **argv) {
         assert(compile(formant) != compile(plain));
         assert(difference(render(formant, flue, 48), render(plain, flue, 48)) > 1e-3);
 
+        // Chiff raises the attack noise only: the noise peak (noiseAttack) is
+        // scaled and noiseAttack * noiseSustain, the steady breath, is kept.
+        Json chiff = plain;
+        forEachVoice(chiff, [](Json &voice) { voice["character"] = {{"chiff_db", 6}}; });
+        assert(compile(chiff) != compile(plain));
+        const auto chiffed = render(chiff, flue, 60);
+        auto attackEnergy = [](const std::vector<float> &x) {
+            double e = 0;
+            for (int i = 0; i < 1920; ++i) // first 40 ms of the left channel
+                e += double(x[i]) * x[i];
+            return e;
+        };
+        assert(difference(chiffed, reference) > 1e-4);
+        assert(attackEnergy(chiffed) != attackEnergy(reference));
+
         // Validation mirrors bank_io.CHARACTER_BOUNDS.
         auto withCharacter = [&](const Json &character) {
             Json bad = plain;
@@ -142,6 +157,7 @@ int main(int argc, char **argv) {
         expectFailure(withCharacter({{"formant_hz", 150}}), "formant below 200 Hz");
         expectFailure(withCharacter({{"wander_depth", .2}}), "wander depth");
         expectFailure(withCharacter({{"wind_pitch_cents", 9}}), "wind pitch");
+        expectFailure(withCharacter({{"chiff_db", 13}}), "chiff");
         expectFailure(withCharacter(Json::array()), "non-object character");
 
         fs::remove_all(scratch);
