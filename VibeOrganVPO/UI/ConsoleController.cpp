@@ -421,8 +421,49 @@ struct ConsoleController::Runtime {
         refreshDocument();
     }
 
+    // The window may be modal: MIDI polling pauses until the driver returns, and the stream
+    // is closed meanwhile. Reopening PortAudio picks up channels enabled in the window.
+    void showAudioControlPanel(const ShowAudioControlPanel &request) {
+        if (loading || audioChange)
+            throw std::runtime_error("Wait until the organ has finished loading");
+        if (!audio)
+            throw std::runtime_error("Live audio is not available");
+        audio->stop();
+        audioRunning = false;
+        changed = true;
+        std::string failure;
+        try {
+            audio->showControlPanel(request.device, request.window);
+        } catch (const std::exception &error) {
+            failure = describe(error);
+        }
+        try {
+            audio.reset();
+            audio = std::make_unique<VpoAudioHost>();
+            const auto resolved = resolveAudioSettings(settings.audio, audio->devices());
+            if (resolved.fallback)
+                throw std::runtime_error("Saved audio output is no longer available");
+            audio->start(*bridge, resolved.selection);
+            audioSelection = resolved.selection;
+            audioRunning = audio->active();
+            audioStatus = audioRunning ? "Audio " + std::to_string(bridge->format().sampleRate) +
+                                             " Hz"
+                                       : "Audio off";
+        } catch (const std::exception &error) {
+            audioStatus = "Audio unavailable: " + describe(error);
+            if (failure.empty())
+                failure = "Cannot restart the audio stream: " + describe(error);
+        }
+        nextSettingsRefresh = {};
+        settingsStatus = failure.empty() ? "Driver settings closed" : failure;
+    }
+
     bool audioCommand(const UiCommand &command) {
         using namespace session_json;
+        if (const auto *panel = std::get_if<ShowAudioControlPanel>(&command)) {
+            showAudioControlPanel(*panel);
+            return true;
+        }
         const auto *edit = std::get_if<ApplyAudioSettings>(&command);
         if (!edit)
             return false;

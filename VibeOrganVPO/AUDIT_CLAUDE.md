@@ -158,6 +158,8 @@ callback) was found in the parts read. The parts not read in depth are listed at
   the VPO docs do not say so.
 - **L6** The bundled PortAudio DLL is a non-ASIO build. Driver selection covers the host
   APIs present in that DLL (MME, DirectSound, WASAPI, WDM-KS) only.
+  **Fixed 2026-12-08:** `dependencies/local` now holds a PortAudio build with ASIO; tested
+  with ASIO4ALL v2 only.
 - **L7** Couplers are non-cascading (a coupled key never drives another route) and cycles
   are only reported. This matches mechanical practice and avoids feedback, but it should
   be stated in the user documentation.

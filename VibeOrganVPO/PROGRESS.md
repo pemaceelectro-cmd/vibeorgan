@@ -382,3 +382,47 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Not run: listening test, the Audio Settings page after moving a fader.
 - Next action: optional MIDI Learn for the two faders.
 
+
+## ASIO support (2026-12-08)
+
+- Built PortAudio master (`4587471`) with `PA_USE_ASIO=ON` (CMake downloads the Steinberg ASIO
+  SDK 2.3.4), static MSVC runtime, in `build/portaudio-asio`. Installed it as
+  `dependencies/local/libportaudio64bit.dll` with a regenerated `portaudio.lib`
+  (`/name:libportaudio64bit.dll`, now exports `PaAsio_*`). The previous non-ASIO files are in
+  `dependencies/local/portaudio-no-asio/`. Rebuild steps in `dependencies/local/README.md`.
+- No VPO source change: `VpoAudioHost` already lists every PortAudio host API and opens
+  `max(left, right) + 1` channels. Saved sessions resolve the driver by name, so the shifted
+  host API indices (ASIO is driver 2, WASAPI moved to 3) do not break existing sessions.
+- Tests: `--list-audio` shows `ASIO4ALL v2 [driver 2 ASIO]`. `--play` Le Havre on ASIO4ALL,
+  48 kHz, 256 frames, -60 dB, with a scratch session file: the stream started and stayed active
+  (the loop checks `active()` every 100 ms); the session saved `"driver": "ASIO"`. Rebuilt
+  `build/vpo`: `ctest -R "^vibeorgan_vpo_"` 11/11 passed.
+- Not run: listening test, the GUI Audio Settings page with ASIO, other ASIO drivers,
+  multichannel routing (`--outputs 3 4`), Studio Native (it copies the same DLL), installers.
+- Licensing: an installer rebuilt now ships ASIO SDK code. Redistribution requires GPLv3
+  compliance or a signed Steinberg agreement; the user has not decided.
+- Next action: optional "ASIO control panel" button in Audio Settings (`PaAsio_ShowControlPanel`),
+  listening test, licensing decision before rebuilding the installers.
+
+## ASIO panel button (2026-12-08)
+
+- **Audio Settings → ASIO panel**, active when the selected device is ASIO and the PortAudio DLL
+  exports `PaAsio_ShowControlPanel` (looked up with `GetProcAddress`, so the non-ASIO DLL still
+  loads). `VpoAudioDevice::controlPanel` and `VpoAudioHost::showControlPanel` (stream must be
+  closed). New UI command `ShowAudioControlPanel`: the control thread closes the stream, opens
+  the window, recreates the `VpoAudioHost` (Pa_Terminate/Pa_Initialize, to pick up channels
+  enabled in the driver), re-resolves the saved output by name and restarts the stream.
+- Found with a probe (`VpoAudioHost` on ASIO4ALL v2): the call returns after ~0.44 s and leaves
+  the ASIO4ALL window open on a driver thread. Host recreation and a new ASIO stream then work,
+  but normal process exit hangs for good (one thread sleeping in a DLL exit handler; the process
+  cannot be killed). `TerminateProcess` after the work exits cleanly. `wWinMain` now runs the
+  window in `run()` (controller destroyed → session saved, stream closed) and calls
+  `TerminateProcess` when `VpoAudioHost::controlPanelOpened()`.
+- Tests: `vibeorgan_vpo_ui` checks that the command is refused without live audio and keeps the
+  stream format. Clean rebuild of `build/vpo`, `ctest -R "^vibeorgan_vpo_"` 11/11 passed.
+- Checked by the user (2026-12-08) in `VibeOrganVPOApp.exe` with ASIO4ALL v2: the panel opens,
+  sound resumes and the application exits normally.
+- Not run: other ASIO drivers (a modal panel
+  blocks the control thread until it closes; the stream is closed meanwhile).
+- Side effect of the probes: two `probe*.exe` processes from the scratchpad remain stuck until
+  the next Windows restart.

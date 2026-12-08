@@ -207,13 +207,9 @@ Arguments parseArguments() {
 }
 }
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
-    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    Gdiplus::GdiplusStartupInput graphicsOptions;
-    ULONG_PTR graphicsToken = 0;
-    if (Gdiplus::GdiplusStartup(&graphicsToken, &graphicsOptions, nullptr) != Gdiplus::Ok)
-        return 1;
-
+// Runs the window until it closes. The controller saves the session and closes the audio
+// stream when it is destroyed, before this function returns.
+int run(HINSTANCE instance, int show) {
     const auto arguments = parseArguments();
     vpo::ui::ControllerOptions options;
     options.sessionPath = arguments.session;
@@ -257,6 +253,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 exitCode = static_cast<int>(message.wParam);
         }
     }
+    return exitCode;
+}
+
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    Gdiplus::GdiplusStartupInput graphicsOptions;
+    ULONG_PTR graphicsToken = 0;
+    if (Gdiplus::GdiplusStartup(&graphicsToken, &graphicsOptions, nullptr) != Gdiplus::Ok)
+        return 1;
+    const int exitCode = run(instance, show);
     Gdiplus::GdiplusShutdown(graphicsToken);
+    // See VpoAudioHost::controlPanelOpened: skip the DLL exit handlers after a driver window.
+    if (vpo::VpoAudioHost::controlPanelOpened())
+        TerminateProcess(GetCurrentProcess(), static_cast<UINT>(exitCode));
     return exitCode;
 }

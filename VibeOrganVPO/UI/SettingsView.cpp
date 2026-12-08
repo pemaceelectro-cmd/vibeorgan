@@ -618,6 +618,13 @@ void SettingsView::audioPage(Canvas &g) {
     label(g, {14, 166, w - 14, 191}, "VibeVerb room parameters");
     editor(g, {14, 193, w - 14, h - 67});
     advancedButton(g, {136, h - 60, 252, h - 27});
+    driverPanel_ = button(g, {258, h - 60, 374, h - 27}, "ASIO panel", [this, &g] {
+        if (const auto device = panelDevice()) {
+            status_->SetText("Opening the driver settings...", TextView::Tone::Normal);
+            post(ShowAudioControlPanel{*device, g.GetWindow()});
+        }
+    });
+    driverPanel_->SetActive(false);
     button(g, {14, h - 60, 130, h - 27}, "Apply audio", [this] {
         try {
             const auto channel = [](HWND field) {
@@ -691,7 +698,18 @@ void SettingsView::updateAudio(const SettingsSnapshot &s) {
             savedDevice = id;
     }
     updateChoices(device_, std::move(devices), savedDevice);
+    driverPanel_->SetActive(panelDevice().has_value());
     status_->SetText(s.status, TextView::Tone::Normal);
+}
+
+std::optional<int> SettingsView::panelDevice() const {
+    const auto id = selected(device_);
+    if (!snapshot_ || id.empty())
+        return std::nullopt;
+    for (const auto &device : snapshot_->devices)
+        if (device.controlPanel && std::to_string(device.index) == id)
+            return device.index;
+    return std::nullopt;
 }
 
 void SettingsView::organPage(Canvas &g) {

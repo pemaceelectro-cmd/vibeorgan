@@ -31,6 +31,8 @@ struct VpoAudioDevice {
     double defaultRate;
     std::string name;
     std::string driverName;
+    // The driver has its own settings window (ASIO), opened with showControlPanel.
+    bool controlPanel = false;
 };
 
 struct VpoAudioSelection {
@@ -51,6 +53,15 @@ public:
     bool active() const;
     AudioPerformance performance() const noexcept;
     void stop() noexcept;
+    // Opens the driver's settings window for a device whose controlPanel flag is set. The
+    // stream must be stopped. Some drivers return at once, others when the window closes.
+    // Device lists and channel counts are read at construction: recreate the host afterwards.
+    void showControlPanel(int device, void *window);
+    // True once any host has opened a driver window in this process. ASIO4ALL keeps its
+    // window thread after PortAudio releases the driver, and its DLL then waits forever for
+    // that thread during normal process exit: callers end the process with TerminateProcess
+    // after saving everything.
+    static bool controlPanelOpened() noexcept;
 
 private:
     struct Impl;

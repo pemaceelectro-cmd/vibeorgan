@@ -59,6 +59,13 @@ struct ApplyAudioSettings {
     std::string document;
     std::optional<std::string> driver, device;
 };
+// Opens the ASIO driver's settings window for a PortAudio device index. The control thread
+// stops the stream, shows the window (owned by `window`, an HWND on Windows), then reopens
+// PortAudio and restarts the stream with the saved output.
+struct ShowAudioControlPanel {
+    int device;
+    void *window = nullptr;
+};
 struct ApplyOrganSettings {
     std::string document;
     int temperament;
@@ -101,7 +108,8 @@ struct SettingsSnapshot {
 using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEnabled, ViewSettings, ApplyMidiSettings, MidiFile,
                                MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
                                ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings,
-                               RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn, SetLevel>;
+                               RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn, SetLevel,
+                               ShowAudioControlPanel>;
 
 struct ControllerOptions {
     std::filesystem::path sessionPath; // Empty: no persistence.

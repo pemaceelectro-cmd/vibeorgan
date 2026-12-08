@@ -11,9 +11,22 @@
 
 #ifdef VPO_PORTAUDIO
 #include "PortAudioApi.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
 #endif
 
 namespace vpo {
+namespace {
+std::atomic<bool> panelOpened{false};
+}
+
+bool VpoAudioHost::controlPanelOpened() noexcept {
+    return panelOpened.load();
+}
+
 #ifdef VPO_PORTAUDIO
 namespace {
 void check(int result) {
@@ -21,6 +34,27 @@ void check(int result) {
         throw std::runtime_error(Pa_GetErrorText(result));
 }
 
+// PortAudio's host API type for ASIO (PaHostApiTypeId paASIO).
+constexpr int asioHostApiType = 3;
+
+// PaAsio_ShowControlPanel exists only in PortAudio builds with ASIO. Look it up at run time
+// so that a DLL without ASIO still loads.
+using ShowControlPanel = int (*)(int device, void *window);
+
+ShowControlPanel asioControlPanel() {
+#ifdef _WIN32
+    for (const auto *name : {L"libportaudio64bit.dll", L"portaudio.dll", L"portaudio_x64.dll"})
+        if (const auto module = GetModuleHandleW(name))
+            if (const auto symbol = GetProcAddress(module, "PaAsio_ShowControlPanel"))
+                return reinterpret_cast<ShowControlPanel>(reinterpret_cast<void *>(symbol));
+#endif
+    return nullptr;
+}
+
+bool isAsio(int hostApi) {
+    const auto *driver = Pa_GetHostApiInfo(hostApi);
+    return driver && driver->type == asioHostApiType;
+}
 
 }
 #endif
@@ -97,13 +131,15 @@ std::vector<VpoAudioDevice> VpoAudioHost::devices() const {
 #ifdef VPO_PORTAUDIO
     const auto count = Pa_GetDeviceCount();
     check(count);
+    const bool panels = asioControlPanel() != nullptr;
     for (int i = 0; i < count; ++i) {
         const auto *device = Pa_GetDeviceInfo(i);
         if (!device || device->maxOutputChannels < 2)
             continue;
         const auto *driver = Pa_GetHostApiInfo(device->hostApi);
         devices.push_back({i, device->hostApi, device->maxOutputChannels, device->defaultSampleRate,
-                           device->name, driver ? driver->name : ""});
+                           device->name, driver ? driver->name : "",
+                           panels && isAsio(device->hostApi)});
     }
 #endif
     return devices;
@@ -213,6 +249,22 @@ AudioPerformance VpoAudioHost::performance() const noexcept {
     }
 #endif
     return result;
+}
+
+void VpoAudioHost::showControlPanel(int device, void *window) {
+#ifdef VPO_PORTAUDIO
+    if (impl_->stream)
+        throw std::logic_error("Stop the audio stream before opening the driver settings");
+    const auto *info = Pa_GetDeviceInfo(device);
+    const auto show = asioControlPanel();
+    if (!info || !isAsio(info->hostApi) || !show)
+        throw std::invalid_argument("This audio device has no driver settings window");
+    panelOpened = true;
+    check(show(device, window));
+#else
+    (void)device;
+    (void)window;
+#endif
 }
 
 void VpoAudioHost::stop() noexcept {

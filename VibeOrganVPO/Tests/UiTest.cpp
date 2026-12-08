@@ -440,6 +440,12 @@ void testController(const std::filesystem::path &organ, const std::filesystem::p
         return s.status == "Audio settings applied" && s.audioFormat.sampleRate == 44100 &&
                s.gainDb == -10 && s.wetDb == -8;
     }, "applied audio settings");
+    // Without live audio, the ASIO driver window is refused and the stream format is kept.
+    controller.post(ShowAudioControlPanel{0, nullptr});
+    waitSettings(controller, [](const auto &s) {
+        return s.status.find("Live audio is not available") != std::string::npos &&
+               s.audioFormat.sampleRate == 44100;
+    }, "refused driver settings window");
 
     controller.post(ViewSettings{SettingsPage::Organ});
     waitSettings(controller, [](const auto &s) { return s.page == SettingsPage::Organ; },

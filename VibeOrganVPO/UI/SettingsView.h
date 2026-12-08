@@ -79,6 +79,9 @@ private:
     HWND temperament_ = nullptr;
     TextView *organInfo_ = nullptr, *organPath_ = nullptr;
     HWND driver_ = nullptr, device_ = nullptr;
+    ConsoleButton *driverPanel_ = nullptr;
+    // PortAudio index of the selected device when its driver has a settings window.
+    std::optional<int> panelDevice() const;
     HWND piston_ = nullptr;
     TextView *bank_ = nullptr;
     ConsoleButton *previous_ = nullptr, *next_ = nullptr;
