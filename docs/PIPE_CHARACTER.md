@@ -61,17 +61,19 @@ Style variants:
 
 | Family | Wander depth / rate | Wind pitch (cent per 1 %) | Chiff | Other |
 | --- | --- | --- | --- | --- |
-| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +6 dB | |
-| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +6 dB | |
-| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +6 dB | |
-| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +12 dB | |
-| Subbass | 0.004 / 0.8 Hz | 0.50 | +4 dB | |
-| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | +2 dB | |
+| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +3 dB | |
+| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +3 dB | |
+| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +3 dB | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +9 dB | |
+| Subbass | 0.004 / 0.8 Hz | 0.50 | +1 dB | |
+| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | −1 dB | |
 | Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | — | |
 | Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | — | |
 | Vox humana | 0.004 / 1.2 Hz | — | — | formant, wind sensitivity 0.6 |
 
 The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
+
+After listening, every chiff value was lowered by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. The attack noise of each family is therefore about 3 dB below the levels quoted in this section (about −27 dB for the principals instead of −24 dB).
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 

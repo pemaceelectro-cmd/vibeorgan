@@ -692,3 +692,24 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
     0.3.2 installers were not touched.
 - Next action: none for the rename. The chiff of the stopped flutes still needs confirmation by
   ear.
+
+## Example chiff lowered by 3 dB (2026-12-08)
+
+- User request: the chiff of the examples must be 3 dB lower.
+- `python/pipe_character.py`: every family value is 3 dB lower. Principals, mixtures and open
+  flutes go from +6 to +3 dB, stopped flutes from +12 to +9 dB, the Subbass from +4 to +1 dB and
+  strings from +2 to -1 dB (slightly below their original chiff). Reeds have no chiff.
+- Data: `python pipe_character.py` updated 1,787 voices in 235 example files and
+  `factory_presets.json`. Only the `chiff_db` lines changed (1,787 lines). The generator check
+  (`sync_generated.py`) still reproduces the delivered files.
+- Tests updated: `test_pipe_character.py` (Principal 3 dB; strings below principals) and
+  `test_character_panel.py` (3 dB).
+- Docs: the family table and a note in `docs/PIPE_CHARACTER.md`, the revision paragraph in
+  `docs/CHIFF_VOICING.md`, and the chiff sentence in `README.md`.
+- Tests: `test_pipe_character.py` and `test_character_panel.py` passed;
+  `run_regression.py --gui` passed 29 suites.
+- Listening files (before/after, same gain) for Principal, Bourdon and Open Flute were written to
+  the session scratchpad, not to the repository.
+- Not done: the published 0.3.2 installers still carry the previous chiff; a 0.3.3 release is
+  needed to ship this change.
+- Next action: confirm the new level by ear, then build and release 0.3.3 if the user asks.
