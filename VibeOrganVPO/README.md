@@ -2,6 +2,10 @@
 
 VibeOrgan VPO is a standalone virtual pipe organ built on the C++17 VibeOrgan engine. It opens the same self-contained `.organ.json` instruments as VibeOrgan Studio. The Windows application uses Win32 and GDI+ for the interface, WinMM for MIDI, and optional PortAudio v19 for live playback. Both VPO executables run without Python or iPlug2.
 
+## Download
+
+The Windows x64 installer `VibeOrgan-VPO-Setup-0.2.2-Windows-x64.exe` is in the **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+
 ## Build and install
 
 Use CMake 3.22 or later, a C++17 compiler and nlohmann/json. CMake looks for `dependencies/json/include/nlohmann/json.hpp`, then an installed package, then downloads the pinned version. For Windows x64, open an x64 Visual Studio developer shell with the Windows SDK installed.
