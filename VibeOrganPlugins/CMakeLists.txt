@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # CMP0091 must be NEW before enabling C/C++ (also implied by minimum 3.22).
 cmake_policy(SET CMP0091 NEW)
-project(VibeOrgan VERSION 0.3.3 LANGUAGES C CXX)
+project(VibeOrgan VERSION 0.3.4 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -1,4 +1,4 @@
-# VibeOrgan 0.3.3 — examples
+# VibeOrgan 0.3.4 — examples
 
 English filenames and interface labels are used throughout the current examples. Historical stop names retain their original terminology. See [the current voicing review](../docs/VOICING_REVIEW.md).
 
@@ -18,7 +18,7 @@ The 50 catalogue organs include deterministic stereo positions for individual pi
 
 ## Download
 
-The Windows x64 installers of the **[VibeOrgan 0.3.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.3)** release install these examples: the plug-in and VPO installers install the 50 organs in their `Organs` folder, and the Studio installer installs the organs, voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+The Windows x64 installers of the **[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)** release install these examples: the plug-in and VPO installers install the 50 organs in their `Organs` folder, and the Studio installer installs the organs, voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## 01 Harlton - Bishop and Starr 1869 — 4 stops
 

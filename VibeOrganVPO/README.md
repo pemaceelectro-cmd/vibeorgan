@@ -4,7 +4,7 @@ VibeOrgan VPO is a standalone virtual pipe organ built on the C++17 VibeOrgan en
 
 ## Download
 
-The Windows x64 installer `VibeOrgan-VPO-Setup-0.3.3-Windows-x64.exe` is in the **[VibeOrgan 0.3.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.3)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub. See the [screenshots](docs/README.md) of the six tabs.
+The Windows x64 installer `VibeOrgan-VPO-Setup-0.3.4-Windows-x64.exe` is in the **[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub. See the [screenshots](docs/README.md) of the six tabs.
 
 ## Build and install
 

@@ -731,3 +731,20 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `v0.3.3` tag keeps it), presented +6/+4/+2 dB as the first values and added the new Principal
   level. No code or data changed.
 - Next action: confirm the 0.3.3 chiff level by ear.
+- Reverb presets and room assignments (user request: work on the reverb presets, add five more,
+  assign them to the example organs, with web research on church acoustics; commit `92d96df`).
+  Five new templates (09 Lutheran Gallery Church, 10 Timber-Roofed Village Church, 11 Southern
+  Single-Nave Church, 12 Baroque Abbey Church, 13 Gothic Collegiate Church); 06 Gothic Cathedral
+  Empty lowered to an 8.2 s mid RT60. `python/room_assignments.py` sets each catalogue organ's
+  template; `python/reassign_rooms.py` rewrites only the acoustics of the 29 reassigned organs
+  and organ 06; the eight composition demos follow organ 07. Sources, design and measured decays
+  in `docs/REVERB_RESEARCH.md`. This changes the sound of 30 organs and the demos, at the user's
+  request. Full Python regression: 23 suites.
+- Release 0.3.4 (user request: run the CTest suites, build the installers that carry the
+  examples and release). Version 0.3.4 in `VibeOrganPlugins/config.h`,
+  `VibeOrganPlugins/CMakeLists.txt`, the local `VibeOrganPlugins/resources/main.rc`, the three
+  `.iss`, Python window titles and the READMEs. `build/release` and `build/vpo` rebuilt from clean:
+  core 10/10, release 21/21, hosts 24 checks each (the plug-in reports 0.3.4), VPO 20/20 and
+  `vibeorgan_vpo_ui`, Studio 14/14; `run_regression.py --gui` 29 suites (see `TEST_REPORT.md`). Installers
+  not test-installed. Published as the GitHub release `v0.3.4`; older release banners point to 0.3.4.
+- Next action: listen to the reassigned organs and adjust the room choices or templates by ear.

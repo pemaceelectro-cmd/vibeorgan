@@ -15,9 +15,9 @@ VibeOrgan CLAP and VST3 plug-ins and the standalone application.
 
 ## Download
 
-The Windows x64 installer `VibeOrgan-Setup-0.3.3-Windows-x64.exe` (standalone, CLAP and VST3
+The Windows x64 installer `VibeOrgan-Setup-0.3.4-Windows-x64.exe` (standalone, CLAP and VST3
 plug-ins and the example organs) is in the
-**[VibeOrgan 0.3.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.3)**
+**[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)**
 release, with `SHA256SUMS.txt`. The
 [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and
 [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
