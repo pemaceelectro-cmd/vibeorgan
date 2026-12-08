@@ -645,6 +645,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   re-run. No compiled code changed.
 - Listening files: `bourdon_chiff_{0,5,12}dB.wav` and `gedackt_chiff_{0,5,12}dB.wav` in the
   scratchpad folder `ecoute_chiff`.
-- Not done: the 0.3.1 installers do not contain this change; it needs a 0.3.2 release.
+- Release 0.3.2 (user request: prepare the installers, then commit and release). Version 0.3.2 in
+  `cpp/config.h`, `cpp/CMakeLists.txt`, the local `cpp/resources/main.rc`, the three `.iss`,
+  Python window titles and the READMEs. `build/release` and `build/vpo` rebuilt from clean:
+  release CTest 21/21, hosts 24 checks each (0.3.2), VPO 20/20 and `vibeorgan_vpo_ui`, Studio
+  14/14; full Python regression 29 suites (see `TEST_REPORT.md`). Installers not
+  test-installed. Published as the GitHub release `v0.3.2`; older release banners point to
+  0.3.2.
 - Next action: confirm by ear; if +12 dB is still too weak, widen the `chiff_db` bound or lengthen
   the chiff.

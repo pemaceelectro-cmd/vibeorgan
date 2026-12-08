@@ -1,5 +1,16 @@
 # VibeOrgan VPO test report
 
+## Stopped-flute chiff and release 0.3.2 (2026-12-08)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Release tree | `build/release` rebuilt from clean at 0.3.2; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.2. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio` | 14/14 passed. |
+| Python | `python run_regression.py --gui`, with the stopped flutes at +12 dB | 29 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.3.2, from the current `examples` | Built with ISCC; not test-installed. |
+
 ## Audible chiff and release 0.3.1 (2026-12-08)
 
 | Scope | Command or tree | Result |
