@@ -49,6 +49,11 @@ struct ConsoleMidiUnlearn {
     MidiControlTarget target;
     std::string label;
 };
+// Console faders: the master volume or the wet/dry balance, in dB (-80 to +24).
+struct SetLevel {
+    enum class Kind { Gain, Wet } kind;
+    double db;
+};
 struct RegistrationFile { std::filesystem::path path; bool save; };
 struct ApplyAudioSettings {
     std::string document;
@@ -96,7 +101,7 @@ struct SettingsSnapshot {
 using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEnabled, ViewSettings, ApplyMidiSettings, MidiFile,
                                MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
                                ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings,
-                               RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn>;
+                               RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn, SetLevel>;
 
 struct ControllerOptions {
     std::filesystem::path sessionPath; // Empty: no persistence.

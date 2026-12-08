@@ -6,6 +6,7 @@
 #include "Configuration/JsonCodec.h"
 #include "OutputRateConverter.h"
 
+#include <algorithm>
 #include <chrono>
 #include <future>
 #include <map>
@@ -781,6 +782,19 @@ struct ConsoleController::Runtime {
             bridge->panic();
             return;
         }
+        if (const auto *level = std::get_if<SetLevel>(&command)) {
+            // The periodic session save records the new level.
+            const double db = std::clamp(level->db, -80., 24.);
+            if (level->kind == SetLevel::Kind::Gain) {
+                bridge->setGainDb(db);
+                settings.gainDb = db;
+            } else {
+                bridge->setWetDb(db);
+                settings.wetDb = db;
+            }
+            changed = true;
+            return;
+        }
         auto &console = bridge->console();
         if (const auto *tremulant = std::get_if<SetTremulantEnabled>(&command)) {
             const auto &values = console.state().registration.tremulants;
@@ -855,6 +869,8 @@ struct ConsoleController::Runtime {
             if (consoleLearn && midi.learn().request())
                 snapshot->learnTarget = midi.learn().request()->target;
         }
+        snapshot->gainDb = settings.gainDb;
+        snapshot->wetDb = settings.wetDb ? *settings.wetDb : bridge->defaultWetDb();
         snapshot->loading = loading.has_value();
         snapshot->audioRunning = audioRunning;
         snapshot->status = status();

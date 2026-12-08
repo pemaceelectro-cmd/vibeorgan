@@ -88,6 +88,8 @@ public:
     void setWetDb(double wet);
     // Return to the instrument's authored wet/dry balance.
     void resetWetDb();
+    // The loaded instrument's authored wet/dry balance, 0 without an instrument.
+    double defaultWetDb() const noexcept;
     void panic();
 
     // Single audio consumer, interleaved floats using format().channels().

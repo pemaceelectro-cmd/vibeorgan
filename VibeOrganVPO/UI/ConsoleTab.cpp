@@ -1,6 +1,8 @@
 #include "UI/ConsoleTab.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <string>
 
 #include <windows.h>
@@ -48,6 +50,18 @@ std::wstring menuText(const std::string &text) {
     for (std::size_t i = 0; (i = result.find(L'&', i)) != std::wstring::npos; i += 2)
         result.insert(i, 1, L'&');
     return result;
+}
+
+// Fader travel in dB. Saved levels outside it (down to -80 dB) keep their value and show at
+// the end of the travel until the fader moves.
+constexpr double faderBottom = -60, faderTop = 12;
+
+double faderDb(double position) {
+    return std::round((faderBottom + position * (faderTop - faderBottom)) * 10) / 10;
+}
+
+double faderPosition(double db) {
+    return std::clamp((db - faderBottom) / (faderTop - faderBottom), 0., 1.);
 }
 
 bool continuousTarget(MidiControlKind kind) {
@@ -187,7 +201,7 @@ void ConsoleTab::build(Canvas &g) {
     divisionals_.clear();
     keyboards_.clear();
     expressions_.clear();
-    crescendo_ = nullptr;
+    crescendo_ = wet_ = volume_ = nullptr;
 
     auto layout = snapshot_ ? snapshot_->layout : nullptr;
     if (layout != builtLayout_) {
@@ -423,14 +437,33 @@ void ConsoleTab::build(Canvas &g) {
             MidiControlKind::Expression, id, "Expression: " + model->expressions[i].label));
     }
     const auto crescendoId = model->crescendoId;
+    const auto crescendoSlot = model->expressions.size();
     crescendo_ = learnable(g,
-                           add(new ShoeControl(toBounds(geometry.sliders.back()), "Cresc.", font,
+                           add(new ShoeControl(toBounds(geometry.sliders[crescendoSlot]), "Cresc.", font,
                                                model->crescendoLevels,
                                                [this, crescendoId](double v) {
                                                    post(ConsoleCommand{
                                                        SetCrescendo{crescendoId, v}});
                                                })),
                            MidiControlKind::Crescendo, crescendoId, "Crescendo");
+
+    // Output faders in dB: wet/dry balance and master volume.
+    const auto fader = [&](std::size_t slot, const char *label, SetLevel::Kind kind) {
+        auto *control = add(new ShoeControl(toBounds(geometry.sliders[slot]), label, font, 0,
+                                            [this, kind](double v) {
+                                                post(SetLevel{kind, faderDb(v)});
+                                            }));
+        control->SetReadout(
+            [](double v) {
+                char text[16];
+                std::snprintf(text, sizeof(text), "%+.1f", faderDb(v));
+                return std::string(text);
+            },
+            0.5 / (faderTop - faderBottom));
+        return control;
+    };
+    wet_ = fader(crescendoSlot + 1, "Wet dB", SetLevel::Kind::Wet);
+    volume_ = fader(crescendoSlot + 2, "Vol. dB", SetLevel::Kind::Gain);
     apply(*snapshot_);
 }
 
@@ -479,6 +512,8 @@ void ConsoleTab::apply(const ConsoleSnapshot &snapshot) {
     for (std::size_t i = 0; i < expressions_.size(); ++i)
         expressions_[i]->SetValue(snapshot.expression[i], 0);
     crescendo_->SetValue(snapshot.crescendo, snapshot.crescendoLevel);
+    wet_->SetValue(faderPosition(snapshot.wetDb), 0);
+    volume_->SetValue(faderPosition(snapshot.gainDb), 0);
 }
 
 void ConsoleTab::openOrgan(Canvas &g) {

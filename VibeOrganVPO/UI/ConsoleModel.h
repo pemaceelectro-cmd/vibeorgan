@@ -89,6 +89,10 @@ struct ConsoleSnapshot {
     std::vector<MidiControlTarget> learnedTargets;
     std::optional<MidiControlTarget> learnTarget;
 
+    // Output levels in dB: master volume and the wet/dry balance in effect.
+    double gainDb = 0;
+    double wetDb = 0;
+
     // Application status, independent of the organ.
     bool loading = false;
     bool audioRunning = false;

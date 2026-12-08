@@ -63,5 +63,7 @@ private:
     std::vector<std::pair<int, KeyboardView *>> keyboards_;
     std::vector<ShoeControl *> expressions_;
     ShoeControl *crescendo_ = nullptr;
+    ShoeControl *wet_ = nullptr;    // Wet/dry balance in dB.
+    ShoeControl *volume_ = nullptr; // Master volume in dB.
 };
 }

@@ -32,7 +32,7 @@ python VibeOrganVPO/Tests/test_windows_gui.py build/stage/vpo/VibeOrganVPOApp.ex
 
 ## Load an organ
 
-In **Console** or **Organ Settings**, click **Load organ…** and select a complete `.organ.json` file. Try the Le Havre example in `examples/organs`. The console displays its manuals, pedalboard, stops and couplers. Enable a stop before playing a manual, and use **Panic** to release stuck notes and clear tails. The shared engine accepts instruments with one to four divisions (manuals and pedal) and up to 64 stops.
+In **Console** or **Organ Settings**, click **Load organ…** and select a complete `.organ.json` file. Try the Le Havre example in `examples/organs`. The console displays its manuals, pedalboard, stops and couplers. Enable a stop before playing a manual, and use **Panic** to release stuck notes and clear tails. The **Wet dB** and **Vol. dB** faders on the right of the keyboards set the wet/dry balance and the master volume in dB (travel -60 to +12 dB, 0.5 dB per wheel notch). Wet starts at the organ's authored balance, and both levels are saved in the session. **Audio Settings** accepts the full -80 to +24 dB range. The shared engine accepts instruments with one to four divisions (manuals and pedal) and up to 64 stops.
 
 The application restores the last saved instrument and settings when reopened. Pass `--session path.vpo.json` to the graphical executable to use a separate session file. To inspect an instrument without opening a stream, pass its path to the command-line executable. Use `--list-audio`, `--list-midi`, `--play` and `--resume` for terminal playback and recovery.
 

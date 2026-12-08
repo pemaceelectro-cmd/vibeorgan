@@ -125,12 +125,17 @@ private:
     std::bitset<128> held_, sounding_;
 };
 
-// An expression shoe or the crescendo pedal: drag or tap anywhere on the travel.
+// An expression shoe, the crescendo pedal or an output fader: drag or tap anywhere on the
+// travel. Values are normalized from 0 (bottom) to 1 (top).
 class ShoeControl final : public Control {
 public:
     using Handler = std::function<void(double)>;
+    using Readout = std::function<std::string(double)>;
     ShoeControl(const Bounds &bounds, std::string label, float fontSize, std::size_t levels,
                 Handler handler);
+    // Replaces the percentage readout, for example with a level in dB, and sets the change
+    // made by one wheel notch.
+    void SetReadout(Readout readout, double wheelStep);
     void SetValue(double value, std::size_t level);
     void EndDrag();
 
@@ -150,6 +155,8 @@ private:
     float fontSize_;
     std::size_t levels_;
     Handler handler_;
+    Readout readout_;
+    double wheelStep_ = 0.05;
     double value_ = 0;
     double reported_ = -1;
     std::size_t level_ = 0;

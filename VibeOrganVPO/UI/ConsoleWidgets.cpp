@@ -433,6 +433,12 @@ Bounds ShoeControl::track() const {
     return Bounds(mRECT.L + 6.f, mRECT.T + captions + 2.f, mRECT.R - 6.f, mRECT.B - captions - 2.f);
 }
 
+void ShoeControl::SetReadout(Readout readout, double wheelStep) {
+    readout_ = std::move(readout);
+    wheelStep_ = wheelStep;
+    Invalidate();
+}
+
 void ShoeControl::SetValue(double value, std::size_t level) {
     if (dragging_)
         return; // The pointer owns the value until it is released.
@@ -496,7 +502,7 @@ void ShoeControl::OnTouchCancelled(float, float, const PointerEvent &mod) {
 void ShoeControl::OnMouseWheel(float, float, const PointerEvent &, float d) {
     if (dragging_)
         return;
-    report(value_ + d * (levels_ ? 1.0 / levels_ : 0.05));
+    report(value_ + d * (levels_ ? 1.0 / levels_ : wheelStep_));
     EndDrag();
 }
 
@@ -508,11 +514,14 @@ void ShoeControl::Draw(Canvas &g) {
     g.DrawLabel(text(size, theme::muted), fit(g, text(size, theme::muted), label_, mRECT.W() - 4).c_str(),
                Bounds(mRECT.L, mRECT.T + 1, mRECT.R, mRECT.T + captions + 1));
     char readout[24];
-    if (levels_)
+    if (readout_)
+        std::snprintf(readout, sizeof(readout), "%s", readout_(value_).c_str());
+    else if (levels_)
         std::snprintf(readout, sizeof(readout), "%zu/%zu", level_, levels_);
     else
         std::snprintf(readout, sizeof(readout), "%d%%", static_cast<int>(std::lround(value_ * 100)));
-    g.DrawLabel(text(size, theme::text, Align::Center, true), readout,
+    const auto readoutStyle = text(size, theme::text, Align::Center, true);
+    g.DrawLabel(readoutStyle, fit(g, readoutStyle, readout, mRECT.W() - 2).c_str(),
                Bounds(mRECT.L, mRECT.B - captions - 1, mRECT.R, mRECT.B - 1));
 
     const auto t = track();

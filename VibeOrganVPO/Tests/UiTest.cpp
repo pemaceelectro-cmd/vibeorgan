@@ -384,6 +384,14 @@ void testController(const std::filesystem::path &organ, const std::filesystem::p
                  "the restored binding");
     check(midi.send("keys", note(pitch, false)), "Release the learning note");
 
+    // The console faders set the master volume and the wet/dry balance in dB.
+    controller.post(SetLevel{SetLevel::Kind::Gain, -7.5});
+    controller.post(SetLevel{SetLevel::Kind::Wet, -12});
+    waitFor(controller, [](const auto &s) { return s.gainDb == -7.5 && s.wetDb == -12; },
+            "the console output levels");
+    controller.post(SetLevel{SetLevel::Kind::Gain, 0});
+    waitFor(controller, [](const auto &s) { return s.gainDb == 0; }, "the restored volume");
+
     // Right-click MIDI Learn on the console assigns the first input at once; Unlearn removes it.
     const MidiControlTarget stopTarget{MidiControlKind::Stop, layout->stops[stop].id};
     const auto stopLearned = [&](const ConsoleSnapshot &s) {

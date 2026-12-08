@@ -363,3 +363,22 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Not run: manual right-click in the GUI, physical MIDI hardware, touch (press-and-hold does not
   open the menu because pointer messages are handled directly).
 - Next action: try the menu by hand in `VibeOrganVPOApp.exe`.
+
+## Console wet/dry and volume faders (2026-12-07)
+
+- Two faders after the crescendo pedal on the Console tab: **Wet dB** (wet/dry balance) and
+  **Vol. dB** (master volume). Travel -60 to +12 dB, 0.1 dB resolution, 0.5 dB per wheel notch;
+  the readout shows the level in dB.
+- `UI/ConsoleGeometry.*`: `outputFaders = 2` slider slots after the crescendo.
+  `UI/ConsoleWidgets.*`: `ShoeControl::SetReadout` (custom readout and wheel step).
+  `UI/ConsoleTab.*`: the faders, `faderDb()` / `faderPosition()`.
+- `UI/ConsoleController.*`: new command `SetLevel` updates `VpoEngineBridge::setGainDb` /
+  `setWetDb` and the session settings; the periodic save stores them. `ConsoleSnapshot` gains
+  `gainDb` and `wetDb` (the saved wet level, or the organ's authored balance from the new
+  `VpoEngineBridge::defaultWetDb()`). No audio-thread change: levels use the existing state queue.
+- Tests: `vibeorgan_vpo_ui` sets both levels and checks the snapshot. Fresh rebuild of all VPO
+  objects in `build/vpo` (an incremental build left a stale `SettingsView.cpp.obj`): 11/11.
+  Screenshots at 800 x 600 and 1280 x 800 with Le Havre checked by eye.
+- Not run: listening test, the Audio Settings page after moving a fader.
+- Next action: optional MIDI Learn for the two faders.
+

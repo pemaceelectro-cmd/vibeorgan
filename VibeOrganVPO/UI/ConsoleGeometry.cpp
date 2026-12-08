@@ -123,7 +123,7 @@ ConsoleGeometry computeConsoleGeometry(const GeometryInput &input) {
     g.keyslip = {m, g.keyboardArea.t - gap - keyslipHeight, W - m, g.keyboardArea.t - gap};
     g.jambs = {m, g.header.b + gap, W - m, g.keyslip.t - gap};
 
-    // Expression shoes and crescendo on the right of the keyboards.
+    // Expression shoes, crescendo and output faders on the right of the keyboards.
     const float sliderWidth = std::clamp(48 * s, 44.f, 72.f);
     float sliderLeft = g.keyboardArea.r - input.sliders * (sliderWidth + gap) + gap;
     for (std::size_t i = 0; i < input.sliders; ++i) {
@@ -242,7 +242,7 @@ GeometryInput geometryInput(const ConsoleLayoutModel *model, float width, float 
         input.manuals.push_back({model->divisions[division].low, model->divisions[division].high});
     for (const int division : model->pedalboards)
         input.pedals.push_back({model->divisions[division].low, model->divisions[division].high});
-    input.sliders = model->expressions.size() + 1;
+    input.sliders = model->expressions.size() + 1 + outputFaders;
     input.generalPistons = model->generalPistons.size();
     return input;
 }

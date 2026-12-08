@@ -12,6 +12,9 @@ using Rect = organ::ui::Rect;
 constexpr float minimumWidth = 720;
 constexpr float minimumHeight = 480;
 
+// Faders after the crescendo pedal: wet/dry balance, then master volume.
+constexpr std::size_t outputFaders = 2;
+
 struct GeometryInput {
     struct Column {
         std::size_t items;   // Stops, tremulant and couplers.
@@ -26,7 +29,7 @@ struct GeometryInput {
     std::vector<Column> columns;  // Jambs from left to right.
     std::vector<Compass> manuals; // Top to bottom.
     std::vector<Compass> pedals;  // Top to bottom.
-    std::size_t sliders = 0;      // Expression pedals and the crescendo.
+    std::size_t sliders = 0;      // Expression pedals, the crescendo and the output faders.
     std::size_t generalPistons = 0;
 };
 

@@ -213,7 +213,8 @@ struct VpoEngineBridge::Playback {
 struct VpoEngineBridge::ControlInstrument {
     ControlInstrument(const organ::Engine &engine, organ::StopRanks ranks, MidiBackend &backend,
                       ConsoleOptions options)
-        : name(engine.name()), console(engine, std::move(ranks), std::move(options)),
+        : name(engine.name()), defaultWet(engine.defaultWetDb()),
+          console(engine, std::move(ranks), std::move(options)),
           midi(backend, VpoSession::makeConsoleRouter(console), console) {
         const auto &definition = console.definition();
         for (std::size_t d = 0; d < definition.manuals.size(); ++d) {
@@ -252,6 +253,7 @@ struct VpoEngineBridge::ControlInstrument {
     }
 
     std::string name;
+    double defaultWet; // The instrument's authored wet/dry balance.
     OrganConsole console;
     MidiControls midi;
     std::array<const ExpressionPedal *, organ::maxDivisions> expressionPedals{};
@@ -428,6 +430,10 @@ void VpoEngineBridge::setWetDb(double wet) {
     checkLevel(wet);
     wetDb_ = wet;
     publishState();
+}
+
+double VpoEngineBridge::defaultWetDb() const noexcept {
+    return control_ ? control_->defaultWet : 0.;
 }
 
 void VpoEngineBridge::resetWetDb() {
