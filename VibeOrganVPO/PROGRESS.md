@@ -713,3 +713,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Not done: the published 0.3.2 installers still carry the previous chiff; a 0.3.3 release is
   needed to ship this change.
 - Next action: confirm the new level by ear, then build and release 0.3.3 if the user asks.
+- Release 0.3.3 (user request: rebuild the installers, commit and release). Version 0.3.3 in
+  `VibeOrganPlugins/config.h`, `VibeOrganPlugins/CMakeLists.txt`, the local
+  `VibeOrganPlugins/resources/main.rc`, the three `.iss`, Python window titles and the READMEs;
+  the chiff notes in `README.md`, `docs/PIPE_CHARACTER.md` and `docs/CHIFF_VOICING.md` name 0.3.3.
+  `build/release` and `build/vpo` rebuilt from clean: core 10/10, release 21/21, hosts 24 checks
+  each (the plug-in reports 0.3.3), VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14; full Python
+  regression 29 suites (see `TEST_REPORT.md`). Installers not test-installed. Published as the
+  GitHub release `v0.3.3`; older release banners point to 0.3.3.

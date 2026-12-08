@@ -171,3 +171,15 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 - Physical multitouch, mixed-DPI multi-monitor moves, Linux and macOS binaries and non-Windows audio were not tested. WSL did not provide a usable Linux environment on this machine.
 - CLAP and VST3 were exercised with the project's Windows test hosts. DAW-specific scanning, editor hosting and commercial installer/signing workflows were outside the available test setup.
 - Release distribution rights for the project code, icon and instrument assets still require confirmation. Third-party terms and the staged dependency notices are described in [README.md](README.md).
+
+## Chiff lowered by 3 dB and release 0.3.3 (2026-12-08)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core tree | `ctest` in `build/core` | 10/10 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.3.3; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.3. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio` | 14/14 passed. |
+| Python | `python run_regression.py --gui`, with the chiff 3 dB lower | 29 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.3.3, from the current `examples` | Built with ISCC; not test-installed. |

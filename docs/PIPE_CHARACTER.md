@@ -73,7 +73,7 @@ Style variants:
 
 The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
 
-After listening, every chiff value was lowered by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. The attack noise of each family is therefore about 3 dB below the levels quoted in this section (about −27 dB for the principals instead of −24 dB).
+After listening, release 0.3.3 lowered every chiff value by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. The attack noise of each family is therefore about 3 dB below the levels quoted in this section (about −27 dB for the principals instead of −24 dB).
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 

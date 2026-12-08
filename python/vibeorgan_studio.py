@@ -33,7 +33,7 @@ class StudioApp:
     def __init__(self, root):
         self.root = root
         configure_style(root)
-        root.title('VibeOrgan Studio 0.3.2 — Instrument workshop')
+        root.title('VibeOrgan Studio 0.3.3 — Instrument workshop')
         root.geometry(f'{min(1160,root.winfo_screenwidth()-40)}x{min(850,root.winfo_screenheight()-90)}')
         root.minsize(640, 480)
         self.context = tk.StringVar(value='')
