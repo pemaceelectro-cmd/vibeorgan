@@ -14,6 +14,10 @@ For the original ten instruments, acoustic source positions were updated previou
 
 The 50 catalogue organs include deterministic stereo positions for individual pipes. The within-zone placements are editorial approximations. See [the pipe stereo guide](../docs/PIPE_STEREO.md) for the layouts and width settings.
 
+## Download
+
+The Windows x64 installers of the **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** release install these examples: the plug-in and VPO installers install the 50 organs in their `Organs` folder, and the Studio installer installs the organs, voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+
 ## 01 Harlton - Bishop and Starr 1869 — 4 stops
 
 Source: https://harltonparish.gov.uk/church/churchorgan/
