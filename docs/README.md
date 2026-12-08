@@ -35,7 +35,7 @@ Les instructions de compilation Windows et les dépendances iPlug2 figurent dans
 ## Documents de travail
 
 - **Instrument `.organ.json`** (schéma 6). Il contient la registration, les étendues MIDI, les accouplements, les paramètres des tuyaux et l’acoustique. Les banques de voix sont embarquées. Le même fichier s’ouvre dans Studio, MIDI Offline, les plugins, le standalone, Studio Native et VPO.
-- **Voix et jeux.** Une voix fournit les paramètres d’un modèle de tuyau. Un jeu possède des sections qui commencent à des notes définies. Chaque section indique les tuyaux actifs, leurs gains et leurs désaccordages. Une mixture peut ainsi changer de rangs au fil du clavier.
+- **Voix et jeux.** Une voix fournit les paramètres d’un modèle de tuyau, note par note. Elle peut aussi porter un caractère commun à toutes ses notes : formant de la Voix humaine, fluctuation lente du vent, réponse au trémolo, hauteur qui suit le vent et niveau du chiff. Voir [Caractère des tuyaux](PIPE_CHARACTER.md) (en anglais). Un jeu possède des sections qui commencent à des notes définies. Chaque section indique les tuyaux actifs, leurs gains et leurs désaccordages. Une mixture peut ainsi changer de rangs au fil du clavier.
 - **Projet `.midi.json`**. Il conserve la partition éditée, une copie de l’orgue, les affectations piste/canal et les réglages du rendu.
 
 Le bouton **MIDI Offline…** de Studio transmet une copie de l’orgue courant, y compris les modifications déjà appliquées à l’orgue et encore non enregistrées sur disque. Les brouillons ouverts dans les éditeurs de voix ou de jeux doivent d’abord être appliqués dans Studio.
@@ -94,6 +94,7 @@ Dans le plugin, `ProcessMidiMsg` met en file les événements MIDI. `ProcessBloc
 | Format de l'instrument | `Organ.encode` et `Organ.decode` côté Python, `compileDocument` et [`OrganSchema.h`](../cpp/src/OrganSchema.h) côté natif | [`test_organ_model.py`](../python/test_organ_model.py) et chargement d'un fichier existant dans les tests natifs |
 | Étendues ou accouplements | `Organ.sounding_divisions` côté Python et `OrganEngineControls.cpp` côté natif | [`test_couplers.py`](../python/test_couplers.py) et [`console_test.cpp`](../cpp/tests/console_test.cpp) |
 | Modèles de tuyaux, filtres ou accord | DSP Python, `PipeModel.h` et [`CoefficientDesign.cpp`](../cpp/src/CoefficientDesign.cpp) | [Comparaison des coefficients](../python/tests/compare_native_coefficients.py) et [test de l'accord natif](../cpp/tests/tuning_engine_test.cpp) |
+| Caractère des tuyaux (formant, vent, trémolo, chiff) | `pipeCharacter` dans [`OrganDocumentInternal.h`](../cpp/src/OrganDocumentInternal.h), [`PipeCompiler.cpp`](../cpp/src/PipeCompiler.cpp), `PipeModel.h` ; valeurs d'usine dans [`pipe_character.py`](../python/pipe_character.py) | CTest `voice_character_regression` et [`test_pipe_character.py`](../python/test_pipe_character.py) |
 | Import, routage ou export MIDI | `midi_score.py` pour les événements et les affectations, `midi_render.py` pour le rendu | Depuis `python/`, lancer `python -m pytest -q tests/test_offline.py` |
 
 La comparaison des coefficients couvre la préparation des paramètres et la réponse des filtres. Pour vérifier le comportement du rendu, utiliser aussi les régressions audio de l'implémentation concernée. [Préparation native des coefficients](NATIVE_COEFFICIENT_PORT.md)

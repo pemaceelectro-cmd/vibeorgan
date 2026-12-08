@@ -123,11 +123,15 @@ python tune_catalogue.py
 python test_catalogue.py
 ```
 
-The `character_revision.py` script is a one-time migration for an older factory, not a step to rerun on this release. Historical stop labels remain in their original languages; English filenames are independent of synthesis model keys.
+The generators apply the factory pipe character table themselves. Run `python pipe_character.py` only after changing that table; see [PIPE_CHARACTER.md](docs/PIPE_CHARACTER.md). The `character_revision.py` script is a one-time migration for an older factory, not a step to rerun on this release. Historical stop labels remain in their original languages; English filenames are independent of synthesis model keys.
 
 ## Tuning and temperament
 
 Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dialog, or the MIDI Offline **Audio** page. Choose a reference pitch (392–470 Hz) and one of four temperaments. Physical voice calibration remains at A440; the tuning converter preserves rank intervals and the room's fixed sample clock. See [TUNING_AND_STABILITY_AUDIT.md](docs/TUNING_AND_STABILITY_AUDIT.md) for measurements and historical mixture corrections.
+
+## Pipe character and chiff
+
+A voice can carry an optional, voice-wide `character` object. It holds a fixed-frequency formant (used for the Vox humana), slow wind wander, a response to the tremulant, a wind-dependent flue pitch and a flue chiff level. Every default is an exact bypass. The example organs, voices and stops carry factory values by pipe family; since 0.3.1 the chiff of the flue stops is slightly audible, and since 0.3.2 stopped flutes have a stronger chiff. Tremulants also vary slightly from cycle to cycle. Both voice editors show these settings in their **Pipe character (whole voice)** section. Releases before 0.3.0 cannot open voices that carry the object, and 0.3.0 cannot open voices with a chiff setting. See [PIPE_CHARACTER.md](docs/PIPE_CHARACTER.md) for sources, measurements and limits.
 
 ## Native DSP upgrade (December 2026)
 

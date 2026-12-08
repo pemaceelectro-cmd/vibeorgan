@@ -72,7 +72,7 @@ MIDI + commandes console -> Engine::updateNote -> tuyaux actifs
                                    gain, sortie stéréo, conversion FIR
 ```
 
-Le flux natif intermédiaire `ORGAN_NATIVE_2` (ou `ORGAN_NATIVE_1` de référence à 48 kHz) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
+Le flux natif intermédiaire (actuellement `ORGAN_NATIVE_5` ; les versions 1 à 4 se chargent encore) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
 
 ## 3. Conventions des algorithmes DSP
 

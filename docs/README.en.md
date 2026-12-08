@@ -35,7 +35,7 @@ The Windows build instructions and the iPlug2 dependencies are in the [main READ
 ## Working documents
 
 - **`.organ.json` instrument** (schema 6). It contains the registration, the MIDI compasses, the couplers, the pipe parameters and the acoustics. The voice banks are embedded. The same file opens in Studio, MIDI Offline, the plug-ins, the standalone, Studio Native and VPO.
-- **Voices and stops.** A voice provides the parameters of a pipe model. A stop has sections that start at defined notes. Each section gives the active pipes, their gains and their detunings. A mixture can thus change ranks along the keyboard.
+- **Voices and stops.** A voice provides the parameters of a pipe model, note by note. It can also carry a character shared by all its notes: the Vox humana formant, slow wind wander, the response to the tremulant, a pitch that follows the wind and the chiff level. See [Pipe character](PIPE_CHARACTER.md). A stop has sections that start at defined notes. Each section gives the active pipes, their gains and their detunings. A mixture can thus change ranks along the keyboard.
 - **`.midi.json` project**. It keeps the edited score, a copy of the organ, the track/channel assignments and the render settings.
 
 Studio's **MIDI Offline…** button passes on a copy of the current organ, including changes already applied to the organ but not yet saved to disk. Drafts open in the voice or stop editors must first be applied in Studio.
@@ -93,6 +93,7 @@ In the plug-in, `ProcessMidiMsg` queues the MIDI events. `ProcessBlock` applies 
 |---|---|---|
 | Instrument format | `Organ.encode` and `Organ.decode` in Python, `compileDocument` and [`OrganSchema.h`](../cpp/src/OrganSchema.h) in native code | [`test_organ_model.py`](../python/test_organ_model.py) and loading an existing file in the native tests |
 | Compasses or couplers | `Organ.sounding_divisions` in Python and `OrganEngineControls.cpp` in native code | [`test_couplers.py`](../python/test_couplers.py) and [`console_test.cpp`](../cpp/tests/console_test.cpp) |
+| Pipe character (formant, wind, tremulant, chiff) | `pipeCharacter` in [`OrganDocumentInternal.h`](../cpp/src/OrganDocumentInternal.h), [`PipeCompiler.cpp`](../cpp/src/PipeCompiler.cpp), `PipeModel.h`; factory values in [`pipe_character.py`](../python/pipe_character.py) | CTest `voice_character_regression` and [`test_pipe_character.py`](../python/test_pipe_character.py) |
 | Pipe models, filters or tuning | Python DSP, `PipeModel.h` and [`CoefficientDesign.cpp`](../cpp/src/CoefficientDesign.cpp) | [Coefficient comparison](../python/tests/compare_native_coefficients.py) and [native tuning test](../cpp/tests/tuning_engine_test.cpp) |
 | MIDI import, routing or export | `midi_score.py` for the events and assignments, `midi_render.py` for rendering | From `python/`, run `python -m pytest -q tests/test_offline.py` |
 
