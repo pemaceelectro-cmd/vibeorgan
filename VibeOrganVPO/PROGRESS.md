@@ -568,4 +568,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   - Follow-ups pushed: `7b95ad9` links the 0.3.0 release from `docs/README.md`; `10f342c`
     captions the screenshots as VPO 0.3.0 (the window shows no version number and its layout
     is unchanged from 0.2.2).
+  - GitHub releases updated (user request). The `v0.3.0` tag was moved, with a forced push, from
+    `4bc0aa5` to `c328de8`; only `VibeOrganVPO/docs/README.md` and `PROGRESS.md` differ, so the
+    installers built from `4bc0aa5` match the tagged source. A bilingual "Source" section in the
+    0.3.0 notes says so. The notes of v0.2.0, v0.1.0 and v0.0.1 start with a bilingual
+    "Superseded by VibeOrgan 0.3.0" banner; their other text is unchanged. v0.3.0 is Latest.
+  - This entry is committed after `c328de8`, so the tag no longer points at the head of `main`.
+    The difference is again documentation only.
 - Next action: listening comparison of the factory character values with recordings.
