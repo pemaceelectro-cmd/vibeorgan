@@ -721,3 +721,13 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   each (the plug-in reports 0.3.3), VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14; full Python
   regression 29 suites (see `TEST_REPORT.md`). Installers not test-installed. Published as the
   GitHub release `v0.3.3`; older release banners point to 0.3.3.
+- Documentation after 0.3.3 (user request: update the documentation; commit `de9dc5e`).
+  `docs/PIPE_CHARACTER.md` gives the attack noise measured with the current factory values for
+  twelve voices (MIDI 36 to 96 in steps of 4; medians: Principal -27.2 dB, Octave -27.1 dB,
+  Open Flute -30.0 dB, Bourdon -29.3 dB, Gedackt -25.6 dB, Subbass -33.7 dB, Gambe -24.2 dB,
+  Salicional -26.8 dB), the onset of the Principal at MIDI 60 (39.5 ms without chiff, 37.8 ms
+  with +3 dB), and a limit stating that the levels were adjusted by ear.
+  `docs/CHIFF_VOICING.md`: fixed a broken French sentence introduced by the 0.3.3 edit (the
+  `v0.3.3` tag keeps it), presented +6/+4/+2 dB as the first values and added the new Principal
+  level. No code or data changed.
+- Next action: confirm the 0.3.3 chiff level by ear.
