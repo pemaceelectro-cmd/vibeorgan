@@ -650,7 +650,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   Python window titles and the READMEs. `build/release` and `build/vpo` rebuilt from clean:
   release CTest 21/21, hosts 24 checks each (0.3.2), VPO 20/20 and `vibeorgan_vpo_ui`, Studio
   14/14; full Python regression 29 suites (see `TEST_REPORT.md`). Installers not
-  test-installed. Published as the GitHub release `v0.3.2`; older release banners point to
-  0.3.2.
+  test-installed.
+  - Committed as `fc36049` and pushed to `main`. GitHub release `v0.3.2` on that commit, marked
+    Latest, with the three installers and `SHA256SUMS.txt` (downloaded again and verified). The
+    English and French notes describe the stopped-flute change and keep the 0.3.1 notes below.
+  - The notes of v0.3.1, v0.3.0, v0.2.0, v0.1.0 and v0.0.1 start with a bilingual "Superseded by
+    VibeOrgan 0.3.2" banner, one banner each.
 - Next action: confirm by ear; if +12 dB is still too weak, widen the `chiff_db` bound or lengthen
   the chiff.
