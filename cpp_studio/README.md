@@ -15,6 +15,10 @@ playback is stopped. The division selector is independent of MIDI track routing.
 Use **Registration...** to edit the project's initial stops by division and its unison
 couplers. **Audition this division** assigns the shared keyboard to the selected tab.
 
+## Download
+
+The Windows x64 installer `VibeOrgan-Studio-Setup-0.2.0-Windows-x64.exe` is in the **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+
 ## Build
 
 Requirements: CMake 3.22+, a C++17 compiler, Tcl/Tk 8.6 for the desktop view, and PortAudio v19 for real-time audio. The project already contains the nlohmann JSON header. Tcl/Tk and PortAudio are external runtime dependencies, not embedded Python components. The command-line tool and workflow test build without any GUI/audio libraries.
