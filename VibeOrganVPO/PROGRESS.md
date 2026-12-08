@@ -678,8 +678,10 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Build trees: `build/core`, `release`, `vpo`, `studio` and `hosts` cached the old source paths.
   They were deleted and configured again with the same options. Studio now needs
   `-DSTUDIO_TCL=<python>/tcl/tcl86t.lib -DSTUDIO_TK=<python>/tcl/tk86t.lib` on a fresh configure,
-  as `dependencies/local/README.md` describes. The legacy `build-studio-release` (ignored) still
-  points to `cpp_studio` and can be deleted.
+  as `dependencies/local/README.md` describes. The ignored root folder `build-studio-release`
+  was not a build tree: it held only `package-update-wffnmwh2`, an empty-looking temporary
+  folder from 2026-12-02 that the user account could not list. The user deleted it from an
+  elevated prompt; no `build-*` folder remains at the root.
 - Tests:
   - CTest: core 10/10, release 21/21, VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14.
   - CLAP and VST3 hosts: 24 checks each, 0 failures.
