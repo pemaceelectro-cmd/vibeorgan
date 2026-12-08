@@ -1,6 +1,6 @@
 # VibeOrgan VPO screenshots
 
-The six tabs of the VibeOrgan VPO 0.2.2 window on Windows. See the
+The six tabs of the VibeOrgan VPO 0.3.0 window on Windows. See the
 [VPO build and user guide](../README.md) for how to use them.
 
 ## Download
