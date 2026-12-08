@@ -2,9 +2,11 @@
 
 VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.2.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
-Windows installers: [GitHub releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) (0.2.0: plug-ins and standalone 0.2.0, Studio 0.2.0, VPO 0.2.2).
-
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
+
+## Download
+
+Windows x64 installers: **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** (plug-ins and standalone 0.2.0, Studio 0.2.0, VPO 0.2.2, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
