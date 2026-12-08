@@ -52,6 +52,44 @@ struct Pipe {
     // DC flow component, radiation and output envelope.
     double x = .001, v = 0, wind = 0, lp = 0, dc = 0, rad = 0, rel = 0;
     uint32_t rng = 1;
+    // Optional character (bank version 5). Defaults bypass both stages exactly.
+    // The wander is smooth value noise: a new random target every 1/rate
+    // seconds, joined by a smoothstep, from its own generator so that the
+    // excitation noise sequence is unchanged.
+    double wanderDepth = 0, wanderStep = 0, windSensitivity = 1;
+    // Flue only: exponent of the jet delay versus wind pressure. A faster jet
+    // (higher pressure) shortens the delay and sharpens the pipe, the physical
+    // origin of tremulant vibrato. lastWind tracks the applied deviation.
+    double windPitch = 0, lastWind = 0;
+    double wanderPhase = 0, wanderFrom = 0, wanderTo = 0;
+    uint32_t wanderRng = 1;
+    void seedWander() noexcept {
+        wanderRng = rng * 747796405u + 2891336453u;
+        if (!wanderRng)
+            wanderRng = 1;
+        wanderFrom = wanderValue();
+        wanderTo = wanderValue();
+    }
+    double wanderValue() noexcept {
+        wanderRng ^= wanderRng << 13;
+        wanderRng ^= wanderRng >> 17;
+        wanderRng ^= wanderRng << 5;
+        return 2. * wanderRng / 4294967295. - 1.;
+    }
+    double windFor(double windFactor) noexcept {
+        double w = 1 + windSensitivity * (windFactor - 1);
+        if (wanderDepth > 0) {
+            wanderPhase += wanderStep;
+            if (wanderPhase >= 1) {
+                wanderPhase -= 1;
+                wanderFrom = wanderTo;
+                wanderTo = wanderValue();
+            }
+            const double t = wanderPhase * wanderPhase * (3 - 2 * wanderPhase);
+            w *= 1 + wanderDepth * (wanderFrom + (wanderTo - wanderFrom) * t);
+        }
+        return std::max(0., w);
+    }
     double noise() noexcept {
         rng ^= rng << 13;
         rng ^= rng >> 17;
@@ -91,7 +129,8 @@ struct Pipe {
     }
 
     // Validate parameters and prepare filters/delays before audio publication.
-    void read(Reader &r, int sr, int zones, bool spatial, bool windModel = false) {
+    void read(Reader &r, int sr, int zones, bool spatial, bool windModel = false,
+              bool character = false) {
         reed = r.integer(0, 1) != 0;
         factor = r.integer(1, 16);
         if (factor != 1 && factor != 4 && factor != 8 && factor != 16)
@@ -166,7 +205,18 @@ struct Pipe {
         edgeStep = 1 / std::max(1., .002 * sr);
         tailScale = 1 / std::max(1., .008 * sr);
         reedAttackStep = 1 / std::max(1., .003 * fs);
-        voicing = readFilters(r, 7);
+        // H2-H8 trims plus the optional fixed-frequency formant.
+        voicing = readFilters(r, 8);
+        if (character) {
+            wanderDepth = r.real(0, .05);
+            wanderStep = r.real(.05, 20) / sr;
+            windSensitivity = r.real(0, 2);
+            // Cents per 1 % of pressure -> jet-delay exponent. The full jet law
+            // (exponent 1/2, jet speed ~ sqrt(p)) measured about 2.1 cents per
+            // 1 % across flue families of this model (spread about +/-25 %).
+            const double cents = r.real(-5, 5);
+            windPitch = reed ? 0. : .5 * cents / 2.1;
+        }
         removeIdentitySections(decimator);
         removeIdentitySections(voicing);
         const double envelope = reed ? 1. / (relStep * fs)
@@ -182,6 +232,8 @@ struct Pipe {
     void reset() noexcept {
         edgeGain = 0;
         bore.reset();
+        jet.restore();
+        lastWind = 0;
         jet.reset();
         for (auto &f : filters)
             f.reset();
@@ -302,6 +354,22 @@ struct Pipe {
     }
     double tick(double windFactor, int sr) noexcept {
         if (!gate && tail <= 0) return 0.;
+        if (wanderDepth > 0 || windSensitivity != 1)
+            windFactor = windFor(windFactor);
+        if (windPitch != 0) {
+            const double deviation = windFactor - 1;
+            if (deviation != lastWind) {
+                lastWind = deviation;
+                if (deviation == 0) {
+                    jet.restore();
+                } else {
+                    // Jet delay ~ p^-windPitch (second-order expansion; the
+                    // deviation is bounded so the error stays below 0.1 %).
+                    const double d = std::clamp(deviation, -.5, .5), e = windPitch;
+                    jet.setDelay(jet.baseDelay * (1 - e * d + .5 * e * (e + 1) * d * d));
+                }
+            }
+        }
         double y = reed ? synthesizeFactor<true, false>(windFactor)
                    : parameters[FlueParam::Closed] > .5
                        ? synthesizeFactor<false, true>(windFactor)

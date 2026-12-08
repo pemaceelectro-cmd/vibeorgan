@@ -46,7 +46,12 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
     std::istringstream head(text.substr(0, text.find('\n')));
     std::string version;
     int sampleRate = 0, outputRate = 0, divisions = 0, zones = 0, stops = 0;
-    head >> version >> sampleRate >> outputRate >> divisions >> zones >> stops;
+    head >> version;
+    if (version == "ORGAN_NATIVE_5") {
+        int windModel = 0; // Version 5 writes the wind-model flag after the version word.
+        head >> windModel;
+    }
+    head >> sampleRate >> outputRate >> divisions >> zones >> stops;
     info = version + " stops=" + std::to_string(stops) + " divisions=" + std::to_string(divisions) +
            " zones=" + std::to_string(zones);
     std::vector<uint8_t> b;

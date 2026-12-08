@@ -34,7 +34,7 @@ int bitCapacity(double x, int minimum) {
 // Offline preparation: geometry, delays, filters and per-pipe coefficients.
 // The write order is the contract consumed by Pipe::read in dsp/PipeModel.h.
 void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, int zone, int sr,
-          int rank, bool windModel) {
+          int rank, bool windModel, bool character) {
     auto p = [&](const char *k) { return v.get(note, k); };
     bool reed = v.reed, closed = !reed && p("closed") != 0;
     double scaled = f * 48000 / sr;
@@ -53,7 +53,10 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
     double jet = reed ? 0 : period * p("jetRatio") + p("jetOffset") * rate / 1000;
     int capacity = bitCapacity(
         std::ceil(reed ? sr * 3. / 2 + sr * .03125 * 8 : sr / 2. * 5.02 + sr * .0625) + 8, 1 << 14);
-    int size = std::min(capacity, bitCapacity(std::ceil(std::max({3., bore, jet}) + 5), 16));
+    // Room for a wind-dependent jet delay (tremulant vibrato) when enabled.
+    const double headroom = !reed && v.character.windPitchCents != 0 ? 1.5 : 1.;
+    int size = std::min(capacity,
+                        bitCapacity(std::ceil(std::max({3., bore, jet * headroom}) + 5), 16));
     out << reed << ' ' << factor << ' ' << size << ' ' << zone << '\n' << f << ' ' << gain << ' ' << rank << '\n';
     if (windModel) {
         // Effective mouth/valve area estimate, not the radiating output level.
@@ -127,13 +130,42 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
         voicing.push_back(
             {(1 + al * a) / a0, co / a0, (1 - al * a) / a0, 1, co / a0, (1 - al / a) / a0});
     }
+    const auto &c = v.character;
+    if (c.formantHz > 0 && c.formantGainDb != 0) {
+        // Fixed-frequency radiation formant (vox humana and other short
+        // resonators): it moves slowly in absolute frequency while the
+        // harmonic trims above follow the pitch. Same Nyquist fade as H2-H8.
+        double center = c.formantHz * std::pow(f / 139, c.formantSlope);
+        double x = std::clamp(std::log(.45 * sr / center) / std::log(.45 / .14), 0., 1.);
+        // A formant lies above the fundamental: fade it out between 3 f and 1.5 f.
+        double above = std::clamp((center / f - 1.5) / 1.5, 0., 1.);
+        double db = c.formantGainDb * x * x * (3 - 2 * x) * above * above * (3 - 2 * above);
+        if (std::abs(db) >= 1e-10) {
+            double w = 2 * pi * center / sr, a = std::pow(10., db / 40),
+                   al = std::sin(w) / (2 * c.formantQ), co = -2 * std::cos(w), a0 = 1 + al / a;
+            voicing.push_back(
+                {(1 + al * a) / a0, co / a0, (1 - al * a) / a0, 1, co / a0, (1 - al / a) / a0});
+        }
+    }
     sos(out, voicing);
+    if (character) {
+        // Runtime character: wind wander depth and rate, wind sensitivity and
+        // wind-dependent pitch.
+        out << c.wanderDepth << ' ' << c.wanderRate << ' ' << c.windSensitivity << ' '
+            << c.windPitchCents << '\n';
+    }
 }
 } // namespace organ::document
 
 namespace organ {
 using namespace document;
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency) {
+    return compilePipe(kind, values, count, frequency, nullptr, 0);
+}
+std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
+                        const double *character, int characterCount) {
+    if (characterCount != 0 && (!character || characterCount != int(std::size(schema::character))))
+        fail("invalid pipe character");
     const bool reed = kind == "reed";
     if (!reed && kind != "flue") fail("unknown pipe type");
     const auto *bounds = reed ? schema::reed : schema::flue;
@@ -146,9 +178,16 @@ std::string compilePipe(const std::string &kind, const double *values, int count
     J root = {{"format", "organ-studio-bank"}, {"version", 7}, {"type", kind},
               {"model", reed ? "organ_reed" : "jet_drive"}, {"offset_unit", "ms"},
               {"frequency_multiplier", 1.}, {"parameters", names}, {"values", rows}};
+    if (characterCount) {
+        J object = J::object();
+        for (int i = 0; i < characterCount; ++i)
+            object[schema::character[i].name] = character[i];
+        root["character"] = object;
+    }
     Voice voice(root);
     std::ostringstream out; out.imbue(std::locale::classic()); out << std::setprecision(17);
-    pipe(out, voice, 0, frequency, 1., 0, 48000, 0);
+    // With a character the record ends with the runtime character fields.
+    pipe(out, voice, 0, frequency, 1., 0, 48000, 0, false, characterCount != 0);
     return out.str();
 }
 } // namespace organ

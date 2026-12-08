@@ -13,11 +13,12 @@ from pitch_estimator import estimate_pitch
 from preset_catalog import CATALOG
 from json_io import write_json_atomic
 from build_factory import controls, local_pitch
-from harmonic_voicing import VOICING_NAMES
+from harmonic_voicing import VOICING_NAMES, formant_of
 ROOT = Path(__file__).resolve().parent
 
-def measure(e, model, row, f, seed, verify=False):
+def measure(e, model, row, f, seed, verify=False, formant=()):
     e.reset_state()
+    e.formant = formant
     e.rng = np.random.default_rng(seed)
     apply_parameters(e, model.PARAMS, row)
     e.freq = f
@@ -159,13 +160,16 @@ def job(args):
     return p.name, rec, report
 
 def validate_audio_bank(job):
-    key, bank, ratio, seed = job
+    """job: (key, bank, ratio, seed[, character]); the character adds the formant."""
+    key, bank, ratio, seed = job[:4]
+    formant = formant_of(job[4] if len(job) > 4 else None)
     model = MODELS[key[0]]
     engine = (model.OrganJetDrive if key[0] == 'flue' else model.OrganReed)(seed=seed)
     engine.warmup()
     rows = []
     for m in playable_notes(ratio):
-        error, db, harmonics = measure(engine, model, bank[m], sounding_freq(m, ratio), seed, True)
+        error, db, harmonics = measure(engine, model, bank[m], sounding_freq(m, ratio), seed, True,
+                                       formant)
         rows.append({'midi': m, 'error_cents': error, 'rms_dbfs': db, 'harmonics': harmonics})
     stats = summary(rows)
     stats['tested'] = len(rows)

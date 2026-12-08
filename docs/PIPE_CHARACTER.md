@@ -1,0 +1,85 @@
+# Pipe character: wind behaviour, tremulant and the Vox humana formant
+
+This revision adds an optional, voice-wide `character` object, a fixed-frequency formant for the Vox humana, slow wind fluctuation, a wind-dependent flue pitch, a per-voice tremulant response and an irregular tremulant swing. The values are editorial estimates informed by the sources below. They are not measurements of a named instrument, and no listening comparison with real organs was made.
+
+## Research
+
+- Colin Pykett, [Tremulant Simulation in Digital Organs](https://colinpykett.org.uk/digitaltrems.htm).
+  - A tremulant swings the wind by roughly 75 % peak to peak of the static pressure.
+  - Flue pipes become sharper and louder as pressure rises. A stopped pipe measured f = 0.0829 p + 170.2 Hz (p in mm wg), about 0.65 cent per 1 % of pressure near 80 mm.
+  - Harmonic n moves n times as much as the fundamental.
+  - Gentle tremulants are nearly sinusoidal, and the swing is ragged from cycle to cycle and from pipe to pipe.
+  - A deep tremulant makes the upper partials of delicate colour reeds such as the Vox humana wobble too much.
+- Colin Pykett, [The Vox Humana stop on the Gabler organ at Weingarten Abbey](https://www.colinpykett.org.uk/weingarten-vox-humana.htm).
+  - Every analysed pipe has one strong formant. It rises from about 1.8 kHz at tenor C# to 4.4 kHz at top A, and its harmonic number falls from 13 to 5. That is close to F ∝ f^0.48.
+  - The formant stands several tens of dB above the local level. A 1930s Wurlitzer moves less, from 1.7 to 3.1 kHz over three octaves (F ∝ f^0.29).
+- Abadie, [Vocal Undulations and the Vox Humana Organ Stop](https://www.voxhumanajournal.com/abadie2019.html) (2019).
+  - Mersenne (1636) describes a tremulant of about four beats per second.
+  - German sources pair the Vox humana with the soft tremulant, because a strong one "would force such a subtle voice".
+- Pykett, [Physical Modelling in Digital Organs](http://www.colinpykett.org.uk/physmod.htm): steady-state random fluctuations of frequency and amplitude are part of what makes pipes sound real, and physical models tend to lack them.
+- Brackhane & Trouvain, [The organ stop "vox humana" as a model for a vowel synthesiser](https://www.isca-archive.org/interspeech_2013/brackhane13_interspeech.pdf) (Interspeech 2013): four organs all show vowel-like formant structure, and F2 varies more between organs than in human vowels. The PDF text could not be extracted, so its formant values were not used.
+
+## Model and measurements
+
+All measurements were made with the native engine at 48 kHz, dry, on the Le Havre example unless stated.
+
+**Wind pitch (`wind_pitch_cents`, flue only).** Before this change the model's flues moved 0 to 0.15 cent per 1 % of pressure, so a tremulant changed only their level (tremolo without vibrato). Modulating the bore delay reached only 23 to 64 % of the intended pitch change, because the feedback's fundamental-mode filter holds the pitch. The jet delay is the physical cause instead: jet speed ∝ √p, so the jet delay ∝ p^-1/2.
+- With the full law (exponent 1/2), the model rises about 2.1 cents per 1 % (spread 1.7 to 2.7 cents across principals, stopped flutes, open flutes and strings at MIDI 40 to 80).
+- The parameter is scaled from that figure: the exponent is 0.5 × cents / 2.1, recomputed per output sample with a second-order expansion. At 0.65 cent per 1 % and tremulant depth 0.1, the measured vibrato was 11 to 19 cents peak to peak for a 13-cent target.
+
+**Wind wander (`wander_depth`, `wander_rate_hz`).** Each pipe runs smooth value noise (a new random target every 1/rate seconds, joined by a smoothstep) from its own generator, multiplied into its wind. The excitation noise sequence is unchanged. With depth 0.004 a Principal moves about 0.4 cent and 0.1 dB peak to peak; with depth 0.01, about 1 cent. The pipe's bank index sets the sequence, so renders are reproducible.
+
+**Wind sensitivity (`wind_sensitivity`).** The pipe's wind becomes 1 + s × (w − 1), where w is the division's tremulant and reservoir pressure. The value 0.6 gives the Vox humana a gentle tremulant on any division. The value 0 removes the tremulant entirely; the regression test checks that this case matches the render with the tremulant off exactly.
+
+**Tremulant irregularity (all organs).** The swing of each tremulant cycle now varies by up to ±12 %. It is interpolated across the cycle so the pressure stays continuous, and the sequence is deterministic. Rate and depth controls are unchanged.
+
+**Vox humana formant (`formant_hz`, `formant_slope`, `formant_gain_db`, `formant_q`).** The compiler adds one RBJ peaking section at F = formant_hz × (f / 139 Hz)^slope after the H2–H8 trims, with the same fade towards Nyquist. It is a coefficient change only, with no runtime cost. A formant always lies above the fundamental, so its gain fades out as the formant falls from 3 f to 1.5 f; otherwise it would boost the fundamental of the highest notes. Before this change the H2–H8 equaliser could not reach the formant in the bass, which lies near H13 to H20. The existing trims were fitted without the formant, so `pipe_character.py` re-solves them so that the compiled response at H2–H8 is unchanged: the maximum deviation is 0.03 dB over the compass. Only harmonics where a trim still acts (Nyquist fade of at least 0.5) are solved. Above MIDI 96 the formant overlaps H7, and on three notes the trim reaches its −36 dB bound.
+
+Measured on the Sézanne Voix humaine 8 (factory variant, +15 dB, Q 5, slope 0.44):
+
+| MIDI | Formant | Change at H2–H8 | Change above H8 | RMS |
+| --- | --- | --- | --- | --- |
+| 36 | ≈1.3 kHz | ≤0.1 dB | +12 to +16 dB at H19–H21 | 0.0 dB |
+| 48 | ≈1.75 kHz | ≤0.1 dB | +12 to +13 dB at H13–H14 | 0.0 dB |
+| 60 | ≈2.4 kHz | ≤1.2 dB | +14 dB at H9 | −0.1 dB |
+| 72–84 | 3.2–4.4 kHz | about ±1 to 3 dB, mostly from the wind wander | — | −0.3 dB |
+
+Style variants:
+- Classical: 1.8 kHz, slope 0.48, +16 dB, Q 5 (the Weingarten trend).
+- Romantic: 1.75 kHz, slope 0.38, +12 dB, Q 4.
+- Factory: 1.8 kHz, slope 0.44, +15 dB, Q 5, matching the existing resonator design in `vox_humana_profile.py`.
+
+## Factory values
+
+`python/pipe_character.py` holds the table and applies it, idempotently, to `factory_presets.json` and every example voice, stop and organ (2,036 embedded voices). Run it again after regenerating examples. The generators (`export_presets`, `export_organs`, `tonal_styles`, `catalogue_voicing`, `mutation_ranks`) carry the parent's `character` through and then apply the table, so a compensated Vox humana is never compensated twice and regeneration reproduces the delivered files. After a change of the table, restore the examples, run this module, then copy the generator output over the 18 organs and 4 tonal files that embed styled Vox humana banks. The `test_zones` and `test_tonal_styles` regressions check that state. `python tune_catalogue.py --update` measures only the configurations missing from `docs/CATALOGUE_TUNING.json`: the 225 changed Vox humana configurations all measured within 2 cents, with no correction.
+
+| Family | Wander depth / rate | Wind pitch (cent per 1 %) | Other |
+| --- | --- | --- | --- |
+| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | |
+| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | |
+| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | |
+| Subbass | 0.004 / 0.8 Hz | 0.50 | |
+| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | |
+| Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | |
+| Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | |
+| Vox humana | 0.004 / 1.2 Hz | — | formant, wind sensitivity 0.6 |
+
+The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
+
+## Format
+
+- The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
+- The fields, bounds and defaults are defined once for C++ in `cpp/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
+- The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load.
+- The voicing cascade holds up to eight sections: H2–H8 plus the formant.
+
+## Limitations
+
+- Both voice editors show the character under the per-note parameters, as "6. Pipe character (whole voice)" in Studio (Python) and "Pipe character (whole voice)" in Studio Native. Default values are omitted from the document. "Factory character" and "Loaded character" restore the stored values; "No character" removes the object. Editing the formant does not re-solve the H2–H8 trims; only `pipe_character.py` does that.
+- Single-pipe previews use `vo_pipe_open_character` (an additive ABI 2 function). Studio Native previews through the full engine.
+- The Python reference DSP implements the formant (`harmonic_voicing.formant_of`) but not the wind wander, sensitivity or wind pitch; native DSP is the production path.
+- The formant is a linear radiation filter. It cannot create partials that the reed source lacks, and it does not model a capped or perforated resonator.
+- Reed pipes keep the model's own pressure-to-pitch behaviour of about 0.4 to 0.8 cent per 1 %.
+- Wind pitch is calibrated against the median of the model families. Individual pipes deviate by about ±25 %.
+- No listening test was made against recordings of real organs.

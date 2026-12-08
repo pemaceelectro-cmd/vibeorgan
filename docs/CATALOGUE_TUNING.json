@@ -33308,563 +33308,563 @@
       "changed": false,
       "offset": -192.48723468453517
     },
-    "700258d94eaa6453bbd940610731eaf8750538dbb0cd78f644fd9e8fbd930448": {
+    "5e15f31c40ffd94eb805b0de16ee0c344332bbf93c3e4198f15e018fd59aeb82": {
       "voice": "Vox humana",
       "midi": 36,
       "frequency": 65.40639132514966,
-      "before": -0.017526086462088607,
-      "after": -0.017526086462088607,
-      "level_db": -34.08481035080228,
+      "before": -0.017534041302735493,
+      "after": -0.017534041302735493,
+      "level_db": -34.087755258551965,
       "changed": false,
       "offset": -43.68520733978242
     },
-    "3816e825d47499dc4bf8583d8e4aba9ac08c8ec6b2fecc3fcaace5f554cbe39d": {
+    "f3ac85234902e4706b124b6b06d2a756d731156c9cd96cb07fa95ff1e187eb94": {
       "voice": "Vox humana",
       "midi": 37,
       "frequency": 69.29565774421802,
-      "before": 0.07092100938198247,
-      "after": 0.07092100938198247,
-      "level_db": -34.143677376150016,
+      "before": 0.07090407443401732,
+      "after": 0.07090407443401732,
+      "level_db": -34.1468544580133,
       "changed": false,
       "offset": -43.747217822023735
     },
-    "d020e30c118c7af954793a7e928b053b1a3e62fd987d95f8ceba39decf2692ba": {
+    "7a088458ade8feb1e3fa44691c37cb89f4c5f093085fd4979f4ec530d3ba4857": {
       "voice": "Vox humana",
       "midi": 38,
       "frequency": 73.41619197935188,
-      "before": -0.12272218027942249,
-      "after": -0.12272218027942249,
-      "level_db": -34.183152221361425,
+      "before": -0.12272081397831858,
+      "after": -0.12272081397831858,
+      "level_db": -34.1865584149314,
       "changed": false,
       "offset": -44.07001577692765
     },
-    "94b04d497c0b1b2effa5e2feb2b3e44222c78c8848c182c5150d7a92ef667480": {
+    "c58b46d019eff4946744b90fe27adc326088664c7aa7fda8a8d00dbb8fe8fcf6": {
       "voice": "Vox humana",
       "midi": 39,
       "frequency": 77.78174593052023,
-      "before": 0.016161395079940723,
-      "after": 0.016161395079940723,
-      "level_db": -34.2129279636086,
+      "before": 0.016162559932967797,
+      "after": 0.016162559932967797,
+      "level_db": -34.216520619603166,
       "changed": false,
       "offset": -44.10340964067705
     },
-    "e517ca56e74cb9d8afa5e5940e4651b93e926fe5d2b1bc008e90da9cffbcdf66": {
+    "32c5d452a78126cd36aa20095438808d281693ab543746797522e5902a213406": {
       "voice": "Vox humana",
       "midi": 40,
       "frequency": 82.4068892282175,
-      "before": 0.20191386105524103,
-      "after": 0.20191386105524103,
-      "level_db": -34.28299642707358,
+      "before": 0.20193439865203291,
+      "after": 0.20193439865203291,
+      "level_db": -34.28662080121824,
       "changed": false,
       "offset": -44.09772771830659
     },
-    "18ed05f021dadc76d7bf66eb5056e76ccc06f73381d020c7dbeb0586923520bf": {
+    "a918d361f8f98dd7eea4ae9d9ff3f05b66572f2933ffed25afbd8db7b8573412": {
       "voice": "Vox humana",
       "midi": 41,
       "frequency": 87.30705785825097,
-      "before": -0.0895075464369297,
-      "after": -0.0895075464369297,
-      "level_db": -34.33282266878366,
+      "before": -0.08950342827518577,
+      "after": -0.08950342827518577,
+      "level_db": -34.336752475002086,
       "changed": false,
       "offset": -44.5367385535844
     },
-    "116060accbbb2dff87811cc93de45a26edc56ef87c18ce6275c906d71d059e6b": {
+    "6ff64ac7baab1413853024ed310f702baa084142ae31093c77e903c31e1314e9": {
       "voice": "Vox humana",
       "midi": 42,
       "frequency": 92.4986056779086,
-      "before": -0.1694014596873108,
-      "after": -0.1694014596873108,
-      "level_db": -34.38175774153783,
+      "before": -0.16939448417203937,
+      "after": -0.16939448417203937,
+      "level_db": -34.38564789427606,
       "changed": false,
       "offset": -44.80764223835713
     },
-    "ea6bd4792c215930cad3b954591d8034f4dff3d381400ce514d60b4773e21474": {
+    "98afe1fbf57bd6c2828b055cc131628984726751b812096afc7647c65a29c2ed": {
       "voice": "Vox humana",
       "midi": 43,
       "frequency": 97.99885899543733,
-      "before": -0.06351435020596229,
-      "after": -0.06351435020596229,
-      "level_db": -34.43388642098963,
+      "before": -0.06352381994237083,
+      "after": -0.06352381994237083,
+      "level_db": -34.43825791452876,
       "changed": false,
       "offset": -44.886079738913566
     },
-    "f97390271d500ac87b5f787abe5f6a8759050883bba8e0b6d67451fd7b74d3ac": {
+    "0ce428ed34d3773a31110c0bbfdb64399bcb5592330b303a20e9c1cb4edf777b": {
       "voice": "Vox humana",
       "midi": 44,
       "frequency": 103.82617439498628,
-      "before": -0.13711341377105726,
-      "after": -0.13711341377105726,
-      "level_db": -34.48275057345259,
+      "before": -0.13709445959507308,
+      "after": -0.13709445959507308,
+      "level_db": -34.487234712840845,
       "changed": false,
       "offset": -45.17520673680853
     },
-    "a1dc2eb9a46ccac8bab42af10c5f36efa667e56b3abb2b5fe6f698384d148b50": {
+    "cdf13fd18bf40ca80fd66524cf28075d82f2ac577948984043eef4111e372d33": {
       "voice": "Vox humana",
       "midi": 45,
       "frequency": 110.0,
-      "before": 0.08313814440631066,
-      "after": 0.08313814440631066,
-      "level_db": -34.535964720878546,
+      "before": 0.08315576981226247,
+      "after": 0.08315576981226247,
+      "level_db": -34.540810546874376,
       "changed": false,
       "offset": -45.17640963570763
     },
-    "106ca7baba85aadc52b51e4c80ff545812afb63aa8c992bed8ae0146497e8ea6": {
+    "ec6169e84ae8e19d54b7aa011866018d98a6e63a94c6b4663c2b0b1772a8643a": {
       "voice": "Vox humana",
       "midi": 46,
       "frequency": 116.54094037952248,
-      "before": -0.07174267925753688,
-      "after": -0.07174267925753688,
-      "level_db": -34.572754062675216,
+      "before": -0.07176465081130581,
+      "after": -0.07176465081130581,
+      "level_db": -34.5780704388294,
       "changed": false,
       "offset": -45.52674797738388
     },
-    "ea76ab19a6e1611d95dc5050b0ba327736618155e8a091853deff71099614e58": {
+    "90dbfdbb63a04e6732e1062d27283cb64759d21349006fb74765262f4cbd3e37": {
       "voice": "Vox humana",
       "midi": 47,
       "frequency": 123.47082531403103,
-      "before": -0.06928163731911692,
-      "after": -0.06928163731911692,
-      "level_db": -34.6198984575926,
+      "before": -0.06923073655406198,
+      "after": -0.06923073655406198,
+      "level_db": -34.62568406005114,
       "changed": false,
       "offset": -45.75868036393484
     },
-    "b84d1712790f5dd8e170601bb1a3ed359cf6ec119d49c26141c0f96d0dcd80a8": {
+    "6cc3e85b9d188b912b8236a785fa4d727f7d19e89cac940b8a4aec9c4ae75e7c": {
       "voice": "Vox humana",
       "midi": 48,
       "frequency": 130.8127826502993,
-      "before": -0.08526504614043023,
-      "after": -0.08526504614043023,
-      "level_db": -34.68627115741846,
+      "before": -0.08520853118126523,
+      "after": -0.08520853118126523,
+      "level_db": -34.69265670602105,
       "changed": false,
       "offset": -46.01825488523366
     },
-    "2a1a5f9192e275dae283dba472e409f480b22849f75e0ff38af5d94f7bfa1c8e": {
+    "264ac80ccc9d52cac7e4b467fd7d1a3414da669e3324414204ff5500a55cabde": {
       "voice": "Vox humana",
       "midi": 49,
       "frequency": 138.59131548843604,
-      "before": -0.03869189854835649,
-      "after": -0.03869189854835649,
-      "level_db": -34.73606371052967,
+      "before": -0.03868348824682106,
+      "after": -0.03868348824682106,
+      "level_db": -34.74335521538378,
       "changed": false,
       "offset": -46.207981257623
     },
-    "b4c67a476b43b1bc742f65f1bac0e511c6d139c14be104658f29fbf375db8b4d": {
+    "2085ae6c2d4b44aea51328e8a1cda05439f31b97a01f1f7bba485bec703f64f6": {
       "voice": "Vox humana",
       "midi": 50,
       "frequency": 146.8323839587038,
-      "before": 0.11985429734484367,
-      "after": 0.11985429734484367,
-      "level_db": -34.7853993929282,
+      "before": 0.11995733869992914,
+      "after": 0.11995733869992914,
+      "level_db": -34.79395142009085,
       "changed": false,
       "offset": -46.30873145308428
     },
-    "fb9d418fed69a213fefaf6f1dd6f14d85418457e9772331af1a15073bf1a80f1": {
+    "3c64e249abb124993ad1ca1623c959c8a1158f99d8ce7987e4343140cd90a7f8": {
       "voice": "Vox humana",
       "midi": 51,
       "frequency": 155.56349186104046,
-      "before": 0.016442465656635055,
-      "after": 0.016442465656635055,
-      "level_db": -34.83570216585335,
+      "before": 0.016285235505882893,
+      "after": 0.016285235505882893,
+      "level_db": -34.84690795970688,
       "changed": false,
       "offset": -46.64948447771403
     },
-    "165ff10ed4840ed395d68dc32f013c9e29688da01a685fccac0db97b6555f70a": {
+    "7adacf7640297636e0b12cf078003c1570bd9e1850af9547165396762a71ec24": {
       "voice": "Vox humana",
       "midi": 52,
       "frequency": 164.81377845643496,
-      "before": -0.27300612557152526,
-      "after": -0.27300612557152526,
-      "level_db": -34.88754244113131,
+      "before": -0.27322645985622096,
+      "after": -0.27322645985622096,
+      "level_db": -34.902472661422564,
       "changed": false,
       "offset": -47.18141014975008
     },
-    "f7b05ad2e282e8f21cf91f81d3ec5f74679a63b14cf0871373cbb0680e033782": {
+    "6361b912dcc9308f6d0143c929c30ec7063598366c7eed58315de34d847b380e": {
       "voice": "Vox humana",
       "midi": 53,
       "frequency": 174.61411571650194,
-      "before": 0.0844831715292833,
-      "after": 0.0844831715292833,
-      "level_db": -34.93851393647868,
+      "before": 0.08484390998302407,
+      "after": 0.08484390998302407,
+      "level_db": -34.958802536018595,
       "changed": false,
       "offset": -47.098143080018176
     },
-    "5e613c6fb9518dbc1f1a8e09c1697b8245d89e3c2e50bd68e9aed88f4941d63f": {
+    "4116098a909b98332709e9a1ef08c36e38162e06b615a35ae6097c67203dd96d": {
       "voice": "Vox humana",
       "midi": 54,
       "frequency": 184.9972113558172,
-      "before": 0.0708608387525554,
-      "after": 0.0708608387525554,
-      "level_db": -34.98606236698527,
+      "before": 0.07031602918689177,
+      "after": 0.07031602918689177,
+      "level_db": -35.01859440830807,
       "changed": false,
       "offset": -47.39371447587343
     },
-    "bc7d45331a12c537540521f3ce36b50d7fca5e5904d15e9baab6cc12ba2a1b9d": {
+    "d64ea354237b460086724367831523c6bcbdf671c71437878b043e6b75733dd3": {
       "voice": "Vox humana",
       "midi": 55,
       "frequency": 195.99771799087463,
-      "before": 0.08739438987853339,
-      "after": 0.08739438987853339,
-      "level_db": -35.03592341431891,
+      "before": 0.08728375008043755,
+      "after": 0.08728375008043755,
+      "level_db": -35.08612497278853,
       "changed": false,
       "offset": -47.66864552182901
     },
-    "b8c052bbdbc93a66fac3e6e4a04e733b4c5f77152f5034ec76c10b39eb6a25ab": {
+    "d3149b532eeb65871ddbb8cf994d1334bb4fe5b9af5551cf12f647512edba08c": {
       "voice": "Vox humana",
       "midi": 56,
       "frequency": 207.65234878997256,
-      "before": 0.06581604417702736,
-      "after": 0.06581604417702736,
-      "level_db": -35.08931005317278,
+      "before": 0.06624483887148727,
+      "after": 0.06624483887148727,
+      "level_db": -35.172228480476946,
       "changed": false,
       "offset": -47.94562877466261
     },
-    "f3c11e811273b1bbb4b389aeff4acbcdad0d3616121b7e0a708789b148196e39": {
+    "e6ee4a94a57f2248414d32615a6ca84dbd9e73b49fc6d099c481ca6c383388e4": {
       "voice": "Vox humana",
       "midi": 57,
       "frequency": 220.0,
-      "before": -0.12719594452667995,
-      "after": -0.12719594452667995,
-      "level_db": -35.13606333570182,
+      "before": -0.1272157919333006,
+      "after": -0.1272157919333006,
+      "level_db": -35.2737341364019,
       "changed": false,
       "offset": -48.42138533792891
     },
-    "76dfbcc0fe38f6d15fb848fcff0c7eda078540db3ecbe8312c8cb7ed2510c41c": {
+    "83957669a2bf121ea4d23a9da52c9d91226609c865f02f924dabe7859d65278f": {
       "voice": "Vox humana",
       "midi": 58,
       "frequency": 233.08188075904496,
-      "before": 0.06979481845961537,
-      "after": 0.06979481845961537,
-      "level_db": -35.1833542416225,
+      "before": 0.06995125269368846,
+      "after": 0.06995125269368846,
+      "level_db": -35.40609019374507,
       "changed": false,
       "offset": -48.52397784723637
     },
-    "773a57481289500e5b7529fb633f54f040e426de2d38d3b4ac3dc904fac4bf7e": {
+    "05701103b433023536cfc584ba7740d4ac4fc682389e6899b0458319b378845e": {
       "voice": "Vox humana",
       "midi": 59,
       "frequency": 246.94165062806206,
-      "before": 0.023398468953301138,
-      "after": 0.023398468953301138,
-      "level_db": -35.23528389277456,
+      "before": 0.02483738410207053,
+      "after": 0.02483738410207053,
+      "level_db": -35.57239423753876,
       "changed": false,
       "offset": -48.830708865216494
     },
-    "81a08ad7cffaaea9fd366e175d51161fad2edeceb8de8ac63d17595faf8ed7cb": {
+    "4cf698c1614c8597dd9abb819c1a02ba65df295c692e7535e26c867ea36ef720": {
       "voice": "Vox humana",
       "midi": 60,
       "frequency": 261.6255653005986,
-      "before": -0.16139227731491126,
-      "after": -0.16139227731491126,
-      "level_db": -35.28738577335728,
+      "before": -0.16125942928114223,
+      "after": -0.16125942928114223,
+      "level_db": -35.78265926404089,
       "changed": false,
       "offset": -49.30512098180121
     },
-    "b5b281fec4e337915dd6b67798cea7b71eb41f73231979fd8cea2be4cbd48b88": {
+    "5560a0bc085fbb53d2d18573a28924ad3a0b48b5895dfe56155534791c17b647": {
       "voice": "Vox humana",
       "midi": 61,
       "frequency": 277.1826309768721,
-      "before": 0.07651504703215983,
-      "after": 0.07651504703215983,
-      "level_db": -35.33658093880303,
+      "before": 0.07810866791096459,
+      "after": 0.07810866791096459,
+      "level_db": -36.052647885443854,
       "changed": false,
       "offset": -49.397461565232724
     },
-    "d82d0ab9ba99655ef875c896d84dcb8336007e535e0774c5a59c4cc1060ae1e4": {
+    "05fac04903c42ade0f724fba5bd5689818a0ed6ffcbce5fdfbe0b2b436a875c4": {
       "voice": "Vox humana",
       "midi": 62,
       "frequency": 293.6647679174076,
-      "before": 0.06258459279818707,
-      "after": 0.06258459279818707,
-      "level_db": -35.37808982906932,
+      "before": 0.06276469190633711,
+      "after": 0.06276469190633711,
+      "level_db": -36.2299616328301,
       "changed": false,
       "offset": -49.69019433421584
     },
-    "d77d83ece0172ddbc600524dbfdcd7442f66fad0808154f8afc4cd762a7c342d": {
+    "cf08b6d467ac3de3311f530b0051b3a38b66bd3599b8854cbd69e142ca2e0737": {
       "voice": "Vox humana",
       "midi": 63,
       "frequency": 311.1269837220809,
-      "before": -0.01045071475848578,
-      "after": -0.01045071475848578,
-      "level_db": -35.43542854344178,
+      "before": -0.009357290016981856,
+      "after": -0.009357290016981856,
+      "level_db": -36.41150673372706,
       "changed": false,
       "offset": -50.04531807416284
     },
-    "553724ebc69eae244f9bc7bdd49bbde9c05952a5391f6172f6fde836d46ade79": {
+    "fb33fdc093207132dc1765ce8d15c5834865b2b5d8f2481c812f88f739dd8c9f": {
       "voice": "Vox humana",
       "midi": 64,
       "frequency": 329.6275569128699,
-      "before": 0.01000553752484494,
-      "after": 0.01000553752484494,
-      "level_db": -35.484242010892174,
+      "before": 0.01034864363751409,
+      "after": 0.01034864363751409,
+      "level_db": -36.542427024768244,
       "changed": false,
       "offset": -50.336391293165406
     },
-    "b55ff4656772baee1a8da989fd4cf6952c0bfa666e50acd9f59fd50d8d5f2b76": {
+    "7d311f9474d84075720b857ac94fd76897a6f37e036d286a9ab86d78758603c5": {
       "voice": "Vox humana",
       "midi": 65,
       "frequency": 349.2282314330039,
-      "before": 0.07020439529090329,
-      "after": 0.07020439529090329,
-      "level_db": -35.53312503230829,
+      "before": 0.07102726342543152,
+      "after": 0.07102726342543152,
+      "level_db": -36.64598086184516,
       "changed": false,
       "offset": -50.59828102925628
     },
-    "cef59286a80cf6a94e505cc14babd641d9d0c5e191e062afcee3da7d4b016916": {
+    "960f23fb7f63bf0717ac020589176dc6b48aea3c49dcb121e0af28a0c07df43a": {
       "voice": "Vox humana",
       "midi": 66,
       "frequency": 369.9944227116344,
-      "before": -0.12800887072837566,
-      "after": -0.12800887072837566,
-      "level_db": -35.5846315516959,
+      "before": -0.12807455145959992,
+      "after": -0.12807455145959992,
+      "level_db": -36.74557764478328,
       "changed": false,
       "offset": -51.072325449787265
     },
-    "a820c30b94748d63e321667da18f52170081b857fb10f69ce82a769dcdb9b517": {
+    "ba7f959e80a10498bdf316889614c30a7d7f095cfdb783f8d7658e4709f3fb65": {
       "voice": "Vox humana",
       "midi": 67,
       "frequency": 391.99543598174927,
-      "before": 0.010824530550182591,
-      "after": 0.010824530550182591,
-      "level_db": -35.640807383834165,
+      "before": 0.011234180302777657,
+      "after": 0.011234180302777657,
+      "level_db": -36.86524443365305,
       "changed": false,
       "offset": -51.27226212603731
     },
-    "2b198910fee165c526632d906095d61014641dc6772584f87d247bebce786da0": {
+    "af0162d7bda4f61316df2a4c7c32dd91ea33e69c61bbcf494aba6520006f57f5": {
       "voice": "Vox humana",
       "midi": 68,
       "frequency": 415.3046975799451,
-      "before": -0.011412557491513544,
-      "after": -0.011412557491513544,
-      "level_db": -35.691107548533466,
+      "before": -0.011082036447802876,
+      "after": -0.011082036447802876,
+      "level_db": -37.023996230389294,
       "changed": false,
       "offset": -51.57890909977437
     },
-    "9d11656340bea627bf114fc3d4d538c75295f4e18349f9335c6220d21aa430ca": {
+    "9b395dc52b91d63bd09fdbbcf952131b126a5c286da54970b3eb4124bed1ce92": {
       "voice": "Vox humana",
       "midi": 69,
       "frequency": 440.0,
-      "before": -0.015952851637564717,
-      "after": -0.015952851637564717,
-      "level_db": -35.73569221892245,
+      "before": -0.016082653986289077,
+      "after": -0.016082653986289077,
+      "level_db": -37.111490441065,
       "changed": false,
       "offset": -51.90245862760855
     },
-    "0eee5ae2fa017fbea8e290b12dda010e62eba8e072dffe377ca089bb620272ab": {
+    "762d798f3371cae9f1607360e55276d8b2b512299b892cd6540b02c29ec44519": {
       "voice": "Vox humana",
       "midi": 70,
       "frequency": 466.1637615180899,
-      "before": 0.05942050283015792,
-      "after": 0.05942050283015792,
-      "level_db": -35.78652841788403,
+      "before": 0.058653788620723034,
+      "after": 0.058653788620723034,
+      "level_db": -37.10604552147053,
       "changed": false,
       "offset": -52.14493286826091
     },
-    "5c52a48816e74928111858189f2bd197fab870a372d1ae86138eda2352e84f21": {
+    "c39f4b889ffff8b2a9ac9d6a01c90088bab9ef2e9b04ca461d802590063a7be0": {
       "voice": "Vox humana",
       "midi": 71,
       "frequency": 493.8833012561241,
-      "before": 0.02907511427604587,
-      "after": 0.02907511427604587,
-      "level_db": -35.83591924256164,
+      "before": 0.029297320331148742,
+      "after": 0.029297320331148742,
+      "level_db": -37.264710725669275,
       "changed": false,
       "offset": -52.477676886174535
     },
-    "27e2c469092e5790b90fcad87fe76084ef669918ca59e0c8919621dadcfcb4a3": {
+    "f5d5e8a85c84d084e4885516816a7253d8078bec47c7ff36844d2b89f7dbbe2d": {
       "voice": "Vox humana",
       "midi": 72,
       "frequency": 523.2511306011972,
-      "before": -0.01615462069320178,
-      "after": -0.01615462069320178,
-      "level_db": -35.89261125478599,
+      "before": -0.016275058937138782,
+      "after": -0.016275058937138782,
+      "level_db": -37.45267151732471,
       "changed": false,
       "offset": -52.813202346542745
     },
-    "053a86288e70937507ee254d2c4e154de342c06020bb4599e63a286f5f3788f2": {
+    "689edb0ae40a5292a192d1608b391090f964dea644b67c4697ef493d467bb692": {
       "voice": "Vox humana",
       "midi": 73,
       "frequency": 554.3652619537442,
-      "before": -0.021683995934115963,
-      "after": -0.021683995934115963,
-      "level_db": -35.9341885147802,
+      "before": -0.021499518450857763,
+      "after": -0.021499518450857763,
+      "level_db": -37.700507483684504,
       "changed": false,
       "offset": -53.13424675905638
     },
-    "524139b2bad438f5b3c6d1575ba0d3dd35be970e20e990769435db78674976cd": {
+    "2ddf2c610330cb0b8c362896062a968c29b4926c3cac86e29c8660ba9c4aebd6": {
       "voice": "Vox humana",
       "midi": 74,
       "frequency": 587.3295358348151,
-      "before": -0.14531441583178178,
-      "after": -0.14531441583178178,
-      "level_db": -35.98756492391981,
+      "before": -0.14570036063376438,
+      "after": -0.14570036063376438,
+      "level_db": -37.935447610631684,
       "changed": false,
       "offset": -53.57352252624078
     },
-    "34395c0e904b90326f39fca434bdc4ffa6e428482f1bf22f7277d0ebf158cd38": {
+    "1315ea56b2619e513363841d705f2c88cbac0355112d724eeb3e67d180f299c0": {
       "voice": "Vox humana",
       "midi": 75,
       "frequency": 622.2539674441618,
-      "before": 0.009330155488516113,
-      "after": 0.009330155488516113,
-      "level_db": -36.039092660279756,
+      "before": 0.009031351520121895,
+      "after": 0.009031351520121895,
+      "level_db": -38.27075784898231,
       "changed": false,
       "offset": -53.74705120995209
     },
-    "92c073e10ae48cb1cdfa9a7cb1974d08ffd852eeade49b99257b675ade832da5": {
+    "f2dc51e0b5abea96e90e20c142575a40e0b1c144294094e8369b6c7f92adbdde": {
       "voice": "Vox humana",
       "midi": 76,
       "frequency": 659.2551138257398,
-      "before": -0.058276631321308635,
-      "after": -0.058276631321308635,
-      "level_db": -36.083215094947626,
+      "before": -0.0578542730447239,
+      "after": -0.0578542730447239,
+      "level_db": -38.691529398456375,
       "changed": false,
       "offset": -54.079216149396004
     },
-    "850dad6cc6ea72911e8785425b28acaab2ee4a82520490638db93cae16bab69a": {
+    "38a006cc5d191025513f267d38ec863357dd7a88a4d637ef5d1fc6d77aec502a": {
       "voice": "Vox humana",
       "midi": 77,
       "frequency": 698.4564628660078,
-      "before": -0.018652848689390086,
-      "after": -0.018652848689390086,
-      "level_db": -36.13744734668189,
+      "before": -0.019916756589467274,
+      "after": -0.019916756589467274,
+      "level_db": -39.01773440261083,
       "changed": false,
       "offset": -54.35860994420197
     },
-    "cd7950ca2bf2f873d0cabe7130f44cd3b21034df561b6dc52942ca793fdaebbd": {
+    "18a79fadc6979b2c63f20778e15b3d70e65e74bbcbb05f5d16bd63a3d0c23f9a": {
       "voice": "Vox humana",
       "midi": 78,
       "frequency": 739.9888454232688,
-      "before": 0.034509272344866185,
-      "after": 0.034509272344866185,
-      "level_db": -36.187297415227405,
+      "before": 0.03363724295789158,
+      "after": 0.03363724295789158,
+      "level_db": -39.27496987421903,
       "changed": false,
       "offset": -54.633250941955076
     },
-    "2707ccae50c664fbd7a896646633429903dc200b9587235fc779b67777548de7": {
+    "fd74b2325e218842e81da177f05b485d691918704debad6cba60b8415042535c": {
       "voice": "Vox humana",
       "midi": 79,
       "frequency": 783.9908719634985,
-      "before": -0.012117191883961343,
-      "after": -0.012117191883961343,
-      "level_db": -36.23802712946197,
+      "before": -0.011754903030978108,
+      "after": -0.011754903030978108,
+      "level_db": -39.234408485275495,
       "changed": false,
       "offset": -54.95245775938091
     },
-    "0077818774519fc02357a87682ecd8068d9c668be342c5ef99aab32d5be671cc": {
+    "ba7a3cbc9c7b2a9251345ff6345919d53825207b228273ab3f58b709c7293057": {
       "voice": "Vox humana",
       "midi": 80,
       "frequency": 830.6093951598903,
-      "before": 0.055550185405388815,
-      "after": 0.055550185405388815,
-      "level_db": -36.2888966589992,
+      "before": 0.05452009746912222,
+      "after": 0.05452009746912222,
+      "level_db": -39.18930272143339,
       "changed": false,
       "offset": -55.23824368344711
     },
-    "e87d63ef744cc7ba6b087223947f05138d8f86ae3c6e6ddf3e84ef1fe65c11cb": {
+    "69c5eedfbd0f77bd0ee6999a0364a42d829e41b717be15f0c616aea254828926": {
       "voice": "Vox humana",
       "midi": 81,
       "frequency": 880.0,
-      "before": 0.0194229971477538,
-      "after": 0.0194229971477538,
-      "level_db": -36.33611108099813,
+      "before": 0.0203376918919201,
+      "after": 0.0203376918919201,
+      "level_db": -38.84538792980151,
       "changed": false,
       "offset": -55.553990644953686
     },
-    "8b4e57ea3650919d935bb3467cf2bf35a96578c5295bdd5e89e114682c18d4d7": {
+    "32160a2da1e57ee3129b064e48c658169c7bbf297e24aeec1553a40850d123c1": {
       "voice": "Vox humana",
       "midi": 82,
       "frequency": 932.3275230361799,
-      "before": 0.03268602514428365,
-      "after": 0.03268602514428365,
-      "level_db": -36.38704102153045,
+      "before": 0.032879379466717304,
+      "after": 0.032879379466717304,
+      "level_db": -38.545450180161936,
       "changed": false,
       "offset": -55.832776387130714
     },
-    "d954824f5d53a950b64f1aa981fb0a32b181bb0e5e3208514c9e3955e2e6ca96": {
+    "68971e59c8b51eab7f871eed53b709a92321a8fc5d762b4cc66c86f36e054d55": {
       "voice": "Vox humana",
       "midi": 83,
       "frequency": 987.7666025122483,
-      "before": -0.01113280406220876,
-      "after": -0.01113280406220876,
-      "level_db": -36.43778133042689,
+      "before": -0.011651586890816404,
+      "after": -0.011651586890816404,
+      "level_db": -38.209161770633926,
       "changed": false,
       "offset": -56.15489293655498
     },
-    "72325ca379e98058d4346903f552616474ac04e9c4484fa08cc1866975e6be29": {
+    "005bf6ea19f62625845936bccb280ec7dd6bc11ee38c56fbfb69ba0deef1fb88": {
       "voice": "Vox humana",
       "midi": 84,
       "frequency": 1046.5022612023945,
-      "before": 0.1039842371659725,
-      "after": 0.1039842371659725,
-      "level_db": -36.48507230684433,
+      "before": 0.1036344044406526,
+      "after": 0.1036344044406526,
+      "level_db": -37.972557496214996,
       "changed": false,
       "offset": -56.351837216918035
     },
-    "10af63201f4c8bd1954df5dd40a8dc78445de3c7d04c2aa4e4304dfc8d2114b2": {
+    "13474c5975531428e2ddbd8a8d072ab82380ca86a2128b202170358011032494": {
       "voice": "Vox humana",
       "midi": 85,
       "frequency": 1108.7305239074883,
-      "before": 0.041457624730605595,
-      "after": 0.041457624730605595,
-      "level_db": -36.53646602775979,
+      "before": 0.041125419637995694,
+      "after": 0.041125419637995694,
+      "level_db": -37.899293969967694,
       "changed": false,
       "offset": -56.742199283702824
     },
-    "384b75d66c83cf2b7ca3f883174c6bbbde57aaaa51ebe7acce8644b3e7aa22ec": {
+    "ce65052b17a5afe64d51b515de28bb12e4a6cf3140e97cc349e68b56fc0f8d7b": {
       "voice": "Vox humana",
       "midi": 86,
       "frequency": 1174.6590716696303,
-      "before": 0.03549819819772796,
-      "after": 0.03549819819772796,
-      "level_db": -36.58742399552301,
+      "before": 0.03550730810227912,
+      "after": 0.03550730810227912,
+      "level_db": -37.940887046182475,
       "changed": false,
       "offset": -57.00906437319454
     },
-    "83fef338a442c02e2c3179270181248b13becee3e293ce479134bf213cdb5314": {
+    "e5fdffaa5e8350180e21744ead287e031c25bb57b118adbd2765547650dfa67f": {
       "voice": "Vox humana",
       "midi": 87,
       "frequency": 1244.5079348883237,
-      "before": 0.13260834467859373,
-      "after": 0.13260834467859373,
-      "level_db": -36.63703110759888,
+      "before": 0.13222193455717288,
+      "after": 0.13222193455717288,
+      "level_db": -38.13883997948014,
       "changed": false,
       "offset": -57.32481579119386
     },
-    "8a947e71e2409d1bcfa56ea84e8b1ad041f351b1dcba227d82b59e23ada8499c": {
+    "358a3a147b0cbc26794926aa369bac70a5da85e9e7cb81aff6d5e90d17367d9c": {
       "voice": "Vox humana",
       "midi": 88,
       "frequency": 1318.5102276514797,
-      "before": -0.013238412445093193,
-      "after": -0.013238412445093193,
-      "level_db": -36.68563243945869,
+      "before": 0.012689119516591045,
+      "after": 0.012689119516591045,
+      "level_db": -38.5402023200963,
       "changed": false,
       "offset": -57.66441015968662
     },
-    "b571bc91cb44f8ffa8b721c2875ebbe293720a7b828b4e24ac7675bfebf21d49": {
+    "c9a74dc9c1545bb4cb8f40500f713d0c01ac1c0aa409ee5d9841ed7c7c5d7588": {
       "voice": "Vox humana",
       "midi": 89,
       "frequency": 1396.9129257320155,
-      "before": 0.0759180294511421,
-      "after": 0.0759180294511421,
-      "level_db": -36.73772992145689,
+      "before": 0.07716987051662216,
+      "after": 0.07716987051662216,
+      "level_db": -39.07634552293286,
       "changed": false,
       "offset": -57.69341355231249
     },
-    "2103ebd7b929b60150734c906f1a9fdd2cf5e0880cc6cc9c8a66bdbc912c7d14": {
+    "e8d821b68270baf37c8a8e6b292c6811ae6bb6cc21af2fcc804a15555f9864ec": {
       "voice": "Vox humana",
       "midi": 90,
       "frequency": 1479.9776908465376,
-      "before": -0.11038128489832601,
-      "after": -0.11038128489832601,
-      "level_db": -36.783018368944546,
+      "before": -0.10961639582568593,
+      "after": -0.10961639582568593,
+      "level_db": -39.792937746564526,
       "changed": false,
       "offset": -57.36257185076415
     },
-    "d1c86f25d5c6af4dffe115fced222f8d1475700b8ad022fccb4c2e8a2be80b87": {
+    "5397e8aa53d3f7d4b3c18b80310bdc7a3ded820f8abba5776c211a10c49a5f0f": {
       "voice": "Vox humana",
       "midi": 91,
       "frequency": 1567.981743926997,
-      "before": 0.012558317668727772,
-      "after": 0.012558317668727772,
-      "level_db": -36.83479957153054,
+      "before": 0.012294594794900252,
+      "after": 0.012294594794900252,
+      "level_db": -40.38158736300824,
       "changed": false,
       "offset": -56.67976247747307
     },
@@ -37168,513 +37168,513 @@
       "changed": false,
       "offset": -187.84184260590146
     },
-    "cf6804c6da3509dd5cd8d4c24507e1288bf2fbbe7062836ef30a2bc6722f26c5": {
+    "d97fa28beaa940b56b8fcb194d85cb5c057484c0e2c44dde1a00277f65a4e973": {
       "voice": "Vox humana [Classical]",
       "midi": 36,
       "frequency": 65.40639132514966,
-      "before": -0.01736543368776116,
-      "after": -0.01736543368776116,
-      "level_db": -35.86243125201698,
+      "before": -0.017374636406156763,
+      "after": -0.017374636406156763,
+      "level_db": -35.86635954473927,
       "changed": false,
       "offset": -43.68520733978242
     },
-    "31d3872f3f5ef04e3f028cf5e0d936bbef6c61f5186b3e081a9a0be3dd802040": {
+    "7371ce8a6aa58ba4afe6374e9c1a7c5f0066f1a6f968d9dbee6072a937d13f38": {
       "voice": "Vox humana [Classical]",
       "midi": 37,
       "frequency": 69.29565774421802,
-      "before": 0.07102436643980362,
-      "after": 0.07102436643980362,
-      "level_db": -35.91879319681936,
+      "before": 0.07100356247996852,
+      "after": 0.07100356247996852,
+      "level_db": -35.92301277882133,
       "changed": false,
       "offset": -43.747217822023735
     },
-    "79395063b83daca67e51c5dba627b2b85fd80f086ca247ec6857c355de6b993c": {
+    "e167fdefb965f7b6646575d58c3f803b1b3f981159c978bdb32da94f43754ec1": {
       "voice": "Vox humana [Classical]",
       "midi": 38,
       "frequency": 73.41619197935188,
-      "before": -0.12281022031766065,
-      "after": -0.12281022031766065,
-      "level_db": -35.955967653365114,
+      "before": -0.12280893335458803,
+      "after": -0.12280893335458803,
+      "level_db": -35.96046369984401,
       "changed": false,
       "offset": -44.07001577692765
     },
-    "a6652bee52627cf4c9818ac76f509ef333dc1e60ce807d17126f3623c82195e3": {
+    "f18dd85817901b0f33b290ded1f6001d700015457a2a1293ea83a0bc9eba2253": {
       "voice": "Vox humana [Classical]",
       "midi": 39,
       "frequency": 77.78174593052023,
-      "before": 0.01618910551268332,
-      "after": 0.01618910551268332,
-      "level_db": -35.98717347105729,
+      "before": 0.016190541795119046,
+      "after": 0.016190541795119046,
+      "level_db": -35.99189311221161,
       "changed": false,
       "offset": -44.10340964067705
     },
-    "1d5f533396146a3478e78644fbd263b9b758a12eff590efe9c15d508292dd676": {
+    "75b747280f5e06f5f94e4326a4e67210a4c2221e89b3872bc153da393694cd16": {
       "voice": "Vox humana [Classical]",
       "midi": 40,
       "frequency": 82.4068892282175,
-      "before": 0.20176600575109388,
-      "after": 0.20176600575109388,
-      "level_db": -36.06152738628406,
+      "before": 0.2017916891152402,
+      "after": 0.2017916891152402,
+      "level_db": -36.06626555257313,
       "changed": false,
       "offset": -44.09772771830659
     },
-    "2d0712685dfeb9b3db8053b69317a5a065171d23ff2dde6e33b66fb284abef1c": {
+    "90a205633bd177066cdaa07fc84ebaaaf21342121ed78fa1c7141c491742e943": {
       "voice": "Vox humana [Classical]",
       "midi": 41,
       "frequency": 87.30705785825097,
-      "before": -0.08952842568326747,
-      "after": -0.08952842568326747,
-      "level_db": -36.10757697537663,
+      "before": -0.08952355646427983,
+      "after": -0.08952355646427983,
+      "level_db": -36.11268681156359,
       "changed": false,
       "offset": -44.5367385535844
     },
-    "834b4485b8fa0ef350e939141429a7f47451e399dda2849c825f16cf9b8869c1": {
+    "4ae1628e7cb20f5bc66f0bd379963db5d0380b631eeb8fe1b0e179b763375433": {
       "voice": "Vox humana [Classical]",
       "midi": 42,
       "frequency": 92.4986056779086,
-      "before": -0.16951204561378258,
-      "after": -0.16951204561378258,
-      "level_db": -36.165057974988585,
+      "before": -0.16950465695956024,
+      "after": -0.16950465695956024,
+      "level_db": -36.170101122925885,
       "changed": false,
       "offset": -44.80764223835713
     },
-    "b04f59e9ec0611d2fde8b1695a61d68f699e146e8b2b4f7e1a290e114ffe1602": {
+    "c5858b95ce5a32cf97c05d2d5105aad43d2b52a3d14cff0e2580447df2940bfa": {
       "voice": "Vox humana [Classical]",
       "midi": 43,
       "frequency": 97.99885899543733,
-      "before": -0.06346552546216042,
-      "after": -0.06346552546216042,
-      "level_db": -36.2108863237346,
+      "before": -0.06347882160257498,
+      "after": -0.06347882160257498,
+      "level_db": -36.21652769635332,
       "changed": false,
       "offset": -44.886079738913566
     },
-    "fd41d1ec2c9b8effbc17bce95060a51ca2c7309c5d11726bd24204b2ec42aa44": {
+    "fbff3f519c51b8e41c2dfb5e8ef2d4b10430727932f1febc0d2d0be8d0f35d4d": {
       "voice": "Vox humana [Classical]",
       "midi": 44,
       "frequency": 103.82617439498628,
-      "before": -0.13716139207042757,
-      "after": -0.13716139207042757,
-      "level_db": -36.264300865874446,
+      "before": -0.13713744933392613,
+      "after": -0.13713744933392613,
+      "level_db": -36.270071262983876,
       "changed": false,
       "offset": -45.17520673680853
     },
-    "b9ad401b038961d8d66736dd79a1ab70b701eb0ae655a9121115ea8d0ebcb8df": {
+    "1b986c2324d9ec9dab4c8da0946a36c17bea6db9b927b8a391ac6b96b0c08852": {
       "voice": "Vox humana [Classical]",
       "midi": 45,
       "frequency": 110.0,
-      "before": 0.08305914192879292,
-      "after": 0.08305914192879292,
-      "level_db": -36.317456517544954,
+      "before": 0.08307892611550972,
+      "after": 0.08307892611550972,
+      "level_db": -36.32367825468619,
       "changed": false,
       "offset": -45.17640963570763
     },
-    "fe8159efde4139668f7c3e10fb7dadb20b54db234fc11d06205d538f23f33ad2": {
+    "371f3ebad91def4af094754adb5c4dd38e846b2538ab6652bcad60cc70f04f80": {
       "voice": "Vox humana [Classical]",
       "midi": 46,
       "frequency": 116.54094037952248,
-      "before": -0.07160189476248875,
-      "after": -0.07160189476248875,
-      "level_db": -36.35278111918326,
+      "before": -0.07163127259558717,
+      "after": -0.07163127259558717,
+      "level_db": -36.3595995778452,
       "changed": false,
       "offset": -45.52674797738388
     },
-    "0bfef91a55b70486764ae9054a5274c223b0e9bf572fb5608bee9383a8822780": {
+    "2003ed6d957229e5fcd3a2a48dc44f8865e9f05d0667dfb6bd968dfff50aa029": {
       "voice": "Vox humana [Classical]",
       "midi": 47,
       "frequency": 123.47082531403103,
-      "before": -0.06938061473683856,
-      "after": -0.06938061473683856,
-      "level_db": -36.400860836409805,
+      "before": -0.06931224225723776,
+      "after": -0.06931224225723776,
+      "level_db": -36.40829735253642,
       "changed": false,
       "offset": -45.75868036393484
     },
-    "7569540c73c636edbd0b5f56ab70fbc128b3e5818b865ab954239280f49cee70": {
+    "92c9a91c725d2610c1095e621bf22049881a09520b9a77c835cbe75d52cbd24e": {
       "voice": "Vox humana [Classical]",
       "midi": 48,
       "frequency": 130.8127826502993,
-      "before": -0.08535410957803666,
-      "after": -0.08535410957803666,
-      "level_db": -36.468494597954255,
+      "before": -0.08527593607047487,
+      "after": -0.08527593607047487,
+      "level_db": -36.47675948785485,
       "changed": false,
       "offset": -46.01825488523366
     },
-    "7647fc6a6ffb6cb3ffd5510832fcf1ccb816e4860c53bc2ec449c3c0f91afec3": {
+    "9581428ebe528982234dbb1daa9c957870932dc85b7f1179c1675c92429b7697": {
       "voice": "Vox humana [Classical]",
       "midi": 49,
       "frequency": 138.59131548843604,
-      "before": -0.03867158043488658,
-      "after": -0.03867158043488658,
-      "level_db": -36.5193735763518,
+      "before": -0.03868104848312075,
+      "after": -0.03868104848312075,
+      "level_db": -36.52893043634218,
       "changed": false,
       "offset": -46.207981257623
     },
-    "e2f2d046da8000ba3ed0dd308bb307a02375e6405105521127134aa861b72d95": {
+    "48064bb33e8942f625d688afa1e6610deb11dfdacb9301b0d2079e5a863b9672": {
       "voice": "Vox humana [Classical]",
       "midi": 50,
       "frequency": 146.8323839587038,
-      "before": 0.11964238544127245,
-      "after": 0.11964238544127245,
-      "level_db": -36.57054179087406,
+      "before": 0.11978071718150063,
+      "after": 0.11978071718150063,
+      "level_db": -36.58197460760417,
       "changed": false,
       "offset": -46.30873145308428
     },
-    "6a71cfc01dfa15509b9acb4db7d01940c080019e82b668cfbf06dbffb7f9bcf0": {
+    "9e01dd227ef136721c8ab1c734c5fa6d6977d0fe2a28d163e113cc6e080e3823": {
       "voice": "Vox humana [Classical]",
       "midi": 51,
       "frequency": 155.56349186104046,
-      "before": 0.01674166282868664,
-      "after": 0.01674166282868664,
-      "level_db": -36.61319760167688,
+      "before": 0.016516046456869906,
+      "after": 0.016516046456869906,
+      "level_db": -36.628582420376794,
       "changed": false,
       "offset": -46.64948447771403
     },
-    "0a2f95f127b24c02b8924f9bade9a465fcbffe12f34c22a670d7ca6723d15a4b": {
+    "8bd0a5b79531f82d62161192a9f3876c93f5ad21f81536db5e627a52f2cb27a4": {
       "voice": "Vox humana [Classical]",
       "midi": 52,
       "frequency": 164.81377845643496,
-      "before": -0.27264245953780025,
-      "after": -0.27264245953780025,
-      "level_db": -36.6608753487381,
+      "before": -0.2729315208079043,
+      "after": -0.2729315208079043,
+      "level_db": -36.68207423542063,
       "changed": false,
       "offset": -47.18141014975008
     },
-    "dff3ce6be21b4a33447c64640a77a9fb3e8d2c35a1f84ab105329633f7d3a2e5": {
+    "37f306a3e5cfdc4d1c4be33bb0bfdc52b2dc10ad40963c278ddb9dbaba7508c6": {
       "voice": "Vox humana [Classical]",
       "midi": 53,
       "frequency": 174.61411571650194,
-      "before": 0.08405212471124726,
-      "after": 0.08405212471124726,
-      "level_db": -36.70922963010294,
+      "before": 0.08450900844074187,
+      "after": 0.08450900844074187,
+      "level_db": -36.73912331259133,
       "changed": false,
       "offset": -47.098143080018176
     },
-    "5c4cd94bbe499de4a33f35372f7b364fe3e9332884044ed118998186a46b1f86": {
+    "32615a63c3b18bac6a513073f2b77caedc428d064cb11904eb6635e4bd048dde": {
       "voice": "Vox humana [Classical]",
       "midi": 54,
       "frequency": 184.9972113558172,
-      "before": 0.0713870892747366,
-      "after": 0.0713870892747366,
-      "level_db": -36.73419735171539,
+      "before": 0.07077759491063933,
+      "after": 0.07077759491063933,
+      "level_db": -36.783799642886514,
       "changed": false,
       "offset": -47.39371447587343
     },
-    "371265e8207b5cacc883962054cd570afecc5f2ce866e7b73ab546d08cdb48f4": {
+    "e492a4de7d48c8fd54a4c24df79931b683d2ca7b1230ca00a2b5bf2eca894308": {
       "voice": "Vox humana [Classical]",
       "midi": 55,
       "frequency": 195.99771799087463,
-      "before": 0.08723413520284605,
-      "after": 0.08723413520284605,
-      "level_db": -36.760198754201824,
+      "before": 0.08719504379757254,
+      "after": 0.08719504379757254,
+      "level_db": -36.83905995983896,
       "changed": false,
       "offset": -47.66864552182901
     },
-    "5507cbb975fd63274d90339eaf64cd46a71240fa2e9b3b2f492c31cceb41dc36": {
+    "646053dc5ba232699dade6b031dcbdf4a3727c64ead1ccf668b6ccf8ce36de0f": {
       "voice": "Vox humana [Classical]",
       "midi": 56,
       "frequency": 207.65234878997256,
-      "before": 0.06560209337619112,
-      "after": 0.06560209337619112,
-      "level_db": -36.76290539400248,
+      "before": 0.06602189510171144,
+      "after": 0.06602189510171144,
+      "level_db": -36.89596610297786,
       "changed": false,
       "offset": -47.94562877466261
     },
-    "c38f3bd958d377589a1561c181e717b69bc6430645825cd021c38e1792a189f0": {
+    "3c77b19be7efa94a176eb7f02660f6ef037ec3493dbae6d5205cdd9eac7867a0": {
       "voice": "Vox humana [Classical]",
       "midi": 57,
       "frequency": 220.0,
-      "before": -0.12716103348273133,
-      "after": -0.12716103348273133,
-      "level_db": -36.737061560511194,
+      "before": -0.12710167825772237,
+      "after": -0.12710167825772237,
+      "level_db": -36.96141224880853,
       "changed": false,
       "offset": -48.42138533792891
     },
-    "efc2d082ba4fd641d7d25c37014b64d4b26be9008ebfb5eec31090b99992296f": {
+    "37c3ce0a35e22775c5c6d0c010dbd01ea26dab4d9a3a7c321f6061a89b33886f": {
       "voice": "Vox humana [Classical]",
       "midi": 58,
       "frequency": 233.08188075904496,
-      "before": 0.06997682069394753,
-      "after": 0.06997682069394753,
-      "level_db": -36.68007289441582,
+      "before": 0.07002159180587725,
+      "after": 0.07002159180587725,
+      "level_db": -37.04534114131031,
       "changed": false,
       "offset": -48.52397784723637
     },
-    "365c3bcdeb68b5fa571f0914765d0910e08b15da3c263071881bfc0055ac2861": {
+    "3557cb228d6f733767281c5eaba63acadb988d46d27fbcb2a030eee66ac0c941": {
       "voice": "Vox humana [Classical]",
       "midi": 59,
       "frequency": 246.94165062806206,
-      "before": 0.023299395362069573,
-      "after": 0.023299395362069573,
-      "level_db": -36.60491658889465,
+      "before": 0.024460395877261176,
+      "after": 0.024460395877261176,
+      "level_db": -37.158658379898945,
       "changed": false,
       "offset": -48.830708865216494
     },
-    "f782c1897f2ec3ce11c1e194b2822fde10a7f43c4480f285f6bb12491a2dfe0a": {
+    "6b1c7635b230cca4454ca54bd1971b0604e748b03caaabf5fe4fb2465f848cd3": {
       "voice": "Vox humana [Classical]",
       "midi": 60,
       "frequency": 261.6255653005986,
-      "before": -0.16157661615063398,
-      "after": -0.16157661615063398,
-      "level_db": -36.49593992493876,
+      "before": -0.16155564562263297,
+      "after": -0.16155564562263297,
+      "level_db": -37.30967059637844,
       "changed": false,
       "offset": -49.30512098180121
     },
-    "ad1054954c157c8fec23da34b33e4cc08cbac012449e8bc7006cb5a823f1371d": {
+    "298e48638a029b5315abc39ce004333359a7efe360156ea8610b55f219d3b744": {
       "voice": "Vox humana [Classical]",
       "midi": 61,
       "frequency": 277.1826309768721,
-      "before": 0.07662897701382482,
-      "after": 0.07662897701382482,
-      "level_db": -36.37335146444273,
+      "before": 0.07803192193566356,
+      "after": 0.07803192193566356,
+      "level_db": -37.54157692149965,
       "changed": false,
       "offset": -49.397461565232724
     },
-    "ca1b56e225e4fd2efe0d125b41304319690552e7aa459f5bae88630f22e77273": {
+    "dbaf6d03b5962f2aa7b80c3634408f19f8e25d053a7e7a7102667bc1deeca439": {
       "voice": "Vox humana [Classical]",
       "midi": 62,
       "frequency": 293.6647679174076,
-      "before": 0.0622223259915917,
-      "after": 0.0622223259915917,
-      "level_db": -36.326456596506695,
+      "before": 0.06254269706937265,
+      "after": 0.06254269706937265,
+      "level_db": -37.73102540433631,
       "changed": false,
       "offset": -49.69019433421584
     },
-    "514a7362038c4647847e1f00fe1402525b1faad3c0fe489b5883ea370129c549": {
+    "ec855cc32ebe7ef13be0f491159fa3a0c72c267bbf2f5d83739e0d480221657a": {
       "voice": "Vox humana [Classical]",
       "midi": 63,
       "frequency": 311.1269837220809,
-      "before": -0.010406753455952659,
-      "after": -0.010406753455952659,
-      "level_db": -36.295652876320204,
+      "before": -0.00909417003064001,
+      "after": -0.00909417003064001,
+      "level_db": -37.931271196478455,
       "changed": false,
       "offset": -50.04531807416284
     },
-    "e7a9709f233a861c641fdacd72ec47b01de9437e4b0b4df01ec2f3c4832cf477": {
+    "67844b605c091054647e0814a0f28bf261d86d02c5ce44d182029dc07c2b3582": {
       "voice": "Vox humana [Classical]",
       "midi": 64,
       "frequency": 329.6275569128699,
-      "before": 0.009966757006291915,
-      "after": 0.009966757006291915,
-      "level_db": -36.272496060311475,
+      "before": 0.010338077504695144,
+      "after": 0.010338077504695144,
+      "level_db": -38.083930184487784,
       "changed": false,
       "offset": -50.336391293165406
     },
-    "7e0dbfc1f2e8c839eeb9378c39658a591adbe0e79eab12e191e7037da54d2d72": {
+    "3c0ed80241e4429121e9f9b5d58feda30c226b9bd55f6058b94be4fb70799248": {
       "voice": "Vox humana [Classical]",
       "midi": 65,
       "frequency": 349.2282314330039,
-      "before": 0.06973162779893884,
-      "after": 0.06973162779893884,
-      "level_db": -36.22911803336059,
+      "before": 0.07066538240581047,
+      "after": 0.07066538240581047,
+      "level_db": -38.157102065939895,
       "changed": false,
       "offset": -50.59828102925628
     },
-    "54b1df95ed41fe49b846eac77d297ceb91c906944d10f4cafebf827c3497fafb": {
+    "28f745b769174348a0aa1afdfef04e8dde2dcf5fc5c08f143869043aa7743410": {
       "voice": "Vox humana [Classical]",
       "midi": 66,
       "frequency": 369.9944227116344,
-      "before": -0.12779421969967808,
-      "after": -0.12779421969967808,
-      "level_db": -36.190363494615895,
+      "before": -0.12802714806853918,
+      "after": -0.12802714806853918,
+      "level_db": -38.20967292808469,
       "changed": false,
       "offset": -51.072325449787265
     },
-    "b5270373d79925e241f9629782187b1c93126a27aeae1ba616094ec723e8a378": {
+    "e8d74053a7255829f05eb5fdbc051f066bf619484d6562bf99e285dea1ca2071": {
       "voice": "Vox humana [Classical]",
       "midi": 67,
       "frequency": 391.99543598174927,
-      "before": 0.010761049929017752,
-      "after": 0.010761049929017752,
-      "level_db": -36.145490288335516,
+      "before": 0.009983801146273594,
+      "after": 0.009983801146273594,
+      "level_db": -38.25392445937617,
       "changed": false,
       "offset": -51.27226212603731
     },
-    "3009bb504c9bebf24bf2d9f9218c7589c82e7b1520e4b4be6e0ea4a9645ff36a": {
+    "ea131aad274678e61d7ef31bbb24780629138fa7c8a7412fb6a880d038919ff5": {
       "voice": "Vox humana [Classical]",
       "midi": 68,
       "frequency": 415.3046975799451,
-      "before": -0.01118026846665757,
-      "after": -0.01118026846665757,
-      "level_db": -36.07947392152405,
+      "before": -0.011269723414470731,
+      "after": -0.011269723414470731,
+      "level_db": -38.30427047356239,
       "changed": false,
       "offset": -51.57890909977437
     },
-    "2b1817c8a92798f7992bdb1ec5036275e3069028c637ee0c9ea2e1e6f80b632e": {
+    "53275b72e023a25a23e83ea5db8737b02196391d07a43174dfe7ea550613395d": {
       "voice": "Vox humana [Classical]",
       "midi": 69,
       "frequency": 440.0,
-      "before": -0.016079226653349314,
-      "after": -0.016079226653349314,
-      "level_db": -36.08531822416571,
+      "before": -0.016693349998163465,
+      "after": -0.016693349998163465,
+      "level_db": -38.323646553835765,
       "changed": false,
       "offset": -51.90245862760855
     },
-    "f81e873129b243aed25118d9eaabfca0d85d0e8aefb91c62513ad2869c76e9fc": {
+    "90bd9227c5b16a0c72a21ac6481a50dc8d18eada48cd5870592468ff023e669f": {
       "voice": "Vox humana [Classical]",
       "midi": 70,
       "frequency": 466.1637615180899,
-      "before": 0.05923708367585007,
-      "after": 0.05923708367585007,
-      "level_db": -36.16814189077977,
+      "before": 0.05946704329529502,
+      "after": 0.05946704329529502,
+      "level_db": -38.30143032630075,
       "changed": false,
       "offset": -52.14493286826091
     },
-    "1573da6188f2ebdd74198658bf43abfe9f16958df4037eb3f2f51034575e4fe7": {
+    "d5f20b23e937250f5f1af9c4e391a5f0fa55fa7b85f344c41456ebf78bd21fe9": {
       "voice": "Vox humana [Classical]",
       "midi": 71,
       "frequency": 493.8833012561241,
-      "before": 0.02914036625143507,
-      "after": 0.02914036625143507,
-      "level_db": -36.141740711705914,
+      "before": 0.029065461793429587,
+      "after": 0.029065461793429587,
+      "level_db": -38.3939571450162,
       "changed": false,
       "offset": -52.477676886174535
     },
-    "de1c01b88d0f57342a784b7833a4c76efc5f52eca548e8f8e959a6c2690514e9": {
+    "f1699a2200977c5dff30b12594994f31f40b446000c999a8b0576668be862856": {
       "voice": "Vox humana [Classical]",
       "midi": 72,
       "frequency": 523.2511306011972,
-      "before": -0.016310469482528716,
-      "after": -0.016310469482528716,
-      "level_db": -36.098444470382006,
+      "before": -0.016276580971008363,
+      "after": -0.016276580971008363,
+      "level_db": -38.507986505541744,
       "changed": false,
       "offset": -52.813202346542745
     },
-    "0f5226c285601f29d7c680d38486180c7ea9ed740b25f8a724a3103eb0961b22": {
+    "bce633f55134a0a03346754528e4f3fc83b3a6fcf33660e2c1d3a9f313cefe4e": {
       "voice": "Vox humana [Classical]",
       "midi": 73,
       "frequency": 554.3652619537442,
-      "before": -0.02179591386686453,
-      "after": -0.02179591386686453,
-      "level_db": -35.96742744252674,
+      "before": -0.02117624614748711,
+      "after": -0.02117624614748711,
+      "level_db": -38.59908586437104,
       "changed": false,
       "offset": -53.13424675905638
     },
-    "4462c33dde520fcb351225354e8bc6ae95bd3b4224b974f11c0d295470504849": {
+    "c232ffbdce1d1beadfca14a9ac6a97d7922461cfabaf3573424af180af2154a3": {
       "voice": "Vox humana [Classical]",
       "midi": 74,
       "frequency": 587.3295358348151,
-      "before": -0.1451597302194975,
-      "after": -0.1451597302194975,
-      "level_db": -35.90327590326218,
+      "before": -0.1452430763124279,
+      "after": -0.1452430763124279,
+      "level_db": -38.73133187049558,
       "changed": false,
       "offset": -53.57352252624078
     },
-    "bf771f177091fd6d7d67455b7acc04a6972d805207339d32e98c4804c1f82732": {
+    "d0aec93cbe669756d9652bc1d227fbadfa71bcf6bb09efe1f55ca5d26ceee57b": {
       "voice": "Vox humana [Classical]",
       "midi": 75,
       "frequency": 622.2539674441618,
-      "before": 0.009296156302316535,
-      "after": 0.009296156302316535,
-      "level_db": -35.79506863877855,
+      "before": 0.009631703649594321,
+      "after": 0.009631703649594321,
+      "level_db": -38.88414853854193,
       "changed": false,
       "offset": -53.74705120995209
     },
-    "30f25e5a96af07d665abb499582724f5fb59d1cc2a1b9e7bbcb3ac81e123cc68": {
+    "f31fc8f0161c21f3b435dfdbb6593c421d5e227b0b87f08c535cc711ff47241b": {
       "voice": "Vox humana [Classical]",
       "midi": 76,
       "frequency": 659.2551138257398,
-      "before": -0.058354632313219267,
-      "after": -0.058354632313219267,
-      "level_db": -35.69877073127637,
+      "before": -0.05857918347308092,
+      "after": -0.05857918347308092,
+      "level_db": -39.17375359639037,
       "changed": false,
       "offset": -54.079216149396004
     },
-    "f45612a2ab20050bcbd812b3ffb7942f7bda97531f24d47bf3aeff7e726625db": {
+    "f5b1b19c305e92c083901283e90adbdabe66d481242f7cb3f4d915cfd895864c": {
       "voice": "Vox humana [Classical]",
       "midi": 77,
       "frequency": 698.4564628660078,
-      "before": -0.018704259286696622,
-      "after": -0.018704259286696622,
-      "level_db": -35.69065461716519,
+      "before": -0.01871847591414637,
+      "after": -0.01871847591414637,
+      "level_db": -39.5498471011079,
       "changed": false,
       "offset": -54.35860994420197
     },
-    "520911a7505abab2605838f8cea4b391e18efa62259657813893a3250294c7b9": {
+    "58350f48b12402b88608adf006c2c253fd9387b8cf907b00f914a32eb6f10086": {
       "voice": "Vox humana [Classical]",
       "midi": 78,
       "frequency": 739.9888454232688,
-      "before": 0.034497627616361846,
-      "after": 0.034497627616361846,
-      "level_db": -35.69691583335,
+      "before": 0.03418976905567896,
+      "after": 0.03418976905567896,
+      "level_db": -39.987229104436565,
       "changed": false,
       "offset": -54.633250941955076
     },
-    "f9c90f029dbdab6bb804251a5895246903c90512eb136e5e6bd965f9f01fa19a": {
+    "4bb32c37c53beb9eaa58b0aab0897ec3f1b23af9279acfb48dd8daa858e5b3f2": {
       "voice": "Vox humana [Classical]",
       "midi": 79,
       "frequency": 783.9908719634985,
-      "before": -0.012177997487624903,
-      "after": -0.012177997487624903,
-      "level_db": -35.78703962739456,
+      "before": -0.011622970534732973,
+      "after": -0.011622970534732973,
+      "level_db": -40.28971195121269,
       "changed": false,
       "offset": -54.95245775938091
     },
-    "fe06798cf789aa884d63323344adb4cfe7491e4911083ecff26a893d0733f9fc": {
+    "327f5bcb7db37471e39231a406f501241e38c52ab90300834297b19b06ce32f6": {
       "voice": "Vox humana [Classical]",
       "midi": 80,
       "frequency": 830.6093951598903,
-      "before": 0.05560726770822058,
-      "after": 0.05560726770822058,
-      "level_db": -35.850167399534676,
+      "before": 0.054828807513997595,
+      "after": 0.054828807513997595,
+      "level_db": -40.543093363299754,
       "changed": false,
       "offset": -55.23824368344711
     },
-    "cdc4cc5fd1c1d09a8f6fc0006d83870a054fe2cc227ea96598ec9ec8eb31bb0b": {
+    "c8a914b5e13143d4a84cb24bc989218669bc8b9575e5d3940de0d0abf3316775": {
       "voice": "Vox humana [Classical]",
       "midi": 81,
       "frequency": 880.0,
-      "before": 0.019523486571319755,
-      "after": 0.019523486571319755,
-      "level_db": -36.03174001264886,
+      "before": 0.020977707866596224,
+      "after": 0.020977707866596224,
+      "level_db": -40.38840563057866,
       "changed": false,
       "offset": -55.553990644953686
     },
-    "ea464f22e2aa9987dc274b3a76537b508d6099a794138ebf72f0a1bbb5bc2a28": {
+    "4995375b54c978d43076d3a42ddd639e8b8e0d7de2a8adacc47f1664b95432b1": {
       "voice": "Vox humana [Classical]",
       "midi": 82,
       "frequency": 932.3275230361799,
-      "before": 0.03277735758729237,
-      "after": 0.03277735758729237,
-      "level_db": -36.211836629026514,
+      "before": 0.03324691274075073,
+      "after": 0.03324691274075073,
+      "level_db": -40.10775005760937,
       "changed": false,
       "offset": -55.832776387130714
     },
-    "5dbdf15a8800e6499370cba16f683ebe87313ea21ecca67614cf7c25b38909f4": {
+    "6fe91db3bb2b8f0a3c9e864219c2fefc9effbeaa09f85371f83fe87bc4a0e235": {
       "voice": "Vox humana [Classical]",
       "midi": 83,
       "frequency": 987.7666025122483,
-      "before": -0.011291387839979738,
-      "after": -0.011291387839979738,
-      "level_db": -36.39894841118957,
+      "before": -0.011026167551661425,
+      "after": -0.011026167551661425,
+      "level_db": -39.68714753961812,
       "changed": false,
       "offset": -56.15489293655498
     },
-    "2f192a1ae8fb854287269cdba5a8b28a9ee2eb266a4f80271eff4bef010dc02b": {
+    "943ec86153e53c835ce85723277121847a4a6814d32195d74c97044ba5927d1b": {
       "voice": "Vox humana [Classical]",
       "midi": 84,
       "frequency": 1046.5022612023945,
-      "before": 0.10400307973829528,
-      "after": 0.10400307973829528,
-      "level_db": -36.60202557411789,
+      "before": 0.10416042681234197,
+      "after": 0.10416042681234197,
+      "level_db": -39.22949519040501,
       "changed": false,
       "offset": -56.351837216918035
     },
-    "fde6118f4a1d0642f6d86d794475867e4a192c0de6c444ff44c927d8a7e30cdf": {
+    "7cb5b0be03a7d392a697feffef82b5c78a9cadb5840880f1f24beca4f4821700": {
       "voice": "Vox humana [Classical]",
       "midi": 85,
       "frequency": 1108.7305239074883,
-      "before": 0.041871873963836986,
-      "after": 0.041871873963836986,
-      "level_db": -36.72504301101241,
+      "before": 0.03986806227024681,
+      "after": 0.03986806227024681,
+      "level_db": -38.958211422741854,
       "changed": false,
       "offset": -56.742199283702824
     },
-    "848974ded1bd732a326368f912a825a48d399ad6ec07ab72c76ce7b5cad7a26b": {
+    "907bd0581aeed81e9651db8d0d2cb9fcdc56f22c456000082ce8a8c9864ac503": {
       "voice": "Vox humana [Classical]",
       "midi": 86,
       "frequency": 1174.6590716696303,
-      "before": 0.03529927465193149,
-      "after": 0.03529927465193149,
-      "level_db": -36.77867178468513,
+      "before": 0.036103212774697954,
+      "after": 0.036103212774697954,
+      "level_db": -38.750155132104055,
       "changed": false,
       "offset": -57.00906437319454
     },
@@ -43158,563 +43158,563 @@
       "changed": false,
       "offset": 0.001573435304608782
     },
-    "7f0cef8ffefe3796d50a6452f1a2714162159d7bab2abb69d204a946dfcde2b2": {
+    "3cc457e71e2b5fa8988b47631b729d2d2578e0aa0d06946a136d511e585b8320": {
       "voice": "Vox humana [Romantic]",
       "midi": 36,
       "frequency": 65.40639132514966,
-      "before": -0.017524093151349125,
-      "after": -0.017524093151349125,
-      "level_db": -34.08488636630599,
+      "before": -0.017532439577362426,
+      "after": -0.017532439577362426,
+      "level_db": -34.087920915744796,
       "changed": false,
       "offset": -43.68520733978242
     },
-    "4e591cde197d07bcb164f253cef666b460be5b422df425ce54988e7e88e080a2": {
+    "d6f5fb18ca35c48a8333317bbd70c9e5157b7dcbf39af7cf7ace6d2dba5a800d": {
       "voice": "Vox humana [Romantic]",
       "midi": 37,
       "frequency": 69.29565774421802,
-      "before": 0.0709193293944261,
-      "after": 0.0709193293944261,
-      "level_db": -34.14377221600007,
+      "before": 0.07090181269470174,
+      "after": 0.07090181269470174,
+      "level_db": -34.14706917862448,
       "changed": false,
       "offset": -43.747217822023735
     },
-    "6754513cbc04a08bf0994838d044579a5135c0cc15be53e5dc2f1b537a11a45c": {
+    "fa0d52d1e439eaf398b18f07dd02e90d095db00fea8b8fa86cc422d8de0bb9e2": {
       "voice": "Vox humana [Romantic]",
       "midi": 38,
       "frequency": 73.41619197935188,
-      "before": -0.12272189267430444,
-      "after": -0.12272189267430444,
-      "level_db": -34.18327609830025,
+      "before": -0.12272050998535933,
+      "after": -0.12272050998535933,
+      "level_db": -34.186835705189466,
       "changed": false,
       "offset": -44.07001577692765
     },
-    "c40307428da4c60604ebef32024561e8499310f73953915eadc9ab019a97e5ff": {
+    "616bcb91b7fe875832f5c63f8addb366143be086f867745e91e22ddcdb476f64": {
       "voice": "Vox humana [Romantic]",
       "midi": 39,
       "frequency": 77.78174593052023,
-      "before": 0.016160238327918464,
-      "after": 0.016160238327918464,
-      "level_db": -34.213081241021904,
+      "before": 0.016161605628820182,
+      "after": 0.016161605628820182,
+      "level_db": -34.21686188105844,
       "changed": false,
       "offset": -44.10340964067705
     },
-    "106189d3d9db3db85274ec867339b36f5715b7983f9c408bf1d5834d34289975": {
+    "941b75049f691ecea4350402ace274fb42b6b86ca38cf3f03ffc31854c0fa74b": {
       "voice": "Vox humana [Romantic]",
       "midi": 40,
       "frequency": 82.4068892282175,
-      "before": 0.20191743754760172,
-      "after": 0.20191743754760172,
-      "level_db": -34.28318087686593,
+      "before": 0.2019389942594248,
+      "after": 0.2019389942594248,
+      "level_db": -34.28702123991698,
       "changed": false,
       "offset": -44.09772771830659
     },
-    "c463be486e100bc2133288b543c54cfdc921ed07744e5cc47cee10f1f4cbca49": {
+    "c1a8177c3442db655140cfcfd8b9bd200fcc918b139b1603154ada8ed80e0c18": {
       "voice": "Vox humana [Romantic]",
       "midi": 41,
       "frequency": 87.30705785825097,
-      "before": -0.08950666824397192,
-      "after": -0.08950666824397192,
-      "level_db": -34.33306214899001,
+      "before": -0.08950229405576098,
+      "after": -0.08950229405576098,
+      "level_db": -34.33725422682081,
       "changed": false,
       "offset": -44.5367385535844
     },
-    "61b9f747f3a9d05972f524ac0b4cbd6aa643bdc48bfc3001f151141d17292346": {
+    "281ffe831834a3013f03c8cde06175c1d3c9a4b89c3c642f202681b59a004e56": {
       "voice": "Vox humana [Romantic]",
       "midi": 42,
       "frequency": 92.4986056779086,
-      "before": -0.1694068391465082,
-      "after": -0.1694068391465082,
-      "level_db": -34.382048734317664,
+      "before": -0.1693988911662543,
+      "after": -0.1693988911662543,
+      "level_db": -34.386225244206756,
       "changed": false,
       "offset": -44.80764223835713
     },
-    "13a5f8011e4063eb0f5f3cfffffca3bd65d241d445fe8b9b6b3c78e37498b96c": {
+    "6bf7f22164377306d6611645af98a50d23444f526a3ebc682367821556df5f02": {
       "voice": "Vox humana [Romantic]",
       "midi": 43,
       "frequency": 97.99885899543733,
-      "before": -0.06352481032108914,
-      "after": -0.06352481032108914,
-      "level_db": -34.43429800325301,
+      "before": -0.06353372945174998,
+      "after": -0.06353372945174998,
+      "level_db": -34.439018551663224,
       "changed": false,
       "offset": -44.886079738913566
     },
-    "fc5fa4b8394e7a1d31e0b75191f2d5a5611599e388a873ae94449a0ba13d5d89": {
+    "fb405e71f3cc315365e0a42bec0fe6c0d067818024b2d4b64e1ec7f711f5d641": {
       "voice": "Vox humana [Romantic]",
       "midi": 44,
       "frequency": 103.82617439498628,
-      "before": -0.1371007539353291,
-      "after": -0.1371007539353291,
-      "level_db": -34.48327721018073,
+      "before": -0.13708139257833404,
+      "after": -0.13708139257833404,
+      "level_db": -34.488146147086084,
       "changed": false,
       "offset": -45.17520673680853
     },
-    "e304982ca890e62b76b27318e65b8f7db6284e867254b2f5ccd0f9465336c445": {
+    "046cb2fe8d4dcdc1cbb06cd5136923e5a803c9d95c762dce6f53e0489138dbfd": {
       "voice": "Vox humana [Romantic]",
       "midi": 45,
       "frequency": 110.0,
-      "before": 0.0831396783327647,
-      "after": 0.0831396783327647,
-      "level_db": -34.53668885867145,
+      "before": 0.08315977343999077,
+      "after": 0.08315977343999077,
+      "level_db": -34.54197331372924,
       "changed": false,
       "offset": -45.17640963570763
     },
-    "6159a9cd7eb3309caee4df48986ea61be3082abb5ab08aa1ebbc3a841b053914": {
+    "06e908e436c4e0c5b6eeba900af9abe20630bde090d2ec19f0b38ad676d1a76e": {
       "voice": "Vox humana [Romantic]",
       "midi": 46,
       "frequency": 116.54094037952248,
-      "before": -0.07175483980539464,
-      "after": -0.07175483980539464,
-      "level_db": -34.57374619479553,
+      "before": -0.0717770749673361,
+      "after": -0.0717770749673361,
+      "level_db": -34.57956120791038,
       "changed": false,
       "offset": -45.52674797738388
     },
-    "10bbe2b2e0ffa70ed6008194057e98fd6944795af88c0cbb704f6bffc171b7dd": {
+    "4867deba792e2ba7b0a2bf5e4e613c2fa40852c388a5863dc6ec198029bf6c65": {
       "voice": "Vox humana [Romantic]",
       "midi": 47,
       "frequency": 123.47082531403103,
-      "before": -0.06922271673209632,
-      "after": -0.06922271673209632,
-      "level_db": -34.62130537939298,
+      "before": -0.06920644978300963,
+      "after": -0.06920644978300963,
+      "level_db": -34.627634825661026,
       "changed": false,
       "offset": -45.75868036393484
     },
-    "faa15ba03c7a90f3c8da48c473ff449a615089b95adb0262b7002da2fcdf2e77": {
+    "ab9d168a4b539dfc003a4069ba599c2ee4b8c46ee39bd4f773b44a399998cb25": {
       "voice": "Vox humana [Romantic]",
       "midi": 48,
       "frequency": 130.8127826502993,
-      "before": -0.08519587089529906,
-      "after": -0.08519587089529906,
-      "level_db": -34.68829785323271,
+      "before": -0.08514070406742788,
+      "after": -0.08514070406742788,
+      "level_db": -34.695254125900604,
       "changed": false,
       "offset": -46.01825488523366
     },
-    "142657b374382f4a0cf0a0f1889d7ded8c880611673ff24edff57be75a4cd4ff": {
+    "561dbab5e29d83d38b407ca2510eecccf91e5335bc1b89db197b76913c6df007": {
       "voice": "Vox humana [Romantic]",
       "midi": 49,
       "frequency": 138.59131548843604,
-      "before": -0.03869030013382889,
-      "after": -0.03869030013382889,
-      "level_db": -34.739135741875174,
+      "before": -0.038729512140171195,
+      "after": -0.038729512140171195,
+      "level_db": -34.74699492127494,
       "changed": false,
       "offset": -46.207981257623
     },
-    "07e0cc1bb7a7e763f46725217e78137b2695978071181b69a95e4c9e743278b8": {
+    "4fd18d8d93872880e6baa79f2091b3c320ee4ff716ba063a8336ca78eb842db1": {
       "voice": "Vox humana [Romantic]",
       "midi": 50,
       "frequency": 146.8323839587038,
-      "before": 0.11997486913361477,
-      "after": 0.11997486913361477,
-      "level_db": -34.790010832725066,
+      "before": 0.1200769138931633,
+      "after": 0.1200769138931633,
+      "level_db": -34.79906199578263,
       "changed": false,
       "offset": -46.30873145308428
     },
-    "edfde0c57887d03b8856af362127dba486dbc6105351e8a2e0771e862611bc08": {
+    "415e423fa893ea50a45448556945a4723fd6f2e98f59dee21f4ed3f16f0c0d46": {
       "voice": "Vox humana [Romantic]",
       "midi": 51,
       "frequency": 155.56349186104046,
-      "before": 0.016266894055855706,
-      "after": 0.016266894055855706,
-      "level_db": -34.84303985782369,
+      "before": 0.016129150333097662,
+      "after": 0.016129150333097662,
+      "level_db": -34.854588937334874,
       "changed": false,
       "offset": -46.64948447771403
     },
-    "67061b9f128e02002443740e1a5001f6ae18cd6dd03200996266244d97797405": {
+    "53dc8d706f6aa4c8be1dfa9b6603c434c17604f60738dd41c0ac11d9efc3d9e0": {
       "voice": "Vox humana [Romantic]",
       "midi": 52,
       "frequency": 164.81377845643496,
-      "before": -0.2732637416766623,
-      "after": -0.2732637416766623,
-      "level_db": -34.89903744328848,
+      "before": -0.2734765532229783,
+      "after": -0.2734765532229783,
+      "level_db": -34.91387541497204,
       "changed": false,
       "offset": -47.18141014975008
     },
-    "cc5847c5275b891712bd8b500f5bf92baed7a59f12995dda44d1488ef46bef91": {
+    "f3196a5e9474e84159460e9c05d9d7cc6b16b43177c779ce97ba5d37370f24f2": {
       "voice": "Vox humana [Romantic]",
       "midi": 53,
       "frequency": 174.61411571650194,
-      "before": 0.08486158701356718,
-      "after": 0.08486158701356718,
-      "level_db": -34.95592131444316,
+      "before": 0.08518467081373031,
+      "after": 0.08518467081373031,
+      "level_db": -34.97525219629065,
       "changed": false,
       "offset": -47.098143080018176
     },
-    "b0e6a106b9aa9819e4a2fb18fc053d2555419002a15ba42368feb591078e721f": {
+    "fe938d5c73e5c0363a11aee710c195af26435d34673ebed4e0afff81e358b385": {
       "voice": "Vox humana [Romantic]",
       "midi": 54,
       "frequency": 184.9972113558172,
-      "before": 0.07035700060530609,
-      "after": 0.07035700060530609,
-      "level_db": -35.015646986663654,
+      "before": 0.0697870836585017,
+      "after": 0.0697870836585017,
+      "level_db": -35.045272394133654,
       "changed": false,
       "offset": -47.39371447587343
     },
-    "12519fead089eb9e8cf6386a60e49bbc7764e4f1c8cd05952d5349a852a4a548": {
+    "9dc636e38fc441d94e6091223df0b3a10d4b1f3aa2a56c1aa35aefef2fc83d1a": {
       "voice": "Vox humana [Romantic]",
       "midi": 55,
       "frequency": 195.99771799087463,
-      "before": 0.08742573389936098,
-      "after": 0.08742573389936098,
-      "level_db": -35.0820635498621,
+      "before": 0.08719214167315742,
+      "after": 0.08719214167315742,
+      "level_db": -35.12582393587782,
       "changed": false,
       "offset": -47.66864552182901
     },
-    "a59ad5fc5a862912d2f7bce507338df4c722e6e9aac31edf94361c2da1b11f0b": {
+    "fa15677559e3e97d87de5ee98b9ca7aa0204fb8841c3ddf0b57332adf52eebd7": {
       "voice": "Vox humana [Romantic]",
       "midi": 56,
       "frequency": 207.65234878997256,
-      "before": 0.0660904806967241,
-      "after": 0.0660904806967241,
-      "level_db": -35.16357147782538,
+      "before": 0.06653001283378708,
+      "after": 0.06653001283378708,
+      "level_db": -35.23293740327081,
       "changed": false,
       "offset": -47.94562877466261
     },
-    "0ee46c42fc732eed9fbe38400229ebe88aab6b000fda6a85ee16838d063bcbe9": {
+    "7d206ff6a11087752ba2abdf9d86b0e4709031c021836654b0eac1076e8d864d": {
       "voice": "Vox humana [Romantic]",
       "midi": 57,
       "frequency": 220.0,
-      "before": -0.12728360093656177,
-      "after": -0.12728360093656177,
-      "level_db": -35.253942030329206,
+      "before": -0.12745860920591737,
+      "after": -0.12745860920591737,
+      "level_db": -35.36452502835706,
       "changed": false,
       "offset": -48.42138533792891
     },
-    "9d747d27a80f364734cef0fc661aa40ec2d6e6e2b9b436b1aa931ab2b66a1713": {
+    "165d5ce4fb031e0035bf045a879fb7d27579823b724d1b640cb64ef96f2dcb46": {
       "voice": "Vox humana [Romantic]",
       "midi": 58,
       "frequency": 233.08188075904496,
-      "before": 0.06968664419555776,
-      "after": 0.06968664419555776,
-      "level_db": -35.36177552524026,
+      "before": 0.07006564488753594,
+      "after": 0.07006564488753594,
+      "level_db": -35.533654772429145,
       "changed": false,
       "offset": -48.52397784723637
     },
-    "4e1aa40d2a5e31d0a6a7a46f12ed5c83bf9582fce1798b38af6a471d1bb0121a": {
+    "c6ce91a1dd07134df1610152afce829f146a31cad3b751421fc98d077809e208": {
       "voice": "Vox humana [Romantic]",
       "midi": 59,
       "frequency": 246.94165062806206,
-      "before": 0.023636530721203454,
-      "after": 0.023636530721203454,
-      "level_db": -35.486959273275076,
+      "before": 0.02568506427407873,
+      "after": 0.02568506427407873,
+      "level_db": -35.73618561560622,
       "changed": false,
       "offset": -48.830708865216494
     },
-    "347263c28ca5130191bc1f1be2ee9d3b9d2b77978ed4faff4f84adec168ce81f": {
+    "347de49869d3a21ea48cbb16dd611034367dcb078a5873eb3d24d260155f4fc2": {
       "voice": "Vox humana [Romantic]",
       "midi": 60,
       "frequency": 261.6255653005986,
-      "before": -0.1611945460834978,
-      "after": -0.1611945460834978,
-      "level_db": -35.632691966636834,
+      "before": -0.16053112687951615,
+      "after": -0.16053112687951615,
+      "level_db": -35.98046556225223,
       "changed": false,
       "offset": -49.30512098180121
     },
-    "557241c666ac18d1e389af7834b22288d9cd5ebe91136751fb3d5171ae60bf16": {
+    "393f967aa6115454a770775c8953d3f73131db01f7ff2f06bfd83593799ad1ea": {
       "voice": "Vox humana [Romantic]",
       "midi": 61,
       "frequency": 277.1826309768721,
-      "before": 0.07642430885670022,
-      "after": 0.07642430885670022,
-      "level_db": -35.78853151313783,
+      "before": 0.07765364231094994,
+      "after": 0.07765364231094994,
+      "level_db": -36.25991152218086,
       "changed": false,
       "offset": -49.397461565232724
     },
-    "d90a3e6396a509d6ac7db1a349ff824e656674d8cc9917d233404dc697d493ba": {
+    "b5fa59a69dc5648a6d5c004bef7ed49d4c5a1fd3db58a380182c37f08742709f": {
       "voice": "Vox humana [Romantic]",
       "midi": 62,
       "frequency": 293.6647679174076,
-      "before": 0.06291379020394153,
-      "after": 0.06291379020394153,
-      "level_db": -35.88295782835275,
+      "before": 0.06343227599874715,
+      "after": 0.06343227599874715,
+      "level_db": -36.40515057272539,
       "changed": false,
       "offset": -49.69019433421584
     },
-    "0200534e8ad781e266f4fa70e2e460f65672693111ec56845a22d66243a7f717": {
+    "a3423292afa2152b0ec72efd57b4775772b18fff4f8342d64026379de410060c": {
       "voice": "Vox humana [Romantic]",
       "midi": 63,
       "frequency": 311.1269837220809,
-      "before": -0.010485867976741723,
-      "after": -0.010485867976741723,
-      "level_db": -35.9960286839834,
+      "before": -0.010476517450683214,
+      "after": -0.010476517450683214,
+      "level_db": -36.555462157637734,
       "changed": false,
       "offset": -50.04531807416284
     },
-    "86f3e6a712afa0660ca33d2442a81775eb96da8c73145a222bf606a2138a608a": {
+    "00c41c61c2c9cca0014ad8049b93a05ce8230c9b61ed791a5e62069ed94c7b41": {
       "voice": "Vox humana [Romantic]",
       "midi": 64,
       "frequency": 329.6275569128699,
-      "before": 0.010104576109519477,
-      "after": 0.010104576109519477,
-      "level_db": -36.09061314355769,
+      "before": 0.010440262045953483,
+      "after": 0.010440262045953483,
+      "level_db": -36.66438465347857,
       "changed": false,
       "offset": -50.336391293165406
     },
-    "53d532603885ecde0fa544c3409aece3d52913ad30e4c56e88339ed34e6167b9": {
+    "ba134081a3c9d17abcf7985593e593551f760428639e14a56a448d856b00219a": {
       "voice": "Vox humana [Romantic]",
       "midi": 65,
       "frequency": 349.2282314330039,
-      "before": 0.07065925231676798,
-      "after": 0.07065925231676798,
-      "level_db": -36.20633803482172,
+      "before": 0.07125595215573244,
+      "after": 0.07125595215573244,
+      "level_db": -36.798988975058165,
       "changed": false,
       "offset": -50.59828102925628
     },
-    "34613094bb364a5e87945d65a9f11d7bc831dbac335160896232af3c6e6892ef": {
+    "65fbe7420e9ce08ff6e568744b14b496c66cda77b6bbbd6a2cc70c260476457d": {
       "voice": "Vox humana [Romantic]",
       "midi": 66,
       "frequency": 369.9944227116344,
-      "before": -0.12814491931133073,
-      "after": -0.12814491931133073,
-      "level_db": -36.32655951652437,
+      "before": -0.12811972667830682,
+      "after": -0.12811972667830682,
+      "level_db": -36.951573401731146,
       "changed": false,
       "offset": -51.072325449787265
     },
-    "b3f122e1177a23664c1f32590b6aef9921b4cbc7719cd9d374b35474ed2d090d": {
+    "716018992d48558d977370d491e71064de165e0c26d2d85c8ac00db6879716cb": {
       "voice": "Vox humana [Romantic]",
       "midi": 67,
       "frequency": 391.99543598174927,
-      "before": 0.010835082446144494,
-      "after": 0.010835082446144494,
-      "level_db": -36.46073118270442,
+      "before": 0.012472474129674673,
+      "after": 0.012472474129674673,
+      "level_db": -37.145289357889986,
       "changed": false,
       "offset": -51.27226212603731
     },
-    "f991ba6fcd5f559de3f64c9cec8501bce9aacb329a175b36e53d3d5214831219": {
+    "37b2a3828831681e7c3d4268ff5a58398fc4a2eb5492cc0f7a74791d05843765": {
       "voice": "Vox humana [Romantic]",
       "midi": 68,
       "frequency": 415.3046975799451,
-      "before": -0.011600350884172904,
-      "after": -0.011600350884172904,
-      "level_db": -36.60393304511046,
+      "before": -0.010838605483538813,
+      "after": -0.010838605483538813,
+      "level_db": -37.391296674282614,
       "changed": false,
       "offset": -51.57890909977437
     },
-    "3dbb5ccbea99510228392433647745b7901d5cb7f76ad072f04e49ed196d4381": {
+    "0e146d98bf1a2a14c19a9444af77d8fd6dc446c0858b759b84bb3e69d7620598": {
       "voice": "Vox humana [Romantic]",
       "midi": 69,
       "frequency": 440.0,
-      "before": -0.016086376545152443,
-      "after": -0.016086376545152443,
-      "level_db": -36.68130851435337,
+      "before": -0.01607803152922457,
+      "after": -0.01607803152922457,
+      "level_db": -37.507127737940635,
       "changed": false,
       "offset": -51.90245862760855
     },
-    "ef16926a00ef2d3ea2c7de5812077a9093f77f9cb345941d96f81448daf94c86": {
+    "f7ae15b4686787145b368a765778d615483fcd05155e76f2fc5f18b7b57604d5": {
       "voice": "Vox humana [Romantic]",
       "midi": 70,
       "frequency": 466.1637615180899,
-      "before": 0.059774112581587,
-      "after": 0.059774112581587,
-      "level_db": -36.70394622109753,
+      "before": 0.05838264388140013,
+      "after": 0.05838264388140013,
+      "level_db": -37.488044468351035,
       "changed": false,
       "offset": -52.14493286826091
     },
-    "5dfd656f6610f8ff91f404a066d32b9fa9cd4cbe7f04d12aabed8db0b1393bfb": {
+    "46e40860f6eb243483f18f4ee6567bc7ffad60301b332d07492ced1101438604": {
       "voice": "Vox humana [Romantic]",
       "midi": 71,
       "frequency": 493.8833012561241,
-      "before": 0.02888781561479191,
-      "after": 0.02888781561479191,
-      "level_db": -36.81265196157756,
+      "before": 0.029265757195874723,
+      "after": 0.029265757195874723,
+      "level_db": -37.660005150950006,
       "changed": false,
       "offset": -52.477676886174535
     },
-    "ac6c986141562b33ba8def71546f99a69475ba00021309bb2e76f29ea08bd0c5": {
+    "83a7d5c183255bd12815329f3451a1c65301e51eb096ccefbf3dbfe82d7f8331": {
       "voice": "Vox humana [Romantic]",
       "midi": 72,
       "frequency": 523.2511306011972,
-      "before": -0.016043483179537518,
-      "after": -0.016043483179537518,
-      "level_db": -36.94709008155995,
+      "before": -0.01576813235387742,
+      "after": -0.01576813235387742,
+      "level_db": -37.88512856881924,
       "changed": false,
       "offset": -52.813202346542745
     },
-    "ac1c3ea7c1ba3140fb0f0bd1b06d6c0fc7ac0601377aaf1e65d475f3e38f69bc": {
+    "e515c5f490b545e99557c88ddbda6179048c887d286c4bc3e86731eaa5088eea": {
       "voice": "Vox humana [Romantic]",
       "midi": 73,
       "frequency": 554.3652619537442,
-      "before": -0.021511072930420407,
-      "after": -0.021511072930420407,
-      "level_db": -37.13091412573553,
+      "before": -0.021561595685141485,
+      "after": -0.021561595685141485,
+      "level_db": -38.25246373120126,
       "changed": false,
       "offset": -53.13424675905638
     },
-    "06eba222111e2f46f48c2cd377023facdee3c9c3168f66765c45c9b502e9924c": {
+    "67b8b5ea7a2be6a17e9b31d71da7c464ea94a91fa6c9b2932f67226601612f36": {
       "voice": "Vox humana [Romantic]",
       "midi": 74,
       "frequency": 587.3295358348151,
-      "before": -0.14545111830791133,
-      "after": -0.14545111830791133,
-      "level_db": -37.29183625530106,
+      "before": -0.14614482735894943,
+      "after": -0.14614482735894943,
+      "level_db": -38.53706607570071,
       "changed": false,
       "offset": -53.57352252624078
     },
-    "db331a7cb619f28252724f56c1cc30e54d0720869e970131890dcddcc6672d26": {
+    "0ff13a556fc838541b05a45b52448ca01c6e8652686bd1811c3166a016298a3f": {
       "voice": "Vox humana [Romantic]",
       "midi": 75,
       "frequency": 622.2539674441618,
-      "before": 0.009322193537459268,
-      "after": 0.009322193537459268,
-      "level_db": -37.49205985452229,
+      "before": 0.008217139623535985,
+      "after": 0.008217139623535985,
+      "level_db": -38.92031798784629,
       "changed": false,
       "offset": -53.74705120995209
     },
-    "3276580c9785541c049f37e69bae356106f3d17eaaae150cea272629e76861c3": {
+    "96e3ffd008032d9d64d9f6f652d6ff5ae1854d715c2c51979cf5a0def758e3be": {
       "voice": "Vox humana [Romantic]",
       "midi": 76,
       "frequency": 659.2551138257398,
-      "before": -0.0581531154076917,
-      "after": -0.0581531154076917,
-      "level_db": -37.67721831858203,
+      "before": -0.05730739305139439,
+      "after": -0.05730739305139439,
+      "level_db": -39.24724261541758,
       "changed": false,
       "offset": -54.079216149396004
     },
-    "d3c72e338b0a37885c79ed46ebaee5f2ae91daa3489651486e99f93331315754": {
+    "e0920ffd67d2912fe6ed77796f37740ef97a1f7f4206eb7d3b4b886893e939ec": {
       "voice": "Vox humana [Romantic]",
       "midi": 77,
       "frequency": 698.4564628660078,
-      "before": -0.0185680462016244,
-      "after": -0.0185680462016244,
-      "level_db": -37.80145036470229,
+      "before": -0.019483953580640673,
+      "after": -0.019483953580640673,
+      "level_db": -39.35119885875908,
       "changed": false,
       "offset": -54.35860994420197
     },
-    "94a5e9421b37d24feacd35fa555458be70f951f3fffea7f3764bc2d646b0a05c": {
+    "21ffacccf4394c6efd1564d7c72c4311e8bacafae1f881a4b23f99eb09bbb27e": {
       "voice": "Vox humana [Romantic]",
       "midi": 78,
       "frequency": 739.9888454232688,
-      "before": 0.03453243221614051,
-      "after": 0.03453243221614051,
-      "level_db": -37.90649524785871,
+      "before": 0.034211971748621166,
+      "after": 0.034211971748621166,
+      "level_db": -39.3861358490439,
       "changed": false,
       "offset": -54.633250941955076
     },
-    "a28dc15001c5b6e5ff77addf07674f5897e2e3fa4d349b8cd888a52870bae647": {
+    "00b2b2ec6be66684230c62bd7068433e338b291685a5b3030a9a82d4008ef826": {
       "voice": "Vox humana [Romantic]",
       "midi": 79,
       "frequency": 783.9908719634985,
-      "before": -0.012043222122576362,
-      "after": -0.012043222122576362,
-      "level_db": -37.94016610220458,
+      "before": -0.012094976388726928,
+      "after": -0.012094976388726928,
+      "level_db": -39.24819223983355,
       "changed": false,
       "offset": -54.95245775938091
     },
-    "cb1a30a9e13f05dad8af865779f6ec6ab2a4869e5067ff77bb85b844d253c228": {
+    "9e6cc8690dfc2a2e992eefea0aca629ea736301a6c1039798390ff69f6a878df": {
       "voice": "Vox humana [Romantic]",
       "midi": 80,
       "frequency": 830.6093951598903,
-      "before": 0.05565012160362124,
-      "after": 0.05565012160362124,
-      "level_db": -38.017932579081034,
+      "before": 0.05516986787232583,
+      "after": 0.05516986787232583,
+      "level_db": -39.21529506457794,
       "changed": false,
       "offset": -55.23824368344711
     },
-    "f9a0f9c5f335fb944db2abff6e713697a20dfc58804da5f86543bc2f0dfbc6ba": {
+    "b437d6c119e0fbe03b52d3f5d1bc57501d76d32c39cc5644bf3e13faea6b3fc0": {
       "voice": "Vox humana [Romantic]",
       "midi": 81,
       "frequency": 880.0,
-      "before": 0.01923967509889402,
-      "after": 0.01923967509889402,
-      "level_db": -37.96416443323999,
+      "before": 0.019477883802735647,
+      "after": 0.019477883802735647,
+      "level_db": -38.9981451671144,
       "changed": false,
       "offset": -55.553990644953686
     },
-    "b70c016565585586929ea87cc5290fe270e4d7d08a281266a719426745f31fd1": {
+    "a980004fda899273d60d3882fd294b2b857416c0d81f5ad3dc8ae8d2e7b1054d": {
       "voice": "Vox humana [Romantic]",
       "midi": 82,
       "frequency": 932.3275230361799,
-      "before": 0.03250166231997231,
-      "after": 0.03250166231997231,
-      "level_db": -37.920406569238395,
+      "before": 0.03261269029177746,
+      "after": 0.03261269029177746,
+      "level_db": -38.83645771997349,
       "changed": false,
       "offset": -55.832776387130714
     },
-    "76b4f7231d943a5fb13327bf793c505a6c945c8cdf3a266d8c418b42c2c3f44d": {
+    "1aa4d5fa2067ce2efe14f1fe637bd56696bee1df6067fe3ba3c995fc8078902f": {
       "voice": "Vox humana [Romantic]",
       "midi": 83,
       "frequency": 987.7666025122483,
-      "before": -0.010486930724214189,
-      "after": -0.010486930724214189,
-      "level_db": -37.859326799941954,
+      "before": -0.011260752086939722,
+      "after": -0.011260752086939722,
+      "level_db": -38.64994619518891,
       "changed": false,
       "offset": -56.15489293655498
     },
-    "818e3a0de23aa15af43e7198b51c689948e84a8c53c3d33074e4859ef411b445": {
+    "e4dd9c096a87f1d2ff2da8bf9ecc724fd63aaed2199fbeffbe95691d6dcc86fc": {
       "voice": "Vox humana [Romantic]",
       "midi": 84,
       "frequency": 1046.5022612023945,
-      "before": 0.10401207145205109,
-      "after": 0.10401207145205109,
-      "level_db": -37.781396490182125,
+      "before": 0.1035823477813628,
+      "after": 0.1035823477813628,
+      "level_db": -38.57767759929831,
       "changed": false,
       "offset": -56.351837216918035
     },
-    "37cc1e2a2f4a7a871900738f6e110d0ca8d68e18408485433468848109fb3acf": {
+    "1399e1b54ead60c2129e25b24dcb360188b852f018714c42feeae3ab5e21f54b": {
       "voice": "Vox humana [Romantic]",
       "midi": 85,
       "frequency": 1108.7305239074883,
-      "before": 0.040324682306110915,
-      "after": 0.040324682306110915,
-      "level_db": -37.7822727033816,
+      "before": 0.0415394909599257,
+      "after": 0.0415394909599257,
+      "level_db": -38.681277720846204,
       "changed": false,
       "offset": -56.742199283702824
     },
-    "aa3e4687a0d932525d0cf89491b5e6aed73106b08bb63d100fbfe60f08428725": {
+    "e63114a0c82a445115911ed8bbbe3935a7527d2d152382843bd3948d2fca3a28": {
       "voice": "Vox humana [Romantic]",
       "midi": 86,
       "frequency": 1174.6590716696303,
-      "before": 0.03599350842967179,
-      "after": 0.03599350842967179,
-      "level_db": -37.84072083708628,
+      "before": 0.03508162172469916,
+      "after": 0.03508162172469916,
+      "level_db": -38.996024381966315,
       "changed": false,
       "offset": -57.00906437319454
     },
-    "936402cb9dbae7b0af71d75eefc276a9f7b7d94cf9242afb19838194d49730aa": {
+    "625bc74a9a6a886678852d9834d3a02403c57cfcba26c6c0764864f768f7524e": {
       "voice": "Vox humana [Romantic]",
       "midi": 87,
       "frequency": 1244.5079348883237,
-      "before": 0.13321735384541125,
-      "after": 0.13321735384541125,
-      "level_db": -37.99261388962315,
+      "before": 0.13117301597130007,
+      "after": 0.13117301597130007,
+      "level_db": -39.583968063999684,
       "changed": false,
       "offset": -57.32481579119386
     },
-    "cf52337d956ef8d99857f148821974dbf196960d7a58a764650e212ad2a88c2a": {
+    "9ad4ae73c9294265f62021eedb866400d7bd5579be3cba00aa7a12362ce65faf": {
       "voice": "Vox humana [Romantic]",
       "midi": 88,
       "frequency": 1318.5102276514797,
-      "before": -0.014384357971592968,
-      "after": -0.014384357971592968,
-      "level_db": -38.23900266174007,
+      "before": 0.017023944189871743,
+      "after": 0.017023944189871743,
+      "level_db": -40.48182223601973,
       "changed": false,
       "offset": -57.66441015968662
     },
-    "eba2bdb34afc514f21312c8c495cda15253546182d4a05b55ff9fbb2581944f6": {
+    "3d8fc700db108ba98f9a686dc946f0d8d4f3a4b94d35294ab188ce0a374343b2": {
       "voice": "Vox humana [Romantic]",
       "midi": 89,
       "frequency": 1396.9129257320155,
-      "before": 0.07545571486337029,
-      "after": 0.07545571486337029,
-      "level_db": -38.452997472136595,
+      "before": 0.080544494562799,
+      "after": 0.080544494562799,
+      "level_db": -41.271342592573234,
       "changed": false,
       "offset": -57.69341355231249
     },
-    "bb703262a01c2cc1f7cf4fcbf9dba8410b05780135f1e7c5c0b1c68bc21f99b3": {
+    "429cc021078136f42a76b45ce44532881d780dafc1ac05fcca53773b2f741801": {
       "voice": "Vox humana [Romantic]",
       "midi": 90,
       "frequency": 1479.9776908465376,
-      "before": -0.11073769014327683,
-      "after": -0.11073769014327683,
-      "level_db": -38.65789564590508,
+      "before": -0.10845288762503373,
+      "after": -0.10845288762503373,
+      "level_db": -41.86396599758524,
       "changed": false,
       "offset": -57.36257185076415
     },
-    "7b5cfa3e061233ed3598536527c59def0ad81a71a4f3c14ad44ed69ab5faec68": {
+    "0a6d3d7ddc367cae82bdcd4ddb2c57db86ff17abf335830007881f19ce3c3c98": {
       "voice": "Vox humana [Romantic]",
       "midi": 91,
       "frequency": 1567.981743926997,
-      "before": 0.012427487378213023,
-      "after": 0.012427487378213023,
-      "level_db": -38.731307022174015,
+      "before": 0.012085699528661974,
+      "after": 0.012085699528661974,
+      "level_db": -41.601070708889424,
       "changed": false,
       "offset": -56.67976247747307
     },
@@ -45568,33 +45568,33 @@
       "changed": false,
       "offset": -0.03513337221922511
     },
-    "3f9ff9f821a84588ed213ce4f43486e627df72350cc9b3429d0e3fdb82719e57": {
+    "bc668c5a8c87c13031786c6f859deabca05cf8b621d14055571d0c6e749c2f8c": {
       "voice": "Vox humana [Classical]",
       "midi": 87,
       "frequency": 1244.5079348883237,
-      "before": 0.1324170687800821,
-      "after": 0.1324170687800821,
-      "level_db": -36.72929729414299,
+      "before": 0.13319664377896723,
+      "after": 0.13319664377896723,
+      "level_db": -38.61492756979918,
       "changed": false,
       "offset": -57.32481579119386
     },
-    "87d2d0a49aaa7902e62579cf8981d480c49922aac043e4ea22e520f55f0bc934": {
+    "1778a1c58d3c5c7f3187fb8bf7b6b3f66cd42e4e1ec5074c99c88e2b21d919a7": {
       "voice": "Vox humana [Classical]",
       "midi": 88,
       "frequency": 1318.5102276514797,
-      "before": -0.013006298408675513,
-      "after": -0.013006298408675513,
-      "level_db": -36.591203328976555,
+      "before": -0.014401189034370376,
+      "after": -0.014401189034370376,
+      "level_db": -38.559204133312605,
       "changed": false,
       "offset": -57.66441015968662
     },
-    "c7edc832e4962f34170c3ca305d6ea1d726d1d5f275ecb10f40c892febea9581": {
+    "fca847cdde2229cdd6dbf8702ed612a5993b0a2419e415ae284040c6ce6dbf66": {
       "voice": "Vox humana [Classical]",
       "midi": 89,
       "frequency": 1396.9129257320155,
-      "before": 0.0758307376883256,
-      "after": 0.0758307376883256,
-      "level_db": -36.49411042289939,
+      "before": 0.07524693315883502,
+      "after": 0.07524693315883502,
+      "level_db": -38.6316847266988,
       "changed": false,
       "offset": -57.69341355231249
     },
@@ -50018,543 +50018,543 @@
       "changed": false,
       "offset": -0.042186611757966994
     },
-    "5670864f2d17a12c30e853de8297464a6eb74c7037baa11b40917e570fe154a1": {
+    "6bb3dce3a24839fa06ff1f0a29b389ff34efda20c9f0ee8b52864181bfa99a3d": {
       "voice": "Chamber Regal",
       "midi": 36,
       "frequency": 65.40639132514966,
-      "before": -0.016274433907706738,
-      "after": -0.016274433907706738,
-      "level_db": -33.544813166221104,
+      "before": -0.01627440977068623,
+      "after": -0.01627440977068623,
+      "level_db": -33.54498183246834,
       "changed": false,
       "offset": -43.68520733978242
     },
-    "ae4bbf28aaf5b20d5dbd377c9b375b94fbe7f4846de091440f1dc149dad350c4": {
+    "2592ab94c4f2b9e996851bc86ae4a1a7f74523a827eff058250910e739bcd540": {
       "voice": "Chamber Regal",
       "midi": 37,
       "frequency": 69.29565774421802,
-      "before": 0.0715210358587125,
-      "after": 0.0715210358587125,
-      "level_db": -33.59108878682308,
+      "before": 0.07152097201910988,
+      "after": 0.07152097201910988,
+      "level_db": -33.591272393835524,
       "changed": false,
       "offset": -43.747217822023735
     },
-    "f7b81a798058f85edc58914d604fb8442a507a2e00080bedfde497fd3df64aec": {
+    "184a2edf8e3d1310d41310f48507decfc45094780bfc8cea5a309cdcdfa440b8": {
       "voice": "Chamber Regal",
       "midi": 38,
       "frequency": 73.41619197935188,
-      "before": -0.12321020320568457,
-      "after": -0.12321020320568457,
-      "level_db": -33.620934181252345,
+      "before": -0.12321039776618509,
+      "after": -0.12321039776618509,
+      "level_db": -33.621128633213544,
       "changed": false,
       "offset": -44.07001577692765
     },
-    "44979abad523a39b9e74a400863056da03955aa4bb64dda717bcbb8a5f9dbf11": {
+    "52efd12de0de36329911bb3e1d9cfca0fddbb8b51427c62f9fdaab428b175faa": {
       "voice": "Chamber Regal",
       "midi": 39,
       "frequency": 77.78174593052023,
-      "before": 0.01605561301098744,
-      "after": 0.01605561301098744,
-      "level_db": -33.65804944971677,
+      "before": 0.016055615439674754,
+      "after": 0.016055615439674754,
+      "level_db": -33.65825510827478,
       "changed": false,
       "offset": -44.10340964067705
     },
-    "e81a23179ef8c54cefcb6a91f93082d5d47324f962a21f4f95ebfa9545d1f231": {
+    "66ca431bc60be309ac4b955fd5484f25ca419550393b98c6c91daa437e5d25ff": {
       "voice": "Chamber Regal",
       "midi": 40,
       "frequency": 82.4068892282175,
-      "before": 0.20089755460888864,
-      "after": 0.20089755460888864,
-      "level_db": -33.75356371422481,
+      "before": 0.20089777885642007,
+      "after": 0.20089777885642007,
+      "level_db": -33.75376369648498,
       "changed": false,
       "offset": -44.09772771830659
     },
-    "3818d34c4688c653b52e608169bc72b51e5a3bebec24d4669c7d5491d1bb08b2": {
+    "02b686b453ddb2d5bdd7f0c6afdc8a59a2cd68242eacc73bd61468f3d95a0784": {
       "voice": "Chamber Regal",
       "midi": 41,
       "frequency": 87.30705785825097,
-      "before": -0.08965155116710218,
-      "after": -0.08965155116710218,
-      "level_db": -33.78767796561948,
+      "before": -0.08965151540040266,
+      "after": -0.08965151540040266,
+      "level_db": -33.78789127046454,
       "changed": false,
       "offset": -44.5367385535844
     },
-    "47c466bfc965086bfb633c133384c966862a4c75038d8ddcba60c7867d55c8a6": {
+    "212e478c70bd22a9b463b10a0536cbdae92451010f9c7e5d6f2526eee9a36754": {
       "voice": "Chamber Regal",
       "midi": 42,
       "frequency": 92.4986056779086,
-      "before": -0.17033738044063063,
-      "after": -0.17033738044063063,
-      "level_db": -33.879949647489084,
+      "before": -0.17033752712445727,
+      "after": -0.17033752712445727,
+      "level_db": -33.88015433414159,
       "changed": false,
       "offset": -44.80764223835713
     },
-    "369cd4c28c7e09dd4a60cb3ec35abea276baf48e59abef573e1b5f3e10715dcb": {
+    "8d402e4afa719fb55ee74278e3af2b0d0b4fbf3a541e75605e333ed6a7ac5d2b": {
       "voice": "Chamber Regal",
       "midi": 43,
       "frequency": 97.99885899543733,
-      "before": -0.06360198341412622,
-      "after": -0.06360198341412622,
-      "level_db": -33.904098610292834,
+      "before": -0.06360189521446785,
+      "after": -0.06360189521446785,
+      "level_db": -33.90432432505557,
       "changed": false,
       "offset": -44.886079738913566
     },
-    "2ac4e91bc61e1e5efef8b88e44d7fee8de821e0cb9ceb53cccfdf94e4ada705c": {
+    "5ca0e7ba8c17c6756c654fb8d652a8d20d88069ecf235f8f7d2be9a684450d57": {
       "voice": "Chamber Regal",
       "midi": 44,
       "frequency": 103.82617439498628,
-      "before": -0.13744066045728154,
-      "after": -0.13744066045728154,
-      "level_db": -33.98111752336577,
+      "before": -0.13744070520610316,
+      "after": -0.13744070520610316,
+      "level_db": -33.9813354883806,
       "changed": false,
       "offset": -45.17520673680853
     },
-    "2e6d9274e68f5009b88a78ab2950b68f18615d81da7de35264555405a3d07014": {
+    "d67fdfd2c8ffbe5263830a11ae2250712cc1ef9838b6bcf268f119c7c47f97c1": {
       "voice": "Chamber Regal",
       "midi": 45,
       "frequency": 110.0,
-      "before": 0.08259261893594023,
-      "after": 0.08259261893594023,
-      "level_db": -34.036990224612154,
+      "before": 0.0825926064424041,
+      "after": 0.0825926064424041,
+      "level_db": -34.03721559045816,
       "changed": false,
       "offset": -45.17640963570763
     },
-    "515e479b457e4d42c6ec44515a751cd08e711c0b94a5241429ace8bfc3f5762e": {
+    "4f1fdeb38394a92e9108866e520ccc566c851744c7da949334515d63e5c84d12": {
       "voice": "Chamber Regal",
       "midi": 46,
       "frequency": 116.54094037952248,
-      "before": -0.07092053177907448,
-      "after": -0.07092053177907448,
-      "level_db": -34.06978290435236,
+      "before": -0.07092106118127828,
+      "after": -0.07092106118127828,
+      "level_db": -34.07002074301782,
       "changed": false,
       "offset": -45.52674797738388
     },
-    "1e6e8e50e5cb72ecd04adccf9d923bce0fefbcc2b69074559a3de8df55162d66": {
+    "53553b3d28e9b11bdabaa4dc149b4b892d0ae9b79e12febd83ce14f4bf712d01": {
       "voice": "Chamber Regal",
       "midi": 47,
       "frequency": 123.47082531403103,
-      "before": -0.06894795959175955,
-      "after": -0.06894795959175955,
-      "level_db": -34.128557141017204,
+      "before": -0.06894804511127657,
+      "after": -0.06894804511127657,
+      "level_db": -34.12879416420835,
       "changed": false,
       "offset": -45.75868036393484
     },
-    "6dd88870ede01de295ea8802e677b70d1cc21d2ff871802a2db7dc99153347ef": {
+    "bb1e40e21428d33b34760319583a3f5bda7781df06b088a384a6d5e0fbeda46b": {
       "voice": "Chamber Regal",
       "midi": 48,
       "frequency": 130.8127826502993,
-      "before": -0.08500834138995673,
-      "after": -0.08500834138995673,
-      "level_db": -34.209836257524955,
+      "before": -0.08500832482697997,
+      "after": -0.08500832482697997,
+      "level_db": -34.21007215418198,
       "changed": false,
       "offset": -46.01825488523366
     },
-    "0de2bd30ba68ff6ca3a75c4c4b3b7026755920d1849cc41b9a62ad1b46e59572": {
+    "469b4715425ba810ee08bdd9315d46cfaafb17273cb6e4ffc1c5edcd676bff63": {
       "voice": "Chamber Regal",
       "midi": 49,
       "frequency": 138.59131548843604,
-      "before": -0.038787676257414166,
-      "after": -0.038787676257414166,
-      "level_db": -34.27853089344792,
+      "before": -0.0387876710179646,
+      "after": -0.0387876710179646,
+      "level_db": -34.27875430765796,
       "changed": false,
       "offset": -46.207981257623
     },
-    "31f001151fb416bd5dd3d1e38517c586941258d8bb9990fc5a4d960044f4085c": {
+    "7f280f0bc3ae64323c78b97b6a8588104edf068e4c87dc3d28a61c6013ae819e": {
       "voice": "Chamber Regal",
       "midi": 50,
       "frequency": 146.8323839587038,
-      "before": 0.1197895689876529,
-      "after": 0.1197895689876529,
-      "level_db": -34.35329141392822,
+      "before": 0.11978973716474868,
+      "after": 0.11978973716474868,
+      "level_db": -34.35350213630557,
       "changed": false,
       "offset": -46.30873145308428
     },
-    "7408d2befb273f238a04233ad0226401e878f0c2da4f1841b1aa5e5c6063f2e0": {
+    "cc52c5bd9e07ce12aa605ac9fa72d49959d43d46bf6c950d7b16ecb5aaa713f1": {
       "voice": "Chamber Regal",
       "midi": 51,
       "frequency": 155.56349186104046,
-      "before": 0.016614791730985835,
-      "after": 0.016614791730985835,
-      "level_db": -34.391084899235416,
+      "before": 0.01661484932483821,
+      "after": 0.01661484932483821,
+      "level_db": -34.39130768814528,
       "changed": false,
       "offset": -46.64948447771403
     },
-    "8802921d5ca909d5b850398d52c1cb57c66bdd67236a1d962530a8a64afa9504": {
+    "c3174862a6262b9cfe3d754b36855ad3d7ca9c5dfdb6d763b3c61f4dedc01ef2": {
       "voice": "Chamber Regal",
       "midi": 52,
       "frequency": 164.81377845643496,
-      "before": -0.27315574963191447,
-      "after": -0.27315574963191447,
-      "level_db": -34.461459083140475,
+      "before": -0.2731556996198178,
+      "after": -0.2731556996198178,
+      "level_db": -34.46167616551617,
       "changed": false,
       "offset": -47.18141014975008
     },
-    "7f17bdf438b60a41eab1e4adcfcdf74cd30cdef166b8b6c6b04628b4af5f370c": {
+    "de11af9ae40ccf00ae87d7e3e54965f084cde50c43fc517df3cd0938705c655c": {
       "voice": "Chamber Regal",
       "midi": 53,
       "frequency": 174.61411571650194,
-      "before": 0.08476691883333683,
-      "after": 0.08476691883333683,
-      "level_db": -34.54975052643187,
+      "before": 0.08476685892002181,
+      "after": 0.08476685892002181,
+      "level_db": -34.54995544874427,
       "changed": false,
       "offset": -47.098143080018176
     },
-    "a4bdab16f3cb32b8ecd37b5bbbb422dbf35628b4107a23f75eb0b916a4a3bf7d": {
+    "2d0ec183b7e5c08da13a60568296ac5d6566f1da84ae6ae856c1226e2b018b46": {
       "voice": "Chamber Regal",
       "midi": 54,
       "frequency": 184.9972113558172,
-      "before": 0.07063562914139204,
-      "after": 0.07063562914139204,
-      "level_db": -34.591463514640964,
+      "before": 0.07063584448013357,
+      "after": 0.07063584448013357,
+      "level_db": -34.59168656233207,
       "changed": false,
       "offset": -47.39371447587343
     },
-    "1f54ecc0692780b327421a9469f6808f2faf5d9540afec344782dd7460e96f1f": {
+    "7009e2f6f5f7c38c22a0f4e645c6de78ed7cac28befce6f742f36deb1da86992": {
       "voice": "Chamber Regal",
       "midi": 55,
       "frequency": 195.99771799087463,
-      "before": 0.08728901679238917,
-      "after": 0.08728901679238917,
-      "level_db": -34.66770308807557,
+      "before": 0.0872896655135148,
+      "after": 0.0872896655135148,
+      "level_db": -34.66792943636239,
       "changed": false,
       "offset": -47.66864552182901
     },
-    "cbd7460f24b5a6081b98f7114c28d65c9dd8750f7c187cbc461b9dd233e1c800": {
+    "d1c05cf970e6fad5d4cebb5f18f431fed47797a8373f711372756fe741a420c7": {
       "voice": "Chamber Regal",
       "midi": 56,
       "frequency": 207.65234878997256,
-      "before": 0.06585750130741884,
-      "after": 0.06585750130741884,
-      "level_db": -34.71740420490956,
+      "before": 0.06585731469057812,
+      "after": 0.06585731469057812,
+      "level_db": -34.71766520181915,
       "changed": false,
       "offset": -47.94562877466261
     },
-    "df94abebc9daccdfcd958281dba971189c5de271687158b796f6ab2f66e1b456": {
+    "a8dd6535ec3281528232536dd8229d4c6e7fbb58a1c17839d61c7b46e8dccdd4": {
       "voice": "Chamber Regal",
       "midi": 57,
       "frequency": 220.0,
-      "before": -0.12723107580841797,
-      "after": -0.12723107580841797,
-      "level_db": -34.78798451964522,
+      "before": -0.12723137142388846,
+      "after": -0.12723137142388846,
+      "level_db": -34.78829443584912,
       "changed": false,
       "offset": -48.42138533792891
     },
-    "031f90f7a9e927d41299337cc0673d29e9e4f6f947c862a14a3df5283f3cc119": {
+    "a0fcbc9fbea2f5cada060a008b77c9029ef61088004e698697dc1bfa930998de": {
       "voice": "Chamber Regal",
       "midi": 58,
       "frequency": 233.08188075904496,
-      "before": 0.0698436054889247,
-      "after": 0.0698436054889247,
-      "level_db": -34.85103350808369,
+      "before": 0.06984307979017187,
+      "after": 0.06984307979017187,
+      "level_db": -34.85142242968421,
       "changed": false,
       "offset": -48.52397784723637
     },
-    "0f0ddcc921b8fdf54c48b0ec8a0ff498cffdfbd84807ccb034d345d2807e754e": {
+    "25b3100d8910935422eb3ade9de3c6f134bfbf9dd22c4f7faa82b5ce25ee3dbf": {
       "voice": "Chamber Regal",
       "midi": 59,
       "frequency": 246.94165062806206,
-      "before": 0.023537976009370607,
-      "after": 0.023537976009370607,
-      "level_db": -34.913235166512266,
+      "before": 0.02353665628145622,
+      "after": 0.02353665628145622,
+      "level_db": -34.91376370758322,
       "changed": false,
       "offset": -48.830708865216494
     },
-    "388047be99c67fa4a6ea0d11df1c5505a5c057ef7478a412b2057a8303102082": {
+    "998bb4ee50facaf70a7abdcc45e29f49bff72be7428dcb99556bbf838a079f72": {
       "voice": "Chamber Regal",
       "midi": 60,
       "frequency": 261.6255653005986,
-      "before": -0.16139679086592762,
-      "after": -0.16139679086592762,
-      "level_db": -34.97470329902989,
+      "before": -0.16139607634230865,
+      "after": -0.16139607634230865,
+      "level_db": -34.97546505103381,
       "changed": false,
       "offset": -49.30512098180121
     },
-    "dc1bfa6096c19ff193e950faf4c37457271bcf84e2473fc449f572d689524c6e": {
+    "11d16e3f1800f25e9bbcb343a3ab871bdd381ff8d9a730653286536f5acc8786": {
       "voice": "Chamber Regal",
       "midi": 61,
       "frequency": 277.1826309768721,
-      "before": 0.07655324823676901,
-      "after": 0.07655324823676901,
-      "level_db": -35.0428966071241,
+      "before": 0.07655117675343111,
+      "after": 0.07655117675343111,
+      "level_db": -35.0439660979485,
       "changed": false,
       "offset": -49.397461565232724
     },
-    "0ea8d24c7ac76a00ec7097eb4327c0a2ee44e67b39f3651f1dc8ec08d982d158": {
+    "24db213ac91cc7f0fdc745e0f1c56f716b84e04c1b2abedc7d6722a4850a88ef": {
       "voice": "Chamber Regal",
       "midi": 62,
       "frequency": 293.6647679174076,
-      "before": 0.06264515298669147,
-      "after": 0.06264515298669147,
-      "level_db": -35.082045993765654,
+      "before": 0.06264641256544491,
+      "after": 0.06264641256544491,
+      "level_db": -35.083467898157195,
       "changed": false,
       "offset": -49.69019433421584
     },
-    "99d4e9de970a3fa1c28256e4bcc73ab7a512a52a9985e88800f44a3a236d2388": {
+    "c2435860efb194a6f807e74adce9fa75e965f0c5c6052c2008790fce9e2ba8c3": {
       "voice": "Chamber Regal",
       "midi": 63,
       "frequency": 311.1269837220809,
-      "before": -0.010425688274594922,
-      "after": -0.010425688274594922,
-      "level_db": -35.14426229424725,
+      "before": -0.010427316587887354,
+      "after": -0.010427316587887354,
+      "level_db": -35.14617484290271,
       "changed": false,
       "offset": -50.04531807416284
     },
-    "2842b85c53a9af2214812aaf0601f4ff0ebec5d49958c911016199794c528b39": {
+    "4d4c51593dc45b2d5e1bd75a697a8c103af2f654b451a61474d1351d083ddf7b": {
       "voice": "Chamber Regal",
       "midi": 64,
       "frequency": 329.6275569128699,
-      "before": 0.010017425960384775,
-      "after": 0.010017425960384775,
-      "level_db": -35.181981512137625,
+      "before": 0.010017454824884474,
+      "after": 0.010017454824884474,
+      "level_db": -35.18456713059556,
       "changed": false,
       "offset": -50.336391293165406
     },
-    "4c5a0e6b714999efbacdd6235b9c4bf268ca57d1b5a3fe7aa56172db98414b94": {
+    "a374039e91072a338d43751f450106b24028fe030aeb84374eb5ef7c8346b921": {
       "voice": "Chamber Regal",
       "midi": 65,
       "frequency": 349.2282314330039,
-      "before": 0.07019422136165397,
-      "after": 0.07019422136165397,
-      "level_db": -35.1787258998172,
+      "before": 0.07019573754549746,
+      "after": 0.07019573754549746,
+      "level_db": -35.18257301249622,
       "changed": false,
       "offset": -50.59828102925628
     },
-    "9b2daf725df656189cee14f256e5b915dcb47db46f94578cc91b23d37612d4b7": {
+    "d4dc477f50806ea6fc1fc56c48308fef4fe4abe1d87cf363563aae378477851e": {
       "voice": "Chamber Regal",
       "midi": 66,
       "frequency": 369.9944227116344,
-      "before": -0.12797169257775232,
-      "after": -0.12797169257775232,
-      "level_db": -35.18260519768561,
+      "before": -0.12797198185413255,
+      "after": -0.12797198185413255,
+      "level_db": -35.1881088044407,
       "changed": false,
       "offset": -51.072325449787265
     },
-    "5fd2e77b3679f28ca9a4bd1b4ff6dc0ad0677f434ef074e1c10bca68219e4bc1": {
+    "3a52a497e197ed072708f56ab59c44ffee4fd9a2aa1cdd6bb676ed6bc0d6f8ce": {
       "voice": "Chamber Regal",
       "midi": 67,
       "frequency": 391.99543598174927,
-      "before": 0.010722636930273586,
-      "after": 0.010722636930273586,
-      "level_db": -35.1708595116104,
+      "before": 0.010724641373449645,
+      "after": 0.010724641373449645,
+      "level_db": -35.178745735342616,
       "changed": false,
       "offset": -51.27226212603731
     },
-    "9dc32a9589d98cddf6230aaf8bbb02d3afdafc2d695d7d23cf15af0b2df3e18b": {
+    "d447486e182874ca2c5a7807b2bcde9828c281399b6899ba2da8b2116b0682ea": {
       "voice": "Chamber Regal",
       "midi": 68,
       "frequency": 415.3046975799451,
-      "before": -0.011291857563521851,
-      "after": -0.011291857563521851,
-      "level_db": -35.14117024244869,
+      "before": -0.011292664102456954,
+      "after": -0.011292664102456954,
+      "level_db": -35.152611149999075,
       "changed": false,
       "offset": -51.57890909977437
     },
-    "c2d643a7c6a617ab1c6d3a5496b08a3595fe526e22d039cd8502d6c6f8300f2a": {
+    "cb9322312532558c5074501a8f46b21c1efb47c187179ccff1abf3a1e05134fe": {
       "voice": "Chamber Regal",
       "midi": 69,
       "frequency": 440.0,
-      "before": -0.016376131499330118,
-      "after": -0.016376131499330118,
-      "level_db": -35.08888754188844,
+      "before": -0.016374718920380303,
+      "after": -0.016374718920380303,
+      "level_db": -35.10578282188483,
       "changed": false,
       "offset": -51.90245862760855
     },
-    "54b4cfd63ca3d92d8f21c34f70ec564cd8a2b82c5e05d8c560b44107e4f7dbaf": {
+    "ca4fb071ec73bff7b4a50f638fc970f7fe9883f8771285e131bdc79c24032204": {
       "voice": "Chamber Regal",
       "midi": 70,
       "frequency": 466.1637615180899,
-      "before": 0.05975639043833698,
-      "after": 0.05975639043833698,
-      "level_db": -35.04260776771519,
+      "before": 0.05976123856474109,
+      "after": 0.05976123856474109,
+      "level_db": -35.0671618689838,
       "changed": false,
       "offset": -52.14493286826091
     },
-    "56a58dabf13b62d8d71da538c2dd8c0fac206e57b17fcde4e9b55b2608090dea": {
+    "8d7a48a71ebdc190d7d05e0b9f50806be63a86cb3de28917857d43881e81b117": {
       "voice": "Chamber Regal",
       "midi": 71,
       "frequency": 493.8833012561241,
-      "before": 0.02889214820361825,
-      "after": 0.02889214820361825,
-      "level_db": -34.961334622944605,
+      "before": 0.02889143356133204,
+      "after": 0.02889143356133204,
+      "level_db": -34.99708014334278,
       "changed": false,
       "offset": -52.477676886174535
     },
-    "b0519df2169d1862b7f4d7715ad417852c98a9608648855f1455fe808d51ebc1": {
+    "6fe145c8626c9b883bae3dbb8be878ba0a6be1bf96015401fbcaf0ae844a23f4": {
       "voice": "Chamber Regal",
       "midi": 72,
       "frequency": 523.2511306011972,
-      "before": -0.01634413329945102,
-      "after": -0.01634413329945102,
-      "level_db": -34.8444061338457,
+      "before": -0.016331397671837514,
+      "after": -0.016331397671837514,
+      "level_db": -34.895302208394284,
       "changed": false,
       "offset": -52.813202346542745
     },
-    "9f81260efa966aac14e1f0d168bc0b3b156b307ec37d087038faa19491294fc6": {
+    "6ec56b33cba761e9401be8dc7ed16beaea4b080f296c6104baeb2d1b91aa0130": {
       "voice": "Chamber Regal",
       "midi": 73,
       "frequency": 554.3652619537442,
-      "before": -0.021466067501661176,
-      "after": -0.021466067501661176,
-      "level_db": -34.62433455589897,
+      "before": -0.02146658040594751,
+      "after": -0.02146658040594751,
+      "level_db": -34.69354034801975,
       "changed": false,
       "offset": -53.13424675905638
     },
-    "15b10472bb5af5eb3f40bd72cd0e984740ce806aeaff1a3b6dd53442119b35c5": {
+    "cc747cf42c18fbc7772abdcb929cf8cfd4b1866c4905274d12ad43c597b96175": {
       "voice": "Chamber Regal",
       "midi": 74,
       "frequency": 587.3295358348151,
-      "before": -0.14513207126397154,
-      "after": -0.14513207126397154,
-      "level_db": -34.50095520957654,
+      "before": -0.14514020688229337,
+      "after": -0.14514020688229337,
+      "level_db": -34.57927545944287,
       "changed": false,
       "offset": -53.57352252624078
     },
-    "a3e37e4b8a19bf63fe36a6e0343cd1fc88930737ab0ca2c8011c0fb312b267cc": {
+    "57bcc97b049d4b130411db0fe8d5008425b67526f419137c02045c2856f8c086": {
       "voice": "Chamber Regal",
       "midi": 75,
       "frequency": 622.2539674441618,
-      "before": 0.009377149690936993,
-      "after": 0.009377149690936993,
-      "level_db": -34.3220324350085,
+      "before": 0.009384200517606663,
+      "after": 0.009384200517606663,
+      "level_db": -34.40731086922533,
       "changed": false,
       "offset": -53.74705120995209
     },
-    "edbccc60c1e7006a87adcb345e386268cbb1c3cfbf7eb670a90beda60c266d5a": {
+    "3afde9325ce6c52a2b288e2177ac28a577e5e64fa26f3508b2a363e407754b5c": {
       "voice": "Chamber Regal",
       "midi": 76,
       "frequency": 659.2551138257398,
-      "before": -0.058435048794193784,
-      "after": -0.058435048794193784,
-      "level_db": -34.216444729118145,
+      "before": -0.05844203214058984,
+      "after": -0.05844203214058984,
+      "level_db": -34.3059556421633,
       "changed": false,
       "offset": -54.079216149396004
     },
-    "24b7df76d499aa44f2974da62bc2a33bae14e2ea9e6123c95a44c6dbdf4e6c89": {
+    "64fb7754c795155cf64fb460c02c4f2220774475699310217319af0db61a17ec": {
       "voice": "Chamber Regal",
       "midi": 77,
       "frequency": 698.4564628660078,
-      "before": -0.018534368659733323,
-      "after": -0.018534368659733323,
-      "level_db": -34.202097157018024,
+      "before": -0.01850519937282459,
+      "after": -0.01850519937282459,
+      "level_db": -34.295258084172154,
       "changed": false,
       "offset": -54.35860994420197
     },
-    "04cba558a9db15c4d3e131e7d3fffe8b1275cf4ff6a16e81f3d3f8eb7f1c3f14": {
+    "28b8fc616162fc7ac55e193321c7f33075e692a224900bcbe558602ed2a661da": {
       "voice": "Chamber Regal",
       "midi": 78,
       "frequency": 739.9888454232688,
-      "before": 0.03455680666149708,
-      "after": 0.03455680666149708,
-      "level_db": -34.19465847841755,
+      "before": 0.034574141057729935,
+      "after": 0.034574141057729935,
+      "level_db": -34.29401261951743,
       "changed": false,
       "offset": -54.633250941955076
     },
-    "ad155d5709dc46539298c3a8d1f681675ae3589ad8b331bce284662b2e1cec09": {
+    "36467b7c2d703957885e9c7532e7d48025c47b8ff40fb325a94afbed7f42bfa9": {
       "voice": "Chamber Regal",
       "midi": 79,
       "frequency": 783.9908719634985,
-      "before": -0.012079570863954036,
-      "after": -0.012079570863954036,
-      "level_db": -34.23562605082293,
+      "before": -0.012078107831499615,
+      "after": -0.012078107831499615,
+      "level_db": -34.345819632551844,
       "changed": false,
       "offset": -54.95245775938091
     },
-    "1ce33feea0980293e3844b406b258d7a35ab881625f7321a6f03e0cfaf88991b": {
+    "31aed126ea897716fdfec52cd8bf514a9a52af14f3c90b5c3ee0982b018d8613": {
       "voice": "Chamber Regal",
       "midi": 80,
       "frequency": 830.6093951598903,
-      "before": 0.055800848729591374,
-      "after": 0.055800848729591374,
-      "level_db": -34.234166024736254,
+      "before": 0.05581850916697171,
+      "after": 0.05581850916697171,
+      "level_db": -34.35998420374368,
       "changed": false,
       "offset": -55.23824368344711
     },
-    "9c69c7943508d887e51e16da9cf0ad3e4c346ccd92f63b3e97da2b99b4a7ac79": {
+    "995cd88e18033bc9070284bfc225256a38d08235c387ec19714d4dd43b373b38": {
       "voice": "Chamber Regal",
       "midi": 81,
       "frequency": 880.0,
-      "before": 0.019359498169311134,
-      "after": 0.019359498169311134,
-      "level_db": -34.30377877184833,
+      "before": 0.019337062201157055,
+      "after": 0.019337062201157055,
+      "level_db": -34.446862985027956,
       "changed": false,
       "offset": -55.553990644953686
     },
-    "b3e01529748934795d76a7385daf1f08a0c86d2352b2f5d9bd71ce22d3167bb6": {
+    "7507e4cace47523c5aecf204f9001f117d5d14253aa20988dfa0c938d399d890": {
       "voice": "Chamber Regal",
       "midi": 82,
       "frequency": 932.3275230361799,
-      "before": 0.032647704667154984,
-      "after": 0.032647704667154984,
-      "level_db": -34.35840817989826,
+      "before": 0.032632650849832905,
+      "after": 0.032632650849832905,
+      "level_db": -34.52493372152527,
       "changed": false,
       "offset": -55.832776387130714
     },
-    "f694e99211940364facd514a51089650a99d6a25af067fec6572f52cffd08062": {
+    "c58f526101a2c7752bd1c42f2541edf2c872c509cdc6920f6bbad97ea75bf925": {
       "voice": "Chamber Regal",
       "midi": 83,
       "frequency": 987.7666025122483,
-      "before": -0.010671619448811337,
-      "after": -0.010671619448811337,
-      "level_db": -34.41761454485927,
+      "before": -0.01062678291560876,
+      "after": -0.01062678291560876,
+      "level_db": -34.61596033924965,
       "changed": false,
       "offset": -56.15489293655498
     },
-    "8967680974385eb8c51f7ac8774a4127f62cee26e7d4293db177745a4b6cd3bc": {
+    "a86627f83398b537bb14e36091ce950e0c3982987736984ca7697a272d15e237": {
       "voice": "Chamber Regal",
       "midi": 84,
       "frequency": 1046.5022612023945,
-      "before": 0.10411090955481263,
-      "after": 0.10411090955481263,
-      "level_db": -34.435842993298415,
+      "before": 0.10415914897614613,
+      "after": 0.10415914897614613,
+      "level_db": -34.66388718073352,
       "changed": false,
       "offset": -56.351837216918035
     },
-    "5bbd9dfe742c600f8144354868ee2701ffcccfa1527d9670d9f042f92bd1ff85": {
+    "92936df365fdc812ea22e387b86ce48136f0fc8539bbf31de1d1d36524cb0310": {
       "voice": "Chamber Regal",
       "midi": 85,
       "frequency": 1108.7305239074883,
-      "before": 0.04107844051294359,
-      "after": 0.04107844051294359,
-      "level_db": -34.4155257886718,
+      "before": 0.040968014304684636,
+      "after": 0.040968014304684636,
+      "level_db": -34.66902043121141,
       "changed": false,
       "offset": -56.742199283702824
     },
-    "0161a5c79c3b3a23d51d4e34ff16c11a574b2d4bb261c272bb515c1c548a37e9": {
+    "4a31a9e98115f81a98f4f96bfef8ab581de751827b5c77dd0bf8a86236a59a29": {
       "voice": "Chamber Regal",
       "midi": 86,
       "frequency": 1174.6590716696303,
-      "before": 0.035633739290917996,
-      "after": 0.035633739290917996,
-      "level_db": -34.334687161451015,
+      "before": 0.03568227336764757,
+      "after": 0.03568227336764757,
+      "level_db": -34.58774448410222,
       "changed": false,
       "offset": -57.00906437319454
     },
-    "cf28d7c6b7c8d31b4408b41cd3408267e3fa167aae33c5b451cdf676ca921ff7": {
+    "700c3d466bcf70bcd021f9f14801bc5ccac0ac442e961be9b2369e14cc1027ad": {
       "voice": "Chamber Regal",
       "midi": 87,
       "frequency": 1244.5079348883237,
-      "before": 0.13281855305942272,
-      "after": 0.13281855305942272,
-      "level_db": -34.191087075669174,
+      "before": 0.13286286779311907,
+      "after": 0.13286286779311907,
+      "level_db": -34.42197494873089,
       "changed": false,
       "offset": -57.32481579119386
     },
-    "24a51813ad2c45a823d6aaede43e392e62ac1076cc11c09b4ffbe1dd73af676d": {
+    "5bc20f75989ea10ea671fdb10ac1ee440c1e91b685497ae29a02b1aae0e93fe2": {
       "voice": "Chamber Regal",
       "midi": 88,
       "frequency": 1318.5102276514797,
-      "before": -0.01358374957300048,
-      "after": -0.01358374957300048,
-      "level_db": -33.99571189477718,
+      "before": -0.013637098481470149,
+      "after": -0.013637098481470149,
+      "level_db": -34.198540422317635,
       "changed": false,
       "offset": -57.66441015968662
     },
-    "d9d5b4b5c004b3b0d934218e9749511db2a1917d3d8171a94dc020f144ad6fff": {
+    "b681d7c8a45be38cca195a1ce31227630d8611161e19c3f4566892498721329a": {
       "voice": "Chamber Regal",
       "midi": 89,
       "frequency": 1396.9129257320155,
-      "before": 0.07556912264422598,
-      "after": 0.07556912264422598,
-      "level_db": -33.88678742384949,
+      "before": 0.07554937776788674,
+      "after": 0.07554937776788674,
+      "level_db": -34.05429032535174,
       "changed": false,
       "offset": -57.69341355231249
     },
@@ -54468,53 +54468,53 @@
       "changed": false,
       "offset": -145.57247318270342
     },
-    "a19dd779917b80a80187bb211099dc0eef908d3e613595df161048046a297843": {
+    "a9fdd0e91fa1d1574ddfe175ab844758d8975e0a0bf25caa317328f797d4fe5f": {
       "voice": "Vox humana [Romantic]",
       "midi": 92,
       "frequency": 1661.2187903197805,
-      "before": -0.014772991053331175,
-      "after": -0.014772991053331175,
-      "level_db": -38.73981142200079,
+      "before": -0.015115585166245322,
+      "after": -0.015115585166245322,
+      "level_db": -41.01391496570419,
       "changed": false,
       "offset": -55.55927145939343
     },
-    "dca52f0caf400595e6b4bc01e250c62df64c6efcec9b45b540874cede906a9f6": {
+    "177a6182e7a0b9f5205da3cdf76091b97d6281cc3530d190def6c8b386299f4e": {
       "voice": "Vox humana [Romantic]",
       "midi": 93,
       "frequency": 1760.0,
-      "before": 0.06532416009588102,
-      "after": 0.06532416009588102,
-      "level_db": -38.81650892938235,
+      "before": 0.06532231279424013,
+      "after": 0.06532231279424013,
+      "level_db": -40.656950851764904,
       "changed": false,
       "offset": -54.06713329750276
     },
-    "88b0aa2c909e32859dbb8ed159951b24c3e35b28fcfa7543e6f20d9a481e32c7": {
+    "095c496e99fca3a23a037b65ff237b3b17562439f9787bff8305664e927582b4": {
       "voice": "Vox humana [Romantic]",
       "midi": 94,
       "frequency": 1864.6550460723597,
-      "before": 0.03389817296594331,
-      "after": 0.03389817296594331,
-      "level_db": -38.86450970373597,
+      "before": 0.03369950572812917,
+      "after": 0.03369950572812917,
+      "level_db": -40.27564391491993,
       "changed": false,
       "offset": -52.39317187993347
     },
-    "e6b98fca40689677b835dbe872d12bfe32735702eb9ed5f0889991f5bcd407f0": {
+    "c64a633578f5a6f5feadd871d00002fd0ded14afef7c3b75264e5955cc75f0d5": {
       "voice": "Vox humana [Romantic]",
       "midi": 95,
       "frequency": 1975.533205024496,
-      "before": -0.08402635277060518,
-      "after": -0.08402635277060518,
-      "level_db": -38.95767882427912,
+      "before": -0.08405558354792256,
+      "after": -0.08405558354792256,
+      "level_db": -40.10360968689994,
       "changed": false,
       "offset": -50.53196269137527
     },
-    "fb1bf191812bc6ca6a4d667e2d2e4bbff70df7b03b391f580394db673e160c60": {
+    "02e94c493423d5b50609cb3d03e5ebeffe34945b22de92d373a2ab64914aef85": {
       "voice": "Vox humana [Romantic]",
       "midi": 96,
       "frequency": 2093.004522404789,
-      "before": -0.13889028160565883,
-      "after": -0.13889028160565883,
-      "level_db": -39.09704737575696,
+      "before": -0.13889139911614395,
+      "after": -0.13889139911614395,
+      "level_db": -40.190321372677225,
       "changed": false,
       "offset": -48.30148596495575
     },

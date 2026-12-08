@@ -34,3 +34,7 @@ python test_continuity.py --workers 4 --seed 32452843
 This explicit offline build command is not runtime compatibility with v16. The normal full factory builder calibrates uncoloured oscillators, fits character profiles, then validates coloured audio before replacing the factory. The full fresh physical search was not repeated for this release. No claim is made that every future full search will succeed. `factory_independent_validation.json` contains the latest full validation (now v21), and `character_comparison_v17.json` contains the v16/v17 summaries and sampled spectra (different random seeds).
 
 For a listening comparison, `python render_comparison.py --output .` creates two mono PCM WAV files, with the same sequence of eleven 8-foot voices and the same 440 Hz note. The before file bypasses the new voicing layer; the after file uses it. Both are approximately level-matched and dry. Order: Open Flute, Bourdon, Gedackt, Principal, Salicional, Gambe, Trompette, Hautbois, Cromorne, Clarinette, Vox humana. Each slot is 1.9 seconds. These are synthetic previews, not recordings of real organs.
+
+## Wind behaviour
+
+Steady-state wind fluctuation, wind-dependent flue pitch (tremulant vibrato), per-voice tremulant response and the Vox humana formant are described in `PIPE_CHARACTER.md`. They use the optional voice `character` object and leave the H2-H8 profiles above unchanged.

@@ -3,21 +3,33 @@ import numpy as np
 
 from native_abi import DP, NativeHandle, library, _error
 
+# Value order of vo_pipe_open_character (OrganDocument.h); defaults are a bypass.
+CHARACTER_ORDER = (('formant_hz', 0.), ('formant_slope', 0.), ('formant_gain_db', 0.),
+                   ('formant_q', 4.), ('wander_depth', 0.), ('wander_rate_hz', 1.5),
+                   ('wind_sensitivity', 1.), ('wind_pitch_cents', 0.))
+
 
 class NativePipe(NativeHandle):
     """Fixed-parameter physical pipe. Prepare off the callback; render in blocks."""
 
     close_function = 'vo_pipe_close'
 
-    def __init__(self, kind, params, frequency, seed=None):
+    def __init__(self, kind, params, frequency, seed=None, character=None):
         self.handle = None
         self.lib = library()
         if seed is None:
             seed = np.random.SeedSequence().generate_state(1)[0]
         self.seed = int(seed) & 0xffffffff
         row = np.ascontiguousarray(params, dtype=np.float64)
-        self.handle = self.lib.vo_pipe_open(kind.encode(), row.ctypes.data_as(DP),
-                                            len(row), frequency, self.seed)
+        if character:
+            # The voice character (formant, wind wander and response) of bank_io.
+            values = np.array([float(character.get(k, d)) for k, d in CHARACTER_ORDER])
+            self.handle = self.lib.vo_pipe_open_character(
+                kind.encode(), row.ctypes.data_as(DP), len(row), frequency, self.seed,
+                values.ctypes.data_as(DP), len(values))
+        else:
+            self.handle = self.lib.vo_pipe_open(kind.encode(), row.ctypes.data_as(DP),
+                                                len(row), frequency, self.seed)
         if not self.handle:
             raise _error(self.lib)
         self.freq = frequency

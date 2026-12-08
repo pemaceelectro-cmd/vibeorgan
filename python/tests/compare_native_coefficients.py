@@ -16,14 +16,18 @@ def parse(path):
     def take(n):
         return np.array([float(next(it)) for _ in range(n)])
     version = next(it)
-    assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3')
+    assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3', 'ORGAN_NATIVE_5')
+    character = version == 'ORGAN_NATIVE_5'
+    if character:
+        assert next(it) == '0', 'wind-model banks are not supported by this comparison'
+    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5')
     sr = int(next(it))
     if version != 'ORGAN_NATIVE_1':
         output_rate = int(next(it))
         assert 44100 <= output_rate <= 192000
     nd, nz, ns, np_ = map(int, [next(it) for _ in range(4)])
     meta = [sr, nd, nz, ns, np_, next(it), *take(1)]
-    if version == 'ORGAN_NATIVE_3':
+    if spatial:
         take(1)  # Global width
     for _ in range(nd):
         meta.extend([next(it), *take(2)])
@@ -31,7 +35,7 @@ def parse(path):
     rooms = []
     for _ in range(nz):
         rooms.append((next(it), take(2 + 4*np_ + 32), take(8*8*6).reshape(8, 8, 6), take(64)))
-        if version == 'ORGAN_NATIVE_3':
+        if spatial:
             take(2 + 128 + 32)  # Zone width, layout, custom positions and rank offsets
     pipes, stops = [], []
     def sos():
@@ -43,11 +47,13 @@ def parse(path):
             for _ in range(count):
                 reed, factor, size, zone = map(int, [next(it) for _ in range(4)])
                 pitch_gain = take(2)
-                if version == 'ORGAN_NATIVE_3':
+                if spatial:
                     take(1)  # Rank index in the current section
                 data = np.concatenate((pitch_gain, take((24 if reed else 17) + 6 + (0 if reed else 6 + 36))))
                 dec, rad = sos(), sos()
                 weights, voicing = take(len(rad)), sos()
+                if character:
+                    take(4)  # Wind wander depth and rate, wind sensitivity, wind pitch
                 pipes.append(((st, n, reed, factor, size, zone), data, dec, rad, weights, voicing))
     assert next(it) == 'END'
     assert next(it, None) is None
@@ -74,7 +80,9 @@ def compare(a, b):
         for i, j in zip(x[2], y[2]):
             response('room_filters', i, j, w)
     for x, y in zip(a[3], b[3]):
-        assert x[0] == y[0], (x[0], y[0])
+        # Delay capacity is not a coefficient: the native compiler reserves jet
+        # headroom for a voice with wind pitch (docs/PIPE_CHARACTER.md).
+        assert x[0][:4] + x[0][5:] == y[0][:4] + y[0][5:] and y[0][4] >= x[0][4], (x[0], y[0])
         for k, key in [(1, 'pipe'), (3, 'radiation'), (4, 'weights'), (5, 'voicing')]:
             update(key, x[k], y[k])
         response('decimator', x[2], y[2], w[::16])

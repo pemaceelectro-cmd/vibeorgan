@@ -55,16 +55,24 @@ int vo_monitor_render(void *p, const double *sources, double *out, int n, int ch
     engine(p)->renderMonitor(sources, n, out); return 1;
 }
 void *vo_pipe_open(const char *kind, const double *values, int count, double frequency, unsigned seed) {
+    return vo_pipe_open_character(kind, values, count, frequency, seed, nullptr, 0);
+}
+void *vo_pipe_open_character(const char *kind, const double *values, int count, double frequency,
+                             unsigned seed, const double *character, int characterCount) {
     return open([&]() -> void * {
         if (!kind) throw std::invalid_argument("Missing pipe kind");
-        std::istringstream input(organ::compilePipe(kind,values,count,frequency));
+        std::istringstream input(
+            organ::compilePipe(kind, values, count, frequency, character, characterCount));
         organ::detail::Reader reader{input};
-        auto p = std::make_unique<Pipe>(); p->read(reader,48000,1,true);
-        p->rng = seed ? seed : 1; return p.release();
+        auto p = std::make_unique<Pipe>();
+        p->read(reader, 48000, 1, true, false, characterCount != 0);
+        p->rng = seed ? seed : 1;
+        p->seedWander();
+        return p.release();
     });
 }
 void vo_pipe_close(void *p) { delete pipe(p); }
-void vo_pipe_reset(void *p, unsigned seed) { if(p) { auto &v=*pipe(p); v.reset(); v.gate=false; v.tail=0; v.rng=seed ? seed : 1; } }
+void vo_pipe_reset(void *p, unsigned seed) { if(p) { auto &v=*pipe(p); v.reset(); v.gate=false; v.tail=0; v.rng=seed ? seed : 1; v.seedWander(); } }
 int vo_pipe_render(void *p, double *out, const double *wind, int n, int gate) {
     if (!p || !out || n < 0) return 0;
     organ::ScopedDenormals denormals;

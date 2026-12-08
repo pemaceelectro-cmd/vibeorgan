@@ -21,6 +21,11 @@ AcousticOverrides authoredAcoustics(const std::filesystem::path &path);
 
 // Prepare coefficients off the audio thread from the canonical JSON document.
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency);
+// The same with a voice character: values in the order formant_hz, formant_slope,
+// formant_gain_db, formant_q, wander_depth, wander_rate_hz, wind_sensitivity,
+// wind_pitch_cents (characterCount 8), or none (characterCount 0).
+std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
+                        const double *character, int characterCount);
 std::string compileDocument(const std::filesystem::path &path, int rate);
 // On success, ranks are returned in the same stop order as the compiled bank.
 std::string compileDocument(const std::filesystem::path &path, int rate, StopRanks &ranks);

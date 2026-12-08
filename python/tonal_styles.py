@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
 from bank_io import MODELS, encode_bank
+from pipe_character import apply_to_voice
 from harmonic_voicing import VOICING_NAMES, MAX_GAIN_DB
 from preset_catalog import CATALOG
 from stop_io import Voice
@@ -67,7 +68,10 @@ def styled_voice(voice, style):
     # Conservative headroom for positive EQ corrections; no per-note jumps.
     bank[:, gain] = np.clip(bank[:, gain] * 10**((tone.level_db - max(0., float(np.max(corrections)))*.35)/20), 0, 2)
     name = f'{voice.name} [{style.title()}]'
-    data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio)
+    # Keep the parent character: its formant matches the compensated trims.
+    data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio,
+                       dict(voice.character))
+    apply_to_voice(data)  # style-specific character (Vox humana formant)
     return Voice.from_data(data, english_file_label(name) + '.voice.organ')
 
 

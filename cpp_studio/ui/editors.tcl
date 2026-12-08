@@ -162,10 +162,90 @@ proc refreshVoiceParameters {note} {
             }
             incr row
         }
+        addVoiceCharacterRows $row
         $::voiceParameterCanvas yview moveto 0
     }
     set ::voiceParameterValues $values
     foreach name [dict keys $values] {restoreVoiceParameter $name}
+    refreshVoiceCharacter
+}
+
+# Voice-wide pipe character (docs/PIPE_CHARACTER.md): the same for every note.
+# Bounds and the field list come from the engine schema through the bridge.
+array set ::voiceCharacterLabels {
+    formant_hz {Formant at 139 Hz (Hz, 0 = off)}
+    formant_slope {Formant pitch slope}
+    formant_gain_db {Formant gain (dB)}
+    formant_q {Formant Q}
+    wander_depth {Wind wander depth (fraction)}
+    wander_rate_hz {Wind wander rate (Hz)}
+    wind_sensitivity {Tremulant and wind response}
+    wind_pitch_cents {Wind pitch (cents per 1 %)}
+}
+
+proc addVoiceCharacterRows {row} {
+    set form $::voiceParameterForm
+    array unset ::voiceCharacterText
+    array unset ::voiceCharacterScale
+    set label [ttk::label $form.characterHeading -text {Pipe character (whole voice)} -style Section.TLabel]
+    grid $label -row $row -column 0 -columnspan 3 -sticky ew
+    bindVoiceParameterScroll $label
+    foreach entry [studio voice_character] {
+        lassign $entry name value lo hi
+        incr row
+        set key character$name
+        ttk::label $form.label$key -text $::voiceCharacterLabels($name)
+        ttk::scale $form.scale$key -from $lo -to $hi -length 110             -variable ::voiceCharacterScale($name)             -command [list previewVoiceCharacter $name]
+        bind $form.scale$key <ButtonRelease-1> [list commitVoiceCharacterScale $name]
+        ttk::entry $form.entry$key -textvariable ::voiceCharacterText($name) -width 18
+        bind $form.entry$key <Return> [list commitVoiceCharacter $name]
+        bind $form.entry$key <Escape> refreshVoiceCharacter
+        grid $form.label$key -row $row -column 0 -sticky w -padx 6
+        grid $form.scale$key -row $row -column 1
+        grid $form.entry$key -row $row -column 2 -padx {8 12}
+        foreach widget [list $form.label$key $form.scale$key $form.entry$key] {
+            bindVoiceParameterScroll $widget
+        }
+    }
+    incr row
+    set buttons [ttk::frame $form.characterButtons]
+    ttk::button $buttons.factory -text {Loaded character}         -command {voiceCharacterReset factory}
+    ttk::button $buttons.none -text {No character} -command {voiceCharacterReset none}
+    pack $buttons.factory $buttons.none -side left -padx {0 6}
+    grid $buttons -row $row -column 0 -columnspan 3 -sticky w -padx 6 -pady {4 8}
+}
+
+proc refreshVoiceCharacter {} {
+    foreach entry [studio voice_character] {
+        lassign $entry name value
+        set ::voiceCharacterText($name) $value
+        set ::voiceCharacterScale($name) $value
+    }
+}
+
+proc previewVoiceCharacter {name value} {
+    set ::voiceCharacterText($name) [format %.6g $value]
+}
+
+proc commitVoiceCharacterScale {name} {
+    set ::voiceCharacterText($name) [format %.6g $::voiceCharacterScale($name)]
+    commitVoiceCharacter $name
+}
+
+proc commitVoiceCharacter {name} {
+    set text [string trim $::voiceCharacterText($name)]
+    if {[catch {safe voice_character_set $name $text}]} {
+        refreshVoiceCharacter
+        return
+    }
+    invalidate
+    refreshVoiceCharacter
+}
+
+proc voiceCharacterReset {mode} {
+    if {[catch {safe voice_character_reset $mode}]} {return}
+    invalidate
+    refreshVoiceCharacter
 }
 
 proc restoreVoiceParameter {name} {

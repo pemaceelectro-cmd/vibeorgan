@@ -202,7 +202,7 @@ namespace studio {
                 if(calibrationJob && (job.joinable()||calibrationPending) &&
                     c!="poll" && c!="cancel" && c!="calibration_state" && c!="calibration_report" &&
                     c!="calibration_apply" && c!="calibration_discard" && c!="stop_audio" &&
-                    c!="voice_rows" && c!="voice_diagnostics" && c!="voice_name" && c!="json" && c!="render_progress" && c!="audio_monitor" && c!="dirty" && c!="midi_input_poll" &&
+                    c!="voice_rows" && c!="voice_character" && c!="voice_diagnostics" && c!="voice_name" && c!="json" && c!="render_progress" && c!="audio_monitor" && c!="dirty" && c!="midi_input_poll" &&
                     c!="audio_gain" && c!="midi_paused" &&
                     c!="midi_inputs" && c!="midi_playing" && c!="midi_notes" && c!="organ_compass" && c!="midi_keyboard_divisions" && !(c=="midi_wet" && a.size()==1))
                     throw std::runtime_error("Finish or cancel the bank calibration first");
@@ -275,6 +275,41 @@ namespace studio {
                 if(c=="fields_apply") {
                     if(a.size()<4||a.size()%2!=0)throw std::runtime_error("Expected path/value pairs");
                     auto draft=doc(k(1));for(size_t i=2;i<a.size();i+=2)setScalar(draft,k(i),k(i+1));validate(k(1),draft);playback.stop();playbackWorkspace.clear();doc(k(1))=std::move(draft);return "Fields updated";
+                }
+                if(c=="voice_character") {
+                    // name, value, low, high for each field that applies to this pipe type.
+                    const bool flue=voice.at("type")=="flue";
+                    const Json none=Json::object();
+                    const auto& current=voice.contains("character")?voice.at("character"):none;
+                    std::vector<std::string> rows;
+                    for(const auto& b:organ::schema::character)
+                        if(flue||!b.flueOnly)
+                            rows.push_back(list({b.name, Json(current.value(b.name, b.fallback)).dump(),
+                                                 Json(b.lo).dump(), Json(b.hi).dump()}));
+                    return list(rows);
+                }
+                if(c=="voice_character_set") {
+                    // Default values are removed so that a plain voice carries no character.
+                    auto draft=voice;
+                    const auto name=k(1);
+                    auto bound=std::find_if(std::begin(organ::schema::character), std::end(organ::schema::character),
+                                            [&](const auto& b){return name==b.name;});
+                    if(bound==std::end(organ::schema::character))throw std::runtime_error("Unknown character field");
+                    const double value=number(k(2));
+                    if(!std::isfinite(value)||value<bound->lo||value>bound->hi)throw std::runtime_error("Character value out of range");
+                    if(value==bound->fallback){if(draft.contains("character"))draft["character"].erase(name);}
+                    else draft["character"][name]=value;
+                    if(draft.contains("character")&&draft["character"].empty())draft.erase("character");
+                    validateVoice(draft);voice=std::move(draft);playback.stop();playbackWorkspace.clear();
+                    return "Character updated";
+                }
+                if(c=="voice_character_reset") {
+                    // "factory" restores the loaded voice's character, "none" removes it.
+                    auto draft=voice;
+                    if(k(1)=="factory"&&voiceBaseline.contains("character"))draft["character"]=voiceBaseline.at("character");
+                    else draft.erase("character");
+                    validateVoice(draft);voice=std::move(draft);playback.stop();playbackWorkspace.clear();
+                    return "Character restored";
                 }
                 if(c=="voice_reset") {int n=integer(k(1));auto draft=voice;draft["values"].at(n)=voiceBaseline.at("values").at(n);validateVoice(draft);voice=std::move(draft);playback.stop();playbackWorkspace.clear();return "Note restored";}
                 if(c=="voice_refs") {std::vector<std::string> out;for(auto& n:voice.at("references"))out.push_back(str(n));return list(out);}

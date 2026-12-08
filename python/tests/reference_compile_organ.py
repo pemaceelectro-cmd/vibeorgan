@@ -17,7 +17,7 @@ from flue_dsp import OrganJetDrive, pipe_delays
 from organ_reed_numba import OrganReed, MECHANICAL_PARAMS
 from voice_pool import compact_delay
 from pipe_geometry import bore_effects, radiation_sections
-from harmonic_voicing import sections, VOICING_NAMES
+from harmonic_voicing import formant_of, sections, VOICING_NAMES
 from fractional_delay import delay_coefficients
 from vibeverb_dsp import Engine, N_PATHS
 
@@ -119,7 +119,8 @@ def export_bank(organ, path, sr=48000):
                         a, w = radiation_sections(float(sr), float(e.freq), e.boreDiameter, e.boreTaper, closed, e.lengthRatio, reed)
                         sos(a)
                         array(w)
-                        sos(sections(float(sr), float(e.freq), tuple(float(getattr(e, k)) for k in VOICING_NAMES)))
+                        sos(sections(float(sr), float(e.freq), tuple(float(getattr(e, k)) for k in VOICING_NAMES),
+                                     formant_of(dict(r.pipe.definition.character))))
             line('END')
         os.replace(tmp, path)
     except BaseException:

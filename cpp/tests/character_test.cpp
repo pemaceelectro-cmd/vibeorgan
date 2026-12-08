@@ -1,0 +1,154 @@
+// Voice character regression: exact bypass, determinism, formant, wind
+// wander, wind sensitivity, tremulant vibrato and validation.
+#include "OrganDocument.h"
+#include "OrganEngine.h"
+#include <nlohmann/json.hpp>
+#include <cassert>
+#include <cmath>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <vector>
+
+namespace fs = std::filesystem;
+using Json = nlohmann::json;
+
+namespace {
+fs::path scratch;
+
+void forEachVoice(Json &node, const std::function<void(Json &)> &visit) {
+    if (node.is_object()) {
+        if (node.value("format", "") == "organ-studio-bank")
+            visit(node);
+        for (auto &item : node.items())
+            forEachVoice(item.value(), visit);
+    } else if (node.is_array()) {
+        for (auto &item : node)
+            forEachVoice(item, visit);
+    }
+}
+
+std::string compile(const Json &document) {
+    static int counter = 0;
+    const auto path = scratch / ("character_" + std::to_string(counter++) + ".organ.json");
+    std::ofstream(path, std::ios::binary) << document.dump();
+    return organ::compileDocument(path, 48000);
+}
+
+// First enabled-by-index stop only, one held note, optional tremulant.
+std::vector<float> render(const Json &document, int stop, int note, double depth = 0) {
+    std::istringstream input(compile(document));
+    auto engine = organ::Engine::load(input);
+    engine->setWetDb(-80);
+    for (int s = 0; s < int(engine->stops().size()); ++s)
+        engine->setStop(s, s == stop);
+    const int division = engine->stops()[stop].division;
+    engine->setTremulant(division, 5, depth);
+    engine->noteOnDivision(division, note);
+    std::vector<float> left(48000), right(48000);
+    engine->render(left.data(), right.data(), int(left.size()));
+    left.insert(left.end(), right.begin(), right.end());
+    return left;
+}
+
+void expectFailure(const Json &document, const char *what) {
+    try {
+        compile(document);
+    } catch (const std::exception &) {
+        return;
+    }
+    throw std::runtime_error(std::string("accepted invalid character: ") + what);
+}
+
+double difference(const std::vector<float> &a, const std::vector<float> &b) {
+    double sum = 0;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        sum += std::abs(double(a[i]) - b[i]);
+    return sum;
+}
+} // namespace
+
+int main(int argc, char **argv) {
+    try {
+        if (argc != 2)
+            return 2;
+        scratch = fs::temp_directory_path() / "vibeorgan_character_test";
+        fs::create_directories(scratch);
+        std::ifstream file(fs::u8path(argv[1]), std::ios::binary);
+        const Json original = Json::parse(file);
+
+        // The reference: every character removed.
+        Json plain = original;
+        forEachVoice(plain, [](Json &voice) { voice.erase("character"); });
+        int flue = -1;
+        for (int s = 0; s < int(plain["stops"].size()) && flue < 0; ++s)
+            if (plain["stops"][s]["stop"]["voices"][0]["voice"]["type"] == "flue")
+                flue = s;
+        assert(flue >= 0);
+        const auto reference = render(plain, flue, 60);
+
+        // Explicit defaults are an exact bypass, coefficient for coefficient.
+        Json defaults = plain;
+        forEachVoice(defaults, [](Json &voice) {
+            voice["character"] = {{"formant_hz", 0},     {"formant_gain_db", 0},
+                                  {"wander_depth", 0},   {"wind_sensitivity", 1},
+                                  {"wind_pitch_cents", 0}};
+        });
+        assert(render(defaults, flue, 60) == reference);
+        Json empty = plain;
+        forEachVoice(empty, [](Json &voice) { voice["character"] = Json::object(); });
+        assert(compile(empty) == compile(defaults));
+
+        // Wander moves the sound; it is deterministic for a given document.
+        Json wander = plain;
+        forEachVoice(wander, [](Json &voice) {
+            voice["character"] = {{"wander_depth", .01}, {"wander_rate_hz", 2}};
+        });
+        const auto moving = render(wander, flue, 60);
+        assert(moving == render(wander, flue, 60));
+        assert(difference(moving, reference) > 1e-3);
+
+        // Without tremulant, wind pitch coupling and sensitivity are inert.
+        Json vibrato = plain;
+        forEachVoice(vibrato, [](Json &voice) {
+            voice["character"] = {{"wind_pitch_cents", .65}, {"wind_sensitivity", .6}};
+        });
+        assert(render(vibrato, flue, 60) == reference);
+        // With a tremulant both change the result, and sensitivity 0 removes it.
+        const auto plainTrem = render(plain, flue, 60, .1);
+        assert(difference(render(vibrato, flue, 60, .1), plainTrem) > 1e-3);
+        Json deaf = plain;
+        forEachVoice(deaf, [](Json &voice) { voice["character"] = {{"wind_sensitivity", 0}}; });
+        assert(render(deaf, flue, 60, .1) == reference);
+
+        // The formant only changes the coefficients of the voices that carry it.
+        Json formant = plain;
+        forEachVoice(formant, [](Json &voice) {
+            voice["character"] = {{"formant_hz", 1800}, {"formant_slope", .44},
+                                  {"formant_gain_db", 15}, {"formant_q", 5}};
+        });
+        assert(compile(formant) != compile(plain));
+        assert(difference(render(formant, flue, 48), render(plain, flue, 48)) > 1e-3);
+
+        // Validation mirrors bank_io.CHARACTER_BOUNDS.
+        auto withCharacter = [&](const Json &character) {
+            Json bad = plain;
+            bad["stops"][flue]["stop"]["voices"][0]["voice"]["character"] = character;
+            return bad;
+        };
+        expectFailure(withCharacter({{"unknown", 1}}), "unknown field");
+        expectFailure(withCharacter({{"formant_hz", 150}}), "formant below 200 Hz");
+        expectFailure(withCharacter({{"wander_depth", .2}}), "wander depth");
+        expectFailure(withCharacter({{"wind_pitch_cents", 9}}), "wind pitch");
+        expectFailure(withCharacter(Json::array()), "non-object character");
+
+        fs::remove_all(scratch);
+        std::cout << "voice character regression passed\n";
+        return 0;
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

@@ -30,7 +30,7 @@ def main(save_report=False):
         assert row[ix['lengthRatio']] < .36
     MODELS['reed'].OrganReed().warmup()
     with ProcessPoolExecutor(max_workers=3) as pool:
-        result = list(pool.map(validate_audio_bank, [(('reed', v.name), v.bank, 1., 20261213) for v in voices]))
+        result = list(pool.map(validate_audio_bank, [(('reed', v.name), v.bank, 1., 20261213, dict(v.character)) for v in voices]))
     report = {name: {**stats, 'rows': rows, 'seed': 20261213} for name, stats, rows in result}
     for name, stats, rows in result:
         assert not stats['pitch_failures'] and stats['level_max_db'] < .5 and stats['harmonic_max_db'] < 8 and stats['min_level_dbfs'] > -90, (name, stats)

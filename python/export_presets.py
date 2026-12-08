@@ -148,13 +148,14 @@ def export(root=ROOT.parent / 'examples'):
     for directory in (voice_dir, stop_dir):
         directory.mkdir(parents=True, exist_ok=True)
     banks, ratios, _ = io.load_factory_catalog()
+    characters = io.factory_characters()
     voices = {}
     for index, preset in enumerate(CATALOG, 1):
         key = preset.kind, preset.name
         stem = file_stem(index, preset.name)
         path = voice_dir / (stem + io.VOICE_EXTENSION)
         data = io.encode_bank(key, banks[key], native_references(ratios[key]),
-                              ratios[key])
+                              ratios[key], characters.get(key))
         write_json_atomic(path, data)
         voices[preset.name] = Voice.from_data(data, path.name)
         recipe = StopRecipe(preset.name, (section(0, (preset.name,)),), -3.)

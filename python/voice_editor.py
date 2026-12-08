@@ -16,7 +16,7 @@ import reed_tuning as reed
 from pipe_geometry import bore_effects
 from organ_layout import default_layout
 from zone_audio import VoicePreview
-from bank_io import (MODELS, encode_bank, decode_bank, propagated_bank, VOICE_EXTENSION, VOICE_FILETYPES, voice_save_path)
+from bank_io import (MODELS, encode_bank, decode_bank, propagated_bank, voice_character, VOICE_EXTENSION, VOICE_FILETYPES, voice_save_path)
 from pitch import FOOTAGES, sounding_freq, playable_notes, extreme_notes, parse_voice_multiplier, frequency_status, MIN_SOUNDING_HZ, NYQUIST_FRACTION
 from bank_io import voice_multiplier
 from pitch import note_name, NOTE_NAMES
@@ -29,6 +29,7 @@ from audio_controller import AudioController, AudioWorkspace
 from calibration_worker import run_calibration
 from voice_scope import stable_pitch, draw_waveform
 from voice_library import VoiceLibrary
+from character_panel import CharacterControls
 
 class OrganGUI(AudioWorkspace):
     def __init__(self, root, *, embedded=False, keyboard_parent=None, preview_layout=None, transport=None):
@@ -327,11 +328,29 @@ class OrganGUI(AudioWorkspace):
             self.edit_widgets.append(entry)
             v.trace_add("write", lambda *args, j=i-3: self.slider_changed(j))
             text.trace_add("write", lambda *args, j=i-3: self.mark_entry_dirty(j))
+        self.character_controls = CharacterControls(param_frame, max(rows.values()) + 1,
+                                                    self.current_key[0], self.character_changed,
+                                                    self.restore_factory_character)
+        self.edit_widgets.extend(self.character_controls.widgets)
         for widget in [canvas, param_frame, *param_frame.winfo_children()]:
             for event in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
                 widget.bind(event, wheel)
         self.panel_widgets = self.edit_widgets[before:]
         self.loading = False
+
+    def character_changed(self, character):
+        """Voice-wide character edit; the preview pipe is rebuilt with it."""
+        if self.loading or self.calibrating:
+            return
+        self.voice_library.set_character(self.current_key, character)
+        self.publish()
+
+    def restore_factory_character(self):
+        if self.calibrating:
+            return
+        character = self.voice_library.factory_characters.get(self.current_key, {})
+        self.voice_library.set_character(self.current_key, self.character_controls.set(character))
+        self.publish()
 
     def commit_all(self):
         for j in range(len(self.model.PARAMS)):
@@ -464,10 +483,11 @@ class OrganGUI(AudioWorkspace):
                     break
         from native_engine import NativePipe
         if self.use_native and not frequency_status(target, SR):
-            identity = (kind, target, self.params)
+            character = self.voice_library.characters.get(self.current_key, {})
+            identity = (kind, target, self.params, tuple(character.items()))
             if self.native_command is None or self.native_command[0] != identity:
                 # Coefficients and delays are prepared on the editor thread.
-                native = NativePipe(kind, self.params, target)
+                native = NativePipe(kind, self.params, target, character=character)
             else:
                 native = self.native_command[1]
             self.native_command = (identity, native, self.playing, self.revision)
@@ -647,6 +667,7 @@ class OrganGUI(AudioWorkspace):
                 self.vars[j].set(slider_db(value) if gain else float(value))
                 self.entries[j].set(format_db(value) if gain else f'{value:.12g}')
                 self.entry_dirty[j] = False
+            self.character_controls.set(self.voice_library.characters.get(self.current_key, {}))
         finally:
             self.loading = False
         self.publish()
@@ -802,7 +823,8 @@ class OrganGUI(AudioWorkspace):
         if self.calibrating:
             raise ValueError('Finish or cancel tuning before transferring a voice')
         self.commit_all()
-        return encode_bank(self.current_key, self.bank, self.reference_notes, self.frequency_multiplier)
+        return encode_bank(self.current_key, self.bank, self.reference_notes, self.frequency_multiplier,
+                           self.voice_library.characters.get(self.current_key))
 
     def mark_saved(self):
         self.voice_library.mark_saved(self.current_key)
@@ -822,7 +844,7 @@ class OrganGUI(AudioWorkspace):
         ratio = voice_multiplier(data)
         self.voice_library.prepare_import(key, bank, refs, ratio)
         self.activate(key)
-        self.voice_library.replace(key, bank, refs, ratio)
+        self.voice_library.replace(key, bank, refs, ratio, voice_character(data))
         self.bank = bank
         self.reference_notes = refs
         self.load_row()

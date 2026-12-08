@@ -4934,7 +4934,12 @@
           96,
           108,
           117
-        ]
+        ],
+        "character": {
+          "wander_depth": 0.004,
+          "wander_rate_hz": 1.6,
+          "wind_pitch_cents": 0.55
+        }
       }
     },
     {
@@ -9864,7 +9869,12 @@
           84,
           96,
           108
-        ]
+        ],
+        "character": {
+          "wander_depth": 0.004,
+          "wander_rate_hz": 1.6,
+          "wind_pitch_cents": 0.55
+        }
       }
     }
   ],

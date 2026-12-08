@@ -23,9 +23,20 @@ def band_weight(frequency, sr):
     return x*x*(3.-2.*x)
 
 
+def formant_of(character):
+    """(Hz at 139 Hz, slope, gain dB, Q) of a voice character, or () when absent."""
+    character = character or {}
+    hz, gain = character.get('formant_hz', 0.), character.get('formant_gain_db', 0.)
+    if hz <= 0 or gain == 0:
+        return ()
+    return (float(hz), float(character.get('formant_slope', 0.)), float(gain),
+            float(character.get('formant_q', 4.)))
+
+
 @lru_cache(maxsize=16384)
-def sections(sr, frequency, gains):
-    """RBJ peaking biquads, unity at DC and Nyquist."""
+def sections(sr, frequency, gains, formant=()):
+    """RBJ peaking biquads, unity at DC and Nyquist; the optional fixed-frequency
+    formant follows the H2-H8 trims, as in PipeCompiler.cpp."""
     rows = []
     for h, db in zip(HARMONICS, gains):
         center = h*frequency
@@ -38,6 +49,18 @@ def sections(sr, frequency, gains):
         cos = -2*math.cos(w)
         a0 = 1+alpha/a
         rows.append(np.array([1+alpha*a, cos, 1-alpha*a, a0, cos, 1-alpha/a])/a0)
+    if formant:
+        hz, slope, gain, q = formant
+        center = hz*(frequency/139.)**slope
+        above = min(max((center/frequency-1.5)/1.5, 0.), 1.)  # stay above the fundamental
+        db = gain*band_weight(center, sr)*above*above*(3.-2.*above)
+        if abs(db) >= 1e-10:
+            w = 2*math.pi*center/sr
+            a = 10**(db/40)
+            alpha = math.sin(w)/(2*q)
+            cos = -2*math.cos(w)
+            a0 = 1+alpha/a
+            rows.append(np.array([1+alpha*a, cos, 1-alpha*a, a0, cos, 1-alpha/a])/a0)
     return np.asarray(rows, dtype=float).reshape(-1, 6)
 
 
@@ -59,8 +82,10 @@ class HarmonicVoicing:
         self.state.fill(0.)
 
     def process(self, out, engine):
+        # engine.formant is set by callers that model the voice character.
         key = (float(engine.sr), float(engine.freq),
-               tuple(float(getattr(engine, name)) for name in VOICING_NAMES))
+               tuple(float(getattr(engine, name)) for name in VOICING_NAMES),
+               tuple(getattr(engine, 'formant', ())))
         if key != self.key:
             self.sos = sections(*key)
             self.state = np.zeros((len(self.sos), 2))

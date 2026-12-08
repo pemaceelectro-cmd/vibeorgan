@@ -43,6 +43,7 @@ def _load():
         'pressure': (D,[P,I]), 'render': (I,[P,FP,FP,I]),
         'zones': (I,[P]), 'zone_name': (S,[P,I]), 'monitor_wet': (None,[P,D]),
         'monitor_render': (I,[P,DP,DP,I,I]), 'pipe_open': (P,[S,DP,I,D,U]),
+        'pipe_open_character': (P,[S,DP,I,D,U,DP,I]),
         'pipe_close': (None,[P]), 'pipe_reset': (None,[P,U]), 'pipe_render': (I,[P,DP,DP,I,I]),
         'pipe_release_samples': (I,[P]), 'pipe_mix': (I,[C.POINTER(MixVoice),I,DP,I,I])}
     for name, (restype, argtypes) in signatures.items():

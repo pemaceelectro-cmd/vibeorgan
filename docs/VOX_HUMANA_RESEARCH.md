@@ -16,3 +16,7 @@ The reed remains a beating mechanical oscillator. The rest opening is reduced an
 ## Limitations
 
 The effective resonator is not a full geometric model of a capped, perforated or multi-conical resonator. The existing per-harmonic equalizer ends at H8. In the lower compass the desired formant may lie much higher (e.g. H20 at MIDI 36); measured energy there remains weak despite the corrected equivalent bore. A separate adjustable broadband resonator or a richer reed excitation model would be needed for more complete bass reproduction. These banks should therefore be treated as improved approximations, not measured historical replicas. Tremulant and expressive enclosure remain outside this change. No subjective listening comparison with the historical instruments was performed.
+
+## Update: fixed-frequency formant and gentle tremulant
+
+The limitation above (no formant energy above H8 in the bass) is addressed by an optional fixed-frequency formant in the voice `character` object, together with a reduced tremulant response (`wind_sensitivity` 0.6). The H2-H8 trims are re-solved so that their compiled response is unchanged. See `PIPE_CHARACTER.md` for the sources, the measurements and the style variants.

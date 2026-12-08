@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import numpy as np
 from bank_io import encode_bank
+from pipe_character import apply_to_voice
 from pitch import playable_notes
 from stop_io import Voice
 
@@ -28,4 +29,7 @@ def derive_rank(recipe, parent, references, source, low_extension):
     for midi in playable_notes(ratio):
         if not 0 <= midi + shift < 128:
             bank[midi] = low_extension[str(midi)]
-    return Voice.from_data(encode_bank((parent.kind, recipe.name), bank, references(ratio), ratio), source)
+    data = encode_bank((parent.kind, recipe.name), bank, references(ratio), ratio,
+                       dict(parent.character))
+    apply_to_voice(data)  # the rank's own family character
+    return Voice.from_data(data, source)

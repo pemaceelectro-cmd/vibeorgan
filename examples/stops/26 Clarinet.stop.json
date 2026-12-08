@@ -4289,7 +4289,11 @@
           108,
           120,
           127
-        ]
+        ],
+        "character": {
+          "wander_depth": 0.004,
+          "wander_rate_hz": 1.2
+        }
       }
     }
   ],

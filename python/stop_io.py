@@ -52,6 +52,7 @@ class Voice:
     voice_ratio: float
     references: frozenset
     source: str = ''
+    character: tuple = ()  # (key, value) pairs of the optional voice character, sorted
 
     @classmethod
     def from_data(cls, data, source=''):
@@ -60,16 +61,18 @@ class Voice:
         (kind, name), bank, refs = io.decode_bank(data)
         bank = bank.copy()
         bank.flags.writeable = False
-        return cls(name, kind, bank, io.voice_multiplier(data), frozenset(refs), source)
+        return cls(name, kind, bank, io.voice_multiplier(data), frozenset(refs), source,
+                   tuple(sorted(io.voice_character(data).items())))
 
     def encode(self):
         return io.encode_bank((self.kind, self.name), self.bank, tuple(self.references),
-                              self.voice_ratio)
+                              self.voice_ratio, dict(self.character))
 
     def same_as(self, other):
         return (self.name == other.name and self.kind == other.kind
                 and self.source == other.source and self.voice_ratio == other.voice_ratio
                 and self.references == other.references
+                and self.character == other.character
                 and np.array_equal(self.bank, other.bank))
 
 

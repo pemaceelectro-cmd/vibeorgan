@@ -495,3 +495,71 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `clap_test_host` and `vst3_test_host` (build/hosts) with the Chester bank: 24 passed checks
   each, 0 failures. Built `VibeOrgan-Setup-0.2.0-Windows-x64.exe`; not test-installed.
 - GitHub release `v0.2.0`: plug-ins 0.2.0, Studio 0.2.0 and VPO 0.2.2 installers with SHA256SUMS.
+
+## Pipe character, tremulant and Vox humana formant (2026-12-08)
+
+- User request: work on the character of the pipes and the Vox humana, from web research, with
+  all four proposed changes, and update the example organs. This was an explicit exception to the
+  "do not change the sound of existing organs" rule. Research, measurements, factory values and
+  limitations are in `docs/PIPE_CHARACTER.md`.
+- Format: optional voice-wide `character` object (voice stays version 7). Fields, bounds and
+  defaults are in `cpp/src/OrganSchema.h` (`schema::character`) and mirrored in
+  `python/bank_io.py` (`CHARACTER_BOUNDS`). Every default is an exact bypass. The compiled bank is
+  now `ORGAN_NATIVE_5` (wind flag after the version word, four per-pipe values); versions 1–4
+  still load.
+- Engine (`cpp/src`):
+  - `PipeCompiler.cpp`: fixed-frequency formant section after H2–H8, faded near Nyquist and
+    below 3 f.
+  - `dsp/PipeModel.h`: per-pipe wind wander, wind sensitivity, and wind-dependent flue pitch
+    through the jet delay.
+  - `dsp/DspPrimitives.h`: `Delay::setDelay` / `restore`.
+  - `dsp/Tremulant.h`: ±12 % cycle-to-cycle swing on every organ.
+  - New additive ABI 2 function `vo_pipe_open_character`.
+- Data: `python/pipe_character.py` (family table, idempotent application, re-solves the Vox humana
+  H2–H8 trims so their compiled response is unchanged) was run on `factory_presets.json` and
+  every example. The 18 organs and 4 tonal files with styled Vox humana banks were then replaced
+  by the generators' output. `tune_catalogue.py --update` remeasured 225 changed configurations:
+  all within 2 cents, 0 corrections, `docs/CATALOGUE_TUNING.json` updated.
+- Editors:
+  - Studio (Python): section "6. Pipe character (whole voice)" in the voice editor
+    (`python/character_panel.py`), heard in the preview; the stop preview also uses the
+    character.
+  - Studio Native: "Pipe character (whole voice)" section (`cpp_studio/ui/editors.tcl`; bridge
+    commands `voice_character`, `voice_character_set`, `voice_character_reset`; validation in
+    `Documents.cpp`).
+  - The Python reference DSP models the formant only.
+- Tests run:
+  - CTest `build/core` 10/10, with the new `voice_character_regression`: exact bypass,
+    determinism, formant, wander, tremulant vibrato, validation.
+  - Fresh VPO tree `build/charcheck`: 20/20 excluding `vibeorgan_vpo_ui`; the tree was deleted
+    afterwards.
+  - `build/studio` CTest 14/14, and Studio Native `--smoke` with `EditorSmoke.tcl` (new
+    character block) passed.
+  - Python: `test_pipe_character.py`, `test_character_panel.py`, `test_vox_humana.py`,
+    `test_tonal_styles.py`, `test_zones.py` and `test_refactor.py` passed individually, then the
+    full `run_regression.py --gui` passed: 29 suites, including the GUI suites.
+  - Measured: flue vibrato 11–19 cents peak to peak for a 13-cent target; Vox humana formant
+    +12 to +16 dB above H8 in the bass, with H2–H8 unchanged within 0.1 dB.
+- Remaining issues:
+  - Installers were not rebuilt.
+  - No listening comparison with real organs was made.
+  - Nothing is committed.
+  - Comparison WAVs: `voix_humaine_*`, `montre_tremolo_*` and `gambe_celeste_*` in the
+    session scratchpad.
+- Files to examine: `docs/PIPE_CHARACTER.md`, `python/pipe_character.py`,
+  `cpp/src/dsp/PipeModel.h`, `cpp/src/PipeCompiler.cpp`, `cpp/tests/character_test.cpp`.
+- Follow-up: `build/vpo` rebuilt from clean (the earlier `organ_upgrade_regression` segfault came
+  from the stale incremental tree). CTest 20/20 without the UI test, then `vibeorgan_vpo_ui`
+  passed (29 s).
+- Release 0.3.0 (user request: rebuild the installers with the new organs, commit and release).
+  - Version 0.3.0 for the plug-ins, standalone, Studio and VPO (VPO moves from 0.2.2 so that all
+    products share the release number): `cpp/config.h`, `cpp/CMakeLists.txt`,
+    `cpp/resources/main.rc`, the three `.iss`, Python window titles and the READMEs.
+  - `python/tests/compare_native_coefficients.py` skips the four character values and ignores the
+    jet headroom in the delay capacity; `tests/reference_compile_organ.py` adds the formant.
+  - `cpp/tools/plugin_hosts/host_common.cpp` reads the `ORGAN_NATIVE_5` wind flag.
+  - Tests: see `TEST_REPORT.md` (release tree 21/21, hosts 24 checks each, Le Havre and Sézanne
+    coefficients identical).
+  - Installers built from the current `examples` (50 organs with the character): not
+    test-installed.
+- Next action: listening comparison of the factory character values with recordings.

@@ -4923,5 +4923,10 @@
     96,
     108,
     112
-  ]
+  ],
+  "character": {
+    "wander_depth": 0.004,
+    "wander_rate_hz": 1.3,
+    "wind_pitch_cents": 0.6
+  }
 }

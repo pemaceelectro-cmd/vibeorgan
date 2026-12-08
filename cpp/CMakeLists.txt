@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # CMP0091 must be NEW before enabling C/C++ (also implied by minimum 3.22).
 cmake_policy(SET CMP0091 NEW)
-project(VibeOrgan VERSION 0.2.0 LANGUAGES C CXX)
+project(VibeOrgan VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -126,6 +126,8 @@ if(BUILD_TESTING)
     target_include_directories(pitch_resampler_test PRIVATE src)
     organ_tool(fast_tanh_test fast_tanh_test.cpp TEST)
     target_include_directories(fast_tanh_test PRIVATE src)
+    organ_tool(character_test character_test.cpp
+               LINK organ_core nlohmann_json::nlohmann_json TEST)
 
     add_test(NAME console_layout_regression COMMAND console_layout_test)
     add_test(NAME realtime_exchange_regression COMMAND realtime_exchange_test)
@@ -137,6 +139,7 @@ if(BUILD_TESTING)
         add_test(NAME organ_console_regression COMMAND organ_console_test "${ORGAN_TEST_BANK}")
         add_test(NAME organ_upgrade_regression COMMAND organ_upgrade_test "${ORGAN_TEST_BANK}")
         set_tests_properties(organ_upgrade_regression PROPERTIES TIMEOUT 90)
+        add_test(NAME voice_character_regression COMMAND character_test "${ORGAN_TEST_BANK}")
     endif()
     file(GLOB ORGAN_EXAMPLE_DOCUMENTS
         "${CMAKE_CURRENT_SOURCE_DIR}/../examples/organs/*.organ.json"

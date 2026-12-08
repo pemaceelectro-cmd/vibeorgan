@@ -57,8 +57,11 @@ inline void removeIdentitySections(Filters &f) {
 struct Delay {
     std::vector<double> buf;
     std::size_t pos = 0, mask = 0;
-    int k = 0;
-    std::array<double, 5> c{};
+    int k = 0, baseK = 0;
+    std::array<double, 5> c{}, baseC{};
+    // Authored delay in samples: the Lagrange weights reproduce linear
+    // functions exactly, so sum(i * c[i]) recovers the fractional part.
+    double baseDelay = 0;
     void read(Reader &r, int n) {
         r.allocate(n * sizeof(double));
         buf.assign(n, 0);
@@ -68,6 +71,25 @@ struct Delay {
         for (auto a : c)
             if (std::abs(a) > 3)
                 r.fail();
+        baseK = k;
+        baseC = c;
+        baseDelay = k;
+        for (int i = 0; i < 5; ++i)
+            baseDelay += i * c[i];
+    }
+    // Retune the read position (wind-dependent pitch); restore() returns to
+    // the exact authored coefficients.
+    void setDelay(double d) noexcept {
+        d = std::clamp(d, 2., double(mask) - 4.);
+        k = int(d) - 2;
+        const double u = d - k;
+        const double a = u, b = u - 1, e = u - 2, f = u - 3, g = u - 4;
+        c = {b * e * f * g / 24, -a * e * f * g / 6, a * b * f * g / 4, -a * b * e * g / 6,
+             a * b * e * f / 24};
+    }
+    void restore() noexcept {
+        k = baseK;
+        c = baseC;
     }
     double tap() const noexcept {
         double y = 0;

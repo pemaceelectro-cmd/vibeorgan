@@ -10,8 +10,10 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     stream.imbue(std::locale::classic());
     Reader r{stream};
     const auto version = r.word();
-    const bool windModel = version == "ORGAN_NATIVE_4";
-    const bool spatial = windModel || version == "ORGAN_NATIVE_3";
+    // Version 5 starts with the wind-model flag and adds per-pipe character.
+    const bool character = version == "ORGAN_NATIVE_5";
+    const bool windModel = version == "ORGAN_NATIVE_4" || (character && r.integer(0, 1) != 0);
+    const bool spatial = character || windModel || version == "ORGAN_NATIVE_3";
     if (!spatial && version != "ORGAN_NATIVE_2" && version != "ORGAN_NATIVE_1")
         r.fail();
     auto p = std::make_unique<Impl>();
@@ -94,13 +96,14 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
                 v.stop = s;
                 v.note = n;
                 v.division = st.division;
-                v.read(r, p->sr, nz, spatial, windModel);
+                v.read(r, p->sr, nz, spatial, windModel, character);
                 if (p->rooms[v.zone].division != st.division)
                     r.fail();
                 p->updatePan(v, 0);
                 v.rng = uint32_t(12345 + p->pipes.size() * 2654435761u);
                 if (!v.rng)
                     v.rng = 1;
+                v.seedWander();
                 p->byNote[n].push_back(int(p->pipes.size()));
                 p->pipes.push_back(std::move(v));
             }

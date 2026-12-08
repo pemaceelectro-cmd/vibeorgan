@@ -41,6 +41,22 @@ proc editorSmoke {} {
         $::voiceParameterText(pressure) != 1.0} {
         error "Dial did not apply or synchronize the text"
     }
+    # Voice-wide character: typed value, bounds, removal and the loaded character.
+    if {![winfo exists $form.entrycharacterwind_pitch_cents]} {error "Flue character controls missing"}
+    set ::voiceCharacterText(wander_depth) 0.01
+    focus -force $form.entrycharacterwander_depth
+    event generate $form.entrycharacterwander_depth <Return>
+    update
+    if {[dict get [join [studio voice_character]] wander_depth] != 0.01} {error "Character value did not apply"}
+    set ::voiceCharacterText(wander_depth) 0.5
+    event generate $form.entrycharacterwander_depth <Return>
+    update
+    if {[dict get [join [studio voice_character]] wander_depth] != 0.01} {error "Out-of-range character accepted"}
+    $form.characterButtons.none invoke; update
+    if {![catch {studio json voice character}]} {
+        error "No character did not remove the object"
+    }
+    $form.characterButtons.factory invoke; update
     fieldsDialog voice /register {Register name}; update; $::fieldTable selection set 0; update; set ::fieldValue "Test Principal"; stageField; applyFields
     if {[fieldLookup voice /register] ne "Test Principal"} {error "Structured voice field not applied"}
     .tabs select .tabs.stop; update; refreshStop; $::sections selection set 0; refreshRanks; $::ranks selection set 0

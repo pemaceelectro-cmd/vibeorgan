@@ -181,7 +181,8 @@ class StopAudio:
         pipe = resolved.pipe
         from native_engine import NativePipe
         if self.use_native:
-            engine = NativePipe(pipe.kind, pipe.bank[resolved.midi], resolved.frequency, seed)
+            engine = NativePipe(pipe.kind, pipe.bank[resolved.midi], resolved.frequency, seed,
+                                dict(pipe.definition.character))
         else:
             engine = self.pool.acquire(pipe.kind, engine_class(pipe.kind), self.sr, seed)
             apply_parameters(engine, MODELS[pipe.kind].PARAMS, pipe.bank[resolved.midi])

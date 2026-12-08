@@ -37,13 +37,49 @@ template <class R> void array(std::ostream &out, const R &a) {
         out << x << ' ';
     out << '\n';
 }
+// Optional voice-wide pipe character. Every default is an exact bypass, so a
+// voice without a "character" object compiles to the same coefficients.
+struct PipeCharacter {
+    // Fixed-frequency formant in Hz at a sounding pitch of 139 Hz, following
+    // F = formantHz * (f / 139)^formantSlope; 0 disables it.
+    double formantHz = 0, formantSlope = 0, formantGainDb = 0, formantQ = 4;
+    // Slow per-pipe wind fluctuation: peak fraction of the pressure, rate in Hz.
+    double wanderDepth = 0, wanderRate = 1.5;
+    // Scales how strongly the pipe follows tremulant and reservoir pressure.
+    double windSensitivity = 1;
+    // Flue pitch rise in cents per 1 % of wind pressure (tremulant vibrato).
+    double windPitchCents = 0;
+};
+inline PipeCharacter pipeCharacter(const J &v) {
+    PipeCharacter c;
+    if (!v.contains("character"))
+        return c;
+    const auto &j = v["character"];
+    if (!j.is_object())
+        fail("voice character");
+    for (auto it = j.begin(); it != j.end(); ++it)
+        if (std::find_if(std::begin(schema::character), std::end(schema::character),
+                         [&](const auto &b) { return it.key() == b.name; }) ==
+            std::end(schema::character))
+            fail("unknown voice character field");
+    double x[std::size(schema::character)];
+    for (std::size_t i = 0; i < std::size(schema::character); ++i) {
+        const auto &b = schema::character[i];
+        x[i] = j.contains(b.name) ? val(j, b.name, b.lo, b.hi) : b.fallback;
+    }
+    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]};
+    if (c.formantHz != 0 && c.formantHz < 200)
+        fail("voice formant frequency");
+    return c;
+}
 // Validated bank view: 128 rows, parameter order defined by the schema.
 struct Voice {
     bool reed;
     double ratio;
     const A *rows;
     std::map<std::string, size_t> indices;
-    Voice(const J &v) {
+    PipeCharacter character;
+    Voice(const J &v) : character(pipeCharacter(v)) {
         format(v, "organ-studio-bank", 7);
         auto kind = text(v, "type");
         if (kind != "reed" && kind != "flue")
@@ -76,7 +112,7 @@ struct Voice {
     }
 };
 void pipe(std::ostream &out, const Voice &v, int note, double f, double gain,
-          int zone, int sr, int rank, bool windModel = false);
+          int zone, int sr, int rank, bool windModel = false, bool character = false);
 struct Image {
     int order;
     std::array<int, 3> n, s;

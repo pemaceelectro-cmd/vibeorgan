@@ -5052,7 +5052,12 @@
                 108,
                 120,
                 127
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.005,
+                "wander_rate_hz": 1.0,
+                "wind_pitch_cents": 0.65
+              }
             }
           }
         ],
@@ -10139,7 +10144,12 @@
                 108,
                 120,
                 127
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
@@ -15227,7 +15237,12 @@
                 108,
                 120,
                 124
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
@@ -20314,7 +20329,12 @@
                 96,
                 108,
                 117
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           }
         ],
@@ -25401,7 +25421,12 @@
                 96,
                 108,
                 112
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
@@ -30488,7 +30513,12 @@
                 96,
                 108,
                 117
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           },
           {
@@ -35418,7 +35448,12 @@
                 84,
                 96,
                 108
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           },
           {
@@ -40348,7 +40383,12 @@
                 84,
                 96,
                 105
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           }
         ],
@@ -45711,7 +45751,12 @@
                 108,
                 120,
                 124
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           },
           {
@@ -50642,7 +50687,12 @@
                 96,
                 108,
                 117
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           },
           {
@@ -55572,7 +55622,12 @@
                 84,
                 96,
                 108
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.6,
+                "wind_pitch_cents": 0.55
+              }
             }
           }
         ],

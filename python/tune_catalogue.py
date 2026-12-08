@@ -132,22 +132,30 @@ def apply_fixes(path, fixes):
         write_json_atomic(path, document)
 
 
-def main():
+def main(update=False):
+    """Measure every configuration, or with update=True only those missing
+    from the current report (stale entries are dropped)."""
     from export_organs import RECIPES
 
     paths = [ROOT / (recipe.name + '.organ.json') for recipe in RECIPES]
     jobs, assignment_count, out_of_range = collect_jobs(paths)
     print(len(paths), assignment_count, len(jobs), len(out_of_range), flush=True)
+    results = {}
+    if update:
+        previous = json.loads(REPORT.read_text())['results']
+        results = {key: previous[key] for key in jobs if key in previous}
+    pending = [job for key, job in jobs.items() if key not in results]
+    print('measuring', len(pending), flush=True)
     for kind, model in MODELS.items():
         warm_engine(kind, model)
 
-    results = {}
     with ProcessPoolExecutor(max_workers=4) as pool:
-        measurements = pool.map(test_job, jobs.values(), chunksize=12)
+        measurements = pool.map(test_job, pending, chunksize=12)
         for count, (key, result) in enumerate(measurements, 1):
             results[key] = result
             if count % 250 == 0:
-                print(f'{count}/{len(jobs)}', flush=True)
+                print(f'{count}/{len(pending)}', flush=True)
+    results = {key: results[key] for key in jobs}
 
     failures = [result for result in results.values() if needs_correction(result['after'])]
     fixes = {key: result for key, result in results.items() if result['changed']}
@@ -160,7 +168,7 @@ def main():
         organs=len(paths),
         assignments=assignment_count,
         unique_cases=len(jobs),
-        corrected=len(fixes),
+        corrected=sum(result['changed'] for result in results.values()),
         failures=failures,
         out_of_range=out_of_range,
         results=results,
@@ -172,4 +180,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--update', action='store_true',
+                        help='measure only configurations missing from the report')
+    main(parser.parse_args().update)

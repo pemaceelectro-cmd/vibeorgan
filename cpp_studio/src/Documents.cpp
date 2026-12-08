@@ -98,6 +98,19 @@ namespace studio {
             refs.insert(n.get<int>());
         }
         require(refs.size()>=2, "At least two reference notes required");
+        if(v.contains("character")) {
+            // Optional voice-wide character; bounds shared with the engine compiler.
+            const auto& c=v.at("character");
+            require(c.is_object(), "Invalid voice character");
+            for(auto it=c.begin(); it!=c.end(); ++it) {
+                auto bound=std::find_if(std::begin(organ::schema::character), std::end(organ::schema::character),
+                                        [&](const auto& b){return it.key()==b.name;});
+                require(bound!=std::end(organ::schema::character), "Unknown voice character field");
+                number(it.value(), bound->lo, bound->hi);
+            }
+            const double formant=c.value("formant_hz", 0.);
+            require(formant==0 || formant>=200, "Formant frequency must be 0 or at least 200 Hz");
+        }
     }
     void validateStop(const Json& s) {
         require(s.at("format")=="organ-studio-stop"&&s.at("version")==11&&s.at("gain_unit")=="linear", "Expected stop version 11");

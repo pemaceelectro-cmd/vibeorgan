@@ -14,6 +14,49 @@ FORMAT = 'organ-studio-bank'
 VOICE_EXTENSION = '.voice.organ'
 VOICE_FILETYPES = [('Organ voice', '*.voice.organ')]
 
+# Optional voice-wide pipe character, mirrored from OrganDocumentInternal.h.
+# Every default is an exact bypass; a voice without the object sounds as before.
+CHARACTER_BOUNDS = {
+    'formant_hz': (0., 8000.),       # fixed formant at a sounding pitch of 139 Hz; 0 disables
+    'formant_slope': (0., 1.),       # F = formant_hz * (f / 139) ** formant_slope
+    'formant_gain_db': (-24., 24.),
+    'formant_q': (.5, 20.),
+    'wander_depth': (0., .05),       # peak fraction of the wind pressure
+    'wander_rate_hz': (.05, 20.),
+    'wind_sensitivity': (0., 2.),    # response to tremulant and reservoir pressure
+    'wind_pitch_cents': (-5., 5.),   # flue pitch rise per 1 % of wind pressure
+}
+
+
+def validate_character(value):
+    """Return a validated copy of a voice character object ({} when absent)."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict) or set(value) - set(CHARACTER_BOUNDS):
+        raise ValueError('Invalid voice character')
+    out = {}
+    for key, raw in value.items():
+        lo, hi = CHARACTER_BOUNDS[key]
+        number = require_number(raw)
+        if not lo <= number <= hi:
+            raise ValueError(f'Voice character {key} out of range')
+        out[key] = float(number)
+    if 0 < out.get('formant_hz', 0) < 200:
+        raise ValueError('Voice formant frequency out of range')
+    return dict(sorted(out.items()))  # canonical key order
+
+
+def voice_character(data):
+    return validate_character(data.get('character'))
+
+
+def factory_characters():
+    """Voice character of each factory preset that defines one."""
+    data = read_json(Path(__file__).with_name('factory_presets.json'))
+    return {(rec['type'], rec['register']): validate_character(rec['character'])
+            for rec in data['presets'] if rec.get('character')}
+
+
 def voice_save_path(path):
     return normalize_suffix(path, VOICE_EXTENSION, 'voice')
 
@@ -50,12 +93,16 @@ def validate_refs(refs):
 def voice_multiplier(data):
     return check_voice_multiplier(data["frequency_multiplier"])
 
-def encode_bank(key, bank, refs, frequency_multiplier=1.):
+def encode_bank(key, bank, refs, frequency_multiplier=1., character=None):
     kind, name = key
-    return {'format': FORMAT, 'version': 7, 'type': kind, 'model': 'jet_drive' if kind == 'flue' else 'organ_reed', 'register': name, 'frequency_multiplier': check_voice_multiplier(frequency_multiplier), 'offset_unit': 'ms', 'parameters': [p[0] for p in MODELS[kind].PARAMS], 'values': validate_bank(kind, bank).tolist(), 'references': sorted(validate_refs(refs))}
+    data = {'format': FORMAT, 'version': 7, 'type': kind, 'model': 'jet_drive' if kind == 'flue' else 'organ_reed', 'register': name, 'frequency_multiplier': check_voice_multiplier(frequency_multiplier), 'offset_unit': 'ms', 'parameters': [p[0] for p in MODELS[kind].PARAMS], 'values': validate_bank(kind, bank).tolist(), 'references': sorted(validate_refs(refs))}
+    character = validate_character(character)
+    if character:
+        data['character'] = character
+    return data
 
 def decode_bank(data):
-    if not isinstance(data, dict) or set(data) != {'format', 'version', 'type', 'model', 'register', 'frequency_multiplier', 'offset_unit', 'parameters', 'values', 'references'} or data.get('format') != FORMAT or type(data.get('version')) is not int or data.get('version') != 7 or data.get('type') not in MODELS:
+    if not isinstance(data, dict) or set(data) - {'character'} != {'format', 'version', 'type', 'model', 'register', 'frequency_multiplier', 'offset_unit', 'parameters', 'values', 'references'} or data.get('format') != FORMAT or type(data.get('version')) is not int or data.get('version') != 7 or data.get('type') not in MODELS:
         raise ValueError('Unsupported voice format; create a current version 7 voice')
     kind = data['type']
     if data.get('model') != ('jet_drive' if kind == 'flue' else 'organ_reed'):
@@ -71,6 +118,7 @@ def decode_bank(data):
     if not isinstance(name, str) or not name.strip():
         raise ValueError('Invalid register name')
     refs = validate_refs(require_list(data['references'], 128))
+    voice_character(data)
     for row in require_list(data['values'], 128):
         for value in require_list(row, len(names)):
             require_number(value)

@@ -114,7 +114,8 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
     }
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out << std::setprecision(17) << (windModel ? "ORGAN_NATIVE_4 " : "ORGAN_NATIVE_3 ") << sr << ' ' << outputRate << ' ' << ds.size()
+    // Version 5: version 3/4 layout (wind model flag first) plus per-pipe character.
+    out << std::setprecision(17) << "ORGAN_NATIVE_5 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
         << ' ' << zn.size() << ' ' << stops.size() << ' ' << imgs.size() << '\n';
     name(out, text(root, "name"));
     out << val(root, "master_gain", 0, 16) << ' ' << width << '\n';
@@ -220,7 +221,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
                 if (++total > 65536)
                     fail("too many pipes");
                 const int zone = index(zn, d + (n % 2 ? "_cs" : "_c"));
-                pipe(out, *p.v, n, p.f, p.g, zone, sr, p.rank, windModel);
+                pipe(out, *p.v, n, p.f, p.g, zone, sr, p.rank, windModel, true);
                 if (out.tellp() > 64 * 1024 * 1024)
                     fail("coefficient data too large");
             }

@@ -1,5 +1,20 @@
 # VibeOrgan VPO test report
 
+## Pipe character and release 0.3.0 (2026-12-08)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core | `ctest` in `build/core` | 10/10 passed, with the new `voice_character_regression`. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 passed; `vibeorgan_vpo_ui` passed (29 s). |
+| Release tree | `build/release` rebuilt from clean at 0.3.0; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank (`ORGAN_NATIVE_5`) from `build/release/organ_compile_test.exe` | 24 passed checks each, 0 failures; the plug-in reports 0.3.0. The hosts' bank parser now reads the version 5 wind flag. |
+| Studio Native | `ctest` in `build/studio`; `vibeorgan_studio.exe examples --smoke` with `EditorSmoke.tcl` | 14/14 passed; extended GUI smoke passed, with its new character block. |
+| Python | `python run_regression.py --gui` | 29 suites passed. |
+| Coefficients | `tests/compare_native_coefficients.py` on Le Havre (1,056 pipes) and Sézanne (2,714 pipes, Vox humana formant) | Maximum difference 1.3e-12 (room filters); voicing 4.4e-16. |
+| Installers | Plug-ins and Studio 0.3.0, VPO 0.3.0 (staged from `build/vpo`), from the current `examples` | Built with ISCC; not test-installed. |
+
+Not tested: a listening comparison with real organs, DAW hosting, physical MIDI devices.
+
 ## ASIO and release 0.2.0 (2026-12-08)
 
 Same machine and toolchain as below. PortAudio is now built with ASIO (`dependencies/local`).

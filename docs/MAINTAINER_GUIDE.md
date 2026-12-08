@@ -46,7 +46,7 @@ MIDI -> Engine controls -> held keys -> active physical pipes
     -> early paths -> shared late FDN -> gain -> output-rate conversion
 ```
 
-The private bank format is a positional stream. Any change in its write order must be coordinated with `Pipe::read`, the room reader and `Engine::load`, not merely the JSON schema. The compiler comparison tool detects any byte change in the supplied banks.
+The private bank format is a positional stream (currently `ORGAN_NATIVE_5`, which adds per-pipe character; versions 1 to 4 still load). Any change in its write order must be coordinated with `Pipe::read`, the room reader and `Engine::load`, not merely the JSON schema. The compiler comparison tool detects any byte change in the supplied banks.
 
 ### Audio invariants
 
@@ -93,6 +93,7 @@ In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the z
 | Change | Start here | Relevant regression |
 | --- | --- | --- |
 | Sound of one pipe | `PipeCompiler.cpp`, `dsp/PipeModel.h` | `test_native_migration.py`, tuning audits |
+| Pipe character (wind, tremulant, formant) | `OrganDocumentInternal.h` (`pipeCharacter`), `PipeCompiler.cpp`, `dsp/PipeModel.h`, `python/pipe_character.py` | CTest `voice_character_regression`, `test_pipe_character.py`; see `PIPE_CHARACTER.md` |
 | Registration or coupler | `OrganEngineControls.cpp`, `organ_model.py` | CTest `organ_console_regression`, Python offline integration |
 | Performance | `OrganEngineRender.cpp`, `RenderWorkers.h` | `organ_stereo_benchmark`, `organ_upgrade_regression` |
 | Acoustics | `RoomCompiler.cpp`, `dsp/RoomAcoustics.h` | `render_tile_regression`, native monitor comparison |

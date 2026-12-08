@@ -5052,7 +5052,12 @@
                 108,
                 120,
                 127
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
@@ -10139,7 +10144,12 @@
                 108,
                 120,
                 127
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.005,
+                "wander_rate_hz": 1.0,
+                "wind_pitch_cents": 0.65
+              }
             }
           }
         ],
@@ -15227,7 +15237,12 @@
                 108,
                 120,
                 124
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.004,
+                "wander_rate_hz": 1.3,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
@@ -20315,7 +20330,12 @@
                 108,
                 120,
                 124
-              ]
+              ],
+              "character": {
+                "wander_depth": 0.005,
+                "wander_rate_hz": 1.1,
+                "wind_pitch_cents": 0.6
+              }
             }
           }
         ],
