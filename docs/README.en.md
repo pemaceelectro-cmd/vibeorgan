@@ -6,6 +6,10 @@ For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md)
 
 VibeOrgan synthesizes a pipe organ from physical models. The same instrument can be edited in Studio, played in real time in a native application, or used to render a MIDI score to WAV.
 
+## Download
+
+Windows x64 installers: **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** (plug-ins and standalone 0.2.0, Studio 0.2.0, VPO 0.2.2, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+
 ## Applications and start-up
 
 From the repository root, install the Python dependencies with Tkinter available, then start the application you want.

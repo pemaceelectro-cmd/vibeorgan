@@ -6,6 +6,10 @@ Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE
 
 VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un même instrument peut être édité dans Studio, joué en temps réel dans une application native ou utilisé pour rendre une partition MIDI en WAV.
 
+## Téléchargement
+
+Installeurs Windows x64 : **[VibeOrgan 0.2.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.2.0)** (plugins et application autonome 0.2.0, Studio 0.2.0, VPO 0.2.2, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
+
 ## Applications et démarrage
 
 Depuis la racine du dépôt, installez les dépendances Python avec Tkinter disponible, puis lancez l’application voulue.
