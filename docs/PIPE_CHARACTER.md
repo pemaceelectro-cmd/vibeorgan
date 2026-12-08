@@ -31,11 +31,11 @@ All measurements were made with the native engine at 48 kHz, dry, on the Le Havr
 
 **Wind sensitivity (`wind_sensitivity`).** The pipe's wind becomes 1 + s × (w − 1), where w is the division's tremulant and reservoir pressure. The value 0.6 gives the Vox humana a gentle tremulant on any division. The value 0 removes the tremulant entirely; the regression test checks that this case matches the render with the tremulant off exactly.
 
-**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The factory values bring principals to about −24 dB:
+**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The first factory values (0.3.1 and 0.3.2) brought principals to about −24 dB; the current values (0.3.3) leave them at about −27 dB:
 - The noise follows `noiseAttack` linearly (+6 dB gives +4 to +6 dB of attack noise).
 - A longer `chiffDecay` adds less than 1 dB in this window, so it is not used.
 - With the factory values the steady pitch changes by at most 0.013 cent and the steady level and breath noise by less than 0.1 dB.
-- The pipe speaks slightly sooner: with +6 dB the time to 90 % of the steady level falls from 39 to 35 ms on the Principal at MIDI 60.
+- The pipe speaks slightly sooner: on the Principal at MIDI 60 the time to 90 % of the steady level falls from 39.5 ms without chiff to 37.8 ms with the current +3 dB (35 ms with the former +6 dB).
 
 **Tremulant irregularity (all organs).** The swing of each tremulant cycle now varies by up to ±12 %. It is interpolated across the cycle so the pressure stays continuous, and the sequence is deterministic. Rate and depth controls are unchanged.
 
@@ -73,7 +73,24 @@ Style variants:
 
 The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
 
-After listening, release 0.3.3 lowered every chiff value by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. The attack noise of each family is therefore about 3 dB below the levels quoted in this section (about −27 dB for the principals instead of −24 dB).
+After listening, release 0.3.3 lowered every chiff value by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. Attack noise with the current factory values, same measure (MIDI 36 to 96 in steps of 4):
+
+| Factory voice | 10th percentile | Median | 90th percentile |
+| --- | --- | --- | --- |
+| Principal | −32.4 dB | −27.2 dB | −25.5 dB |
+| Octave | −31.5 dB | −27.1 dB | −25.6 dB |
+| Super Octave | −33.4 dB | −26.0 dB | −21.0 dB |
+| Nazard | −34.4 dB | −31.5 dB | −29.6 dB |
+| Tierce | −36.0 dB | −33.4 dB | −30.4 dB |
+| Open Flute | −36.0 dB | −30.0 dB | −28.4 dB |
+| Flute 4 | −32.0 dB | −29.2 dB | −27.7 dB |
+| Bourdon | −32.0 dB | −29.3 dB | −20.2 dB |
+| Gedackt | −29.4 dB | −25.6 dB | −18.1 dB |
+| Subbass | −42.3 dB | −33.7 dB | −20.6 dB |
+| Gambe | −28.6 dB | −24.2 dB | −20.9 dB |
+| Salicional | −31.5 dB | −26.8 dB | −23.4 dB |
+
+The high 90th percentiles of the stopped flutes and the Subbass come from their bass notes, whose chiff was already strong.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 
@@ -90,7 +107,7 @@ The H2–H8 family profiles in `character_profiles.py` were checked against the 
 - Both voice editors show the character under the per-note parameters, as "6. Pipe character (whole voice)" in Studio (Python) and "Pipe character (whole voice)" in Studio Native. Default values are omitted from the document. "Factory character" and "Loaded character" restore the stored values; "No character" removes the object. Editing the formant does not re-solve the H2–H8 trims; only `pipe_character.py` does that.
 - Single-pipe previews use `vo_pipe_open_character` (an additive ABI 2 function). Studio Native previews through the full engine.
 - The Python reference DSP implements the formant (`harmonic_voicing.formant_of`) but not the wind wander, sensitivity, wind pitch or chiff; native DSP is the production path. `tests/reference_compile_organ.py` applies the chiff (`bank_io.chiff_noise`) so that the coefficient comparison covers it.
-- The chiff level is a broadband noise level in the attack window. It does not model the brief overblown partials of a real chiff, and no listening test set the target.
+- The chiff level is a broadband noise level in the attack window. It does not model the brief overblown partials of a real chiff, and the starting target (−24 dB) was not set by a listening test. The current levels were then adjusted by ear, without comparison with recordings of real organs.
 - The formant is a linear radiation filter. It cannot create partials that the reed source lacks, and it does not model a capped or perforated resonator.
 - Reed pipes keep the model's own pressure-to-pitch behaviour of about 0.4 to 0.8 cent per 1 %.
 - Wind pitch is calibrated against the median of the model families. Individual pipes deviate by about ±25 %.
