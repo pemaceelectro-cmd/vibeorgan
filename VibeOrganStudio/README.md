@@ -31,15 +31,18 @@ cmake --build build/studio --config Release -j 4
 ./build/studio/vibeorgan_studio
 ```
 
-On Windows (Visual Studio 2022 and the x64 Tcl/Tk 8.6 and PortAudio libraries installed):
+On Windows x64, from a Visual Studio x64 developer prompt. The Tcl/Tk import libraries come from a Python 3 installation (`<python>` below); PortAudio and the Tcl/Tk runtime files come from `dependencies/local` (see [its README](../dependencies/local/README.md)):
 
 ```powershell
-cmake -S VibeOrganStudio -B build/studio -A x64
-cmake --build build/studio --config Release
-.\build\studio\Release\vibeorgan_studio.exe
+cmake -S VibeOrganStudio -B build/studio -G Ninja -DCMAKE_BUILD_TYPE=Release "-DSTUDIO_TCL=<python>/tcl/tcl86t.lib" "-DSTUDIO_TK=<python>/tcl/tk86t.lib"
+cmake --build build/studio
+ctest --test-dir build/studio -C Release --output-on-failure
+.\build\studio\vibeorgan_studio.exe
 ```
 
-If CMake cannot discover the libraries, specify their actual installation paths with `-DSTUDIO_TCL=...`, `-DSTUDIO_TK=...`, `-DSTUDIO_TCL_HEADERS=...`, and `-DSTUDIO_PORTAUDIO=...`. On Windows use the matching x64 import libraries (`.lib`), not the DLLs, for these CMake values; the corresponding DLLs and Tcl/Tk script-library directories must be available at runtime (for example via PATH, TCL_LIBRARY and TK_LIBRARY). The executable expects `studio.tcl` and `editors.tcl` alongside it; CMake copies both when building the application. Windows is not tested in this environment.
+On Windows, CMake copies the PortAudio DLL, the Tcl/Tk DLLs and their `lib` folder next to the executable, so `build/studio` runs as is and feeds the installer.
+
+If CMake cannot discover the libraries, specify their actual installation paths with `-DSTUDIO_TCL=...`, `-DSTUDIO_TK=...`, `-DSTUDIO_TCL_HEADERS=...`, and `-DSTUDIO_PORTAUDIO=...`. On Windows use the matching x64 import libraries (`.lib`), not the DLLs, for these CMake values; the corresponding DLLs and Tcl/Tk script-library directories must be available at runtime (for example via PATH, TCL_LIBRARY and TK_LIBRARY). The executable expects `studio.tcl` and `editors.tcl` alongside it; CMake copies both when building the application. Windows x64 builds are tested with Visual Studio 2026 (MSVC 19.52) and Ninja.
 
 For an offline-only build, no Tcl/Tk or PortAudio is needed:
 

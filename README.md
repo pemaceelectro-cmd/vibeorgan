@@ -25,12 +25,14 @@ Every build tree lives under `build/` (ignored by Git), one folder per product:
 | --- | --- | --- |
 | `build/core` | `VibeOrganPlugins`, `-DORGAN_BUILD_APPS=OFF` (+ `ORGAN_TEST_BANK` for the regression) | Python native library, core CTest |
 | `build/release` | `VibeOrganPlugins`, plug-ins, standalone and VPO (`-DORGAN_BUILD_VPO=ON`) | `VibeOrganPlugins/installer/VibeOrgan.iss` (`build/release/out`) |
-| `build/studio` | `VibeOrganStudio`, Release | `VibeOrganPlugins/installer/studio/VibeOrganStudio.iss` |
+| `build/studio` | `VibeOrganStudio`, Release, with `-DSTUDIO_TCL` and `-DSTUDIO_TK` on Windows (see [its README](VibeOrganStudio/README.md#build)) | `VibeOrganPlugins/installer/studio/VibeOrganStudio.iss` |
 | `build/vpo` | `VibeOrganPlugins`, `-DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF` | VPO tests, staged with `cmake --install` to `build/stage/vpo` |
 | `build/stage/vpo` | VPO staging folder | `VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss` |
 | `build/hosts` | `VibeOrganPlugins/tools/plugin_hosts` | CLAP/VST3 test hosts |
 | `build/installer` | ISCC output | `*-Setup-<version>-Windows-x64.exe` |
 | `build/archive` | previous release packages | kept by hand |
+
+A build tree remembers the absolute path of its source folder. After moving or renaming a source folder, delete the affected trees and configure them again.
 
 Use another subfolder of `build/` (for example `build/asan`) for a temporary tree, and delete it when done. The VPO and Studio CMake files find PortAudio and their runtime DLLs in `dependencies/local` automatically (`-DVIBEORGAN_LOCAL_DEPS=<folder>` selects another folder). The iPlug2 targets are defined in `VibeOrganPlugins/cmake/VibeOrganPlugin.cmake`.
 
@@ -50,12 +52,20 @@ The loader finds `build/core/Release/vibeorgan_native.dll` on Windows or `build/
 Save the instrument normally in Studio and open the same `.organ.json` in the MIDI editor or any native application. The obsolete separate native export has been removed. The MIDI editor retains `.midi.json` for complete musical projects.
 
 ## Native build (Windows)
-Install Visual Studio 2022 Desktop development with C++, CMake, Git, and iPlug2 and its required CLAP/VST3/APP dependencies following the upstream installation instructions. JSON parsing uses nlohmann/json (header-only). CMake first checks `dependencies/json/include/nlohmann/json.hpp`, then an installed nlohmann_json package, then downloads version 3.12.0 automatically. For offline builds, download the official single header from https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp and place it at that path. No Boost or Python runtime is needed. The core and native library were compiled and tested on Linux using the bundled JSON header. Windows builds still need local verification.
+Install Visual Studio 2022 or later Desktop development with C++, CMake, Git, and iPlug2 and its required CLAP/VST3/APP dependencies following the upstream installation instructions. JSON parsing uses nlohmann/json (header-only). CMake first checks `dependencies/json/include/nlohmann/json.hpp`, then an installed nlohmann_json package, then downloads version 3.12.0 automatically. For offline builds, download the official single header from https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp and place it at that path. No Boost or Python runtime is needed. The core and native library also build on Linux with the bundled JSON header. The commands below use the Visual Studio generator:
 
 ```powershell
 git clone --recursive https://github.com/iPlug2/iPlug2.git dependencies/iPlug2
 cmake -S VibeOrganPlugins -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
 cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app
+```
+
+Releases are built on Windows x64 with Visual Studio 2026 (MSVC 19.52) and Ninja, from a Visual Studio x64 developer prompt. This tree also builds VPO and the tests used before the installers:
+
+```powershell
+cmake -S VibeOrganPlugins -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_APPS=ON -DORGAN_BUILD_VPO=ON -DIPLUG_DEPLOY_PLUGINS=OFF -DBUILD_TESTING=ON
+cmake --build build/release
+ctest --test-dir build/release -C Release --output-on-failure
 ```
 
 Use a new build directory rather than the old OrganNative solution. The static MSVC CRT remains configured as /MT or /MTd. No SDK or compiled plugin is bundled.
