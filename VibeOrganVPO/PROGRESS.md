@@ -658,3 +658,35 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
     VibeOrgan 0.3.2" banner, one banner each.
 - Next action: confirm by ear; if +12 dB is still too weak, widen the `chiff_db` bound or lengthen
   the chiff.
+
+## Folders renamed: VibeOrganPlugins and VibeOrganStudio (2026-12-08)
+
+- User request: rename `cpp` to `VibeOrganPlugins` and `cpp_studio` to `VibeOrganStudio`, and
+  update everything that refers to them. Both folders were moved with `git mv` (history kept).
+  Earlier entries of this log and of `TEST_REPORT.md` keep the old names on purpose; read
+  `cpp/...` there as `VibeOrganPlugins/...` and `cpp_studio/...` as `VibeOrganStudio/...`.
+- Code and configuration:
+  - `.gitignore`: the iPlug2 resource rule now names `/VibeOrganPlugins/resources/*`, so the
+    local `main.rc` and `resource.h` stay ignored.
+  - `VibeOrganStudio/CMakeLists.txt`: `add_subdirectory(../VibeOrganPlugins core)`.
+  - `VibeOrganVPO/CMakeLists.txt`: Studio sources, plug-in UI, icon and license paths.
+  - `VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss`: `SetupIconFile`.
+  - Path comments in the other `.iss`, CMake files and two Python modules.
+  - The installers keep their relative paths, because the folder depth is unchanged.
+- Documentation: paths updated in `AGENTS.md`, `VibeOrganVPO/CLAUDE.md`, the READMEs, the guides
+  and the dated reports (42 files with the code). Only folder references changed.
+- Build trees: `build/core`, `release`, `vpo`, `studio` and `hosts` cached the old source paths.
+  They were deleted and configured again with the same options. Studio now needs
+  `-DSTUDIO_TCL=<python>/tcl/tcl86t.lib -DSTUDIO_TK=<python>/tcl/tk86t.lib` on a fresh configure,
+  as `dependencies/local/README.md` describes. The legacy `build-studio-release` (ignored) still
+  points to `cpp_studio` and can be deleted.
+- Tests:
+  - CTest: core 10/10, release 21/21, VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14.
+  - CLAP and VST3 hosts: 24 checks each, 0 failures.
+  - Studio Native `--smoke` with `EditorSmoke.tcl` passed.
+  - `run_regression.py --gui` passed 29 suites, without `VIBEORGAN_NATIVE_LIBRARY`, so the
+    default library lookup was also exercised.
+  - The three `.iss` compiled into a temporary folder, which was then deleted; the published
+    0.3.2 installers were not touched.
+- Next action: none for the rename. The chiff of the stopped flutes still needs confirmation by
+  ear.

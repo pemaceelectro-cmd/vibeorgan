@@ -26,7 +26,7 @@ Requirements: CMake 3.22+, a C++17 compiler, Tcl/Tk 8.6 for the desktop view, an
 From the VibeOrgan project root on Linux/macOS:
 
 ```sh
-cmake -S cpp_studio -B build/studio -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganStudio -B build/studio -DCMAKE_BUILD_TYPE=Release
 cmake --build build/studio --config Release -j 4
 ./build/studio/vibeorgan_studio
 ```
@@ -34,7 +34,7 @@ cmake --build build/studio --config Release -j 4
 On Windows (Visual Studio 2022 and the x64 Tcl/Tk 8.6 and PortAudio libraries installed):
 
 ```powershell
-cmake -S cpp_studio -B build/studio -A x64
+cmake -S VibeOrganStudio -B build/studio -A x64
 cmake --build build/studio --config Release
 .\build\studio\Release\vibeorgan_studio.exe
 ```
@@ -44,7 +44,7 @@ If CMake cannot discover the libraries, specify their actual installation paths 
 For an offline-only build, no Tcl/Tk or PortAudio is needed:
 
 ```sh
-cmake -S cpp_studio -B build/studio-cli -DSTUDIO_GUI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganStudio -B build/studio-cli -DSTUDIO_GUI=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/studio-cli --config Release --target studio_cli studio_test
 ```
 
@@ -94,7 +94,7 @@ Calibration runs in a worker on a snapshot, with a progress bar and cancellation
 | `src/Cli.cpp` | Headless validation, full bank tuning, project creation, WAV export |
 | `tests/StudioTest.cpp` | Native end-to-end editing and rendering smoke test |
 
-The only engine implementation remains in `../cpp/src`. The Studio never calls Python. Keep document preparation and file I/O off the audio callback; the callback reads prepared state, consumes queued notes and calls `Engine::renderWithDry` at the native 48 kHz rate. The existing engine's optional workers retain their original timing limitations.
+The only engine implementation remains in `../VibeOrganPlugins/src`. The Studio never calls Python. Keep document preparation and file I/O off the audio callback; the callback reads prepared state, consumes queued notes and calls `Engine::renderWithDry` at the native 48 kHz rate. The existing engine's optional workers retain their original timing limitations.
 
 ## CLI and tests
 

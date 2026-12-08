@@ -12,7 +12,7 @@ No numerical changes were made to the pipe models, their coefficients, or the in
 ## Build and launch
 
 ```
-cmake -S cpp -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build-core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build-core --config Release --target vibeorgan_native
 python python/vibeorgan_studio.py
 python python/vibeorgan_midi_offline.py

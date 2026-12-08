@@ -1,7 +1,7 @@
 # VibeOrgan VPO — Claude Code instructions
 
 VibeOrgan VPO is a standalone C++17 virtual pipe organ in this directory, built as a
-subdirectory of `cpp/CMakeLists.txt` (`ORGAN_BUILD_VPO=ON`) and linked to the shared
+subdirectory of `VibeOrganPlugins/CMakeLists.txt` (`ORGAN_BUILD_VPO=ON`) and linked to the shared
 `organ_core` engine. Phases 1–11 were written with OpenAI Codex; Claude Code took over on
 2026-12-07. Also follow `AGENTS.md` here and at the repository root.
 
@@ -31,7 +31,7 @@ in `PROGRESS.md`.
   no allocation, free, disk, JSON, blocking lock, device I/O, UI call or logging.
 - Velocity must not change pipe level (it only distinguishes on/off).
 - Do not delete uncommitted work. The whole `VibeOrganVPO/` tree and the shared-core edits
-  in `cpp/src` were uncommitted at takeover; commit only when the user asks.
+  in `VibeOrganPlugins/src` were uncommitted at takeover; commit only when the user asks.
 - English only for code, comments, docs and UI. Four-space indent, `.clang-format`, LF.
 - Never report a test as passed without running it. Never claim hardware compatibility
   with a commercial console that was not tested.
@@ -45,7 +45,7 @@ calls `"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build
 A working script is described in `PROGRESS.md` (Phase 1). From the repository root:
 
 ```bat
-cmake -S cpp -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON ^
+cmake -S VibeOrganPlugins -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON ^
   -DORGAN_BUILD_APPS=OFF -DBUILD_TESTING=ON
 cmake --build build/vpo --parallel 6
 ctest --test-dir build/vpo -C Release --output-on-failure -j 4
@@ -81,4 +81,4 @@ test waits; `VPO_TEST_TRACE=1` prints its phases. Benchmark: `vibeorgan_vpo_benc
 | `UI/` | Win32/GDI+ app; `ConsoleController` owns the control thread. |
 | `Application/` | CLI entry (`Main.cpp`) and `VpoSession`. |
 | `Tests/` | CTest executables; `test_windows_gui.py` is a test-only desktop smoke. |
-| `../cpp/src` | Shared engine. VPO added `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, rank metadata and acoustic overrides. |
+| `../VibeOrganPlugins/src` | Shared engine. VPO added `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, rank metadata and acoustic overrides. |

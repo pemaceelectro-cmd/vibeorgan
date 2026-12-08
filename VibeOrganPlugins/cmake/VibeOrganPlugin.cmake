@@ -1,5 +1,5 @@
-# VibeOrgan CLAP, VST3 and standalone (iPlug2), included by cpp/CMakeLists.txt
-# when ORGAN_BUILD_APPS is ON. Paths are relative to cpp/.
+# VibeOrgan CLAP, VST3 and standalone (iPlug2), included by VibeOrganPlugins/CMakeLists.txt
+# when ORGAN_BUILD_APPS is ON. Paths are relative to VibeOrganPlugins/.
 
 set(IPLUG2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../dependencies/iPlug2" CACHE PATH "iPlug2 checkout")
 if(NOT EXISTS "${IPLUG2_DIR}/iPlug2.cmake")

@@ -2,7 +2,7 @@
 
 ## Scope
 
-Baseline: VibeOrgan_cpp_studio_tuning_audio.zip. All implementation and test changes are limited to `cpp_studio/`; the Python editors, shared C++ synthesis engine, plugins, and example documents are not modified. The application remains C++17 with Tcl/Tk presentation and PortAudio output, and does not require Python or SciPy at runtime.
+Baseline: VibeOrgan_cpp_studio_tuning_audio.zip. All implementation and test changes are limited to `VibeOrganStudio/`; the Python editors, shared C++ synthesis engine, plugins, and example documents are not modified. The application remains C++17 with Tcl/Tk presentation and PortAudio output, and does not require Python or SciPy at runtime.
 
 ## Implemented workflows
 

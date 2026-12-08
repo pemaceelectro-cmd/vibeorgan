@@ -164,7 +164,7 @@ median, p99, deadline misses, memory, clipping counts and stereo energy
 for 966 workload rows. `before` is the pre-change core, `after` uses the
 catalogue width, and `centered` is the current core at zero width.
 Temperament indices 0 and 2 mean Equal and Werckmeister III.
-See [benchmark source](../cpp/tests/benchmark_pipe_stereo.cpp) for the
+See [benchmark source](../VibeOrganPlugins/tests/benchmark_pipe_stereo.cpp) for the
 measurement procedure.
 
 ## Signal and compatibility audit

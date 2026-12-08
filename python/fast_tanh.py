@@ -1,4 +1,4 @@
-"""Scalar rational tanh, shared numerically with cpp/src/FastTanh.h."""
+"""Scalar rational tanh, shared numerically with VibeOrganPlugins/src/FastTanh.h."""
 import math
 from numba import njit
 

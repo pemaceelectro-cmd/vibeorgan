@@ -10,7 +10,7 @@ the outcome of phases 2–5 is in `FINAL_REPORT.md`.
 | Source | Content |
 | --- | --- |
 | `AGENTS.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `KNOWN_ISSUES.md`, `ROADMAP.md`, `TEST_REPORT.md`, `README.md`, `Configuration/FORMATS.md` | Present in `VibeOrganVPO/`. `HANDOFF.md` is absent; `PROGRESS.md` serves as the handoff. |
-| Git | 21 commits, latest `7f172e3`. None contains VPO work: `VibeOrganVPO/` is untracked and the shared-core changes are unstaged (H4). `cpp/VibeOrgan.cpp`, `cpp_studio/src/Midi.cpp` and `cpp_studio/tests/StudioTest.cpp` differ only by line endings. |
+| Git | 21 commits, latest `7f172e3`. None contains VPO work: `VibeOrganVPO/` is untracked and the shared-core changes are unstaged (H4). `VibeOrganPlugins/VibeOrgan.cpp`, `VibeOrganStudio/src/Midi.cpp` and `VibeOrganStudio/tests/StudioTest.cpp` differ only by line endings. |
 | Shared-core diff | +156/−6 lines: rank metadata and acoustic overrides in `OrganDocument`, `setDirectRegistration`, `setDivisionExpression`, `releasingPipes`, `OBJECT_DEPENDS` for the private state header, `ORGAN_BUILD_VPO` option, `paOutputUnderflow/Overflow` constants. |
 | Build trees | 13 `build-vpo*` trees from Codex. `build-vpo-validation` used Ninja, Release, MSVC 14.52 and the local PortAudio import library/DLL. |
 | TODO/FIXME | None in VPO sources. |

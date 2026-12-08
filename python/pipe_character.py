@@ -1,7 +1,7 @@
 """Factory pipe character: wind behaviour and the Vox humana formant.
 
 Each voice document may carry an optional ``character`` object (see
-``bank_io.CHARACTER_BOUNDS`` and ``cpp/src/OrganDocumentInternal.h``):
+``bank_io.CHARACTER_BOUNDS`` and ``VibeOrganPlugins/src/OrganDocumentInternal.h``):
 
 * ``wander_depth`` / ``wander_rate_hz``: slow, per-pipe random wind
   fluctuation. Real pipes never speak with a perfectly steady pressure; the

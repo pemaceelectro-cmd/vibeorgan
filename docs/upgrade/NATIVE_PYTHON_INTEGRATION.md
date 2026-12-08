@@ -5,7 +5,7 @@ The iPlug2 targets and `vibeorgan_native` link the same `organ_core` C++ library
 Build from repository root (CMake and C++17 compiler required):
 
 ```
-cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/core --config Release --target vibeorgan_native
 ```
 

@@ -86,7 +86,7 @@ target_include_directories(vibeorgan_native PUBLIC src)
 
 # --- Tools and test programs (built in every configuration) ------------------
 
-# organ_tool(<name> <source> [LINK <libs>...] [TEST]): one executable from cpp/tests.
+# organ_tool(<name> <source> [LINK <libs>...] [TEST]): one executable from VibeOrganPlugins/tests.
 # TEST keeps assertions in Release, as every regression program needs.
 function(organ_tool name source)
     cmake_parse_arguments(ARG "TEST" "" "LINK" ${ARGN})

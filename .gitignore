@@ -2,8 +2,8 @@
 # Legacy build trees from before build/ held every tree.
 /build-*/
 /stage-vpo/
-/cpp/resources/*
-!/cpp/resources/VibeOrgan.ico
+/VibeOrganPlugins/resources/*
+!/VibeOrganPlugins/resources/VibeOrgan.ico
 /dependencies/iPlug2/
 /dependencies/local/*
 !/dependencies/local/README.md

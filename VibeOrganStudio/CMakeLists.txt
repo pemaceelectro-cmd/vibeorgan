@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 project(VibeOrganStudioNative LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-# Match the engine's static MSVC CRT (set again here: cpp/ sets it only in its own scope).
+# Match the engine's static MSVC CRT (set again here: VibeOrganPlugins/ sets it only in its own scope).
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
@@ -10,7 +10,7 @@ endif()
 set(ORGAN_BUILD_APPS OFF CACHE BOOL "Build plugins" FORCE)
 include(CTest)
 # Shared engine and nlohmann/json; also defines VIBEORGAN_LOCAL_DEPS.
-add_subdirectory(../cpp core)
+add_subdirectory(../VibeOrganPlugins core)
 set(STUDIO_EXAMPLES "${CMAKE_CURRENT_SOURCE_DIR}/../examples")
 
 # --- Documents, MIDI, analysis and editor operations; command line ----------

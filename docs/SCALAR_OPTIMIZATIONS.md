@@ -69,8 +69,8 @@ par défaut. Résultats indicatifs, dépendants de la machine.
   Le test de concurrence n'est pas une preuve formelle de sûreté ni un test TSAN.
 
 ## Reproduction
-`cpp/tests/benchmark_shared_fdn.cpp` prend une banque native en argument.
-`cpp/tests/render_comparison.cpp` prend la banque native puis un chemin de sortie
+`VibeOrganPlugins/tests/benchmark_shared_fdn.cpp` prend une banque native en argument.
+`VibeOrganPlugins/tests/render_comparison.cpp` prend la banque native puis un chemin de sortie
 brute pour comparer les versions. `render_tile_test` prend un JSON en CMake ou
 une banque native en compilation indépendante avec TILE_TEST_BANK.
 `python/benchmark_scalar_optimizations.py` mesure les 1/2/6 zones.

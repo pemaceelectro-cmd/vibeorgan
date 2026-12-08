@@ -25,7 +25,7 @@ The CLI independently processed all 128 rows of four factory voices at A440 with
 - Reproduce the extended GUI test on Linux from the project root using an installed ALSA/PortAudio runtime:
 
 ```sh
-ALSA_CONFIG_PATH="$PWD/cpp_studio/validation/alsa-null.conf" \
+ALSA_CONFIG_PATH="$PWD/VibeOrganStudio/validation/alsa-null.conf" \
 VIBEORGAN_STUDIO_TEST_AUDIO=1 VIBEORGAN_STUDIO_TEST_CALIBRATION=1 \
 xvfb-run -a -s '-screen 0 800x600x24' ./build-studio/vibeorgan_studio ./examples --smoke
 ```

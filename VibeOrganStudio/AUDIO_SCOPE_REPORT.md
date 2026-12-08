@@ -23,9 +23,9 @@ The C++ pitch estimator is independent of the target frequency and is not an exa
 ## Reproduction
 
 ```
-cmake -S cpp_studio -B build-studio -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganStudio -B build-studio -DCMAKE_BUILD_TYPE=Release
 cmake --build build-studio -j4
 ctest --test-dir build-studio --output-on-failure
 ```
 
-On Linux, use the included `validation/alsa-null.conf` with `ALSA_CONFIG_PATH`, an isolated `VIBEORGAN_STUDIO_AUDIO_PREFS` file, and `VIBEORGAN_EDITOR_SMOKE` pointing to `cpp_studio/tests/ScopeSmoke.tcl`. Launch `vibeorgan_studio examples --smoke` under Xvfb at 800x600; launch again with `VIBEORGAN_SCOPE_RESTART=1` to verify restoration. Do not use the normal user's preferences path for automated tests.
+On Linux, use the included `validation/alsa-null.conf` with `ALSA_CONFIG_PATH`, an isolated `VIBEORGAN_STUDIO_AUDIO_PREFS` file, and `VIBEORGAN_EDITOR_SMOKE` pointing to `VibeOrganStudio/tests/ScopeSmoke.tcl`. Launch `vibeorgan_studio examples --smoke` under Xvfb at 800x600; launch again with `VIBEORGAN_SCOPE_RESTART=1` to verify restoration. Do not use the normal user's preferences path for automated tests.

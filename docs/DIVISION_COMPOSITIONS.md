@@ -29,14 +29,14 @@ restent inchangés.
 ## Architecture
 - python/organ_layout.py : compositions et création des paires C/C#.
 - python/organ_editor.py : choix de la composition dans Tkinter.
-- cpp/ui/ConsoleDivisions.h : classement visuel des divisions et identification
+- VibeOrganPlugins/ui/ConsoleDivisions.h : classement visuel des divisions et identification
   du pédalier ; partagé avec DivisionStopPages.h et ConsolePanel.cpp.
 - Le modèle persistant version 6 et les algorithmes DSP restent inchangés.
 
 ## Validation
 - python/test_compositions.py : 8 compositions, 20 prévisualisations audio
   indépendantes, validation des zones, étendues, accouplements, JSON.
-- cpp/tests/console_layout_test.cpp : 64 combinaisons/ordres de déclaration,
+- VibeOrganPlugins/tests/console_layout_test.cpp : 64 combinaisons/ordres de déclaration,
   161 pages, 165120 géométries de clavier, 520 cas de division.
 - python/test_instrument_placement.py --gui : 10 orgues existants, 62 trajets
   acoustiques, test Tkinter sous Xvfb.

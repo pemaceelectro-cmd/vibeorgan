@@ -44,7 +44,7 @@ la division : il n'a pas d'empilement de manuels à corriger.
 ## Validation
 
 Compilation indépendante d'iPlug2 :
-`c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic cpp/tests/console_layout_test.cpp -o console_layout_test`
+`c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic VibeOrganPlugins/tests/console_layout_test.cpp -o console_layout_test`
 Puis `./console_layout_test`.
 Les 64 combinaisons/ordres de déclaration sont testées dans les deux conventions,
 ainsi que le Choir, le routage des touches, les 161 pages, les 165120 géométries

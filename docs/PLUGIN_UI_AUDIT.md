@@ -26,14 +26,14 @@ explicites de non-chevauchement.
 
 ## Architecture et maintenance
 
-- `cpp/ui/ConsoleTheme.h` : palette achromatique et style des curseurs. Les trois
+- `VibeOrganPlugins/ui/ConsoleTheme.h` : palette achromatique et style des curseurs. Les trois
   composantes RVB sont toujours égales. Les fenêtres système, les menus natifs
   et le cadre de l'hôte restent sous le contrôle du système et du DAW.
-- `cpp/ui/ConsoleLayout.h` : géométrie logique 1080 × 680, indépendante du SDK.
-- `cpp/ui/KeyboardLayout.h` : géométrie et détection des notes (inchangées).
-- `cpp/ui/ConsolePanel.cpp` : dessin, cache de géométrie, actions graphiques et
+- `VibeOrganPlugins/ui/ConsoleLayout.h` : géométrie logique 1080 × 680, indépendante du SDK.
+- `VibeOrganPlugins/ui/KeyboardLayout.h` : géométrie et détection des notes (inchangées).
+- `VibeOrganPlugins/ui/ConsolePanel.cpp` : dessin, cache de géométrie, actions graphiques et
   transmission des commandes à `ConsoleControls`.
-- `cpp/VibeOrgan.cpp` : assemblage de la vue et des deux curseurs automatiques.
+- `VibeOrganPlugins/VibeOrgan.cpp` : assemblage de la vue et des deux curseurs automatiques.
 
 Les touches blanches pressées deviennent gris moyen, les noires gris clair.
 Une marque contrastée complète le changement de luminosité. L'indicateur

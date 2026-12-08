@@ -6,11 +6,11 @@ VibeOrgan VPO is a C++17 application linked directly to the repository's static 
 
 | Area | Shared implementation and integration |
 | --- | --- |
-| Documents | `cpp/src/OrganDocument.cpp` uses nlohmann/json to validate `.organ.json` and compile its embedded stops and voices. Standalone `.stop.json` and `.voice.json` are editor documents. Preserve their schemas and reuse native validation and `compilePipe` when adding import workflows. |
+| Documents | `VibeOrganPlugins/src/OrganDocument.cpp` uses nlohmann/json to validate `.organ.json` and compile its embedded stops and voices. Standalone `.stop.json` and `.voice.json` are editor documents. Preserve their schemas and reuse native validation and `compilePipe` when adding import workflows. |
 | Pipes | `PipeCompiler.cpp` prepares flue and reed coefficients. `dsp/PipeModel.h` owns the physical simulation and release behavior. |
 | Polyphony | `OrganEngineControls.cpp` tracks direct and MIDI key ownership separately and resolves sounding pipes through stops and couplers. `OrganEngineRender.cpp` mixes active pipes and release tails. |
 | Acoustics | `RoomCompiler.cpp` prepares VibeVerb 5.1 zones. `dsp/RoomAcoustics.h` handles per-zone early propagation and the common eight-band late feedback delay network (FDN). Zone outputs excite the same late network. |
-| Console and registration | Use `OrganEngine.h` for notes, routes, stops, couplers and per-division tremulants. Coupler arguments are played division followed by sounding division. Read `ConsoleControls.h` and `cpp/ui` for control and layout conventions. |
+| Console and registration | Use `OrganEngine.h` for notes, routes, stops, couplers and per-division tremulants. Coupler arguments are played division followed by sounding division. Read `ConsoleControls.h` and `VibeOrganPlugins/ui` for control and layout conventions. |
 | Pitch and temperament | Use `Engine::setTuning` for A4 and temperament. The core applies tuning through source-clock resampling and defers changes until physical pipes have released. |
 | Platform libraries | Native Studio uses PortAudio, WinMM on Windows, and Tcl/Tk. The plugins use iPlug2 and IGraphics. These are integration references. VPO uses WinMM on Windows and provides an injectable MIDI backend. |
 
@@ -86,7 +86,7 @@ The monitor holds a bounded chronological history of valid incoming wire message
 
 ## Graphical console
 
-`VibeOrganVPOApp` is a native Win32 window with a GDI+ canvas and no iPlug2 dependency. It reuses `cpp/ui/KeyboardLayout.h` for key geometry and the native plugin's gray palette. The bottom navigation opens the Console and five configuration tabs.
+`VibeOrganVPOApp` is a native Win32 window with a GDI+ canvas and no iPlug2 dependency. It reuses `VibeOrganPlugins/ui/KeyboardLayout.h` for key geometry and the native plugin's gray palette. The bottom navigation opens the Console and five configuration tabs.
 
 | Part | Thread | Responsibility |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Without an organ argument, the application restores the organ and settings of th
 From the repository root in a configured C++17 build environment:
 
 ```powershell
-cmake -S cpp -B build/vpo -DORGAN_BUILD_APPS=OFF -DORGAN_BUILD_VPO=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build/vpo -DORGAN_BUILD_APPS=OFF -DORGAN_BUILD_VPO=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build/vpo --config Release
 ctest --test-dir build/vpo -C Release -R '^vibeorgan_vpo_' --output-on-failure
 ```

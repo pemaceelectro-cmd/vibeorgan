@@ -7,7 +7,7 @@ Two small command-line hosts that load the VibeOrgan plug-in, restore a session 
 From a Visual Studio developer prompt (vcvars64), at the repository root:
 
 ```
-cmake -S cpp/tools/plugin_hosts -B build/hosts -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins/tools/plugin_hosts -B build/hosts -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/hosts
 ```
 

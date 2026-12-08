@@ -13,7 +13,7 @@ Base : archive Division Pages. La révision précédente utilisait 1080 × 680 c
 
 ## Reproduction du test de disposition (sans SDK)
 
-Depuis `cpp/` :
+Depuis `VibeOrganPlugins/` :
 
 ```sh
 c++ -std=c++17 -O2 -Wall -Wextra -pedantic tests/console_layout_test.cpp -o console_layout_test

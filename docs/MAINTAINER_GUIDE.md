@@ -15,25 +15,25 @@ This is the current source map, following the native Python migration and the ma
 
 | File | Responsibility |
 | --- | --- |
-| `cpp/src/OrganEngine.h` | Public engine API, no private DSP state. |
-| `cpp/src/OrganEngineState.h` | Private PImpl shared by the engine translation units. |
-| `cpp/src/OrganEngine.cpp` | Lifetime, validated compiled-bank reading, allocation and preparation. |
-| `cpp/src/OrganEngineControls.cpp` | Physical key ownership, routing, stops, couplers, tuning, gain, stereo, wind load and reset. |
-| `cpp/src/OrganEngineRender.cpp` | Source clocks, wind stepping, pipe/block mixing, worker reduction, room rendering and output conversion. |
-| `cpp/src/OrganDocument.cpp` | Instrument graph: divisions, compass, stops, zones, registration and serialization order. |
-| `cpp/src/OrganDocumentInternal.h` | Private compiler interfaces, validated voice view and shared writer. |
-| `cpp/src/OrganDocumentValidation.cpp` | Common type, range and identifier validation, name serialization. |
-| `cpp/src/PipeCompiler.cpp` | Offline preparation of physical pipe coefficients. Both standalone voice compilation and organ compilation use this path. |
-| `cpp/src/RoomCompiler.cpp` | Image-source paths and room parameters. |
-| `cpp/src/OrganSchema.h`, `cpp/src/dsp/NativeParameters.h` | JSON parameter bounds and native coefficient order. |
-| `cpp/src/dsp/PipeModel.h` | Hot individual Flue/Reed simulation and release; inline for optimization. |
-| `cpp/src/dsp/DspPrimitives.h` | Fractional delays, filters and envelopes. |
-| `cpp/src/dsp/RoomAcoustics.h` | Early paths and shared eight-band late field. |
-| `cpp/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
-| `cpp/src/RenderWorkers.h` | Optional persistent worker pool; caller participates. |
-| `cpp/src/NativeApi.h`, `NativeApi.cpp` | Stable C ABI 2 and opaque engine/pipe handles. |
-| `cpp/VibeOrgan.cpp`, `cpp/ui/` | iPlug2 host integration and native console, not physical DSP. |
-| `cpp_studio/` | Studio Native (Tcl/Tk, PortAudio); see `cpp_studio/README.md`. |
+| `VibeOrganPlugins/src/OrganEngine.h` | Public engine API, no private DSP state. |
+| `VibeOrganPlugins/src/OrganEngineState.h` | Private PImpl shared by the engine translation units. |
+| `VibeOrganPlugins/src/OrganEngine.cpp` | Lifetime, validated compiled-bank reading, allocation and preparation. |
+| `VibeOrganPlugins/src/OrganEngineControls.cpp` | Physical key ownership, routing, stops, couplers, tuning, gain, stereo, wind load and reset. |
+| `VibeOrganPlugins/src/OrganEngineRender.cpp` | Source clocks, wind stepping, pipe/block mixing, worker reduction, room rendering and output conversion. |
+| `VibeOrganPlugins/src/OrganDocument.cpp` | Instrument graph: divisions, compass, stops, zones, registration and serialization order. |
+| `VibeOrganPlugins/src/OrganDocumentInternal.h` | Private compiler interfaces, validated voice view and shared writer. |
+| `VibeOrganPlugins/src/OrganDocumentValidation.cpp` | Common type, range and identifier validation, name serialization. |
+| `VibeOrganPlugins/src/PipeCompiler.cpp` | Offline preparation of physical pipe coefficients. Both standalone voice compilation and organ compilation use this path. |
+| `VibeOrganPlugins/src/RoomCompiler.cpp` | Image-source paths and room parameters. |
+| `VibeOrganPlugins/src/OrganSchema.h`, `VibeOrganPlugins/src/dsp/NativeParameters.h` | JSON parameter bounds and native coefficient order. |
+| `VibeOrganPlugins/src/dsp/PipeModel.h` | Hot individual Flue/Reed simulation and release; inline for optimization. |
+| `VibeOrganPlugins/src/dsp/DspPrimitives.h` | Fractional delays, filters and envelopes. |
+| `VibeOrganPlugins/src/dsp/RoomAcoustics.h` | Early paths and shared eight-band late field. |
+| `VibeOrganPlugins/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
+| `VibeOrganPlugins/src/RenderWorkers.h` | Optional persistent worker pool; caller participates. |
+| `VibeOrganPlugins/src/NativeApi.h`, `NativeApi.cpp` | Stable C ABI 2 and opaque engine/pipe handles. |
+| `VibeOrganPlugins/VibeOrgan.cpp`, `VibeOrganPlugins/ui/` | iPlug2 host integration and native console, not physical DSP. |
+| `VibeOrganStudio/` | Studio Native (Tcl/Tk, PortAudio); see `VibeOrganStudio/README.md`. |
 | `VibeOrganVPO/` | VPO console, MIDI and audio host on `organ_core`; see `VibeOrganVPO/CLAUDE.md` and `VibeOrganVPO/ARCHITECTURE.md`. |
 
 ### Call flow
@@ -86,7 +86,7 @@ Paths in this table are under `python/`. Import native adapters through `native_
 
 The registration dialogs initialize their fields from the current organ or preview settings. Apply reads the form, validates audio output, tuning or wind settings where applicable, then calls the controller. Cancel closes the dialog. Keep document writes, dirty tracking and transport changes in `OrganBuilder` in `registration_editor.py`. Coupler routes are ordered as (played division, sounding division), and wind reservoir numbers shown in the form start at one while the document indices start at zero.
 
-In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the zone fields exposed by the C++ bridge. Keep the table in document order so that a selected row identifies the correct zone when passing a JSON pointer to `fields_apply`. Both rendering and click handling use `zoneMapGeometry`. Zone positions use metres, while the microphone fields are fractions of room width and depth. The bridge applies document mutations and validation.
+In the C++ Studio, `VibeOrganStudio/ui/editors.tcl` draws the acoustic map from the zone fields exposed by the C++ bridge. Keep the table in document order so that a selected row identifies the correct zone when passing a JSON pointer to `fields_apply`. Both rendering and click handling use `zoneMapGeometry`. Zone positions use metres, while the microphone fields are fractions of room width and depth. The bridge applies document mutations and validation.
 
 ## Where to make common changes
 
@@ -106,7 +106,7 @@ In the C++ Studio, `cpp_studio/ui/editors.tcl` draws the acoustic map from the z
 From the root (PowerShell or shell, adjust environment variable syntax):
 
 ```sh
-cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/core --config Release
 ctest --test-dir build/core -C Release --output-on-failure
 python -m pip install -r python/requirements.txt

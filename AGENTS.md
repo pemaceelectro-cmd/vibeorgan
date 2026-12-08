@@ -3,8 +3,8 @@
 ## Project Structure
 
 - `python/` contains VibeOrgan Studio, MIDI Offline, editors, and DSP. Regression scripts sit alongside the modules, with additional tests and the reference coefficient compiler in `python/tests/`.
-- `cpp/src/` contains the shared C++17 engine and instrument loader. `cpp/ui/` contains the native UI, and `cpp/tests/` contains CTest regressions. `cpp/VibeOrgan.cpp` integrates the engine with iPlug2. `cpp/installer/` contains the Inno Setup installers described in `README.md`.
-- `cpp_studio/` contains VibeOrgan Studio Native, a C++17 desktop application (Tcl/Tk interface, PortAudio) that links the same `organ_core`. See `cpp_studio/README.md` for its build and tests.
+- `VibeOrganPlugins/src/` contains the shared C++17 engine and instrument loader. `VibeOrganPlugins/ui/` contains the native UI, and `VibeOrganPlugins/tests/` contains CTest regressions. `VibeOrganPlugins/VibeOrgan.cpp` integrates the engine with iPlug2. `VibeOrganPlugins/installer/` contains the Inno Setup installers described in `README.md`.
+- `VibeOrganStudio/` contains VibeOrgan Studio Native, a C++17 desktop application (Tcl/Tk interface, PortAudio) that links the same `organ_core`. See `VibeOrganStudio/README.md` for its build and tests.
 - `examples/` contains editable organs, voices, stops, and acoustic presets. See `docs/` for maintenance notes and validation reports.
 
 ## Current Architecture
@@ -17,7 +17,7 @@
 ## Build and Run Locally
 
 - From the repository root, run `python -m pip install -r python/requirements.txt`, build the core library as described in `README.md`, then launch Studio with `python python/vibeorgan_studio.py` or MIDI Offline with `python python/vibeorgan_midi_offline.py`.
-- For native Windows builds, set up Visual Studio 2022 with C++, CMake, iPlug2, and nlohmann/json as described in `README.md`. Configure with `cmake -S cpp -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF`. Run `cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app` to build the plugins and standalone app.
+- For native Windows builds, set up Visual Studio 2022 with C++, CMake, iPlug2, and nlohmann/json as described in `README.md`. Configure with `cmake -S VibeOrganPlugins -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF`. Run `cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app` to build the plugins and standalone app.
 
 ## Coding Style
 

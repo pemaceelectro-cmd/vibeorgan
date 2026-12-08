@@ -1,7 +1,7 @@
 ; VibeOrgan VPO installer: desktop console, command-line tool and example organs (Windows x64).
 ; Build from the repository root after staging a Release build with PortAudio:
 ;   cmake --install <build tree> --config Release --component VibeOrganVPO --prefix build/stage/vpo
-;   ISCC.exe cpp\installer\vpo\VibeOrganVPO.iss
+;   ISCC.exe VibeOrganPlugins\installer\vpo\VibeOrganVPO.iss
 ; Output: build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe
 ;
 ; At start-up the user chooses all users (administrator) or the current user only:
@@ -39,7 +39,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\..\build\installer
 OutputBaseFilename=VibeOrgan-VPO-Setup-{#AppVersion}-Windows-x64
-SetupIconFile=..\..\..\cpp_studio\resources\VibeOrgan.ico
+SetupIconFile=..\..\..\VibeOrganStudio\resources\VibeOrgan.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName} {#AppVersion}
 Compression=lzma2/max

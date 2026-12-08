@@ -12,7 +12,7 @@ Base : `VibeOrgan_0.0.1_ScalarOptimized.zip`. Version de projet inchangée : 0.0
 
 ## Comparaison audio native
 
-Deux binaires GCC C++17 `-O3` ont été compilés depuis l'archive de départ et la révision, en utilisant le même programme `cpp/tests/render_comparison.cpp`. Le programme génère 600 blocs de 257 trames stéréo float32 avec jeux actifs, notes dans plusieurs divisions, tremblants, relâchements, redéclenchement et modification du wet.
+Deux binaires GCC C++17 `-O3` ont été compilés depuis l'archive de départ et la révision, en utilisant le même programme `VibeOrganPlugins/tests/render_comparison.cpp`. Le programme génère 600 blocs de 257 trames stéréo float32 avec jeux actifs, notes dans plusieurs divisions, tremblants, relâchements, redéclenchement et modification du wet.
 
 La banque de test finale a été préparée par `python/tests/reference_compile_organ.py` à partir de l'exemple courant `02 Le Havre - Sacre Coeur.organ.json` (1 056 tuyaux préparés). Les deux sorties de 1 233 600 octets, soit **154 200 trames / 308 400 échantillons scalaires**, sont strictement identiques (`cmp`).
 

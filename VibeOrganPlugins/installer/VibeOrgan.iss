@@ -1,6 +1,6 @@
 ; VibeOrgan installer: standalone application, VST3 and CLAP plug-ins (Windows x64).
 ; Build from the repository root after building build\release:
-;   ISCC.exe cpp\installer\VibeOrgan.iss
+;   ISCC.exe VibeOrganPlugins\installer\VibeOrgan.iss
 ; Output: build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe
 ;
 ; At start-up the user chooses all users (administrator) or the current user only:

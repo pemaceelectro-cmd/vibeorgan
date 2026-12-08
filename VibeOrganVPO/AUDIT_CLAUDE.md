@@ -4,7 +4,7 @@ Phase 1 audit, 2026-12-07. Method: targeted reading of the real-time path, the c
 thread, the MIDI backend and the console model; a fresh Release build; CTest; one
 measurement probe. Each item says whether it was **confirmed** (read in code or measured)
 or is **suspected** (needs a test). File references are relative to `VibeOrganVPO/`
-unless they start with `cpp/`.
+unless they start with `VibeOrganPlugins/`.
 
 **Final status (Phase 5, 2026-12-07):** H1–H4, M1–M3, M5, L1, L4 and U1 fixed; M4 mostly
 fixed; M6, L2, L5, L6, L7 documented in `KNOWN_ISSUES.md`; L3 measured as negligible; L8
@@ -67,9 +67,9 @@ callback) was found in the parts read. The parts not read in depth are listed at
 
 ### H4 — The whole VPO is uncommitted (confirmed)
 
-- `VibeOrganVPO/` is untracked and the shared-core changes (`cpp/src/OrganDocument.*`,
+- `VibeOrganVPO/` is untracked and the shared-core changes (`VibeOrganPlugins/src/OrganDocument.*`,
   `OrganEngine.h`, `OrganEngineControls.cpp`, `OrganEngineRender.cpp`,
-  `OrganEngineState.h`, `cpp/CMakeLists.txt`, `cpp_studio/src/PortAudioApi.h`,
+  `OrganEngineState.h`, `VibeOrganPlugins/CMakeLists.txt`, `VibeOrganStudio/src/PortAudioApi.h`,
   `README.md`) are unstaged. About 470 kB of source could be lost.
 - Fix: the user should commit (or branch) before Phase 2 edits. Not done by Claude.
 - **Resolution:** committed by request on branch `vpo-claude-takeover` (`6833cf3`).
@@ -151,10 +151,10 @@ callback) was found in the parts read. The parts not read in depth are listed at
 - **L3** Autosave encodes and compares the full session JSON every second on the control
   thread (`SessionAutosave::saveIfChanged`). Adds jitter to MIDI polling; use a dirty flag.
   **Measured in Phase 4:** median 0.07–0.11 ms, maximum 0.20 ms per check. Left unchanged.
-- **L4** New warning C4456 (`entry` shadows a local) in `cpp/src/OrganDocument.cpp:191`.
+- **L4** New warning C4456 (`entry` shadows a local) in `VibeOrganPlugins/src/OrganDocument.cpp:191`.
   **Fixed in Phase 5** (renamed; no behaviour change).
 - **L5** (documented in Phase 3) Engine limits are 1–4 divisions, 64 stops, 64 pipes per note
-  (`cpp/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
+  (`VibeOrganPlugins/src/OrganEngine.cpp`, `OrganEngine.h`). "Dynamic number of keyboards" means 1–4;
   the VPO docs do not say so.
 - **L6** The bundled PortAudio DLL is a non-ASIO build. Driver selection covers the host
   APIs present in that DLL (MME, DirectSound, WASAPI, WDM-KS) only.

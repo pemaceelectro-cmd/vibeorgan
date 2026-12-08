@@ -28,7 +28,7 @@ Les commentaires nouveaux sont en français ; les commentaires historiques angla
 `OrganEngine.cpp` ne contient plus l'implémentation des filtres, des guides d'ondes, des équations physiques, du réseau FDN ni du tremblant. Depuis la refactorisation suivante, il orchestre uniquement le chargement. Les événements et contrôles sont dans `OrganEngineControls.cpp`, le rendu dans `OrganEngineRender.cpp` et les états privés dans `OrganEngineState.h`. Voir `MAINTAINER_GUIDE.md`. Les types internes sont placés dans `organ::detail` ; ils ne constituent pas une API publique. Leur présence dans des en-têtes privés conserve la visibilité des petites fonctions pour l'optimiseur C++.
 
 ```
-cpp/src/
+VibeOrganPlugins/src/
   OrganEngine.h              API publique, propriété du moteur
   OrganEngine.cpp            Chargement de banque et cycle de vie
   OrganEngineState.h         Etat interne privé
@@ -176,7 +176,7 @@ python -m pytest -q tests/test_fast_tanh.py
 Pour le C++ complet, avec nlohmann/json installé, mais sans iPlug2 :
 
 ```bash
-cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/core --config Release
 ctest --test-dir build/core -C Release --output-on-failure
 ```
@@ -187,8 +187,8 @@ Si le SDK JSON n'est pas disponible, il est possible de tester le DSP indépenda
 PYTHONPATH=python python python/tests/reference_compile_organ.py \
   'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json' /tmp/reference.bank
 g++ -std=c++17 -O3 -Icpp/src -DTILE_TEST_BANK \
-  cpp/src/OrganEngine.cpp cpp/src/OrganEngineControls.cpp \
-  cpp/src/OrganEngineRender.cpp cpp/tests/render_tile_test.cpp -pthread -o /tmp/render_tile_test
+  VibeOrganPlugins/src/OrganEngine.cpp VibeOrganPlugins/src/OrganEngineControls.cpp \
+  VibeOrganPlugins/src/OrganEngineRender.cpp VibeOrganPlugins/tests/render_tile_test.cpp -pthread -o /tmp/render_tile_test
 /tmp/render_tile_test /tmp/reference.bank
 ```
 

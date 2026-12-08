@@ -1,6 +1,6 @@
 ; VibeOrgan Studio (C++) installer - Windows x64.
 ; Build from the repository root after building build\studio:
-;   ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
+;   ISCC.exe VibeOrganPlugins\installer\studio\VibeOrganStudio.iss
 ; Output: build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe
 ;
 ; At start-up the user chooses all users (administrator) or the current user only:

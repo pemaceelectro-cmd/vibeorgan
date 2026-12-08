@@ -10,9 +10,9 @@ Windows x64 installers: **[VibeOrgan 0.3.2](https://github.com/pemaceelectro-cmd
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
-- `cpp/`: shared native engine and iPlug2 adapter for all three formats. `cpp/installer/` contains the Windows installers.
+- `VibeOrganPlugins/`: shared native engine and iPlug2 adapter for all three formats. `VibeOrganPlugins/installer/` contains the Windows installers.
 - `VibeOrganVPO/`: standalone virtual pipe organ with its own Windows console and portable command-line target. See the [VPO build and user guide](VibeOrganVPO/README.md).
-- `cpp_studio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [cpp_studio/README.md](cpp_studio/README.md).
+- `VibeOrganStudio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [VibeOrganStudio/README.md](VibeOrganStudio/README.md).
 - `examples/`: editable organs, voices, stops and acoustic presets.
 - `docs/`: documentation and historical audits (old names in historical reports are intentional).
 - `dependencies/`: install iPlug2 here, or specify its location to CMake. `dependencies/local/` holds the local PortAudio and Tcl/Tk binaries (not versioned).
@@ -23,23 +23,23 @@ Every build tree lives under `build/` (ignored by Git), one folder per product:
 
 | Folder | Source and options | Used by |
 | --- | --- | --- |
-| `build/core` | `cpp`, `-DORGAN_BUILD_APPS=OFF` (+ `ORGAN_TEST_BANK` for the regression) | Python native library, core CTest |
-| `build/release` | `cpp`, plug-ins, standalone and VPO (`-DORGAN_BUILD_VPO=ON`) | `cpp/installer/VibeOrgan.iss` (`build/release/out`) |
-| `build/studio` | `cpp_studio`, Release | `cpp/installer/studio/VibeOrganStudio.iss` |
-| `build/vpo` | `cpp`, `-DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF` | VPO tests, staged with `cmake --install` to `build/stage/vpo` |
-| `build/stage/vpo` | VPO staging folder | `cpp/installer/vpo/VibeOrganVPO.iss` |
-| `build/hosts` | `cpp/tools/plugin_hosts` | CLAP/VST3 test hosts |
+| `build/core` | `VibeOrganPlugins`, `-DORGAN_BUILD_APPS=OFF` (+ `ORGAN_TEST_BANK` for the regression) | Python native library, core CTest |
+| `build/release` | `VibeOrganPlugins`, plug-ins, standalone and VPO (`-DORGAN_BUILD_VPO=ON`) | `VibeOrganPlugins/installer/VibeOrgan.iss` (`build/release/out`) |
+| `build/studio` | `VibeOrganStudio`, Release | `VibeOrganPlugins/installer/studio/VibeOrganStudio.iss` |
+| `build/vpo` | `VibeOrganPlugins`, `-DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF` | VPO tests, staged with `cmake --install` to `build/stage/vpo` |
+| `build/stage/vpo` | VPO staging folder | `VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss` |
+| `build/hosts` | `VibeOrganPlugins/tools/plugin_hosts` | CLAP/VST3 test hosts |
 | `build/installer` | ISCC output | `*-Setup-<version>-Windows-x64.exe` |
 | `build/archive` | previous release packages | kept by hand |
 
-Use another subfolder of `build/` (for example `build/asan`) for a temporary tree, and delete it when done. The VPO and Studio CMake files find PortAudio and their runtime DLLs in `dependencies/local` automatically (`-DVIBEORGAN_LOCAL_DEPS=<folder>` selects another folder). The iPlug2 targets are defined in `cpp/cmake/VibeOrganPlugin.cmake`.
+Use another subfolder of `build/` (for example `build/asan`) for a temporary tree, and delete it when done. The VPO and Studio CMake files find PortAudio and their runtime DLLs in `dependencies/local` automatically (`-DVIBEORGAN_LOCAL_DEPS=<folder>` selects another folder). The iPlug2 targets are defined in `VibeOrganPlugins/cmake/VibeOrganPlugin.cmake`.
 
 ## Python applications
 From the project root, build the shared native library (ABI 2) before launching Studio or MIDI Offline. The Python applications use C++ synthesis and acoustics by default; Python remains responsible for the editing interface, event scheduling and analysis. Install CMake and a C++17 compiler (Visual Studio Build Tools on Windows).
 
 ```powershell
 python -m pip install -r python/requirements.txt
-cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S VibeOrganPlugins -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/core --config Release --target vibeorgan_native
 python python/vibeorgan_studio.py
 python python/vibeorgan_midi_offline.py
@@ -54,7 +54,7 @@ Install Visual Studio 2022 Desktop development with C++, CMake, Git, and iPlug2 
 
 ```powershell
 git clone --recursive https://github.com/iPlug2/iPlug2.git dependencies/iPlug2
-cmake -S cpp -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
+cmake -S VibeOrganPlugins -B build/release -G "Visual Studio 17 2022" -A x64 -DIPLUG_DEPLOY_PLUGINS=OFF
 cmake --build build/release --config Release --target VibeOrgan-clap VibeOrgan-vst3 VibeOrgan-app
 ```
 
@@ -64,20 +64,20 @@ Use a new build directory rather than the old OrganNative solution. The static M
 Open the existing `.organ.json` directly. `OrganDocument.cpp` resolves the registration, compass, voice banks, pipe detuning and per-key gains; `CoefficientDesign.cpp` designs Butterworth filters and resonances; `PipeCompiler.cpp` prepares fractional delays, geometry, radiation and harmonic trims, while `RoomCompiler.cpp` prepares microphone image paths and acoustic coefficients in C++17. Coefficients are assembled in memory and loaded by the shared DSP engine. There is no child process, Python installation, generated coefficient file or source-root dependency. The JSON file is not modified. The preparation takes place outside the audio callback, synchronously when opening a file. The supported rates are 44100, 48000, 88200, 96000, 176400 and 192000 Hz. The physical DSP runs at 48000 Hz and the final stereo FIR converter adapts to supported host rates. A host reset clears the current voices. Host sessions still store compiled coefficients and registration internally (not an editable instrument file). No changes to the existing VibeOrgan plugin IDs, application version or instrument schema were made.
 
 ## Windows installers
-Three Inno Setup 6 scripts produce the Windows x64 installers. All ask at start-up whether to install for all users (administrator rights, `C:\Program Files`) or for the current user only (`%LOCALAPPDATA%\Programs`). They silently uninstall a previous installation of the same product first (`cpp/installer/UninstallPrevious.iss`) and stop if one of its files is in use. Each product has a fixed `AppGuid`: never change it. The version is `AppVersion` in each script: keep the plug-in and Studio versions equal to `PLUG_VERSION_STR` in `cpp/config.h`; VPO has its own version (`cpp/installer/vpo/VibeOrganVPO.iss`). Publish the installers with `SHA256SUMS.txt` as a GitHub release tagged `v<version>`.
+Three Inno Setup 6 scripts produce the Windows x64 installers. All ask at start-up whether to install for all users (administrator rights, `C:\Program Files`) or for the current user only (`%LOCALAPPDATA%\Programs`). They silently uninstall a previous installation of the same product first (`VibeOrganPlugins/installer/UninstallPrevious.iss`) and stop if one of its files is in use. Each product has a fixed `AppGuid`: never change it. The version is `AppVersion` in each script: keep the plug-in and Studio versions equal to `PLUG_VERSION_STR` in `VibeOrganPlugins/config.h`; VPO has its own version (`VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss`). Publish the installers with `SHA256SUMS.txt` as a GitHub release tagged `v<version>`.
 
 | Installer | Prerequisite build | Contents |
 | --- | --- | --- |
-| `cpp/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build/release` (files read from `build/release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
-| `cpp/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build/studio` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
-| `cpp/installer/vpo/VibeOrganVPO.iss` | `build/vpo` staged with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo` | `VibeOrganVPOApp.exe`, `VibeOrganVPO.exe`, PortAudio, the example organs in `Organs` |
+| `VibeOrganPlugins/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build/release` (files read from `build/release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
+| `VibeOrganPlugins/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build/studio` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
+| `VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss` | `build/vpo` staged with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo` | `VibeOrganVPOApp.exe`, `VibeOrganVPO.exe`, PortAudio, the example organs in `Organs` |
 
 For Studio, CMake copies only `studio.tcl`, `editors.tcl`, the icon and `factory-voices` next to the executable. On Windows it also copies `libportaudio64bit.dll`, `tcl86t.dll`, `tk86t.dll`, `zlib1.dll`, `vcruntime140.dll` and the Tcl/Tk `lib` folder from `dependencies/local` (see [its README](dependencies/local/README.md)), so `build/studio` is complete for the installer. From the repository root:
 
 ```powershell
-ISCC.exe cpp\installer\VibeOrgan.iss
-ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
-ISCC.exe cpp\installer\vpo\VibeOrganVPO.iss
+ISCC.exe VibeOrganPlugins\installer\VibeOrgan.iss
+ISCC.exe VibeOrganPlugins\installer\studio\VibeOrganStudio.iss
+ISCC.exe VibeOrganPlugins\installer\vpo\VibeOrganVPO.iss
 ```
 
 The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe`, `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
@@ -86,13 +86,13 @@ The `libportaudio64bit.dll` in `dependencies/local` is built with ASIO (Steinber
 
 ## Core regression without iPlug2
 ```powershell
-cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"
+cmake -S VibeOrganPlugins -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"
 cmake --build build/core --config Release
 ctest --test-dir build/core -C Release --output-on-failure
 ```
 
 ## Limitations
-The plug-ins, standalone, Studio Native and VPO are built and tested on Windows x64 with Visual Studio 2026 (MSVC 19.52); the CLAP and VST3 plug-ins pass the project's test hosts (`cpp/tools/plugin_hosts`), but hosting in commercial DAWs is not validated. ASIO was tested with ASIO4ALL v2 only. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
+The plug-ins, standalone, Studio Native and VPO are built and tested on Windows x64 with Visual Studio 2026 (MSVC 19.52); the CLAP and VST3 plug-ins pass the project's test hosts (`VibeOrganPlugins/tools/plugin_hosts`), but hosting in commercial DAWs is not validated. ASIO was tested with ASIO4ALL v2 only. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
 
 - The native console view now includes playable manual keyboards and a playable pedalboard in the middle of the interface.
 
@@ -105,7 +105,7 @@ See [MIDI display and audio fixes](docs/MIDI_AUDIO_FIX.md) for the latest change
 The Python/Numba and C++ flue and reed models share a rational approximation. See `docs/FAST_TANH_0.0.1.md` for earlier benchmarks and limitations.
 
 ## Maintenance and development
-Start with [docs/MAINTAINER_GUIDE.md](docs/MAINTAINER_GUIDE.md) for the current architecture and regression commands. See `docs/MAINTENANCE.md` and `docs/MAINTENANCE_PYTHON.md` for historical context. The native DSP is split into private modules under `cpp/src/dsp/`. The project includes `.clang-format` and `.editorconfig`.
+Start with [docs/MAINTAINER_GUIDE.md](docs/MAINTAINER_GUIDE.md) for the current architecture and regression commands. See `docs/MAINTENANCE.md` and `docs/MAINTENANCE_PYTHON.md` for historical context. The native DSP is split into private modules under `VibeOrganPlugins/src/dsp/`. The project includes `.clang-format` and `.editorconfig`.
 
 ## Compact monochrome console
 The VST3, CLAP and standalone applications share a 736 x 520 logical layout, with manuals above division-specific stop pages. See `docs/PLUGIN_UI_COMPACT.md`. Interface terminology is English; historical drawknob labels are retained.
@@ -141,4 +141,4 @@ See [upgrade reports](docs/upgrade/README.md) for measured performance, default 
 
 VibeOrgan is free software licensed under the GNU General Public License version 3; see
 [LICENSE](LICENSE). Third-party components keep their own licenses: their notices are in
-`cpp/installer/licenses` and `cpp/installer/studio/licenses`.
+`VibeOrganPlugins/installer/licenses` and `VibeOrganPlugins/installer/studio/licenses`.

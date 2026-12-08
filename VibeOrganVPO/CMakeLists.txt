@@ -1,4 +1,4 @@
-# VibeOrgan VPO, added by cpp/CMakeLists.txt when ORGAN_BUILD_VPO is ON.
+# VibeOrgan VPO, added by VibeOrganPlugins/CMakeLists.txt when ORGAN_BUILD_VPO is ON.
 
 # --- Model: console, MIDI, configuration, audio host, engine bridge ----------
 
@@ -44,7 +44,7 @@ set(VPO_PORTAUDIO_RUNTIME "${_runtime_default}" CACHE FILEPATH
 set(VPO_SHIP_PORTAUDIO_RUNTIME OFF)
 if(VPO_PORTAUDIO_LIBRARY)
     target_compile_definitions(vibeorgan_vpo_model PRIVATE VPO_PORTAUDIO=1)
-    target_include_directories(vibeorgan_vpo_model PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../cpp_studio/src")
+    target_include_directories(vibeorgan_vpo_model PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../VibeOrganStudio/src")
     target_link_libraries(vibeorgan_vpo_model PRIVATE "${VPO_PORTAUDIO_LIBRARY}")
     if(WIN32 AND VPO_PORTAUDIO_RUNTIME)
         set(VPO_SHIP_PORTAUDIO_RUNTIME ON)
@@ -78,14 +78,14 @@ add_library(vibeorgan_vpo_ui STATIC
     UI/ConsoleGeometry.cpp
     UI/ConsoleModel.cpp
     UI/JsonForm.cpp)
-target_include_directories(vibeorgan_vpo_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../cpp/ui")
+target_include_directories(vibeorgan_vpo_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../VibeOrganPlugins/ui")
 target_link_libraries(vibeorgan_vpo_ui PUBLIC vibeorgan_vpo_model PRIVATE nlohmann_json::nlohmann_json)
 
 # --- Desktop application (Win32/GDI+) ----------------------------------------
 
 option(VPO_BUILD_GUI "Build the VibeOrgan VPO graphical application" ON)
 if(VPO_BUILD_GUI AND WIN32)
-    set(VPO_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../cpp_studio/resources/VibeOrgan.ico")
+    set(VPO_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../VibeOrganStudio/resources/VibeOrgan.ico")
     set(VPO_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/VibeOrganVPOApp.rc")
     file(GENERATE OUTPUT "${VPO_RESOURCES}" CONTENT "1 ICON \"${VPO_ICON}\"\n")
     set_source_files_properties("${VPO_RESOURCES}" PROPERTIES OBJECT_DEPENDS "${VPO_ICON}")
@@ -111,10 +111,10 @@ if(TARGET VibeOrganVPOApp)
 endif()
 install(FILES README.md TEST_REPORT.md DESTINATION . COMPONENT VibeOrganVPO)
 install(FILES Configuration/FORMATS.md DESTINATION Configuration COMPONENT VibeOrganVPO)
-install(FILES ../cpp/installer/licenses/nlohmann-json.txt
+install(FILES ../VibeOrganPlugins/installer/licenses/nlohmann-json.txt
     DESTINATION licenses COMPONENT VibeOrganVPO)
 if(VPO_PORTAUDIO_LIBRARY)
-    install(FILES ../cpp/installer/studio/licenses/PortAudio.txt
+    install(FILES ../VibeOrganPlugins/installer/studio/licenses/PortAudio.txt
         DESTINATION licenses COMPONENT VibeOrganVPO)
 endif()
 if(VPO_SHIP_PORTAUDIO_RUNTIME)
@@ -125,7 +125,7 @@ if(VPO_SHIP_PORTAUDIO_RUNTIME)
         REGEX "PaAsio_ShowControlPanel")
     if(_asio_exports)
         message(STATUS "VibeOrgan VPO: PortAudio runtime with ASIO; staging GPLv3 notices")
-        install(FILES ../cpp/installer/licenses/ASIO_SDK.txt ../cpp/installer/licenses/GPL-3.0.txt
+        install(FILES ../VibeOrganPlugins/installer/licenses/ASIO_SDK.txt ../VibeOrganPlugins/installer/licenses/GPL-3.0.txt
             DESTINATION licenses COMPONENT VibeOrganVPO)
     endif()
 endif()

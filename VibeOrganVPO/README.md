@@ -11,7 +11,7 @@ The Windows x64 installer `VibeOrgan-VPO-Setup-0.3.2-Windows-x64.exe` is in the 
 Use CMake 3.22 or later, a C++17 compiler and nlohmann/json. CMake looks for `dependencies/json/include/nlohmann/json.hpp`, then an installed package, then downloads the pinned version. For Windows x64, open an x64 Visual Studio developer shell with the Windows SDK installed.
 
 ```powershell
-cmake -S cpp -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF
+cmake -S VibeOrganPlugins -B build/vpo -G Ninja -DCMAKE_BUILD_TYPE=Release -DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF
 cmake --build build/vpo --config Release
 ctest --test-dir build/vpo -C Release --output-on-failure
 cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo
@@ -21,7 +21,7 @@ For live audio on Windows, supply `-DVPO_PORTAUDIO_LIBRARY=C:/path/to/portaudio.
 
 Run `build/stage/vpo/VibeOrganVPOApp.exe` for the desktop console or `build/stage/vpo/VibeOrganVPO.exe --help` for the command line. The staged directory is a portable installation. Keep the audio DLL with the executable and copy any desired example `.organ.json` instruments from `examples/organs`.
 
-To build the Windows installer, stage a build configured with PortAudio as above, then run `ISCC.exe cpp\installer\vpo\VibeOrganVPO.iss` from the repository root ([Inno Setup 6](https://jrsoftware.org/isinfo.php)). The output is `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. It installs both executables, the PortAudio DLL and the licenses, plus, as an optional component, all of `examples/organs` (including `compositions`) into an `Organs` folder. The setup records that folder under `Software\VibeOrgan\VPO\OrgansDir`, and the console's **Load organ…** dialog opens in it. Pass `/DBuildDir=<folder>` or `/DOrgansDir=<folder>` to ISCC to use other inputs.
+To build the Windows installer, stage a build configured with PortAudio as above, then run `ISCC.exe VibeOrganPlugins\installer\vpo\VibeOrganVPO.iss` from the repository root ([Inno Setup 6](https://jrsoftware.org/isinfo.php)). The output is `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. It installs both executables, the PortAudio DLL and the licenses, plus, as an optional component, all of `examples/organs` (including `compositions`) into an `Organs` folder. The setup records that folder under `Software\VibeOrgan\VPO\OrgansDir`, and the console's **Load organ…** dialog opens in it. Pass `/DBuildDir=<folder>` or `/DOrgansDir=<folder>` to ISCC to use other inputs.
 
 For Linux or macOS, use the same CMake commands with the platform C++ toolchain and a locally installed PortAudio library if playback is needed. The portable target is `VibeOrganVPO`. The current graphical and physical MIDI backends are Windows-specific. The simulated MIDI backend is available to the tests on all platforms. See [TEST_REPORT.md](TEST_REPORT.md) for environments actually exercised.
 
@@ -73,7 +73,7 @@ ASIO drivers appear in the driver list when the PortAudio DLL includes ASIO (see
 - **PortAudio v19** is optional and uses the MIT license. Retain the copyright and permission notices when distributing it. Audit the selected binary and host backends separately. The PortAudio license does not grant rights to separately licensed SDKs or components included by a binary distributor. [PortAudio project license](https://portaudio.com/license.html).
 - **Steinberg ASIO SDK 2.3.4** is compiled into `libportaudio64bit.dll` when PortAudio is built with ASIO. The SDK is dual-licensed (Steinberg ASIO license or GPLv3); VPO packages use the GPLv3 option. When the staged DLL exports `PaAsio_ShowControlPanel`, the install component adds `licenses/ASIO_SDK.txt` and `licenses/GPL-3.0.txt`, and the installer read-me files state that the distribution is covered by the GPLv3 and where the corresponding source is. Distributing such a package requires offering the complete corresponding source code (VPO, `organ_core`, PortAudio and the SDK) under the GPLv3.
 - **Win32, WinMM and GDI+** are supplied by Windows. The VPO installation uses the system DLLs and the system Segoe UI font. The executable embeds the existing VibeOrgan icon from the repository. [Microsoft GDI+ documentation](https://learn.microsoft.com/en-us/windows/win32/gdiplus/-gdiplus-gdi-start).
-- A VPO package contains neither the legacy plugin SDKs nor Python or Tcl/Tk. The VibeOrgan plugin and Studio packages have their own dependency notices under [cpp/installer](../cpp/installer). The third-party MIT licenses cover their respective components. The VibeOrgan source, icon and instrument assets in this repository are licensed under the GNU GPL version 3 (`LICENSE` at the repository root).
+- A VPO package contains neither the legacy plugin SDKs nor Python or Tcl/Tk. The VibeOrgan plugin and Studio packages have their own dependency notices under [VibeOrganPlugins/installer](../VibeOrganPlugins/installer). The third-party MIT licenses cover their respective components. The VibeOrgan source, icon and instrument assets in this repository are licensed under the GNU GPL version 3 (`LICENSE` at the repository root).
 
 ## Performance
 
