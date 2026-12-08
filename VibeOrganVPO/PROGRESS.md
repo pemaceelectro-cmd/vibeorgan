@@ -460,3 +460,17 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `ReadMe.txt` / `Lisez-moi.txt` describe ASIO and the GPLv3 notice. Built
   `build/installer/VibeOrgan-Studio-Setup-0.2.0-Windows-x64.exe` (10.2 MB). Not installed.
 - Not run: Studio GUI with ASIO by hand, the plug-in installer (it ships no PortAudio).
+
+## Audio Settings device list shows every driver (2026-12-08)
+
+- User report on the installed 0.2.0: "only the ASIO drivers are shown". Reproduced with the
+  installed GUI on a copy of the session (driver "ASIO", no device): the Driver list held all
+  five host APIs, but the Device list was filtered by the selected driver, so it showed only
+  ASIO4ALL v2. The installed CLI also listed all drivers.
+- `UI/SettingsView.*`: the Device list now shows every device of every driver;
+  `syncAudioChoices` selects the driver of a chosen device and resets the device to
+  "Default output" when another driver is chosen. Apply logic unchanged.
+- Tests: `ctest -R "^vibeorgan_vpo_"` 11/11. A ctypes script (scratchpad) on the rebuilt GUI read
+  both lists (all 8 outputs listed, accents correct), chose the WASAPI output (driver followed to
+  Windows WASAPI) and then MME (device reset to Default output).
+- Installer bumped to 0.2.1 and rebuilt.

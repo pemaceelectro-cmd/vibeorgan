@@ -183,8 +183,8 @@ void SettingsView::Tick(Canvas &canvas) {
 void SettingsView::ChoiceChanged(HWND field) {
     if (!snapshot_)
         return;
-    if (page_ == SettingsPage::Audio && field == driver_)
-        updateAudio(*snapshot_);
+    if (page_ == SettingsPage::Audio && (field == driver_ || field == device_))
+        syncAudioChoices(field);
     if (page_ == SettingsPage::Registrations && (field == piston_ || field == crescendo_))
         updateRegistrations(*snapshot_);
     if (page_ == SettingsPage::Organ && field == zone_)
@@ -685,12 +685,11 @@ void SettingsView::updateAudio(const SettingsSnapshot &s) {
                                   [&](const auto &entry) { return entry.value == *s.driver; }))
         drivers.push_back({"Unavailable: " + *s.driver, *s.driver});
     updateChoices(driver_, std::move(drivers), s.driver);
-    const auto driver = selected(driver_);
+    // Every output of every driver is listed; "Default output" is the selected driver's
+    // default (the system output when no driver is selected). See ChoiceChanged.
     std::vector<Choice> devices{{"Default output", ""}};
     std::optional<std::string> savedDevice;
     for (const auto &device : s.devices) {
-        if (!driver.empty() && device.driverName != driver)
-            continue;
         const auto id = std::to_string(device.index);
         devices.push_back({device.name + " (" + device.driverName + ", " +
                                std::to_string(device.channels) + " ch)", id});
@@ -700,6 +699,25 @@ void SettingsView::updateAudio(const SettingsSnapshot &s) {
     updateChoices(device_, std::move(devices), savedDevice);
     driverPanel_->SetActive(panelDevice().has_value());
     status_->SetText(s.status, TextView::Tone::Normal);
+}
+
+void SettingsView::syncAudioChoices(HWND changed) {
+    const auto id = selected(device_);
+    const VpoAudioDevice *device = nullptr;
+    for (const auto &item : snapshot_->devices)
+        if (!id.empty() && std::to_string(item.index) == id)
+            device = &item;
+    const auto select = [this](HWND field, const std::string &value) {
+        const auto &choices = choices_[field];
+        for (std::size_t i = 0; i < choices.size(); ++i)
+            if (choices[i].value == value)
+                SendMessageW(field, CB_SETCURSEL, static_cast<WPARAM>(i), 0);
+    };
+    if (changed == device_ && device)
+        select(driver_, device->driverName); // A device implies its driver.
+    else if (changed == driver_ && device && device->driverName != selected(driver_))
+        select(device_, ""); // The device belongs to another driver.
+    driverPanel_->SetActive(panelDevice().has_value());
 }
 
 std::optional<int> SettingsView::panelDevice() const {
