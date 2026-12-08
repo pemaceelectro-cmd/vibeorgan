@@ -18,7 +18,7 @@
 - Standalone voice and stop imports are pending. The initial entry point accepts complete organ documents.
 - Build verification covers Windows x64 with MSVC and Ninja. Linux and macOS binaries remain untested. The desktop and physical MIDI backends currently use Windows APIs.
 - Some localized MSVC/Ninja build trees can miss compiler-reported header dependencies. Start a fresh build tree when validating existing binaries after shared engine changes. The engine sources now depend explicitly on the private state header.
-- Dependency notices are staged by CMake. The checked-out VibeOrgan project has no repository-wide license file specifying redistribution rights for its source and assets. See the [distribution notes](README.md#third-party-licenses-and-distribution).
+- Dependency notices are staged by CMake. The VibeOrgan repository is licensed under the GNU GPL version 3 (`LICENSE` at the root). See the [distribution notes](README.md#third-party-licenses-and-distribution).
 - Live MIDI input uses WinMM on Windows. The simulated backend is platform-independent. Device recovery follows topology changes visible to WinMM. Drivers without an interface path use manufacturer, product, display name and occurrence, so indistinguishable ports can change identity when their enumeration order changes.
 - WinMM hot-plug behavior has yet to be verified with physical hardware. Persisted MIDI feedback supports declarative binary and variable-byte frames. Application-supplied feedback callbacks are session-local code.
 - MIDI output and echo suppression have been exercised with simulated ports. Hardware protocols and device-specific display or motor behavior still require validation.

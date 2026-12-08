@@ -440,3 +440,10 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   real VPO install, see the installer memory note).
 - Open: the source URL must be publicly reachable for GPLv3 compliance; the repository has no
   LICENSE file; the Studio installer ships the same DLL and was not updated.
+
+## Repository license (2026-12-08)
+
+- Added `LICENSE` at the repository root: the GNU GPL version 3 text (same file as
+  `cpp/installer/licenses/GPL-3.0.txt`), at the user's request. Root `README.md` gains a
+  License section; the VPO `README.md` and `KNOWN_ISSUES.md` no longer say the repository has
+  no license file.

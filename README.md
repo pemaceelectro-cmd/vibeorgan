@@ -124,3 +124,9 @@ Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dial
 ## Native DSP upgrade (December 2026)
 
 See [upgrade reports](docs/upgrade/README.md) for measured performance, default native Python and worker configuration, wind supply, latency, and remaining validation requirements. This source distribution omits stale build outputs. Build fresh binaries before use.
+
+## License
+
+VibeOrgan is free software licensed under the GNU General Public License version 3; see
+[LICENSE](LICENSE). Third-party components keep their own licenses: their notices are in
+`cpp/installer/licenses` and `cpp/installer/studio/licenses`.
