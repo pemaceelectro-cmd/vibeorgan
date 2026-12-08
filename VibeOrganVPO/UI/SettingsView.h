@@ -82,8 +82,6 @@ private:
     ConsoleButton *driverPanel_ = nullptr;
     // PortAudio index of the selected device when its driver has a settings window.
     std::optional<int> panelDevice() const;
-    // Keeps the Driver and Device lists consistent after the user changes one of them.
-    void syncAudioChoices(HWND changed);
     HWND piston_ = nullptr;
     TextView *bank_ = nullptr;
     ConsoleButton *previous_ = nullptr, *next_ = nullptr;

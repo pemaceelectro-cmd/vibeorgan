@@ -474,3 +474,14 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   both lists (all 8 outputs listed, accents correct), chose the WASAPI output (driver followed to
   Windows WASAPI) and then MME (device reset to Default output).
 - Installer bumped to 0.2.1 and rebuilt.
+
+## Device list filtered by the selected driver (2026-12-08)
+
+- User request: with a driver selected (for example ASIO), the Device list must show only that
+  driver's outputs. `SettingsView::updateAudio` filters again by the selected driver, and
+  "System default" lists every output (this is the 0.2.0 behaviour; the earlier report came from
+  the session keeping ASIO selected). Changing the driver rebuilds the list; a device of another
+  driver falls back to "Default output". `syncAudioChoices` removed.
+- Tests: `ctest -R "^vibeorgan_vpo_"` 11/11. The ctypes GUI script chose System default (8
+  outputs), ASIO (ASIO4ALL only), Windows WASAPI (Realtek WASAPI only) and MME (2 MME outputs).
+- Installer bumped to 0.2.2 and rebuilt.
