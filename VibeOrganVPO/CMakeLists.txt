@@ -119,6 +119,15 @@ if(VPO_PORTAUDIO_LIBRARY)
 endif()
 if(VPO_SHIP_PORTAUDIO_RUNTIME)
     install(FILES "${VPO_PORTAUDIO_RUNTIME}" DESTINATION . COMPONENT VibeOrganVPO)
+    # A PortAudio DLL built with ASIO contains Steinberg ASIO SDK code, which this
+    # distribution redistributes under GPLv3 (the SDK's alternative to its own license).
+    file(STRINGS "${VPO_PORTAUDIO_RUNTIME}" _asio_exports LIMIT_COUNT 1
+        REGEX "PaAsio_ShowControlPanel")
+    if(_asio_exports)
+        message(STATUS "VibeOrgan VPO: PortAudio runtime with ASIO; staging GPLv3 notices")
+        install(FILES ../cpp/installer/licenses/ASIO_SDK.txt ../cpp/installer/licenses/GPL-3.0.txt
+            DESTINATION licenses COMPONENT VibeOrganVPO)
+    endif()
 endif()
 
 if(BUILD_TESTING)

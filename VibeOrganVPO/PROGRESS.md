@@ -426,3 +426,17 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   blocks the control thread until it closes; the stream is closed meanwhile).
 - Side effect of the probes: two `probe*.exe` processes from the scratchpad remain stuck until
   the next Windows restart.
+
+## Installer 0.2.0 with ASIO under GPLv3 (2026-12-08)
+
+- User decision: ship the ASIO PortAudio DLL and use the ASIO SDK's GPLv3 option.
+- Added `cpp/installer/licenses/GPL-3.0.txt` (gnu.org, SHA-256 3972dc97…6986) and
+  `ASIO_SDK.txt` (the SDK's LICENSE.txt). `VibeOrganVPO/CMakeLists.txt` stages both when the
+  runtime DLL contains `PaAsio_ShowControlPanel`. `VibeOrganVPO.iss` version 0.2.0;
+  `ReadMe.txt` / `Lisez-moi.txt` describe ASIO and the GPLv3 notice with the source URL.
+- Built `build/installer/VibeOrgan-VPO-Setup-0.2.0-Windows-x64.exe` (7.0 MB) from a fresh
+  `build/stage/vpo`. Checked: staged DLL and GUI identical to `dependencies/local` and `build/vpo`,
+  staged CLI lists ASIO4ALL with a Windows-only PATH. Not installed (would uninstall the user's
+  real VPO install, see the installer memory note).
+- Open: the source URL must be publicly reachable for GPLv3 compliance; the repository has no
+  LICENSE file; the Studio installer ships the same DLL and was not updated.

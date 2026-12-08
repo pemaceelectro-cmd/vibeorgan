@@ -17,9 +17,22 @@ Orgues d'exemple : le dossier Organs, a cote de l'executable, contient
 Dans l'onglet Console, Load organ... s'ouvre dans ce dossier. Le menu
 Demarrer propose aussi un raccourci vers ce dossier.
 
+Pilotes audio : MME, DirectSound, WASAPI, WDM-KS et ASIO. Pour un pilote
+ASIO, choisissez ASIO dans Audio Settings, selectionnez le peripherique,
+cliquez Apply audio, puis ASIO panel pour ouvrir les reglages du pilote
+(taille du tampon, sorties). Teste uniquement avec ASIO4ALL v2.
+
 Les grosses registrations (tutti) peuvent depasser le temps reel sur un
 processeur portable a 4 coeurs. Voir README.md.
 
 Desinstallation : Parametres Windows > Applications > VibeOrgan VPO.
 
 Les licences des composants tiers sont dans le dossier licenses.
+
+Licence : libportaudio64bit.dll contient le SDK ASIO de Steinberg, utilise
+sous la licence publique generale GNU version 3 (licenses\GPL-3.0.txt et
+licenses\ASIO_SDK.txt). Cette distribution de VibeOrgan VPO est donc
+couverte par la GPLv3. Le code source complet correspondant est disponible
+sur https://github.com/pemaceelectro-cmd/vibeorgan (PortAudio master
+4587471 compile avec le SDK ASIO 2.3.4 ; voir dependencies/local/README.md).
+ASIO est une marque de Steinberg Media Technologies GmbH.
