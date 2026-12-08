@@ -20452,7 +20452,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -45917,7 +45917,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -158944,7 +158944,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -169130,7 +169130,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -174223,7 +174223,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -199689,7 +199689,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -290940,7 +290940,7 @@
                 127
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65
@@ -301128,7 +301128,7 @@
                 124
               ],
               "character": {
-                "chiff_db": 5.0,
+                "chiff_db": 12.0,
                 "wander_depth": 0.005,
                 "wander_rate_hz": 1.0,
                 "wind_pitch_cents": 0.65

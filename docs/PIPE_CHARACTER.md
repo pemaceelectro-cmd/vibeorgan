@@ -64,14 +64,14 @@ Style variants:
 | Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +6 dB | |
 | Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +6 dB | |
 | Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +6 dB | |
-| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +5 dB | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +12 dB | |
 | Subbass | 0.004 / 0.8 Hz | 0.50 | +4 dB | |
 | Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | +2 dB | |
 | Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | — | |
 | Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | — | |
 | Vox humana | 0.004 / 1.2 Hz | — | — | formant, wind sensitivity 0.6 |
 
-The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. Stopped flutes and the Subbass get less because some of their notes are already near −20 dB; strings were already near −24 dB.
+The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 

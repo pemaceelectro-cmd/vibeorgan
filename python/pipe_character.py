@@ -37,11 +37,12 @@ HARMONICS = tuple(range(2, 9))
 
 # Shared wind behaviour by family.
 # chiff_db brings the median attack noise of each family near -24 dB relative to
-# the steady tone (it was -23 to -36 dB), at most +6 dB (docs/PIPE_CHARACTER.md).
+# the steady tone (it was -23 to -36 dB), at most +6 dB; stopped flutes get the
+# maximum because their middle and treble stay quieter (docs/PIPE_CHARACTER.md).
 _PRINCIPAL = dict(wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=6.)
 _MIXTURE = dict(wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=6.)
 _OPEN_FLUTE = dict(wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=6.)
-_STOPPED = dict(wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=5.)
+_STOPPED = dict(wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=12.)
 _BASS_WOOD = dict(wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=4.)
 _STRING = dict(wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=2.)
 _REED = dict(wander_depth=.003, wander_rate_hz=1.4)

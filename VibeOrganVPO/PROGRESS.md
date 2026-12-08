@@ -621,4 +621,30 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   - `build/release` and `build/vpo` rebuilt from clean: release CTest 21/21, hosts 24 checks
     each (0.3.1), VPO 20/20 and `vibeorgan_vpo_ui`, Studio 14/14 (see `TEST_REPORT.md`).
   - Installers built from the current `examples`; not test-installed.
+  - Committed as `3c2700d` and pushed to `main`. GitHub release `v0.3.1` on that commit, marked
+    Latest, with the three installers and `SHA256SUMS.txt` (downloaded again and verified) and
+    English and French notes.
+  - GitHub release banners (user request): the notes of v0.3.0, v0.2.0, v0.1.0 and v0.0.1 start
+    with a bilingual "Superseded by VibeOrgan 0.3.1" banner. It replaces the earlier 0.3.0
+    banner, so each release has one banner; the other text is unchanged.
 - Next action: listen to the WAV files and adjust the family chiff values if needed.
+
+## Stronger chiff on stopped flutes (2026-12-08)
+
+- User report after listening: the Bourdon chiff is not audible enough. Stopped flutes
+  (`_STOPPED` in `python/pipe_character.py`) move from `chiff_db` +5 to +12 dB, the field maximum.
+- Measured: with +5 dB the Bourdon's attack noise stayed at -30 to -37 dB from MIDI 60
+  upwards. With +12 dB it reaches -25 to -31 dB, close to the principals at -24 to -28 dB.
+  The Gedackt reaches the `noiseAttack` bound of 2 from about +10 dB.
+- Steady state unchanged: pitch at most 0.034 cent, level 0.002 dB, on every factory stopped
+  flute.
+- Data: `pipe_character.py` changed 161 voices in `factory_presets.json` and 68 example files
+  (only `chiff_db` 5 -> 12). `sync_generated.py` found 0 differences.
+- Tests: `test_pipe_character.py`, `test_character_panel.py`, `test_zones.py`,
+  `test_tonal_styles.py` and `test_refactor.py` passed. The full Python regression was not
+  re-run. No compiled code changed.
+- Listening files: `bourdon_chiff_{0,5,12}dB.wav` and `gedackt_chiff_{0,5,12}dB.wav` in the
+  scratchpad folder `ecoute_chiff`.
+- Not done: the 0.3.1 installers do not contain this change; it needs a 0.3.2 release.
+- Next action: confirm by ear; if +12 dB is still too weak, widen the `chiff_db` bound or lengthen
+  the chiff.
