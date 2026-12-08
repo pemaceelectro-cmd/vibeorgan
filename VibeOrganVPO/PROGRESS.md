@@ -447,3 +447,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `cpp/installer/licenses/GPL-3.0.txt`), at the user's request. Root `README.md` gains a
   License section; the VPO `README.md` and `KNOWN_ISSUES.md` no longer say the repository has
   no license file.
+
+## Studio installer 0.2.0 (2026-12-08)
+
+- Rebuilt `build/studio`: it now holds the ASIO DLL (copied from `dependencies/local`). Studio
+  CTest 13/13 passed. A probe on `studio::Playback` (scratchpad) listed ASIO4ALL v2 as supported
+  at 48 kHz and played silence through it (monitor received frames).
+- Measured: `Playback::devices()` takes 1.8 s with the ASIO DLL (6.6 s on the first cold run)
+  versus 0.1 s with the old DLL; PortAudio loads every ASIO driver. Documented in
+  `cpp_studio/README.md`, the Studio read-me files and `KNOWN_ISSUES.md`.
+- `VibeOrganStudio.iss` version 0.2.0, installs `../licenses/ASIO_SDK.txt` and `GPL-3.0.txt`;
+  `ReadMe.txt` / `Lisez-moi.txt` describe ASIO and the GPLv3 notice. Built
+  `build/installer/VibeOrgan-Studio-Setup-0.2.0-Windows-x64.exe` (10.2 MB). Not installed.
+- Not run: Studio GUI with ASIO by hand, the plug-in installer (it ships no PortAudio).

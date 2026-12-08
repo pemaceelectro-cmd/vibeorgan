@@ -23,7 +23,20 @@ Les fenetres d'ouverture de Studio s'ouvrent dans organs, voices, stops
 et presets\reverb. Le menu Demarrer propose aussi un raccourci vers le
 dossier examples.
 
+Pilotes audio : MME, DirectSound, WASAPI, WDM-KS et ASIO (teste uniquement
+avec ASIO4ALL v2). Les pilotes ASIO installes sont charges pendant la
+construction de la liste des peripheriques, ce qui peut prendre quelques
+secondes au demarrage.
+
 Desinstallation : Parametres Windows > Applications > VibeOrgan Studio.
 
 Python n'est pas necessaire. Les licences des composants tiers
 sont dans le dossier licenses.
+
+Licence : VibeOrgan est distribue sous la licence publique generale GNU
+version 3 (licenses\GPL-3.0.txt). libportaudio64bit.dll contient le SDK
+ASIO de Steinberg, utilise sous la GPLv3 (licenses\ASIO_SDK.txt). Le code
+source complet correspondant est disponible sur
+https://github.com/pemaceelectro-cmd/vibeorgan (PortAudio master 4587471
+compile avec le SDK ASIO 2.3.4 ; voir dependencies/local/README.md).
+ASIO est une marque de Steinberg Media Technologies GmbH.

@@ -76,6 +76,8 @@ ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
 
 The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
 
+The `libportaudio64bit.dll` in `dependencies/local` is built with ASIO (Steinberg ASIO SDK, used under the GPLv3). The Studio and VPO installers therefore also install `GPL-3.0.txt` and `ASIO_SDK.txt` in their `licenses` folder, and their read-me files give the GPLv3 notice and the source location. `cpp/installer/vpo/VibeOrganVPO.iss` builds the VPO installer from `build/stage/vpo` (see `VibeOrganVPO/README.md`).
+
 ## Core regression without iPlug2
 ```powershell
 cmake -S cpp -B build/core -DORGAN_BUILD_APPS=OFF -DCMAKE_BUILD_TYPE=Release "-DORGAN_TEST_BANK=$PWD/examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json"

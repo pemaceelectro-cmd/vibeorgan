@@ -10,7 +10,7 @@
 ; audio preferences are written to %APPDATA%\VibeOrgan\Studio.
 
 #define AppName "VibeOrgan Studio"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppPublisher "VibeOrgan"
 #define AppGuid "{10113C79-F485-4BD6-964A-0A5E9D2FD18C}"
 #define AppExe "vibeorgan_studio.exe"
@@ -113,6 +113,9 @@ Source: "{#ExamplesDir}\presets\reverb\*.organ.json"; DestDir: "{app}\examples\p
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "ReadMe.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
+; libportaudio64bit.dll is built with the Steinberg ASIO SDK, used under GPLv3 like VibeOrgan.
+Source: "..\licenses\ASIO_SDK.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\licenses\GPL-3.0.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\VibeOrgan.ico"

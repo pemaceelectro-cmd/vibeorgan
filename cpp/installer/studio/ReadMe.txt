@@ -23,7 +23,19 @@ Studio's open dialogs start in organs, voices, stops and
 presets\reverb. The Start menu also has a shortcut to the
 examples folder.
 
+Audio drivers: MME, DirectSound, WASAPI, WDM-KS and ASIO (tested with
+ASIO4ALL v2 only). Installed ASIO drivers are loaded when the device list
+is built, which can take a few seconds at start-up.
+
 Uninstall: Windows Settings > Apps > VibeOrgan Studio.
 
 Python is not required. The licenses of the third-party components
 are in the licenses folder.
+
+License: VibeOrgan is licensed under the GNU General Public License
+version 3 (licenses\GPL-3.0.txt). libportaudio64bit.dll includes the
+Steinberg ASIO SDK, used under the GPLv3 (licenses\ASIO_SDK.txt). The
+complete corresponding source code is available at
+https://github.com/pemaceelectro-cmd/vibeorgan (PortAudio master 4587471
+built with ASIO SDK 2.3.4; see dependencies/local/README.md).
+ASIO is a trademark of Steinberg Media Technologies GmbH.
