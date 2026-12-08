@@ -23,12 +23,14 @@ python python/vibeorgan_midi_offline.py
 | **VibeOrgan Studio** | Construire des voix, les assembler en jeux, puis organiser les claviers, la registration et la salle. | [vibeorgan_studio.py](../python/vibeorgan_studio.py) |
 | **MIDI Offline** | Ouvrir une partition MIDI, affecter ses pistes et canaux aux divisions, préécouter et exporter en WAV. | [vibeorgan_midi_offline.py](../python/vibeorgan_midi_offline.py) |
 | **CLAP, VST3 et standalone** | Charger un instrument et jouer depuis un clavier MIDI, un hôte audio ou la console intégrée. | [VibeOrgan.cpp](../cpp/VibeOrgan.cpp) |
+| **VibeOrgan Studio Native** | Version C++ de Studio (interface Tcl/Tk, audio PortAudio). | [cpp_studio/README.md](../cpp_studio/README.md) |
+| **VibeOrgan VPO** | Console d’orgue virtuel pour Windows : claviers, pédalier, jeux, accouplements, combinaisons, MIDI Learn ; pilotes audio MME, DirectSound, WASAPI, WDM-KS et ASIO. | [VibeOrganVPO/README.md](../VibeOrganVPO/README.md) |
 
 Les instructions de compilation Windows et les dépendances iPlug2 figurent dans le [README principal](../README.md).
 
 ## Documents de travail
 
-- **Instrument `.organ.json`** (schéma 6). Il contient la registration, les étendues MIDI, les accouplements, les paramètres des tuyaux et l’acoustique. Les banques de voix sont embarquées. Le même fichier s’ouvre dans Studio, MIDI Offline, les plugins et le standalone.
+- **Instrument `.organ.json`** (schéma 6). Il contient la registration, les étendues MIDI, les accouplements, les paramètres des tuyaux et l’acoustique. Les banques de voix sont embarquées. Le même fichier s’ouvre dans Studio, MIDI Offline, les plugins, le standalone, Studio Native et VPO.
 - **Voix et jeux.** Une voix fournit les paramètres d’un modèle de tuyau. Un jeu possède des sections qui commencent à des notes définies. Chaque section indique les tuyaux actifs, leurs gains et leurs désaccordages. Une mixture peut ainsi changer de rangs au fil du clavier.
 - **Projet `.midi.json`**. Il conserve la partition éditée, une copie de l’orgue, les affectations piste/canal et les réglages du rendu.
 

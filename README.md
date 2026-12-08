@@ -1,6 +1,8 @@
 # VibeOrgan 0.2.0
 
-VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.2.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.2.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+
+Windows installers: [GitHub releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) (0.2.0: plug-ins and standalone 0.2.0, Studio 0.2.0, VPO 0.2.2).
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
@@ -60,23 +62,25 @@ Use a new build directory rather than the old OrganNative solution. The static M
 Open the existing `.organ.json` directly. `OrganDocument.cpp` resolves the registration, compass, voice banks, pipe detuning and per-key gains; `CoefficientDesign.cpp` designs Butterworth filters and resonances; `PipeCompiler.cpp` prepares fractional delays, geometry, radiation and harmonic trims, while `RoomCompiler.cpp` prepares microphone image paths and acoustic coefficients in C++17. Coefficients are assembled in memory and loaded by the shared DSP engine. There is no child process, Python installation, generated coefficient file or source-root dependency. The JSON file is not modified. The preparation takes place outside the audio callback, synchronously when opening a file. The supported rates are 44100, 48000, 88200, 96000, 176400 and 192000 Hz. The physical DSP runs at 48000 Hz and the final stereo FIR converter adapts to supported host rates. A host reset clears the current voices. Host sessions still store compiled coefficients and registration internally (not an editable instrument file). No changes to the existing VibeOrgan plugin IDs, application version or instrument schema were made.
 
 ## Windows installers
-Two Inno Setup 6 scripts produce the Windows x64 installers. Both ask at start-up whether to install for all users (administrator rights, `C:\Program Files`) or for the current user only (`%LOCALAPPDATA%\Programs`). They silently uninstall a previous installation of the same product first (`cpp/installer/UninstallPrevious.iss`) and stop if one of its files is in use. Each product has a fixed `AppGuid`: never change it. The version is `AppVersion` in each script; keep it equal to `PLUG_VERSION_STR` in `cpp/config.h`.
+Three Inno Setup 6 scripts produce the Windows x64 installers. All ask at start-up whether to install for all users (administrator rights, `C:\Program Files`) or for the current user only (`%LOCALAPPDATA%\Programs`). They silently uninstall a previous installation of the same product first (`cpp/installer/UninstallPrevious.iss`) and stop if one of its files is in use. Each product has a fixed `AppGuid`: never change it. The version is `AppVersion` in each script: keep the plug-in and Studio versions equal to `PLUG_VERSION_STR` in `cpp/config.h`; VPO has its own version (`cpp/installer/vpo/VibeOrganVPO.iss`). Publish the installers with `SHA256SUMS.txt` as a GitHub release tagged `v<version>`.
 
 | Installer | Prerequisite build | Contents |
 | --- | --- | --- |
 | `cpp/installer/VibeOrgan.iss` | Plug-ins and standalone in Release in `build/release` (files read from `build/release/out`) | `VibeOrgan.exe`, VST3 and CLAP (in `Common Files\VST3` and `\CLAP`, or `%LOCALAPPDATA%\Programs\Common\...`), the example organs in `Organs` |
 | `cpp/installer/studio/VibeOrganStudio.iss` | VibeOrgan Studio Native in Release in `build/studio` | `vibeorgan_studio.exe`, its Tcl scripts, `factory-voices`, examples (organs, voices, stops, tonal libraries, reverb presets) |
+| `cpp/installer/vpo/VibeOrganVPO.iss` | `build/vpo` staged with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo` | `VibeOrganVPOApp.exe`, `VibeOrganVPO.exe`, PortAudio, the example organs in `Organs` |
 
 For Studio, CMake copies only `studio.tcl`, `editors.tcl`, the icon and `factory-voices` next to the executable. On Windows it also copies `libportaudio64bit.dll`, `tcl86t.dll`, `tk86t.dll`, `zlib1.dll`, `vcruntime140.dll` and the Tcl/Tk `lib` folder from `dependencies/local` (see [its README](dependencies/local/README.md)), so `build/studio` is complete for the installer. From the repository root:
 
 ```powershell
 ISCC.exe cpp\installer\VibeOrgan.iss
 ISCC.exe cpp\installer\studio\VibeOrganStudio.iss
+ISCC.exe cpp\installer\vpo\VibeOrganVPO.iss
 ```
 
-The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
+The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe`, `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
 
-The `libportaudio64bit.dll` in `dependencies/local` is built with ASIO (Steinberg ASIO SDK, used under the GPLv3). The Studio and VPO installers therefore also install `GPL-3.0.txt` and `ASIO_SDK.txt` in their `licenses` folder, and their read-me files give the GPLv3 notice and the source location. `cpp/installer/vpo/VibeOrganVPO.iss` builds the VPO installer from `build/stage/vpo` (see `VibeOrganVPO/README.md`).
+The `libportaudio64bit.dll` in `dependencies/local` is built with ASIO (Steinberg ASIO SDK, used under the GPLv3). Studio and VPO then list ASIO devices next to MME, DirectSound, WASAPI and WDM-KS. Their installers also install `GPL-3.0.txt` and `ASIO_SDK.txt` in their `licenses` folder; the plug-in installer installs `GPL-3.0.txt` only. All read-me files give the GPLv3 notice and the source location. See `VibeOrganVPO/README.md` for the VPO staging.
 
 ## Core regression without iPlug2
 ```powershell
@@ -86,7 +90,7 @@ ctest --test-dir build/core -C Release --output-on-failure
 ```
 
 ## Limitations
-The native coefficient preparation and current nlohmann/json loader have been tested on Linux. Native GUI, Windows linking and host behavior still require validation with actual iPlug2 and Visual Studio. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
+The plug-ins, standalone, Studio Native and VPO are built and tested on Windows x64 with Visual Studio 2026 (MSVC 19.52); the CLAP and VST3 plug-ins pass the project's test hosts (`cpp/tools/plugin_hosts`), but hosting in commercial DAWs is not validated. ASIO was tested with ASIO4ALL v2 only. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
 
 - The native console view now includes playable manual keyboards and a playable pedalboard in the middle of the interface.
 

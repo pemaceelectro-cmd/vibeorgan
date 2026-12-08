@@ -60,9 +60,11 @@ See `TEST_REPORT.md`. On the final code:
 3. **Editors still in JSON (M4 remainder).** Profile port roles, explicit keyboard ranges,
    feedback frames, stored combinations and piston configuration.
 4. **Not tested** on this machine: physical MIDI devices, ASIO, other audio interfaces, touch,
-   mixed DPI, Linux and macOS, the installer and DAW hosting.
+   mixed DPI, Linux and macOS, the installer and DAW hosting. (Update 2026-12-08: ASIO was added
+   and tested with ASIO4ALL v2, and the installer was installed by hand for all users; see
+   `TEST_REPORT.md`.)
 
-Other documented limitations are in `KNOWN_ISSUES.md`: Panic click, no ASIO, non-cascading
+Other documented limitations are in `KNOWN_ISSUES.md`: Panic click, ASIO limits, non-cascading
 couplers, derived stop IDs and the default crescendo.
 
 ## Where to start next

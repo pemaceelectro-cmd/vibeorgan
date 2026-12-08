@@ -1,5 +1,23 @@
 # VibeOrgan VPO test report
 
+## ASIO and release 0.2.0 (2026-12-08)
+
+Same machine and toolchain as below. PortAudio is now built with ASIO (`dependencies/local`).
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| VPO tests | `ctest -R "^vibeorgan_vpo_"` in `build/vpo`, after each change | 11/11 passed. `vibeorgan_vpo_ui` also checks that `ShowAudioControlPanel` is refused without live audio. |
+| Release tree | `ctest` in `build/release` (core and VPO, iPlug2 targets at 0.2.0) | 20/20 passed. |
+| Studio Native | `ctest` in `build/studio` with the ASIO DLL | 13/13 passed. |
+| Plugin hosts | `build/hosts/clap_test_host.exe` and `vst3_test_host.exe`, Chester bank from `build/release/organ_compile_test.exe` | 24 passed checks each, 0 failures. VibeOrgan.exe, .clap and .vst3 report version 0.2.0. |
+| Live streams | `VpoAudioHost` probe on the first device of each driver | MME, DirectSound, ASIO (ASIO4ALL v2), WASAPI and WDM-KS streams started and rendered blocks. |
+| ASIO panel | probe, then by hand in `VibeOrganVPOApp.exe` | ASIO4ALL returns at once and keeps its window; host recreation and a new ASIO stream work; the application exits normally (`TerminateProcess` after the session is saved). |
+| Audio Settings lists | ctypes script on the GUI, then by hand on the installed 0.2.2 | Driver list holds all five drivers; a selected driver lists only its outputs; System default lists all. |
+| Installers | VPO 0.2.2 staged from `build/vpo`; Studio 0.2.0 from `build/studio`; plug-ins 0.2.0 from `build/release` | Built and published in the GitHub release `v0.2.0` with `SHA256SUMS.txt` (downloaded and verified). VPO 0.2.0, 0.2.1 and 0.2.2 were installed by hand for all users; the plug-in and Studio installers were not test-installed. |
+
+Not tested: ASIO drivers other than ASIO4ALL v2, multichannel ASIO routing, a listening test at
+normal level, physical MIDI devices, DAW hosting.
+
 ## Final validation after the Claude Code takeover (2026-12-07)
 
 Every check below was executed on 2026-12-07 on the final code of the takeover, on Windows 10
@@ -25,7 +43,7 @@ Debug CRT assertions on stderr instead of exiting silently.
 
 - Physical MIDI devices (WinMM reports no MIDI input on this machine), hot-plug of real
   devices, manufacturer feedback protocols. No commercial console compatibility is claimed.
-- Live audio under heavy load, ASIO (not in the bundled PortAudio build), interfaces other
+- Live audio under heavy load, ASIO (not in the PortAudio build of that date; see the 2026-12-08 section), interfaces other
   than the default Windows output, sample rates other than 48 kHz in the live app.
 - Touch screens and mixed-DPI multi-monitor moves, Linux, macOS.
 - The installer, the legacy standalone app's window, DAW hosting, the Studio Tcl/Tk desktop.

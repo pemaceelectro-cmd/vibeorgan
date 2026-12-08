@@ -33,6 +33,8 @@ This is the current source map, following the native Python migration and the ma
 | `cpp/src/RenderWorkers.h` | Optional persistent worker pool; caller participates. |
 | `cpp/src/NativeApi.h`, `NativeApi.cpp` | Stable C ABI 2 and opaque engine/pipe handles. |
 | `cpp/VibeOrgan.cpp`, `cpp/ui/` | iPlug2 host integration and native console, not physical DSP. |
+| `cpp_studio/` | Studio Native (Tcl/Tk, PortAudio); see `cpp_studio/README.md`. |
+| `VibeOrganVPO/` | VPO console, MIDI and audio host on `organ_core`; see `VibeOrganVPO/CLAUDE.md` and `VibeOrganVPO/ARCHITECTURE.md`. |
 
 ### Call flow
 
@@ -118,7 +120,7 @@ python -m pytest -q tests/test_native_migration.py tests/test_offline.py \
     tests/test_maintenance_refactor.py
 ```
 
-`python run_regression.py --gui` also runs `tests/gui_smoke.py` and `tests/test_bridge.py`. Both check that the MIDI Offline and piano roll windows fit the screen; on Linux, run them under Xvfb (`-screen 0 800x600x24`) or on a real display. On Windows, validate the actual audio device and all three iPlug2 targets in addition to the core.
+`python run_regression.py --gui` also runs `tests/gui_smoke.py` and `tests/test_bridge.py`. Both check that the MIDI Offline and piano roll windows fit the screen; on Linux, run them under Xvfb (`-screen 0 800x600x24`) or on a real display. On Windows, validate the actual audio device and all three iPlug2 targets in addition to the core: `ctest --test-dir build/release -C Release` (core and VPO), `ctest --test-dir build/studio -C Release` (Studio Native), and `build/hosts/clap_test_host.exe` / `vst3_test_host.exe` with a bank compiled by `organ_compile_test.exe`. Studio and VPO use the PortAudio DLL of `dependencies/local` (built with ASIO, see its README).
 
 For behavior-preserving refactors, retain a build of the preceding revision and run from the root:
 

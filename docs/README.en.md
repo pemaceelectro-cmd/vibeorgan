@@ -23,12 +23,14 @@ python python/vibeorgan_midi_offline.py
 | **VibeOrgan Studio** | Build voices, assemble them into stops, then arrange the manuals, the registration and the room. | [vibeorgan_studio.py](../python/vibeorgan_studio.py) |
 | **MIDI Offline** | Open a MIDI score, assign its tracks and channels to divisions, preview and export to WAV. | [vibeorgan_midi_offline.py](../python/vibeorgan_midi_offline.py) |
 | **CLAP, VST3 and standalone** | Load an instrument and play from a MIDI keyboard, an audio host or the built-in console. | [VibeOrgan.cpp](../cpp/VibeOrgan.cpp) |
+| **VibeOrgan Studio Native** | C++ version of Studio (Tcl/Tk interface, PortAudio audio). | [cpp_studio/README.md](../cpp_studio/README.md) |
+| **VibeOrgan VPO** | Virtual pipe organ console for Windows: manuals, pedalboard, stops, couplers, combinations, MIDI Learn; audio drivers MME, DirectSound, WASAPI, WDM-KS and ASIO. | [VibeOrganVPO/README.md](../VibeOrganVPO/README.md) |
 
 The Windows build instructions and the iPlug2 dependencies are in the [main README](../README.md).
 
 ## Working documents
 
-- **`.organ.json` instrument** (schema 6). It contains the registration, the MIDI compasses, the couplers, the pipe parameters and the acoustics. The voice banks are embedded. The same file opens in Studio, MIDI Offline, the plug-ins and the standalone.
+- **`.organ.json` instrument** (schema 6). It contains the registration, the MIDI compasses, the couplers, the pipe parameters and the acoustics. The voice banks are embedded. The same file opens in Studio, MIDI Offline, the plug-ins, the standalone, Studio Native and VPO.
 - **Voices and stops.** A voice provides the parameters of a pipe model. A stop has sections that start at defined notes. Each section gives the active pipes, their gains and their detunings. A mixture can thus change ranks along the keyboard.
 - **`.midi.json` project**. It keeps the edited score, a copy of the organ, the track/channel assignments and the render settings.
 
