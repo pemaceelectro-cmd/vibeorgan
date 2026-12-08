@@ -679,7 +679,7 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   They were deleted and configured again with the same options. Studio now needs
   `-DSTUDIO_TCL=<python>/tcl/tcl86t.lib -DSTUDIO_TK=<python>/tcl/tk86t.lib` on a fresh configure,
   as `dependencies/local/README.md` describes. The ignored root folder `build-studio-release`
-  was not a build tree: it held only `package-update-wffnmwh2`, an empty-looking temporary
+  was not a build tree: it held only `package-update-wffnmwh2`, a temporary
   folder from 2026-12-02 that the user account could not list. The user deleted it from an
   elevated prompt; no `build-*` folder remains at the root.
 - Tests:
