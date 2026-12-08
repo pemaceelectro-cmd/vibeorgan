@@ -9,7 +9,7 @@
 ; The plug-ins go to {autocf}\VST3 and {autocf}\CLAP, the folders that hosts scan.
 
 #define AppName "VibeOrgan"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppPublisher "VibeOrgan"
 #define AppGuid "{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}"
 #define PreviousFiles "<app>\VibeOrgan.exe|<cf>\VST3\VibeOrgan.vst3\Contents\x86_64-win\VibeOrgan.vst3|<cf>\CLAP\VibeOrgan.clap"
@@ -99,7 +99,8 @@ Source: "{#BuildDir}\VibeOrgan.clap"; DestDir: "{#PluginRoot}\CLAP"; Components:
 Source: "{#OrgansDir}\*.organ.json"; DestDir: "{app}\Organs"; Components: organs; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Lisez-moi.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "ReadMe.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
+; ASIO_SDK.txt belongs to the PortAudio DLL of Studio and VPO; the plug-ins do not use it.
+Source: "licenses\*"; DestDir: "{app}\licenses"; Excludes: "ASIO_SDK.txt"; Flags: ignoreversion
 
 [Registry]
 ; The "Open organ" dialog starts in this folder until the user picks another one.

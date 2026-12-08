@@ -1,6 +1,6 @@
-# VibeOrgan 0.1.0
+# VibeOrgan 0.2.0
 
-VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.1.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), plus VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.2.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 

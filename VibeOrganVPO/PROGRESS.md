@@ -485,3 +485,13 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Tests: `ctest -R "^vibeorgan_vpo_"` 11/11. The ctypes GUI script chose System default (8
   outputs), ASIO (ASIO4ALL only), Windows WASAPI (Realtek WASAPI only) and MME (2 MME outputs).
 - Installer bumped to 0.2.2 and rebuilt.
+
+## Release 0.2.0 (2026-12-08)
+
+- Version 0.2.0 for the plug-ins, standalone and project (`cpp/config.h` PLUG_VERSION_HEX
+  0x00000200 / STR "0.2.0", `cpp/CMakeLists.txt`, `VibeOrgan.iss`, README titles, Python window
+  titles). The plug-in installer adds `GPL-3.0.txt` (not `ASIO_SDK.txt`) and a GPLv3 notice.
+- Rebuilt `build/release`: CTest 20/20; VibeOrgan.exe, .clap and .vst3 report file version 0.2.0.
+  `clap_test_host` and `vst3_test_host` (build/hosts) with the Chester bank: 24 passed checks
+  each, 0 failures. Built `VibeOrgan-Setup-0.2.0-Windows-x64.exe`; not test-installed.
+- GitHub release `v0.2.0`: plug-ins 0.2.0, Studio 0.2.0 and VPO 0.2.2 installers with SHA256SUMS.

@@ -25,3 +25,8 @@ Desinstallation : Parametres Windows > Applications > VibeOrgan.
 
 Python n'est pas necessaire. Les licences des composants tiers
 sont dans le dossier licenses.
+
+Licence : VibeOrgan est distribue sous la licence publique generale GNU
+version 3 (licenses\GPL-3.0.txt). Le code source complet correspondant
+est disponible sur https://github.com/pemaceelectro-cmd/vibeorgan.
+VST est une marque de Steinberg Media Technologies GmbH.
