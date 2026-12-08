@@ -90,7 +90,7 @@ ISCC.exe VibeOrganPlugins\installer\studio\VibeOrganStudio.iss
 ISCC.exe VibeOrganPlugins\installer\vpo\VibeOrganVPO.iss
 ```
 
-The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe`, `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
+The installers are written to `build\installer\VibeOrgan-Setup-<version>-Windows-x64.exe`, `build\installer\VibeOrgan-Studio-Setup-<version>-Windows-x64.exe` and `build\installer\VibeOrgan-VPO-Setup-<version>-Windows-x64.exe`. Pass `/DBuildDir=<folder>` to ISCC to read the built files from another folder. The full release procedure (version files, tests, checksums, GitHub release) is in the [maintainer guide](docs/MAINTAINER_GUIDE.md#release-checklist). `ReadMe.txt` and `Lisez-moi.txt` next to each script are the user notes installed with the product. The installers are unsigned.
 
 The `libportaudio64bit.dll` in `dependencies/local` is built with ASIO (Steinberg ASIO SDK, used under the GPLv3). Studio and VPO then list ASIO devices next to MME, DirectSound, WASAPI and WDM-KS. Their installers also install `GPL-3.0.txt` and `ASIO_SDK.txt` in their `licenses` folder; the plug-in installer installs `GPL-3.0.txt` only. All read-me files give the GPLv3 notice and the source location. See `VibeOrganVPO/README.md` for the VPO staging.
 

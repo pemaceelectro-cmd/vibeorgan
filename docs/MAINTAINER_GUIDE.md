@@ -131,6 +131,27 @@ python python/tests/compare_native_refactor.py --before /path/to/old-build --aft
 
 This compares all supplied compiled organ banks by SHA-256, then renders reproducible representative pipe, organ and room signals with both libraries. Use the same compiler/toolchain when demanding bit-for-bit identity. The comparison is not a replacement for exhaustive tuning scans when DSP algorithms change.
 
+## Release checklist
+
+A release moves the plug-ins, standalone, Studio Native and VPO to the same version. The file schema version is independent and does not change.
+
+1. Set the version in:
+   - `VibeOrganPlugins/config.h`: `PLUG_VERSION_HEX` and `PLUG_VERSION_STR`;
+   - `VibeOrganPlugins/CMakeLists.txt`: `project(... VERSION ...)`;
+   - `VibeOrganPlugins/resources/main.rc`: `FILEVERSION`, `PRODUCTVERSION` and their strings. This file is generated locally and ignored by Git; update it by hand on the release machine;
+   - the three `.iss` files: `AppVersion`;
+   - the Python window titles in `midi_editor_ui.py`, `vibeorgan_midi_offline.py` and `vibeorgan_studio.py`;
+   - the release links in `README.md`, `docs/README.md`, `docs/README.en.md`, `examples/README.md`, `python/README.md`, `VibeOrganPlugins/README.md`, `VibeOrganStudio/README.md`, `VibeOrganVPO/README.md` and `VibeOrganVPO/docs/README.md`.
+2. From a Visual Studio x64 developer prompt, delete and configure again `build/release` and `build/vpo` (options in the root `README.md`, section "Build folders"), then build `build/core`, `build/studio` and `build/hosts`.
+3. Run the core, release, VPO and Studio CTest suites, `vibeorgan_vpo_ui`, both plug-in test hosts with a bank compiled by `organ_compile_test.exe`, and `python run_regression.py --gui`. Check that the test hosts report the new version.
+4. Stage VPO with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo`, then run ISCC on the three `.iss` files. The installers go to `build/installer`.
+5. Write `SHA256SUMS.txt` in the two-space text format (`<hash>  <file>`), not the `*<file>` binary format that Git Bash's `sha256sum` writes on Windows.
+6. Record the release in `VibeOrganVPO/PROGRESS.md` and `VibeOrganVPO/TEST_REPORT.md`, commit and push.
+7. Create the GitHub release from `main` with `gh release create v<version> --target main`, the three installers and `SHA256SUMS.txt`, and bilingual English/French notes. Download the assets again and check them with `sha256sum -c SHA256SUMS.txt`.
+8. Put one banner at the top of every older release: `> **Superseded by [VibeOrgan <version>](<url>).** · **Remplacée par [VibeOrgan <version>](<url>).**`, replacing the previous banner.
+
+Do not test the installers with a silent install on a machine that has VibeOrgan installed: they first uninstall the existing installation of the same product.
+
 ## Remaining technical debt
 
 The large editor controllers and native console remain candidates for smaller explicit view/controller components. The legacy Python reference engine, positional native bank format, optional realtime worker synchronization and UI-side audio allocations still require attention. Avoid deleting reference code or replacing the native ABI merely to reduce line count. Keep the tests as the authority for safe changes. See `upgrade/MAINTAINABILITY_REPORT.md` for this refactor's results and unverified areas.
