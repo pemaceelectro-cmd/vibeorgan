@@ -562,4 +562,10 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
     coefficients identical).
   - Installers built from the current `examples` (50 organs with the character): not
     test-installed.
+  - Committed as `4bc0aa5` and pushed to `main`. GitHub release `v0.3.0` on that commit, with the
+    three installers and `SHA256SUMS.txt` (downloaded again and verified) and English and French
+    notes.
+  - Follow-ups pushed: `7b95ad9` links the 0.3.0 release from `docs/README.md`; `10f342c`
+    captions the screenshots as VPO 0.3.0 (the window shows no version number and its layout
+    is unchanged from 0.2.2).
 - Next action: listening comparison of the factory character values with recordings.
