@@ -783,3 +783,19 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   Installers not test-installed. Published as the GitHub release `v0.3.6`; older release
   banners point to 0.3.6.
 - Next action: listen to the revised rooms; the targets were not checked by ear.
+
+## Example chiff lowered by another 3 dB (2026-12-11)
+
+- User request: lower the chiff of the example organs by 3 dB. The family table in
+  `python/pipe_character.py` drops by 3 dB: principals, mixtures and open flutes from +3 to
+  0 dB (no added chiff), stopped flutes from +9 to +6 dB, Subbass from +1 to -2 dB, strings
+  from -1 to -4 dB. Reeds have no chiff. Running the module rewrote 1,787 flue voices in 235
+  example files (organs, compositions, stops, voices, tonal libraries) and
+  `factory_presets.json`; only the `chiff_db` lines changed, so the stops and the library stay
+  consistent with the organs and a regeneration reproduces them.
+- Tests updated (`test_pipe_character.py`, `test_character_panel.py`: Principal 0 dB). Docs:
+  `docs/PIPE_CHARACTER.md` (table and note), `docs/CHIFF_VOICING.md`, `README.md`,
+  `examples/README.md`. The attack noise was not measured again; it follows `noiseAttack`
+  linearly, so about 3 dB below the 0.3.3 measurements.
+- Not done: no release; the 0.3.6 installers carry the previous chiff.
+- Next action: listen to the examples and confirm the chiff level by ear.

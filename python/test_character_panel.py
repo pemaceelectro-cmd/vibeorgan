@@ -45,7 +45,7 @@ def test_character_panel():
             root.update()
             assert 'wind_pitch_cents' in voice.character_controls.vars
             assert voice.current_voice_data()['character']['wind_pitch_cents'] == .6
-            assert voice.character_controls.values()['chiff_db'] == 3.
+            assert voice.character_controls.values()['chiff_db'] == 0.
     finally:
         app.close() if hasattr(app, 'close') else None
         try:

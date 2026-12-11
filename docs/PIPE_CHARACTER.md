@@ -31,11 +31,11 @@ All measurements were made with the native engine at 48 kHz, dry, on the Le Havr
 
 **Wind sensitivity (`wind_sensitivity`).** The pipe's wind becomes 1 + s × (w − 1), where w is the division's tremulant and reservoir pressure. The value 0.6 gives the Vox humana a gentle tremulant on any division. The value 0 removes the tremulant entirely; the regression test checks that this case matches the render with the tremulant off exactly.
 
-**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The first factory values (0.3.1 and 0.3.2) brought principals to about −24 dB; the current values (0.3.3) leave them at about −27 dB:
+**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The first factory values (0.3.1 and 0.3.2) brought principals to about −24 dB; the 0.3.3 values left them at about −27 dB, and the current values about 3 dB lower (see below):
 - The noise follows `noiseAttack` linearly (+6 dB gives +4 to +6 dB of attack noise).
 - A longer `chiffDecay` adds less than 1 dB in this window, so it is not used.
 - With the factory values the steady pitch changes by at most 0.013 cent and the steady level and breath noise by less than 0.1 dB.
-- The pipe speaks slightly sooner: on the Principal at MIDI 60 the time to 90 % of the steady level falls from 39.5 ms without chiff to 37.8 ms with the current +3 dB (35 ms with the former +6 dB).
+- The pipe speaks slightly sooner: on the Principal at MIDI 60 the time to 90 % of the steady level falls from 39.5 ms without chiff to 37.8 ms with the 0.3.3 value of +3 dB (35 ms with +6 dB). The current value, 0 dB, adds no chiff to the principals.
 
 **Tremulant irregularity (all organs).** The swing of each tremulant cycle now varies by up to ±12 %. It is interpolated across the cycle so the pressure stays continuous, and the sequence is deterministic. Rate and depth controls are unchanged.
 
@@ -61,19 +61,19 @@ Style variants:
 
 | Family | Wander depth / rate | Wind pitch (cent per 1 %) | Chiff | Other |
 | --- | --- | --- | --- | --- |
-| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +3 dB | |
-| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +3 dB | |
-| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +3 dB | |
-| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +9 dB | |
-| Subbass | 0.004 / 0.8 Hz | 0.50 | +1 dB | |
-| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | −1 dB | |
+| Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | 0 dB | |
+| Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | 0 dB | |
+| Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | 0 dB | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +6 dB | |
+| Subbass | 0.004 / 0.8 Hz | 0.50 | −2 dB | |
+| Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | −4 dB | |
 | Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | — | |
 | Solo reeds (Hautbois, Cromorne, Clarinette, Regal) | 0.004 / 1.2 Hz | — | — | |
 | Vox humana | 0.004 / 1.2 Hz | — | — | formant, wind sensitivity 0.6 |
 
-The chiff values raise each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
+The first chiff values (0.3.1 and 0.3.2) raised each family's median attack noise towards −24 dB, by at most 6 dB, so that the chiff is slightly audible. The Subbass gets less because some of its bass notes are already near −20 dB; strings were already near −24 dB. Stopped flutes get the maximum of the field: their bass notes are near −20 dB, but from MIDI 60 upwards they stayed at −30 to −37 dB with +5 dB, which was judged not audible enough by ear. With +12 dB the Bourdon reaches −25 to −31 dB there, close to the principals (−24 to −28 dB). The Gedackt, whose `noiseAttack` is higher, reaches the bound of 2 from about +10 dB.
 
-After listening, release 0.3.3 lowered every chiff value by 3 dB (the table above): principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. Attack noise with the current factory values, same measure (MIDI 36 to 96 in steps of 4):
+After listening, release 0.3.3 lowered every chiff value by 3 dB: principals, mixtures and open flutes +3 dB, stopped flutes +9 dB, Subbass +1 dB and strings −1 dB, slightly below their original chiff. Attack noise with the 0.3.3 factory values, same measure (MIDI 36 to 96 in steps of 4):
 
 | Factory voice | 10th percentile | Median | 90th percentile |
 | --- | --- | --- | --- |
@@ -91,6 +91,8 @@ After listening, release 0.3.3 lowered every chiff value by 3 dB (the table abov
 | Salicional | −31.5 dB | −26.8 dB | −23.4 dB |
 
 The high 90th percentiles of the stopped flutes and the Subbass come from their bass notes, whose chiff was already strong.
+
+After 0.3.6, again after listening, every value was lowered by another 3 dB (the table above): principals, mixtures and open flutes 0 dB (no added chiff), stopped flutes +6 dB, Subbass −2 dB and strings −4 dB. The attack noise follows `noiseAttack` linearly, so it should lie about 3 dB below the table above, except on notes whose `noiseAttack` was held at its bound of 2 (the Gedackt). It was not measured again.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 
