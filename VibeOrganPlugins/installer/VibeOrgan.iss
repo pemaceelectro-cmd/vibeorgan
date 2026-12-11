@@ -9,7 +9,7 @@
 ; The plug-ins go to {autocf}\VST3 and {autocf}\CLAP, the folders that hosts scan.
 
 #define AppName "VibeOrgan"
-#define AppVersion "0.3.6"
+#define AppVersion "0.3.7"
 #define AppPublisher "VibeOrgan"
 #define AppGuid "{C9D42A0C-09FA-44CD-91A0-E4B7E80C91D2}"
 #define PreviousFiles "<app>\VibeOrgan.exe|<cf>\VST3\VibeOrgan.vst3\Contents\x86_64-win\VibeOrgan.vst3|<cf>\CLAP\VibeOrgan.clap"

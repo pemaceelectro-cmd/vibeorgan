@@ -797,8 +797,24 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `docs/PIPE_CHARACTER.md` (table and note), `docs/CHIFF_VOICING.md`, `README.md`,
   `examples/README.md`. The attack noise was not measured again; it follows `noiseAttack`
   linearly, so about 3 dB below the 0.3.3 measurements.
-- Not done: no release; the 0.3.6 installers carry the previous chiff.
 - Follow-up user requests: raise the chiff by 1 dB, then at least +1 dB for every pipe, then
   strings at +0.5 dB. Final values: principals, mixtures, open flutes and Subbass +1 dB,
   strings +0.5 dB, stopped flutes +7 dB. Same module run; only `chiff_db` lines change; tests and docs updated.
+- Chiff study (user request: web study, the chiff must be slightly audible and natural;
+  the user then chose all three proposed changes). No source gives a chiff level in dB;
+  Castellengo 1999 (mouth sounds 25-40 ms, very variable), Keeler via Castellengo (transients
+  25-50 periods) and Pykett (nicking, Silbermann chuff, pipe-to-pipe variation) support
+  the changes. New flue-only character fields `chiff_periods` and `chiff_spread_db`
+  (`OrganSchema.h`, `PipeCompiler.cpp` `chiffShape`, `bank_io.chiff_shape`, both voice
+  editors, `native_pipe`, reference compiler, ABI accepts 8, 9 or 11 values). Factory: 20
+  periods (stopped flutes 45), 30 ms floor, peak +15 log10 of the shortening, spread 2 dB
+  (0 to 2 dB per pipe from register and note), Classical style +1 dB. Measured median
+  attack noise within 1 dB of the previous values (table in `docs/PIPE_CHARACTER.md`;
+  scratchpad script `chiff/measure.py`). Native and reference coefficients identical on
+  Le Havre (pipe 1.3e-15). `pipe_character.py` rewrote 1,787 voices, chiff keys only.
+- Release 0.3.7 (user request). Version 0.3.7 in `VibeOrganPlugins/config.h`,
+  `VibeOrganPlugins/CMakeLists.txt`, the local `VibeOrganPlugins/resources/main.rc`, the three
+  `.iss`, Python window titles and the READMEs; the chiff notes name 0.3.7. `build/release` and
+  `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`. Installers not test-installed.
+  Published as the GitHub release `v0.3.7`; older release banners point to 0.3.7.
 - Next action: listen to the examples and confirm the chiff level by ear.

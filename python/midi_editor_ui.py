@@ -27,7 +27,7 @@ def gui(initial_organ=None):
 
     root = tk.Tk()
     configure_style(root)
-    root.title('VibeOrgan MIDI Offline 0.3.6')
+    root.title('VibeOrgan MIDI Offline 0.3.7')
     root.geometry(f'{min(920,root.winfo_screenwidth()-40)}x{min(700,root.winfo_screenheight()-90)}')
     root.minsize(540, 420)
     organ = initial_organ

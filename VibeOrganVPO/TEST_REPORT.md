@@ -221,3 +221,19 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Studio Native | `ctest` in `build/studio` | 14/14 passed. |
 | Python | `python run_regression.py --gui`, with the revised templates and example organs | 29 suites passed. |
 | Installers | Plug-ins, Studio and VPO 0.3.6, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Chiff level, length, spread and release 0.3.7 (2026-12-11)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Chiff table | `python test_pipe_character.py` | Passed: family values, Classical +1 dB, chiff length (20 periods, 30 ms floor), per-pipe spread. |
+| Chiff fields | `voice_character_regression` | Passed: explicit defaults bypass, length and spread change the bank and the render, bounds rejected. |
+| Coefficients | `tests/compare_native_coefficients.py` on Le Havre (1,056 pipes) | Identical: pipe 1.3e-15, room filters 1.3e-12. |
+| Attack noise | Scratchpad `chiff/measure.py`, 11 factory voices, MIDI 36-96 | Median within 1 dB of the previous chiff for every family. |
+| Core tree | `ctest` in `build/core` | 10/10 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.3.7; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.7. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio` | 14/14 passed. |
+| Python | `python run_regression.py --gui`, with the new chiff values | 29 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.3.7, from the current `examples` | Built with ISCC; not test-installed. |

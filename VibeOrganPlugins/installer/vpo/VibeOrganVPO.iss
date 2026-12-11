@@ -11,7 +11,7 @@
 ; %LOCALAPPDATA%\VibeOrgan\VPO\last.vpo.json.
 
 #define AppName "VibeOrgan VPO"
-#define AppVersion "0.3.6"
+#define AppVersion "0.3.7"
 #define AppPublisher "VibeOrgan"
 #define AppGuid "{1596EC19-3BC8-42AE-8B62-D32075E74BB3}"
 #define AppExe "VibeOrganVPOApp.exe"

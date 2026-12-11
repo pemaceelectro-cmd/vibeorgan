@@ -1,12 +1,12 @@
-# VibeOrgan 0.3.6
+# VibeOrgan 0.3.7
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.3.6 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.3.7 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.3.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.6)** (plug-ins and standalone 0.3.6, Studio 0.3.6, VPO 0.3.6, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.3.7](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.7)** (plug-ins and standalone 0.3.7, Studio 0.3.7, VPO 0.3.7, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -141,7 +141,7 @@ Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dial
 
 ## Pipe character and chiff
 
-A voice can carry an optional, voice-wide `character` object. It holds a fixed-frequency formant (used for the Vox humana), slow wind wander, a response to the tremulant, a wind-dependent flue pitch and a flue chiff level. Every default is an exact bypass. The example organs, voices and stops carry factory values by pipe family; the flue stops have a discreet chiff, stronger on stopped flutes. The chiff was introduced in 0.3.1, raised on stopped flutes in 0.3.2, then lowered by 3 dB for every family in 0.3.3 then set after 0.3.6 to +1 dB for most flue stops, +0.5 dB for strings and +7 dB for stopped flutes. Tremulants also vary slightly from cycle to cycle. Both voice editors show these settings in their **Pipe character (whole voice)** section. Releases before 0.3.0 cannot open voices that carry the object, and 0.3.0 cannot open voices with a chiff setting. See [PIPE_CHARACTER.md](docs/PIPE_CHARACTER.md) for sources, measurements and limits.
+A voice can carry an optional, voice-wide `character` object. It holds a fixed-frequency formant (used for the Vox humana), slow wind wander, a response to the tremulant, a wind-dependent flue pitch and a flue chiff level. Every default is an exact bypass. The example organs, voices and stops carry factory values by pipe family; the flue stops have a discreet chiff, stronger on stopped flutes. The chiff was introduced in 0.3.1, raised on stopped flutes in 0.3.2, then lowered by 3 dB for every family in 0.3.3 then set in 0.3.7 to +1 dB for most flue stops, +0.5 dB for strings and +7 dB for stopped flutes. Since 0.3.7 the chiff is also shorter in the treble (20 periods of the pitch), varies slightly from pipe to pipe, and is 1 dB stronger on Classical-style stops. Tremulants also vary slightly from cycle to cycle. Both voice editors show these settings in their **Pipe character (whole voice)** section. Releases before 0.3.0 cannot open voices that carry the object, and 0.3.0 cannot open voices with a chiff setting. See [PIPE_CHARACTER.md](docs/PIPE_CHARACTER.md) for sources, measurements and limits.
 
 ## Native DSP upgrade (December 2026)
 
