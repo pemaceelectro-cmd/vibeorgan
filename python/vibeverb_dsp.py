@@ -13,6 +13,12 @@ PATTERNS = {'Omni': (1., 0.), 'Cardioid': (.5, .5), 'Wide cardioid': (.75, .25),
 # Distinct, approximately coprime reference delays at 44.1 kHz.
 DELAYS = np.array([701, 907, 1103, 1291, 1429, 1601, 1789, 1999], dtype=np.float64)
 N_LINES = 8
+# Four series Schroeder all-pass diffusers on the shared late excitation,
+# before the band split, about 12 ms in total. Reference delays at 44.1 kHz,
+# independent of room size so that the onset of the late field moves little;
+# gains are the base gains scaled by diffusion / 0.85. Same as the C++ engine.
+ALLPASS_DELAYS = np.array([113., 79., 197., 149.])
+ALLPASS_GAINS = np.array([.75, .75, .625, .625])
 FILTER_ORDER = 8
 CONTROL_STEP = 32
 INV_SQRT8 = 1. / math.sqrt(8.)
@@ -292,7 +298,8 @@ def update_network(fs, knobs, target_knobs, delay, gain, rotations, phase, rando
 @njit(cache=True, nogil=True)
 def run(x, out, fs, pos, hist, memory, offsets, caps, sos, states, output_states,
         paths, knobs, target_paths, target_knobs, mode, delay, gain, phase,
-        rotations, random_values, rng, vector, controls, cursors, network_cache):
+        rotations, random_values, rng, vector, controls, cursors, network_cache,
+        allpass_memory, allpass_offsets, allpass_caps, allpass_cursors):
     """Stereo FDN, with fixed-size state and no per-block work arrays."""
     smooth = 1.-math.exp(-1./(.035*fs))
     for i in range(len(x)):
@@ -306,6 +313,21 @@ def run(x, out, fs, pos, hist, memory, offsets, caps, sos, states, output_states
         else:
             hist[hp] = x[i]
             excite = tap(hist, hp, knobs[5])
+        # w[n] = x[n] + g w[n - D], y[n] = w[n - D] - g w[n].
+        for k in range(4):
+            cap = allpass_caps[k]
+            d = cap-1
+            at = allpass_cursors[k]
+            read = at-d
+            if read < 0:
+                read += cap
+            g = ALLPASS_GAINS[k]*knobs[4]/.85
+            delayed = allpass_memory[allpass_offsets[k]+read]
+            w = excite+g*delayed
+            excite = delayed-g*w
+            allpass_memory[allpass_offsets[k]+at] = w
+            at += 1
+            allpass_cursors[k] = 0 if at == cap else at
         late0, late1 = 0., 0.
         for b in range(N_BANDS):
             ex = split_band(excite, sos, states, b)
@@ -392,6 +414,10 @@ class Engine:
         self.network_cache = np.full(N_BANDS+2, np.nan)
         self.offsets = (np.cumsum(self.caps.ravel())-self.caps.ravel()).reshape(self.caps.shape)
         self.delay_memory = np.zeros(int(self.caps.sum()))
+        self.allpass_caps = np.array([max(1, round(d*fs/44100.))+1 for d in ALLPASS_DELAYS], dtype=np.int64)
+        self.allpass_offsets = np.cumsum(self.allpass_caps)-self.allpass_caps
+        self.allpass_cursors = np.zeros_like(self.allpass_caps)
+        self.allpass_memory = np.zeros(int(self.allpass_caps.sum()))
         self.states = np.zeros((N_BANDS, FILTER_ORDER, 2))
         self.output_states = np.zeros((2, N_BANDS, FILTER_ORDER, 2))
         self.delay_samples = np.zeros((N_BANDS, N_LINES))
@@ -437,7 +463,8 @@ class Engine:
         if supplied_output and any(np.shares_memory(out, a) for a in (paths, knobs, self.hist,
                 self.delay_memory, self.states, self.output_states, self.paths, self.knobs,
                 self.delay_samples, self.feedback_gains, self.phase, self.sos, self.caps, self.offsets,
-                self.rotations, self.random_values, self.rng, self.vector, self.controls, self.cursors, self.network_cache)):
+                self.rotations, self.random_values, self.rng, self.vector, self.controls, self.cursors, self.network_cache,
+                self.allpass_memory, self.allpass_offsets, self.allpass_caps, self.allpass_cursors)):
             raise ValueError('Output must not alias DSP targets or state')
         return self._process_prevalidated(x, targets, mode, out)
 
@@ -446,7 +473,8 @@ class Engine:
         self.pos = run(x, out, self.fs, self.pos, self.hist, self.delay_memory, self.offsets, self.caps,
                        self.sos, self.states, self.output_states, self.paths, self.knobs,
                        targets[0], targets[1], mode, self.delay_samples, self.feedback_gains, self.phase,
-                       self.rotations, self.random_values, self.rng, self.vector, self.controls, self.cursors, self.network_cache)
+                       self.rotations, self.random_values, self.rng, self.vector, self.controls, self.cursors, self.network_cache,
+                       self.allpass_memory, self.allpass_offsets, self.allpass_caps, self.allpass_cursors)
         return out
     def warmup(self):
         # Compile without consuming samples or modifying the running state.

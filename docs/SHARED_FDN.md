@@ -10,6 +10,21 @@ only for the first room record (common room parameters); Python uses one Engine
 for the late field and lightweight EarlyZone histories for multi-zone buses.
 Single-zone Python previews retain the existing Engine path.
 
+## Input all-pass diffusers
+
+Four series Schroeder all-pass filters process the summed late excitation
+before the band split (`RoomAcoustics.h`, `vibeverb_dsp.py`). Delays are 113,
+79, 197 and 149 samples at 44.1 kHz (about 12 ms in total), scaled to the
+sample rate but not to room size. Base gains .75, .75, .625 and .625 are scaled
+by diffusion / 0.85. Each filter has a flat magnitude response, so the late
+energy is unchanged; they raise the echo density of the first 100 ms.
+
+The diffusers also smooth the undamped first passes of the FDN, which moved
+late energy before 80 ms. The C80 calibration therefore asks for a lower late
+gain to reach the same targets. Recalibrated templates and example organs have
+late gains 1 to 5 dB lower and tails 1 to 4.7 dB lower in the late window
+(largest for 07, 12 and 13). Native and Python late fields agree to 3e-15.
+
 This shares a diffuse field rather than spatializing the late field independently.
 It is equivalent by linear superposition when all networks have the same time
 varying coefficients and synchronized clocks; independent activation clocks may

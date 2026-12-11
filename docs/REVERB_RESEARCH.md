@@ -75,7 +75,7 @@ These sources give orders of magnitude by church type, not values for the named 
 | 12 Baroque Abbey Church | 18 × 48 × 19 | 16 400 | 4.20 | −3 | Plastered Latin-cross church, after the 4.39 s mean of Alberdi et al. Plaster on lath lowers the 63 Hz band below the mid bands. |
 | 13 Gothic Collegiate Church | 20 × 56 × 22 | 24 600 | 5.15 | −4 | Large Gothic town or collegiate church, stone vaults over a seated nave. Between the Romanesque abbey and the occupied cathedral. |
 
-The C80 targets follow the existing scale. For a room, the diffuse late field sets a floor on C80: with VibeVerb's direct and early sound, about −3.6 dB for 12 at the maximum late gain of 4. Its target is therefore −3 dB, the target of 04, whose decay is similar. The −7.7 dB that Alberdi et al. measured over all positions is not reachable with this model.
+The C80 targets follow the existing scale. For a room, the diffuse late field sets a floor on C80: with VibeVerb's direct and early sound, about −5.2 dB for 12 at the maximum late gain of 4 since the all-pass diffusers were added (−3.6 dB before). Its target stays −3 dB, the target of 04, whose decay is similar. The −7.7 dB that Alberdi et al. measured over all positions is not reachable with this model.
 
 `06 Gothic Cathedral Empty` was lowered from a 9.40 s to an 8.20 s mid RT60, closer to the Notre-Dame values above (whose 2015 measurement was made with furniture in place) and still longer than `05 Gothic Cathedral Occupied`. Only organ 06 uses it.
 

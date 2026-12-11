@@ -13,6 +13,12 @@ inline constexpr std::array<double, 8> delays{701, 907, 1103, 1291, 1429, 1601, 
 inline constexpr int inputSign[8] = {1, 1, -1, 1, -1, -1, 1, -1};
 inline constexpr int outputSign[2][8] = {{1, -1, 1, 1, -1, 1, -1, -1},
                                          {1, 1, 1, -1, 1, -1, -1, -1}};
+// Four series Schroeder all-pass diffusers on the shared late excitation, before
+// the band split, about 12 ms in total. Reference delays at 44.1 kHz, independent
+// of room size so that the onset of the late field moves little; gains are the
+// base gains scaled by diffusion / 0.85. All-pass: flat magnitude response.
+inline constexpr std::array<double, 4> allpassDelays{113, 79, 197, 149};
+inline constexpr std::array<double, 4> allpassGains{.75, .75, .625, .625};
 // Each zone owns an early propagation history. Only the first
 // zone allocates the shared 8 x 8 FDN delays (network=true on load).
 struct Room {
@@ -38,6 +44,9 @@ struct Room {
     std::array<std::array<std::array<Biquad, 8>, 8>, 2> outFilters;
     // First index: frequency band; second: FDN delay line.
     std::array<std::array<std::vector<double>, 8>, 8> memory;
+    std::array<std::vector<double>, 4> allpassMemory;
+    std::array<std::size_t, 4> allpassCursor{}, allpassDelay{};
+    std::array<double, 4> allpassGain{};
     double d[8][8]{}, g[8][8]{}, rot[8][4][2]{}, random[8][4][2]{}, initialRandom[8][4][2]{};
     double phase = 0, wander = 0, cs = 1, sn = 0, smooth = 0;
     int64_t rng = 1376312589;
@@ -112,6 +121,13 @@ struct Room {
                 r.allocate(size * sizeof(double));
                 memory[b][j].resize(size);
             }
+        for (int k = 0; k < 4; ++k) {
+            allpassDelay[k] = std::max<std::size_t>(
+                1, std::size_t(std::round(allpassDelays[k] * sr / 44100.)));
+            r.allocate((allpassDelay[k] + 1) * sizeof(double));
+            allpassMemory[k].resize(allpassDelay[k] + 1);
+            allpassGain[k] = allpassGains[k] * parameters[RoomParam::Diffusion] / .85;
+        }
         tailLength =
             int(sr * (1.4 * (*std::max_element(parameters.begin() + RoomParam::RT60Start,
                                                parameters.begin() + RoomParam::BandGainStart)) +
@@ -143,6 +159,9 @@ struct Room {
         for (auto &b : memory)
             for (auto &j : b)
                 std::fill(j.begin(), j.end(), 0);
+        for (auto &a : allpassMemory)
+            std::fill(a.begin(), a.end(), 0);
+        allpassCursor.fill(0);
         for (auto &b : inFilters)
             for (auto &j : b)
                 j.reset();
@@ -255,6 +274,17 @@ struct Room {
             return;
         if (pos % 32 == 0)
             update();
+        // w[n] = x[n] + g w[n - D], y[n] = w[n - D] - g w[n].
+        for (int k = 0; k < 4; ++k) {
+            auto &line = allpassMemory[k];
+            auto &at = allpassCursor[k];
+            const double delayed = line[back(at, allpassDelay[k], line.size())];
+            const double w = ex + allpassGain[k] * delayed;
+            ex = delayed - allpassGain[k] * w;
+            line[at] = w;
+            if (++at == line.size())
+                at = 0;
+        }
         double late[2]{};
         for (int b = 0; b < 8; ++b) {
             double e = ex;
