@@ -196,3 +196,15 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Python | `python run_regression.py --gui`, with the 13 reverb templates and the reassigned organs | 29 suites passed. |
 | Reverb templates | `test_zones.measure_presets()` | Rendered mid T20 within 0.03 s of the target for all 13 templates. |
 | Installers | Plug-ins, Studio and VPO 0.3.4, from the current `examples` | Built with ISCC; not test-installed. |
+
+## All-pass diffusers and release 0.3.5 (2026-12-11)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core tree | `ctest` in `build/core` | 10/10 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.3.5; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.5. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio` | 14/14 passed. |
+| Python | `python run_regression.py --gui`, with the all-pass diffusers and recalibrated late gains | 29 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.3.5, from the current `examples` | Built with ISCC; not test-installed. |

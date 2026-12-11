@@ -9,7 +9,7 @@ scripts. Both applications use the shared C++ engine through the native library
 
 The Python applications have no installer: run them from the sources as described below. The
 Windows x64 installers of the
-**[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)**
+**[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)**
 release contain the C++ applications: the CLAP and VST3 plug-ins with the standalone,
 VibeOrgan Studio Native and VibeOrgan VPO. The
 [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and

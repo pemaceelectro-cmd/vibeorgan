@@ -8,7 +8,7 @@ VibeOrgan synthesizes a pipe organ from physical models. The same instrument can
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)** (plug-ins and standalone 0.3.4, Studio 0.3.4, VPO 0.3.4, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)** (plug-ins and standalone 0.3.5, Studio 0.3.5, VPO 0.3.5, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Applications and start-up
 
@@ -54,7 +54,7 @@ MIDI note or console key
   → shared late reverberation, then stereo output
 ```
 
-Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation combines the energy from the zones in a feedback delay network.
+Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation combines the energy from the zones, passes it through four all-pass diffusers, then feeds a feedback delay network.
 
 ### Python preview and rendering
 

@@ -10,7 +10,7 @@
 ; audio preferences are written to %APPDATA%\VibeOrgan\Studio.
 
 #define AppName "VibeOrgan Studio"
-#define AppVersion "0.3.4"
+#define AppVersion "0.3.5"
 #define AppPublisher "VibeOrgan"
 #define AppGuid "{10113C79-F485-4BD6-964A-0A5E9D2FD18C}"
 #define AppExe "vibeorgan_studio.exe"

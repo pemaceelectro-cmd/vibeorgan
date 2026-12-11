@@ -28,7 +28,7 @@ This is the current source map, following the native Python migration and the ma
 | `VibeOrganPlugins/src/OrganSchema.h`, `VibeOrganPlugins/src/dsp/NativeParameters.h` | JSON parameter bounds and native coefficient order. |
 | `VibeOrganPlugins/src/dsp/PipeModel.h` | Hot individual Flue/Reed simulation and release; inline for optimization. |
 | `VibeOrganPlugins/src/dsp/DspPrimitives.h` | Fractional delays, filters and envelopes. |
-| `VibeOrganPlugins/src/dsp/RoomAcoustics.h` | Early paths and shared eight-band late field. |
+| `VibeOrganPlugins/src/dsp/RoomAcoustics.h` | Early paths, input all-pass diffusers and shared eight-band late field (see `SHARED_FDN.md`). |
 | `VibeOrganPlugins/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
 | `VibeOrganPlugins/src/RenderWorkers.h` | Optional persistent worker pool; caller participates. |
 | `VibeOrganPlugins/src/NativeApi.h`, `NativeApi.cpp` | Stable C ABI 2 and opaque engine/pipe handles. |

@@ -1,12 +1,12 @@
-# VibeOrgan 0.3.4
+# VibeOrgan 0.3.5
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.3.4 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.3.5 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)** (plug-ins and standalone 0.3.4, Studio 0.3.4, VPO 0.3.4, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)** (plug-ins and standalone 0.3.5, Studio 0.3.5, VPO 0.3.5, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.

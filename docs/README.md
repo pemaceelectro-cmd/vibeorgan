@@ -8,7 +8,7 @@ VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un mê
 
 ## Téléchargement
 
-Installeurs Windows x64 : **[VibeOrgan 0.3.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.4)** (plugins et application autonome 0.3.4, Studio 0.3.4, VPO 0.3.4, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
+Installeurs Windows x64 : **[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)** (plugins et application autonome 0.3.5, Studio 0.3.5, VPO 0.3.5, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
 
 ## Applications et démarrage
 
@@ -54,7 +54,7 @@ Note MIDI ou touche de la console
   → réverbération tardive partagée, puis sortie stéréo
 ```
 
-Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive combine l’énergie issue des zones dans un réseau de délais avec rétroaction.
+Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive combine l’énergie issue des zones, la fait passer par quatre diffuseurs passe-tout, puis alimente un réseau de délais avec rétroaction.
 
 ### Préécoute et rendu Python
 

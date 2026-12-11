@@ -747,4 +747,19 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   core 10/10, release 21/21, hosts 24 checks each (the plug-in reports 0.3.4), VPO 20/20 and
   `vibeorgan_vpo_ui`, Studio 14/14; `run_regression.py --gui` 29 suites (see `TEST_REPORT.md`). Installers
   not test-installed. Published as the GitHub release `v0.3.4`; older release banners point to 0.3.4.
-- Next action: listen to the reassigned organs and adjust the room choices or templates by ear.
+- Input all-pass diffusers (commit `40bd3e5`). Four series Schroeder all-pass filters (113, 79,
+  197 and 149 samples at 44.1 kHz) diffuse the summed late excitation before the band split, in
+  `RoomAcoustics.h` and `vibeverb_dsp.py`; native and Python late fields agree to 3e-15. The 13
+  templates, 50 example organs and 8 compositions were recalibrated to the same C80 targets
+  (`late_gain` 1 to 5 dB lower). Described in `docs/SHARED_FDN.md` and `docs/REVERB_RESEARCH.md`.
+- Release 0.3.5 (user request: update the documentation, commit, push and release). The
+  diffusers are described in `docs/MAINTENANCE.md`, `docs/MAINTAINER_GUIDE.md`, `docs/README.md`
+  and `docs/README.en.md`. Version 0.3.5 in `VibeOrganPlugins/config.h`,
+  `VibeOrganPlugins/CMakeLists.txt`, the local `VibeOrganPlugins/resources/main.rc`, the three
+  `.iss`, Python window titles and the READMEs. `build/release` and `build/vpo` rebuilt from clean:
+  core 10/10, release 21/21, hosts 24 checks each (the plug-in reports 0.3.5), VPO 20/20 and
+  `vibeorgan_vpo_ui`, Studio 14/14; `run_regression.py --gui` 29 suites (see `TEST_REPORT.md`).
+  Installers not test-installed. Published as the GitHub release `v0.3.5`; older release banners
+  point to 0.3.5.
+- Next action: listen to the reassigned organs and the diffused reverb, and adjust the room
+  choices or templates by ear.
