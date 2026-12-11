@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <ostream>
 #include <stdexcept>
@@ -51,6 +52,9 @@ struct PipeCharacter {
     double windPitchCents = 0;
     // Flue attack noise (chiff) change in dB; the steady breath noise is kept.
     double chiffDb = 0;
+    // Chiff length in periods of the sounding pitch (0 keeps chiffDecay), and the
+    // range of a fixed per-pipe chiff increase in dB (see chiffShape).
+    double chiffPeriods = 0, chiffSpreadDb = 0;
 };
 inline PipeCharacter pipeCharacter(const J &v) {
     PipeCharacter c;
@@ -69,7 +73,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
         const auto &b = schema::character[i];
         x[i] = j.contains(b.name) ? val(j, b.name, b.lo, b.hi) : b.fallback;
     }
-    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8]};
+    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]};
     if (c.formantHz != 0 && c.formantHz < 200)
         fail("voice formant frequency");
     return c;
@@ -81,7 +85,16 @@ struct Voice {
     const A *rows;
     std::map<std::string, size_t> indices;
     PipeCharacter character;
+    // Seed of the per-pipe chiff spread: FNV-1a of the register name. Single-pipe
+    // previews have no register and no spread.
+    bool hasRegister = false;
+    std::uint32_t registerHash = 2166136261u;
     Voice(const J &v) : character(pipeCharacter(v)) {
+        if (v.contains("register")) {
+            hasRegister = true;
+            for (unsigned char ch : text(v, "register"))
+                registerHash = (registerHash ^ ch) * 16777619u;
+        }
         format(v, "organ-studio-bank", 7);
         auto kind = text(v, "type");
         if (kind != "reed" && kind != "flue")

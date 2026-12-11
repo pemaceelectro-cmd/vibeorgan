@@ -30,6 +30,36 @@ int bitCapacity(double x, int minimum) {
         s *= 2;
     return s;
 }
+struct ChiffShape {
+    double attack, sustain, decay;
+};
+// Compiled chiff of one flue pipe (docs/PIPE_CHARACTER.md), mirrored by
+// bank_io.chiff_shape. chiff_db scales the attack noise peak. With chiff_periods
+// the chiff decays in that many periods of the sounding pitch, at least 30 ms and
+// at most the voice's chiffDecay; the peak then rises by 15 log10 of the
+// shortening, which keeps the measured attack noise of the longer chiff.
+// chiff_spread_db adds a fixed per-pipe increase in [0, spread) drawn from the
+// register name and the note. The steady breath noise (attack * sustain) is kept.
+ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double sustain,
+                      double decay) {
+    const auto &c = v.character;
+    double db = c.chiffDb, d = decay;
+    if (c.chiffPeriods > 0) {
+        d = std::min(decay, std::max(.03, c.chiffPeriods / f));
+        db += 15 * std::log10(decay / d);
+    }
+    if (c.chiffSpreadDb > 0 && v.hasRegister) {
+        std::uint32_t h = (v.registerHash ^ std::uint32_t(note)) * 16777619u;
+        h ^= h >> 16;
+        h *= 0x85ebca6bu;
+        h ^= h >> 13;
+        h *= 0xc2b2ae35u;
+        h ^= h >> 16;
+        db += c.chiffSpreadDb * (h / 4294967296.);
+    }
+    const double a = std::min(2., attack * std::pow(10., db / 20));
+    return {a, a > 0 ? std::min(1., attack * sustain / a) : sustain, d};
+}
 }
 // Offline preparation: geometry, delays, filters and per-pipe coefficients.
 // The write order is the contract consumed by Pipe::read in dsp/PipeModel.h.
@@ -81,16 +111,12 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
                               "jetBias",     "windSustain",  "windDecay",     "chiffAttack",
                               "chiffDecay",  "chiffRelease", "feedbackScale", "excitationScale",
                               "closed"};
-        // Chiff: scale the attack noise peak and keep noiseAttack * noiseSustain,
-        // the steady breath noise, within the compiled bounds.
-        const double noiseAttack =
-            std::min(2., p("noiseAttack") * std::pow(10., v.character.chiffDb / 20));
-        const double noiseSustain =
-            noiseAttack > 0 ? std::min(1., p("noiseAttack") * p("noiseSustain") / noiseAttack)
-                            : p("noiseSustain");
+        const auto chiff =
+            chiffShape(v, note, f, p("noiseAttack"), p("noiseSustain"), p("chiffDecay"));
         for (int i = 0; i < 17; ++i)
-            out << (i == detail::FlueParam::NoiseAttack    ? noiseAttack
-                    : i == detail::FlueParam::NoiseSustain ? noiseSustain
+            out << (i == detail::FlueParam::NoiseAttack    ? chiff.attack
+                    : i == detail::FlueParam::NoiseSustain ? chiff.sustain
+                    : i == detail::FlueParam::ChiffDecay   ? chiff.decay
                                                            : p(keys[i]) *
                                                                  (i == detail::FlueParam::LoopBoost
                                                                       ? attenuation
@@ -177,9 +203,11 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 }
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount) {
-    // Callers built before chiff_db pass the first eight fields.
+    // Callers built before chiff_db pass the first eight fields, before
+    // chiff_periods the first nine.
     if (characterCount != 0 &&
-        (!character || (characterCount != 8 && characterCount != int(std::size(schema::character)))))
+        (!character || (characterCount != 8 && characterCount != 9 &&
+                        characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";
     if (!reed && kind != "flue") fail("unknown pipe type");

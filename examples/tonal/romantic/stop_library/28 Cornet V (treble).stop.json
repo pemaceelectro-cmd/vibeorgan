@@ -4937,6 +4937,8 @@
         ],
         "character": {
           "chiff_db": 7.0,
+          "chiff_periods": 45.0,
+          "chiff_spread_db": 2.0,
           "wander_depth": 0.005,
           "wander_rate_hz": 1.0,
           "wind_pitch_cents": 0.65
@@ -9875,6 +9877,8 @@
         ],
         "character": {
           "chiff_db": 1.0,
+          "chiff_periods": 20.0,
+          "chiff_spread_db": 2.0,
           "wander_depth": 0.005,
           "wander_rate_hz": 1.1,
           "wind_pitch_cents": 0.6
@@ -14812,6 +14816,8 @@
         ],
         "character": {
           "chiff_db": 1.0,
+          "chiff_periods": 20.0,
+          "chiff_spread_db": 2.0,
           "wander_depth": 0.004,
           "wander_rate_hz": 1.6,
           "wind_pitch_cents": 0.55
@@ -19749,6 +19755,8 @@
         ],
         "character": {
           "chiff_db": 1.0,
+          "chiff_periods": 20.0,
+          "chiff_spread_db": 2.0,
           "wander_depth": 0.005,
           "wander_rate_hz": 1.1,
           "wind_pitch_cents": 0.6
@@ -24685,6 +24693,8 @@
         ],
         "character": {
           "chiff_db": 1.0,
+          "chiff_periods": 20.0,
+          "chiff_spread_db": 2.0,
           "wander_depth": 0.004,
           "wander_rate_hz": 1.6,
           "wind_pitch_cents": 0.55

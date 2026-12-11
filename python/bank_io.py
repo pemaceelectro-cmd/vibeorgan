@@ -26,6 +26,8 @@ CHARACTER_BOUNDS = {
     'wind_sensitivity': (0., 2.),    # response to tremulant and reservoir pressure
     'wind_pitch_cents': (-5., 5.),   # flue pitch rise per 1 % of wind pressure
     'chiff_db': (-12., 12.),         # flue attack noise change; steady breath noise kept
+    'chiff_periods': (0., 200.),     # chiff length in periods of the pitch; 0 keeps chiffDecay
+    'chiff_spread_db': (0., 6.),     # range of a fixed per-pipe chiff increase
 }
 
 
@@ -52,6 +54,39 @@ def chiff_noise(attack, sustain, chiff_db):
     the attack peak is scaled and attack * sustain, the steady breath, is kept."""
     scaled = min(2., attack * 10 ** (chiff_db / 20))
     return scaled, (min(1., attack * sustain / scaled) if scaled > 0 else sustain)
+
+
+def register_hash(name):
+    """FNV-1a of the register name: the seed of the per-pipe chiff spread."""
+    h = 2166136261
+    for byte in name.encode('utf-8'):
+        h = ((h ^ byte) * 16777619) & 0xffffffff
+    return h
+
+
+def chiff_spread(name, note):
+    """Fixed fraction in [0, 1) for one pipe, as chiffShape in PipeCompiler.cpp."""
+    h = ((register_hash(name) ^ note) * 16777619) & 0xffffffff
+    h ^= h >> 16
+    h = (h * 0x85ebca6b) & 0xffffffff
+    h ^= h >> 13
+    h = (h * 0xc2b2ae35) & 0xffffffff
+    h ^= h >> 16
+    return h / 4294967296.
+
+
+def chiff_shape(attack, sustain, decay, frequency, character, register=None, note=0):
+    """Compiled (noiseAttack, noiseSustain, chiffDecay) of one flue pipe, as chiffShape in
+    PipeCompiler.cpp. register=None (a preview pipe) has no per-pipe spread."""
+    db, d = character.get('chiff_db', 0.), decay
+    periods = character.get('chiff_periods', 0.)
+    if periods > 0:
+        d = min(decay, max(.03, periods / frequency))
+        db += 15 * math.log10(decay / d)
+    spread = character.get('chiff_spread_db', 0.)
+    if spread > 0 and register is not None:
+        db += spread * chiff_spread(register, note)
+    return (*chiff_noise(attack, sustain, db), d)
 
 
 def voice_character(data):

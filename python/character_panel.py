@@ -22,6 +22,8 @@ FIELDS = (
     ('wind_sensitivity', 'Tremulant and wind response', 0., 2., 1., False),
     ('wind_pitch_cents', 'Wind pitch (cents per 1 %)', -5., 5., 0., True),
     ('chiff_db', 'Chiff (attack noise, dB)', -12., 12., 0., True),
+    ('chiff_periods', 'Chiff length (periods, 0 = voice)', 0., 200., 0., True),
+    ('chiff_spread_db', 'Chiff spread per pipe (dB)', 0., 6., 0., True),
 )
 DEFAULTS = {key: default for key, _, _, _, default, _ in FIELDS}
 

@@ -33,7 +33,8 @@ VO_API const char *vo_zone_name(void *, int);
 VO_API void vo_monitor_wet(void *, double);
 VO_API int vo_monitor_render(void *, const double *, double *, int, int);
 VO_API void *vo_pipe_open(const char *kind, const double *, int count, double frequency, unsigned seed);
-// Optional voice character, 8 values in the order of organ::compilePipe (or count 0).
+// Optional voice character: the 11 values of schema::character in order, or the
+// first 8 or 9 (older callers), or count 0. A preview pipe has no chiff spread.
 VO_API void *vo_pipe_open_character(const char *kind, const double *, int count, double frequency,
                                     unsigned seed, const double *character, int characterCount);
 VO_API void vo_pipe_close(void *);

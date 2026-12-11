@@ -182,6 +182,8 @@ array set ::voiceCharacterLabels {
     wind_sensitivity {Tremulant and wind response}
     wind_pitch_cents {Wind pitch (cents per 1 %)}
     chiff_db {Chiff (attack noise, dB)}
+    chiff_periods {Chiff length (periods, 0 = voice)}
+    chiff_spread_db {Chiff spread per pipe (dB)}
 }
 
 proc addVoiceCharacterRows {row} {

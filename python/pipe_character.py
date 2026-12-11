@@ -39,14 +39,26 @@ HARMONICS = tuple(range(2, 9))
 # chiff_db: the first table aimed at about -24 dB of median attack noise relative
 # to the steady tone, at most +6 dB, with +12 dB for stopped flutes. By ear every
 # value was then lowered, to +1 dB for most flues, +0.5 dB for strings and +7 dB for
-# stopped flutes
-# (docs/PIPE_CHARACTER.md).
-_PRINCIPAL = dict(wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=1.)
-_MIXTURE = dict(wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=1.)
-_OPEN_FLUTE = dict(wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=1.)
-_STOPPED = dict(wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=7.)
-_BASS_WOOD = dict(wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=1.)
-_STRING = dict(wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5)
+# stopped flutes (docs/PIPE_CHARACTER.md).
+# chiff_periods: measured flue transients last 10 to 50 periods and their mouth
+# sounds 25 to 40 ms (Castellengo 1999), so the chiff lasts 20 periods (30 ms
+# at least) instead of a fixed 100 ms; the compiler raises the peak so that the
+# measured attack noise stays within 1 dB. Stopped flutes reach the noise bound
+# earlier and keep 45 periods for the same level.
+# chiff_spread_db: real pipes differ from one to the next; each pipe gets a fixed
+# extra 0 to 2 dB, so no pipe falls below the family value.
+_CHIFF = dict(chiff_periods=20., chiff_spread_db=2.)
+_PRINCIPAL = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=1.)
+_MIXTURE = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=1.)
+_OPEN_FLUTE = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=1.)
+_STOPPED = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=7.,
+                chiff_periods=45.)
+_BASS_WOOD = dict(_CHIFF, wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=1.)
+_STRING = dict(_CHIFF, wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5)
+# Classical (Baroque) pipes are little or not nicked and speak with a franker
+# chiff (Silbermann); Romantic voicing nicks the languid and suppresses it.
+CLASSICAL_CHIFF_DB = 1.
+CHIFF_KEYS = ('chiff_db', 'chiff_periods', 'chiff_spread_db')
 _REED = dict(wander_depth=.003, wander_rate_hz=1.4)
 _SOLO_REED = dict(wander_depth=.004, wander_rate_hz=1.2)
 
@@ -103,9 +115,12 @@ def character_for(kind, register):
         character = dict(VOX_HUMANA.get(style, VOX_HUMANA[None]))
     else:
         character = dict(FAMILIES.get(base, {}))
+        if style == 'classical' and 'chiff_db' in character:
+            character['chiff_db'] += CLASSICAL_CHIFF_DB
     if kind != 'flue':
         character.pop('wind_pitch_cents', None)
-        character.pop('chiff_db', None)
+        for key in CHIFF_KEYS:
+            character.pop(key, None)
     return dict(sorted(character.items()))  # canonical key order, as bank_io writes
 
 

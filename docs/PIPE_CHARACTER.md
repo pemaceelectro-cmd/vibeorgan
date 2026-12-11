@@ -59,12 +59,12 @@ Style variants:
 
 `python/pipe_character.py` holds the table and applies it, idempotently, to `factory_presets.json` and every example voice, stop and organ (2,036 embedded voices). Run it again after regenerating examples. The generators (`export_presets`, `export_organs`, `tonal_styles`, `catalogue_voicing`, `mutation_ranks`) carry the parent's `character` through and then apply the table, so a compensated Vox humana is never compensated twice and regeneration reproduces the delivered files. After a change of the table, restore the examples, run this module, then copy the generator output over the 18 organs and 4 tonal files that embed styled Vox humana banks. The `test_zones` and `test_tonal_styles` regressions check that state. `python tune_catalogue.py --update` measures only the configurations missing from `docs/CATALOGUE_TUNING.json`: the 225 changed Vox humana configurations all measured within 2 cents, with no correction.
 
-| Family | Wander depth / rate | Wind pitch (cent per 1 %) | Chiff | Other |
+| Family | Wander depth / rate | Wind pitch (cent per 1 %) | Chiff (Classical style +1 dB) | Other |
 | --- | --- | --- | --- | --- |
 | Principals, octaves, wood principals | 0.004 / 1.3 Hz | 0.60 | +1 dB | |
 | Mixture ranks and mutations | 0.004 / 1.6 Hz | 0.55 | +1 dB | |
 | Open and harmonic flutes | 0.005 / 1.1 Hz | 0.60 | +1 dB | |
-| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +7 dB | |
+| Stopped flutes (Bourdon, Gedackt, Rohrflöte, Quintadena) | 0.005 / 1.0 Hz | 0.65 | +7 dB, 45 periods | |
 | Subbass | 0.004 / 0.8 Hz | 0.50 | +1 dB | |
 | Strings (Gambe, Salicional, Dulciana) | 0.006 / 1.5 Hz | 0.75 | +0.5 dB | |
 | Chorus reeds | 0.003 / 1.4 Hz | — (reeds already follow the wind) | — | |
@@ -92,7 +92,40 @@ After listening, release 0.3.3 lowered every chiff value by 3 dB: principals, mi
 
 The high 90th percentiles of the stopped flutes and the Subbass come from their bass notes, whose chiff was already strong.
 
-After 0.3.6, again after listening, the values were set 2 dB below their 0.3.3 value, with a minimum of +1 dB (the table above): principals, mixtures, open flutes and Subbass +1 dB, stopped flutes +7 dB. The strings were then set to +0.5 dB. The attack noise follows `noiseAttack` linearly, so for the principals, mixtures, flutes and stopped flutes it should lie about 2 dB below the table above, except on notes whose `noiseAttack` was held at its bound of 2 (the Gedackt). The Subbass keeps its 0.3.3 value (+1 dB) and the strings (−1 to +0.5 dB) should lie 1.5 dB above it. It was not measured again.
+In 0.3.7, again after listening, the values were set 2 dB below their 0.3.3 value, with a minimum of +1 dB (the table above): principals, mixtures, open flutes and Subbass +1 dB, stopped flutes +7 dB. The strings were then set to +0.5 dB. The attack noise follows `noiseAttack` linearly, so for the principals, mixtures, flutes and stopped flutes it should lie about 2 dB below the table above, except on notes whose `noiseAttack` was held at its bound of 2 (the Gedackt). The Subbass keeps its 0.3.3 value (+1 dB) and the strings (−1 to +0.5 dB) should lie 1.5 dB above it. It was not measured again.
+
+### Chiff length, style and pipe-to-pipe spread (0.3.7)
+
+A second web study looked for a natural chiff level. No source gives the chiff level relative to the steady tone in dB, so the level stays the one set by ear above. The sources do describe its length, its variation and its dependence on voicing:
+
+- M. Castellengo, [Acoustical analysis of initial transients in flute like instruments](https://www.lam.jussieu.fr/Membres/Castellengo/publications/1999a1-Flute%20transients%20Analysis.pdf), Acta Acustica 85 (1999). The mouth sounds of a flue pipe last about 25 to 40 ms (20 periods on a 513 Hz pipe), at a low level but between 3 and 5 kHz, where the ear is most sensitive. They "vary extremely from one attack to the other". Keeler's survey of 200 pipes, quoted there, gives mean transient times of 25 to 30 periods for flutes, 50 for principals and more than 40 for strings.
+- C. Pykett, [How the flue pipe speaks](https://colinpykett.org.uk/how_the_flue_pipe_speaks.htm), [The physics of voicing organ flue pipes](https://colinpykett.org.uk/physics-of-voicing-organ-flue-pipes.htm) and [Baroque vs Romantic principals](https://www.colinpykett.org.uk/baroque-vs-romantic-principals.htm). The transient lasts 10 to 50 cycles of the fundamental. Nicking reduces it (5 or 6 nicks per cm on an open diapason, about 12 on a Salicional and 15 on a viol), and open-foot voicing makes it vary from pipe to pipe. Silbermann's principals "chuff" onto speech, the nicked Romantic diapason has almost none, and "an artistic modicum of audible transient" is more natural than the hissing of many neo-Baroque organs.
+- [Britannica, Flue pipes](https://www.britannica.com/art/keyboard-instrument/Flue-pipes): light nicking or none, as before the 19th century, gives a vigorous chiff.
+- Pages that could not be read (bot protection or scanned text): Rioux et al. on the perception of hiss in a flue pipe (HAL), Knoop's 2007 thesis on chiff synthesis (abstract only).
+
+Three new flue-only character fields and values follow from this:
+
+- `chiff_periods` (0 to 200, default 0 = keep the voice's `chiffDecay`). The chiff decays in that many periods of the sounding pitch, at least 30 ms and never longer than `chiffDecay` (100 ms in every factory voice). The factory value is 20 periods, 45 for stopped flutes: from about C4 upwards the chiff is now shorter (76 ms at C4, 30 ms from about 670 Hz) and the bass keeps 100 ms. A shorter burst carries less energy, so the compiler raises the peak by 15 log10 of the shortening (10 log10 would keep the injected energy; the jet's response needed more). The measured attack noise then stays within 1 dB of the previous chiff, except the stopped flutes, which reach the `noiseAttack` bound of 2 sooner and keep 45 periods for the same level.
+- `chiff_spread_db` (0 to 6, default 0). Each pipe of an organ gets a fixed extra 0 to `chiff_spread_db` dB, drawn from its register name and note, so that the chiff varies from one pipe to the next and never falls below the family value. Factory value: 2 dB (1 dB on average). Single-pipe previews have no spread.
+- Voices with the `[Classical]` style get 1 dB more chiff (`CLASSICAL_CHIFF_DB` in `pipe_character.py`); `[Romantic]` and unstyled voices keep the table value.
+
+Attack noise of the factory voices, same measure, before (0.3.6 values set by ear) and with the new length (no spread, which only exists in an organ):
+
+| Factory voice | Median before | Median now | 90th percentile now |
+| --- | --- | --- | --- |
+| Principal | −29.9 dB | −29.9 dB | −25.1 dB |
+| Octave | −29.4 dB | −29.8 dB | −25.0 dB |
+| Super Octave | −28.9 dB | −29.4 dB | −22.5 dB |
+| Nazard | −33.4 dB | −34.1 dB | −25.8 dB |
+| Open Flute | −32.1 dB | −32.9 dB | −26.8 dB |
+| Flute 4 | −31.3 dB | −32.0 dB | −25.9 dB |
+| Bourdon | −30.6 dB | −31.3 dB | −14.3 dB |
+| Stopped Flute | −27.9 dB | −28.8 dB | −12.8 dB |
+| Subbass | −26.5 dB | −26.6 dB | −15.1 dB |
+| Salicional | −25.3 dB | −25.5 dB | −20.8 dB |
+| Gamba | −23.7 dB | −23.8 dB | −19.2 dB |
+
+In an organ the spread adds 0 to 2 dB per pipe and the Classical style 1 dB. The measure is the energy over max(60 ms, 6 periods), a proxy for loudness: it does not show the timing, and the shorter, stronger burst was not compared with recordings of real pipes. The model still injects broadband noise; it does not reproduce the 3–5 kHz mouth tones or the octave precursor that Castellengo and Pykett describe.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
 
@@ -101,7 +134,8 @@ The H2–H8 family profiles in `character_profiles.py` were checked against the 
 - The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
 - The fields, bounds and defaults are defined once for C++ in `VibeOrganPlugins/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
 - The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load. `chiff_db` adds nothing to the bank: it changes the compiled `noiseAttack` and `noiseSustain`.
-- `vo_pipe_open_character` takes the nine character values in the order of `schema::character`, or the first eight (then `chiff_db` is 0).
+- `vo_pipe_open_character` takes the eleven character values in the order of `schema::character`, or the first eight or nine (the missing chiff fields are 0). A preview pipe has no register, so it has no per-pipe chiff spread.
+- `chiff_periods` and `chiff_spread_db` add nothing to the bank either: they change the compiled `noiseAttack`, `noiseSustain` and `chiffDecay` of each pipe.
 - The voicing cascade holds up to eight sections: H2–H8 plus the formant.
 
 ## Limitations
