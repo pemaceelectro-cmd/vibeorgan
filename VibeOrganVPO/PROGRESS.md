@@ -798,4 +798,7 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `examples/README.md`. The attack noise was not measured again; it follows `noiseAttack`
   linearly, so about 3 dB below the 0.3.3 measurements.
 - Not done: no release; the 0.3.6 installers carry the previous chiff.
+- Follow-up user requests: raise the chiff by 1 dB, then at least +1 dB for every pipe, then
+  strings at +0.5 dB. Final values: principals, mixtures, open flutes and Subbass +1 dB,
+  strings +0.5 dB, stopped flutes +7 dB. Same module run; only `chiff_db` lines change; tests and docs updated.
 - Next action: listen to the examples and confirm the chiff level by ear.

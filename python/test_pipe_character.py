@@ -63,8 +63,13 @@ def test_compensation_and_idempotence():
 def test_factory_table():
     assert pc.character_for('flue', 'Principal [Romantic]')['wind_pitch_cents'] > 0
     assert 'wind_pitch_cents' not in pc.character_for('reed', 'Trompette')
-    assert pc.character_for('flue', 'Principal')['chiff_db'] == 0
-    assert pc.character_for('flue', 'Gambe')['chiff_db'] < pc.character_for('flue', 'Principal')['chiff_db']
+    assert pc.character_for('flue', 'Principal')['chiff_db'] == 1
+    # Every flue family has a positive chiff: +0.5 dB for strings, at least +1 dB
+    # otherwise, more on stopped flutes.
+    assert pc.character_for('flue', 'Gambe')['chiff_db'] == .5
+    chiffs = [f['chiff_db'] for f in pc.FAMILIES.values() if 'chiff_db' in f]
+    assert min(chiffs) == .5 and sorted(set(chiffs))[1] >= 1
+    assert pc.character_for('flue', 'Bourdon')['chiff_db'] > pc.character_for('flue', 'Principal')['chiff_db']
     assert 'chiff_db' not in pc.character_for('reed', 'Trompette')
     # Chiff scales the attack noise peak and keeps the steady breath noise.
     attack, sustain = io.chiff_noise(.449, .062, 6.)

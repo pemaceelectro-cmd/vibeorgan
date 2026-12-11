@@ -12,7 +12,7 @@ See [ORGAN_RESEARCH.md](../docs/ORGAN_RESEARCH.md) for all source links and mode
 
 For the original ten instruments, acoustic source positions were updated previously; see [LAYOUT_RESEARCH.md](../docs/LAYOUT_RESEARCH.md) for per-instrument placement decisions, sources, and limitations. See the new catalogue for the twenty additional instruments.
 
-The example voices carry the factory pipe character of their family: wind wander, tremulant response, wind pitch for flues, the Vox humana formant and a discreet chiff on flue stops (stronger on stopped flutes; none added on principals, mixtures and open flutes). See [the pipe character guide](../docs/PIPE_CHARACTER.md).
+The example voices carry the factory pipe character of their family: wind wander, tremulant response, wind pitch for flues, the Vox humana formant and a discreet chiff on flue stops (stronger on stopped flutes). See [the pipe character guide](../docs/PIPE_CHARACTER.md).
 
 The 50 catalogue organs include deterministic stereo positions for individual pipes. The within-zone placements are editorial approximations. See [the pipe stereo guide](../docs/PIPE_STEREO.md) for the layouts and width settings.
 

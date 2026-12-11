@@ -38,13 +38,15 @@ HARMONICS = tuple(range(2, 9))
 # Shared wind behaviour by family.
 # chiff_db: the first table aimed at about -24 dB of median attack noise relative
 # to the steady tone, at most +6 dB, with +12 dB for stopped flutes. By ear every
-# value was then lowered by 3 dB, twice (docs/PIPE_CHARACTER.md).
-_PRINCIPAL = dict(wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=0.)
-_MIXTURE = dict(wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=0.)
-_OPEN_FLUTE = dict(wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=0.)
-_STOPPED = dict(wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=6.)
-_BASS_WOOD = dict(wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=-2.)
-_STRING = dict(wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=-4.)
+# value was then lowered, to +1 dB for most flues, +0.5 dB for strings and +7 dB for
+# stopped flutes
+# (docs/PIPE_CHARACTER.md).
+_PRINCIPAL = dict(wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=1.)
+_MIXTURE = dict(wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=1.)
+_OPEN_FLUTE = dict(wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=1.)
+_STOPPED = dict(wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=7.)
+_BASS_WOOD = dict(wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=1.)
+_STRING = dict(wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5)
 _REED = dict(wander_depth=.003, wander_rate_hz=1.4)
 _SOLO_REED = dict(wander_depth=.004, wander_rate_hz=1.2)
 
