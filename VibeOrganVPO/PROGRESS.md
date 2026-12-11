@@ -763,3 +763,17 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   point to 0.3.5.
 - Next action: listen to the reassigned organs and the diffused reverb, and adjust the room
   choices or templates by ear.
+- Reverb decay and clarity revision (user request: research church acoustics on the web, set
+  the presets' C80 and T60, update the example organs). Sources and tables in
+  `docs/REVERB_RESEARCH.md` ("Decay and clarity revision"). Each template now has eight T30
+  targets (surface shape stone/occupied/timber combined with ISO 9613-1 air absorption; St Paul's
+  from the 1984/2022 measurements) and a mid-frequency C80 target from C80 = 3.38 - 6.20 ln T30,
+  fitted to published church values. 05 goes from 6.85 to 5.6 s mid, 06 from 8.2 to 7.3 s.
+  New `python/room_metrics.py` (octave T30, EDT, C80; `fit_decay` searches the nominal FDN
+  decays, since band-filter overlap lengthens the 2-8 kHz T30); `shared_fdn_calibration.py`
+  calibrates `late_gain` on the 500 Hz / 1 kHz C80 instead of the broadband value, which was
+  2 to 6 dB above the mid C80. Templates regenerated (`church_presets.py`), then the 50 organs
+  (`reassign_rooms.py`), the 8 compositions and `recalibrate_examples.py`: only `rt60_bands`
+  and `late_gain` change. `test_zones.py --measure` checks the targets: T30 within 0.3 % up to
+  1 kHz, within 13 % at 2-8 kHz; C80 on target. CTest core 10/10, release 21/21, Studio 14/14.
+- Next action: listen to the revised rooms; the targets were not checked by ear.

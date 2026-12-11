@@ -1,13 +1,18 @@
-"""Offline diffuse-field calibration using synthetic broadband C80 targets.
-Design targets, not measurements of the named buildings.
+"""Offline diffuse-field calibration of the late gain on mid-frequency C80 targets.
+
+C80 is measured as in church surveys: the mean of the 500 Hz and 1 kHz octave
+bands. The targets follow C80 = 3.38 - 6.20 ln(T30), fitted to published church
+measurements (docs/REVERB_RESEARCH.md), rounded to 0.5 dB. Design targets, not
+measurements of the named buildings.
 """
 from dataclasses import replace
 from functools import lru_cache
 import math
 import numpy as np
+from room_metrics import MID, octave
 from vibeverb_dsp import Engine, make_targets
 TARGET_C80 = dict(zip(('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'),
-                      (3., 1., -1., -3., -4., -6., -3., -7., 1., 2., -2., -3., -4.)))
+                      (1., -1.5, -3.5, -6., -7.5, -9., -6., -11., -2., -.5, -4.5, -5.5, -7.)))
 SR = 48000
 
 @lru_cache(maxsize=8)
@@ -21,10 +26,10 @@ def late_impulse(room):
     return out
 
 def energy_terms(layout):
+    """Early and late energy terms (1, gain, gain^2) of the 500 Hz and 1 kHz bands."""
     room = replace(layout.room, late_gain=1.)
     ir = late_impulse(room)
-    early = np.zeros(3)
-    late = np.zeros(3)
+    terms = [(np.zeros(3), np.zeros(3)) for _ in MID]
     # Sum per-source energies, assuming uncorrelated equal-energy sources.
     for z in layout.zones:
         paths, k = make_targets(z.params(room), SR)
@@ -44,16 +49,19 @@ def energy_terms(layout):
         f = k[5]-i
         diffuse[i:i+len(ir)] += scale*(1-f)*ir
         diffuse[i+1:i+1+len(ir)] += scale*f*ir
-        cut = int(paths[:, 0, 0].min())+round(.08*SR)
-        for dest, sl in ((early, slice(None, cut)), (late, slice(cut, None))):
-            a, b = direct[sl], diffuse[sl]
-            dest += (np.sum(a*a), 2*np.sum(a*b), np.sum(b*b))
-    return early, late
+        onset = int(paths[:, 0, 0].min())
+        cut = round(.08*SR)
+        for (early, late), band in zip(terms, MID):
+            a, b = octave(direct[onset:], band), octave(diffuse[onset:], band)
+            for dest, sl in ((early, slice(None, cut)), (late, slice(cut, None))):
+                dest += (np.sum(a[sl]*a[sl]), 2*np.sum(a[sl]*b[sl]), np.sum(b[sl]*b[sl]))
+    return terms
 
 def clarity(terms, gain):
-    a, b = terms
+    """Mean C80 in dB of the mid bands for a late gain."""
     v = np.array([1., gain, gain*gain])
-    return 10*math.log10(max(float(a@v), 1e-30)/max(float(b@v), 1e-30))
+    return float(np.mean([10*math.log10(max(float(a@v), 1e-30)/max(float(b@v), 1e-30))
+                          for a, b in terms]))
 
 def calibrate(layout):
     target = TARGET_C80[layout.preset[:2]]

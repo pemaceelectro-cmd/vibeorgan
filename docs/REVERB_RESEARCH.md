@@ -30,27 +30,88 @@ These examples support diatonic division placement, not fixed source coordinates
 
 ## Measured synthetic decay
 
-The following are retained v18 numerical measurements of the **late component** of VibeVerb's generated impulse response at 48 kHz, not architectural measurements. For each octave, a bandpass and Schroeder energy integration were used; the regression from -5 to -25 dB was extrapolated to 60 dB. The mid value averages the 500 and 1000 Hz estimates.
+Since the December 2026 revision (below), each template has eight T30 targets and a mid-frequency C80 target, and `python test_zones.py --measure` checks them. T30 is measured on the rendered late field: octave-band Schroeder curve, slope from −5 to −35 dB, extrapolated to 60 dB. C80 is the mean of the 500 Hz and 1 kHz bands at the standard listener, summed over the cases of the template. The full response of the first case (direct sound, reflections and late field) gives the last three columns.
 
-| Preset | Target mid RT60 (s) | Rendered mid T20 extrapolation (s) |
-|---|---:|---:|
-| 01 Intimate Chapel | 1.45 | 1.43 |
-| 02 Parish Church Occupied | 2.25 | 2.27 |
-| 03 Parish Church Stone | 3.05 | 3.06 |
-| 04 Romanesque Abbey | 4.55 | 4.58 |
-| 05 Gothic Cathedral Occupied | 6.85 | 6.84 |
-| 06 Gothic Cathedral Empty | 8.20 | 8.20 |
-| 07 Bath Abbey Inspired | 4.50 | 4.51 |
-| 08 St Pauls Inspired | 10.10 | 10.11 |
-| 09 Lutheran Gallery Church | 2.35 | 2.35 |
-| 10 Timber-Roofed Village Church | 1.85 | 1.84 |
-| 11 Southern Single-Nave Church | 3.70 | 3.71 |
-| 12 Baroque Abbey Church | 4.20 | 4.22 |
-| 13 Gothic Collegiate Church | 5.15 | 5.16 |
+| Preset | Target T30, 63 Hz – 8 kHz (s) | Late T30 rendered (s) | C80 target / rendered (dB) | Full response: T30 mid, EDT mid (s), C80 mid (dB) |
+|---|---|---|---:|---|
+| 01 Intimate Chapel | 1.61 1.67 1.62 1.49 1.41 1.22 1.01 0.70 | 1.61 1.67 1.62 1.49 1.41 1.23 0.96 0.72 | +1.0 / +1.0 | 1.45, 1.45, +1.2 |
+| 02 Parish Church Occupied | 2.36 2.39 2.39 2.32 2.18 1.86 1.43 0.86 | 2.36 2.39 2.39 2.32 2.18 1.88 1.37 0.89 | −1.5 / −1.5 | 2.25, 2.19, −1.5 |
+| 03 Parish Church Stone | 3.51 3.61 3.49 3.16 2.94 2.47 1.84 1.01 | 3.51 3.61 3.49 3.16 2.94 2.50 1.85 1.02 | −3.5 / −3.5 | 3.05, 2.97, −3.4 |
+| 04 Romanesque Abbey | 5.41 5.55 5.31 4.75 4.35 3.54 2.43 1.18 | 5.42 5.55 5.31 4.75 4.35 3.36 2.39 1.32 | −6.0 / −6.0 | 4.55, 4.39, −6.0 |
+| 05 Gothic Cathedral Occupied | 6.31 6.36 6.22 5.87 5.33 4.24 2.73 1.23 | 6.31 6.36 6.22 5.87 5.34 3.91 2.62 1.29 | −7.5 / −7.5 | 5.61, 5.41, −7.3 |
+| 06 Gothic Cathedral Empty | 9.23 9.41 8.84 7.72 6.88 5.30 3.21 1.34 | 9.23 9.41 8.84 7.72 6.89 4.98 3.35 1.51 | −9.0 / −9.0 | 7.31, 7.10, −8.7 |
+| 07 Bath Abbey Inspired | 5.34 5.48 5.25 4.69 4.31 3.50 2.41 1.17 | 5.34 5.48 5.25 4.69 4.31 3.34 2.37 1.31 | −6.0 / −6.0 | 4.50, 4.32, −5.8 |
+| 08 St Pauls Inspired | 11.40 9.80 11.00 11.00 9.60 7.20 4.10 1.90 | 11.40 9.80 11.00 11.00 9.63 6.96 3.92 1.93 | −11.0 / −11.0 | 10.32, 10.10, −11.0 |
+| 09 Lutheran Gallery Church | 2.10 2.21 2.35 2.43 2.27 1.98 1.48 0.85 | 2.10 2.21 2.35 2.43 2.27 1.99 1.48 0.88 | −2.0 / −2.0 | 2.35, 2.28, −1.8 |
+| 10 Timber-Roofed Village Church | 1.63 1.72 1.84 1.90 1.80 1.58 1.22 0.74 | 1.63 1.72 1.84 1.90 1.80 1.59 1.16 0.77 | −0.5 / −0.5 | 1.85, 1.82, −0.3 |
+| 11 Southern Single-Nave Church | 4.32 4.44 4.27 3.84 3.56 2.94 2.11 1.09 | 4.32 4.44 4.27 3.84 3.56 3.00 2.25 1.17 | −4.5 / −4.5 | 3.70, 3.58, −4.6 |
+| 12 Baroque Abbey Church | 3.90 4.10 4.32 4.37 4.03 3.36 2.27 1.10 | 3.90 4.10 4.32 4.37 4.03 3.16 2.27 1.23 | −5.5 / −5.5 | 4.20, 4.01, −5.3 |
+| 13 Gothic Collegiate Church | 6.20 6.36 6.06 5.39 4.91 3.94 2.62 1.22 | 6.20 6.36 6.06 5.39 4.91 3.76 2.82 1.24 | −7.0 / −7.0 | 5.15, 4.94, −6.6 |
 
-The rows for 06 and 09–13 were measured on 8 December 2026 with `test_zones.measure_presets()`; the others are unchanged from v18 and were measured again on the same day with the same results.
+Up to 1 kHz the rendered T30 is within 0.3 % of its target. At 2, 4 and 8 kHz the error reaches 13 %: the eight band filters of the FDN overlap, so the slower decay of a band leaks into the band above it. `room_metrics.fit_decay` therefore searches the nominal 2, 4 and 8 kHz decays together (see its docstring), and the test accepts 15 % above 1 kHz. These figures validate the decay and clarity of the synthetic response, not perceptual realism or a replica of the named buildings. Listen and adjust the wet and output gains to taste.
 
-See `TEST_RESULTS.txt` for all eight octave estimates. These results validate nominal decay implementation, not perceptual realism, measured C80 or precise replica quality. High-frequency estimates can exceed the nominal FDN target owing to filter overlap/leakage and the analysis method. Listen and adjust the wet and output gains to taste.
+## Decay and clarity revision (December 2026)
+
+### Why
+
+Until then, the templates had nominal FDN decays chosen by hand and broadband C80 targets. Measured as church surveys measure it (mean of 500 Hz and 1 kHz), their C80 was 2 to 6 dB lower than the target: −9.0 dB for `05 Gothic Cathedral Occupied` (target −4), −13.0 dB for `08 St Pauls Inspired` (target −7), −1.0 dB for `01 Intimate Chapel` (target +3). The broadband value is dominated by the high bands, where the direct sound is strong and the decay short. The high bands of the large rooms also decayed more slowly than in measured churches, where air absorbs the 4 and 8 kHz bands.
+
+### Research basis
+
+- St Paul's Cathedral, nave, empty (Foteinou, Stevens and Murphy, *Revisiting the Acoustics of St Paul's Cathedral, London*, Acoustics 7(3) 49, 2025: https://www.mdpi.com/2624-599X/7/3/49). T30 per octave, 63 Hz to 8 kHz: 1984 measurement 11.4, 10.7, 11.4, 11.2, 9.8, 7.1, 3.8, 1.4 s; 2022 measurement (125 Hz to 8 kHz) 8.9, 10.5, 10.7, 9.3, 7.2, 4.4, 2.4 s. Volume 152 000 m³.
+- Notre-Dame de Paris (Katz and Weber, Acoustics 2(4) 44, 2020: https://www.mdpi.com/2624-599X/2/4/44). Literature values that match the 2015 measurement, 125 Hz to 4 kHz: 8.5, 8.0, 7.5, 6.0, 4.5, 2.7 s (Hamayon) and 8.5, 8.2, 6.5, 6.2, 4.7, 2.5 s (Mercier). T20 fell by 8 % from 1987 to 2015.
+- Murcia cathedral, about 50 000 m³, occupied: T30 from about 4.5 s at 125 Hz to 2.3 s at 4 kHz; mid C80 about −3.8 dB. York, Salisbury, Canterbury and Durham cathedrals: 5.5 s at mid and high frequencies, up to 8 s at low frequencies. Both are quoted by Duran, Chambers and Kanellopoulos, *An Archaeoacoustics Analysis of Cistercian Architecture: The Case of the Beaulieu Abbey*, Acoustics 3(2) 18, 2021: https://www.mdpi.com/2624-599X/3/2/18. The same paper gives mid T30 for Cistercian abbey churches of 3 400 to 15 000 m³ between about 3.1 and 8 s; these table values were read only through a summary.
+- Alberdi et al. 2024 (see below): mean T30 and C80 of 66 empty Baroque churches by plan. Single nave 2.81 s and −3.70 dB; Greek cross 3.79 s and −4.83 dB; central 4.10 s and −3.85 dB; Latin cross 4.39 s and −7.69 dB; basilica 5.17 s and −7.73 dB. Values are averaged over frequency (ISO 3382-1).
+- San Petronio, Bologna, 170 000 m³: 10.6 s and C80 −11.3 dB (Di Loreto et al. 2025, see below).
+- Bath Abbey, 23 220 m³: 4.5 s mid unoccupied, 3.9 s calculated occupied (Barron, Institute of Acoustics). Occupancy shortened St Paul's from about 11 s to 7.8 s at 500 Hz.
+- ISO 9613-1, atmospheric absorption: at 20 °C and 50 % relative humidity, 2.7, 4.7, 9.9, 29.7 and 105 dB/km at 500 Hz, 1, 2, 4 and 8 kHz. Without surface absorption, a room could not decay more slowly than 17.7 s at 2 kHz, 5.9 s at 4 kHz and 1.7 s at 8 kHz.
+
+The pages of Carvalho (University of Porto), the Institute of Acoustics, Academia and Acta Acustica refused automated reading, so their tables were not used. A search result quotes Carvalho's regression for 41 Portuguese churches as C80 = 2.876 − 5.572 ln(RT); it could not be checked against the paper.
+
+### Decay targets
+
+The mid T30 (500 Hz and 1 kHz) of each template stays as before, except two rooms:
+
+- `05 Gothic Cathedral Occupied`: 6.85 s → 5.6 s. Murcia measures 4.3 to 4.5 s occupied, and occupancy shortens a Notre-Dame-like 6.5 to 7.5 s by 15 to 25 %.
+- `06 Gothic Cathedral Empty`: 8.2 s → 7.3 s, the Notre-Dame values plus the 8 % measured before 1987–2015 changes.
+
+The eight targets combine a surface decay, shaped by the construction, with air absorption: 1/T = 1/T_surface + 1/T_air (Sabine, T_air = 0.161 / 4m). Three shapes, relative to the mid surface decay from 63 Hz to 8 kHz:
+
+| Shape | Ratios | Templates | Basis |
+|---|---|---|---|
+| stone | 1.08 1.12 1.10 1.02 0.98 0.88 0.82 0.80 | 01, 03, 04, 06, 07, 11, 13 | Longer bass under stone vaults: Notre-Dame (8.5 s at 125 Hz for 6.75 s mid), English cathedrals. |
+| occupied | 1.00 1.02 1.03 1.02 0.98 0.88 0.80 0.75 | 02, 05 | Seated congregation and pews: flat bass, more high-frequency absorption (Murcia). |
+| timber | 0.85 0.90 0.97 1.02 0.98 0.90 0.80 0.70 | 09, 10, 12 | Timber roofs, wooden galleries and plaster on lath absorb the low bands. |
+
+With this model, the Notre-Dame stone shape at 6.75 s mid gives 8.6, 8.1, 7.1, 6.4, 5.0, 3.1 s from 125 Hz to 4 kHz, against 8.5, 8.0, 7.5, 6.0, 4.5, 2.7 s measured. `08 St Pauls Inspired` keeps the measured values instead: the mean of the 1984 and 2022 T30 per band, 63 Hz from 1984 (10.3 s mid). The largest change is the rendered 8 kHz decay of the large rooms (04 to 08, 12, 13): 1.2 to 1.5 s, 1.9 s for St Paul's, instead of 2.1 to 3.3 s.
+
+### Clarity targets
+
+A least-squares fit of the seven church values above (Alberdi's five plans, San Petronio, Murcia) gives C80 = 3.38 − 6.20 ln(T30) (r = −0.88). It agrees within 1 dB with the regression quoted for Carvalho's Portuguese churches between 1.5 and 10 s. Each template's target is this fit at its mid T30, rounded to 0.5 dB:
+
+| Preset | Mid T30 (s) | C80 target before (broadband) | C80 target now (500 Hz – 1 kHz) | Mid C80 rendered before |
+|---|---:|---:|---:|---:|
+| 01 Intimate Chapel | 1.45 | +3 | +1.0 | −1.0 |
+| 02 Parish Church Occupied | 2.25 | +1 | −1.5 | −3.1 |
+| 03 Parish Church Stone | 3.05 | −1 | −3.5 | −4.8 |
+| 04 Romanesque Abbey | 4.55 | −3 | −6.0 | −7.2 |
+| 05 Gothic Cathedral Occupied | 5.6 (6.85) | −4 | −7.5 | −9.0 |
+| 06 Gothic Cathedral Empty | 7.3 (8.2) | −6 | −9.0 | −11.2 |
+| 07 Bath Abbey Inspired | 4.5 | −3 | −6.0 | −7.3 |
+| 08 St Pauls Inspired | 10.3 (10.1) | −7 | −11.0 | −13.0 |
+| 09 Lutheran Gallery Church | 2.35 | +1 | −2.0 | −2.7 |
+| 10 Timber-Roofed Village Church | 1.85 | +2 | −0.5 | −1.8 |
+| 11 Southern Single-Nave Church | 3.7 | −2 | −4.5 | −6.1 |
+| 12 Baroque Abbey Church | 4.2 | −3 | −5.5 | −7.2 |
+| 13 Gothic Collegiate Church | 5.15 | −4 | −7.0 | −8.1 |
+
+"Mid C80 rendered before" is the first case of the previous template. Every template is now 0.7 to 2.2 dB clearer at mid frequencies: the late gain is lower. The C80 floor described for 0.3.4 no longer limits any template, because the mid-frequency targets need less late energy than the broadband ones did.
+
+The fit uses room averages; C80 varies with distance and these sources give no single-position values. Five of the seven points come from Baroque churches, and Murcia is occupied while the others are empty. The 01 target extrapolates the fit below the smallest measured church.
+
+### Example organs
+
+`reassign_rooms.py` rewrote the acoustics of the 50 example organs from the new templates (room, decays and C80 late gain) and `export_compositions.py` the eight demos; stops, voices and compasses are unchanged.
 
 ## Church types added in 0.3.4
 
@@ -67,7 +128,7 @@ These sources give orders of magnitude by church type, not values for the named 
 
 ### New presets
 
-| Preset | Room (m) | Volume (m³) | Mid RT60 (s) | Target C80 (dB) | Design basis |
+| Preset | Room (m) | Volume (m³) | Mid RT60 (s) | Target C80 in 0.3.4 (dB, broadband) | Design basis |
 |---|---|---:|---:|---:|---|
 | 09 Lutheran Gallery Church | 13 × 30 × 12 | 4 680 | 2.35 | +1 | Wooden galleries and a flat timber ceiling: more absorption on the walls and ceiling, a flat bass (no rise below 250 Hz), clear speech. |
 | 10 Timber-Roofed Village Church | 10 × 24 × 9 | 2 160 | 1.85 | +2 | Stone walls under an open timber roof. The roof absorbs the low bands. Between the chamber and the parish church. |
@@ -75,9 +136,9 @@ These sources give orders of magnitude by church type, not values for the named 
 | 12 Baroque Abbey Church | 18 × 48 × 19 | 16 400 | 4.20 | −3 | Plastered Latin-cross church, after the 4.39 s mean of Alberdi et al. Plaster on lath lowers the 63 Hz band below the mid bands. |
 | 13 Gothic Collegiate Church | 20 × 56 × 22 | 24 600 | 5.15 | −4 | Large Gothic town or collegiate church, stone vaults over a seated nave. Between the Romanesque abbey and the occupied cathedral. |
 
-The C80 targets follow the existing scale. For a room, the diffuse late field sets a floor on C80: with VibeVerb's direct and early sound, about −5.2 dB for 12 at the maximum late gain of 4 since the all-pass diffusers were added (−3.6 dB before). Its target stays −3 dB, the target of 04, whose decay is similar. The −7.7 dB that Alberdi et al. measured over all positions is not reachable with this model.
+The C80 targets followed the existing broadband scale. For a room, the diffuse late field set a floor on broadband C80: with VibeVerb's direct and early sound, about −5.2 dB for 12 at the maximum late gain of 4 since the all-pass diffusers were added (−3.6 dB before). Its target stayed −3 dB, the target of 04, whose decay is similar. The December 2026 revision replaced these targets with mid-frequency ones (see [Decay and clarity revision](#decay-and-clarity-revision-december-2026)); 12 now aims at −5.5 dB.
 
-`06 Gothic Cathedral Empty` was lowered from a 9.40 s to an 8.20 s mid RT60, closer to the Notre-Dame values above (whose 2015 measurement was made with furniture in place) and still longer than `05 Gothic Cathedral Occupied`. Only organ 06 uses it.
+`06 Gothic Cathedral Empty` was lowered from a 9.40 s to an 8.20 s mid RT60 (7.3 s since December 2026), closer to the Notre-Dame values above (whose 2015 measurement was made with furniture in place) and still longer than `05 Gothic Cathedral Occupied`. Only organ 06 uses it.
 
 ### Assignments
 

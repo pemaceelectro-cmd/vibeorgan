@@ -1,5 +1,7 @@
 # Shared FDN — recalibration of supplied examples
 
+This is the first calibration, kept as a record. The targets are now mid-frequency C80 values (500 Hz and 1 kHz); see `REVERB_RESEARCH.md`, section "Decay and clarity revision (December 2026)".
+
 All ten instruments and eight church templates already had one common room in the version 6 schema. The old late_gain=0.35 was uniform. The new offline calibration selects a fixed room late_gain based on broadband synthetic C80 (energy before/after 80 ms relative to first direct arrival, summed over separately excited equal-energy zones). Design targets range from +3 dB for the chapel to -7 dB for the St Paul's-inspired room; they are illustrative, not measurements or architectural replicas. RT60, geometry, wet, output gain, zone gain, registration and pipe parameters are unchanged. No division-count normalization is used: coherent sources can still add coherently. C80 does not guarantee peak headroom or perceptual realism. The calibration uses a shifted unit impulse response of the modulated late network as an approximation; direct runtime measurements on Harlton and Paris agreed within 0.00001 dB. The generator scripts apply the same calibration on regeneration. No DSP changes, and no additional runtime cost.
 
 Results (target C80 dB, old C80 dB, new C80 dB, late_gain linear):

@@ -31,14 +31,14 @@
       "mic_l": "Wide cardioid",
       "mic_r": "Wide cardioid",
       "rt60_bands": [
-        9.8,
-        10.2,
-        9.7,
-        8.8,
-        7.6,
-        5.9,
-        3.9,
-        2.1
+        9.252,
+        9.651,
+        8.88,
+        7.666,
+        6.866,
+        4.24,
+        1.926,
+        1.206
       ],
       "band_gain_db": [
         -3.0,
@@ -57,7 +57,7 @@
       "ceiling_absorption": 0.07,
       "predelay": 0.0,
       "early_gain": 0.8,
-      "late_gain": 0.557381,
+      "late_gain": 0.363696,
       "stereo": 0.95,
       "wet": 0.45,
       "output_db": 6.0,

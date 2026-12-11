@@ -5,14 +5,13 @@ from pathlib import Path
 import tempfile
 import time
 import numpy as np
-from scipy.signal import butter, sosfilt
 from organ_model import Organ
 from organ_layout import (Layout, Zone, default_layout, load_preset,
-                          preset_names, standard_zones)
+                          standard_zones)
 from section_stop import Stop
 from stop_audio import StopAudio
 from zone_audio import ZoneBus
-from vibeverb_dsp import Engine, make_targets, BANDS
+from vibeverb_dsp import Engine, make_targets
 from json_io import read_json
 from export_organs import export as export_organs, RECIPES
 from export_presets import export as export_stops
@@ -149,34 +148,31 @@ def check_diatonic_sides():
 
 
 def measure_presets():
-    # Measure late component, not direct/early mix. T20 estimate from -5 to -25 dB
-    # of octave-band Schroeder integrated energy; nominal FDN RT targets are not
-    # asserted to equal architectural RT measurements.
-    for name in preset_names():
+    # Late-field T30 per octave (-5 to -35 dB, extrapolated to -60 dB) against
+    # the design targets, and mid-frequency C80 (500 Hz / 1 kHz) at the standard
+    # listener. Full-response T30, EDT and C80 of the first case are printed.
+    from church_presets import PROFILES, targets
+    from room_metrics import full_metrics, late_t30
+    from shared_fdn_calibration import TARGET_C80, clarity, energy_terms
+    for profile in PROFILES:
+        name = profile[0]
         room = load_preset(name)
-        p = standard_zones(room)[0].params(room)
-        n = int(SR*(max(room.rt60_bands)*1.5+2))
-        x = np.zeros(n)
-        x[0] = 1.
-        t = make_targets(p, SR)
-        e = Engine(SR, p)
-        y = e.process(x, t, mode=3)
-        assert np.isfinite(y).all() and np.max(np.abs(y)) > 0
-        measured = []
-        for f in BANDS:
-            sos = butter(3, [f/2**.5, f*2**.5], btype='bandpass', fs=SR, output='sos')
-            sig = sosfilt(sos, y, axis=0)
-            power = np.sum(sig*sig, axis=1)
-            energy = np.cumsum(power[::-1])[::-1]
-            db = 10*np.log10(np.maximum(energy/energy[0], 1e-30))
-            idx = np.flatnonzero((db <= -5)&(db >= -25))
-            assert len(idx) > 100
-            slope = np.polyfit(idx/SR, db[idx], 1)[0]
-            measured.append(-60/slope)
-        assert all(np.isfinite(measured)) and min(measured) > 0
-        assert measured[3] > measured[7], (name, measured)
-        print(f'{name}: target mid {(room.rt60_bands[3]+room.rt60_bands[4])/2:.2f} s, rendered T20x3 mid {(measured[3]+measured[4])/2:.2f} s; octave estimates '+', '.join(f'{v:.2f}' for v in measured), flush=True)
-    print(f'PASS: {len(preset_names())} finite church late impulse responses, positive band decays and HF damping', flush=True)
+        goal = np.array(targets(profile))
+        measured = np.array(late_t30(room))
+        assert np.isfinite(measured).all() and min(measured) > 0
+        error = np.abs(measured/goal-1)
+        # Filter overlap limits the 2, 4 and 8 kHz fit (docs/REVERB_RESEARCH.md).
+        assert error[:5].max() < .01 and error.max() < .15, (name, measured, goal)
+        zones = standard_zones(room)
+        c80 = clarity(energy_terms(Layout(room, zones, name)), room.late_gain)
+        assert abs(c80-TARGET_C80[name[:2]]) < .05, (name, c80)
+        full = full_metrics(zones[0].params(room))
+        print(f'{name}: T30 target '+' '.join(f'{v:.2f}' for v in goal)+'; late T30 '
+              +' '.join(f'{v:.2f}' for v in measured)+f'; C80 mid {c80:+.1f} dB (target '
+              f'{TARGET_C80[name[:2]]:+.1f}); first case T30 mid '
+              f'{np.mean(full["t30"][3:5]):.2f} s, EDT mid {np.mean(full["edt"][3:5]):.2f} s, '
+              f'C80 mid {full["c80_mid"]:+.1f} dB', flush=True)
+    print(f'PASS: {len(PROFILES)} church templates meet their T30 and C80 targets', flush=True)
 
 
 def check_registration():
