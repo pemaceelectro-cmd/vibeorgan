@@ -111,7 +111,7 @@ The fit uses room averages; C80 varies with distance and these sources give no s
 
 ### Example organs
 
-`reassign_rooms.py` rewrote the acoustics of the 50 example organs from the new templates (room, decays and C80 late gain) and `export_compositions.py` the eight demos; stops, voices and compasses are unchanged.
+`reassign_rooms.py` rewrote the acoustics of the 50 example organs from the new templates (room, decays and C80 late gain) and `export_compositions.py` the eight demos, then `recalibrate_examples.py` set every late gain on its room's C80 target; stops, voices and compasses are unchanged.
 
 ## Church types added in 0.3.4
 

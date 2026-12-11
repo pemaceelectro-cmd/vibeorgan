@@ -112,7 +112,7 @@ The Organ tab is the only editor that changes or saves room parameters. Choose *
 
 The standard arrangement is six sources: Great C/C-sharp, Swell C/C-sharp and Pedal C/C-sharp. Even MIDI keys select C, odd keys select C-sharp, independent of sounding pitch and mixture breaks. All pipes belonging to the same zone are summed before VibeVerb. The examples use two, six or eight zones, depending on their published divisions; other layouts remain available for custom instruments. The two sides are individually positionable. If a detached stop's previous division does not exist in a newly opened instrument, the draft retains its original division and audition is disabled until a valid assignment is selected. Actual instrument entries are never silently reassigned.
 
-Eight church templates in `presets/reverb/` are empty-registration `.organ.json` v5 documents. The RT60 targets and geometry are preserved from v20; see [REVERB_RESEARCH.md](REVERB_RESEARCH.md). They are research-inspired estimates rather than measured IR reproductions.
+Thirteen church templates in `presets/reverb/` are empty-registration `.organ.json` v6 documents. Each has eight octave-band T30 targets (63 Hz to 8 kHz) and a 500 Hz / 1 kHz C80 target derived from published church measurements; see [REVERB_RESEARCH.md](REVERB_RESEARCH.md). They are research-based estimates rather than measured IR reproductions.
 
 ## Factory retuning (v21 historical validation)
 
@@ -170,8 +170,14 @@ Compound stops: Fourniture III/IV, Cornet V (treble), Sesquialtera II, Saliciona
 python retune_factory.py --workers 4 --seed 20261129
 python retune_extensions.py
 python church_presets.py
+python reassign_rooms.py
+python export_compositions.py
+python recalibrate_examples.py
+python test_zones.py --measure
 python export_presets.py
 ```
+
+`church_presets.py` fits each template's nominal FDN decays to its T30 targets (`room_metrics.fit_decay`) and calibrates its late gain on the C80 target. `reassign_rooms.py` and `export_compositions.py` copy the rooms into the 50 example organs and the eight compositions, `recalibrate_examples.py` recalibrates their late gains, and `test_zones.py --measure` checks the templates against their targets.
 
 `retune_factory.py` attempts calibration and independently verifies each playable row; a failed validation prevents replacement of the factory. `retuning_report.json` records per-register results, and `factory_independent_validation.json` holds per-note measurements. `python build_factory.py --workers 4` remains available for a more radical revoicing/physical calibration search, but was not run for this release. `export_presets.py` deterministically rebuilds 31 neutral voices, 44 neutral stops, both tonal libraries and ten documented organs. Run `python validate_tonal.py --workers 4` after regeneration to check all 6,740 playable style-bank rows. See [ORGAN_RESEARCH.md](ORGAN_RESEARCH.md) and `examples/README.md` for sources, actual compositions and approximations. `render_comparison.py` can render current dry character/bypass examples.
 
