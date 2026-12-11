@@ -208,3 +208,16 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Studio Native | `ctest` in `build/studio` | 14/14 passed. |
 | Python | `python run_regression.py --gui`, with the all-pass diffusers and recalibrated late gains | 29 suites passed. |
 | Installers | Plug-ins, Studio and VPO 0.3.5, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Reverb decay and clarity revision and release 0.3.6 (2026-12-11)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Reverb templates | `python test_zones.py --measure` | Late T30 within 0.3 % of target up to 1 kHz and within 13 % at 2-8 kHz; mid C80 within 0.05 dB of target for all 13 templates. |
+| Core tree | `ctest` in `build/core` | 10/10 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.3.6; `ctest` | 21/21 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.3.6. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest` without the UI test, then `vibeorgan_vpo_ui` | 20/20 and 1/1 passed. |
+| Studio Native | `ctest` in `build/studio` | 14/14 passed. |
+| Python | `python run_regression.py --gui`, with the revised templates and example organs | 29 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.3.6, from the current `examples` | Built with ISCC; not test-installed. |

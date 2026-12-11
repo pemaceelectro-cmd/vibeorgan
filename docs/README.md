@@ -8,7 +8,7 @@ VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un mê
 
 ## Téléchargement
 
-Installeurs Windows x64 : **[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)** (plugins et application autonome 0.3.5, Studio 0.3.5, VPO 0.3.5, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
+Installeurs Windows x64 : **[VibeOrgan 0.3.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.6)** (plugins et application autonome 0.3.6, Studio 0.3.6, VPO 0.3.6, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
 
 ## Applications et démarrage
 

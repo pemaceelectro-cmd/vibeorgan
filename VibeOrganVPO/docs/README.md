@@ -1,12 +1,12 @@
 # VibeOrgan VPO screenshots
 
-The six tabs of the VibeOrgan VPO 0.3.5 window on Windows. See the
+The six tabs of the VibeOrgan VPO 0.3.6 window on Windows. See the
 [VPO build and user guide](../README.md) for how to use them.
 
 ## Download
 
-The Windows x64 installer `VibeOrgan-VPO-Setup-0.3.5-Windows-x64.exe` is in the
-**[VibeOrgan 0.3.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.5)**
+The Windows x64 installer `VibeOrgan-VPO-Setup-0.3.6-Windows-x64.exe` is in the
+**[VibeOrgan 0.3.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.3.6)**
 release, with `SHA256SUMS.txt`. The
 [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and
 [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.

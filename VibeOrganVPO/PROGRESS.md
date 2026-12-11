@@ -776,4 +776,10 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   (`reassign_rooms.py`), the 8 compositions and `recalibrate_examples.py`: only `rt60_bands`
   and `late_gain` change. `test_zones.py --measure` checks the targets: T30 within 0.3 % up to
   1 kHz, within 13 % at 2-8 kHz; C80 on target. CTest core 10/10, release 21/21, Studio 14/14.
+- Release 0.3.6 (user request: commit, push and release). Reverb revision committed as
+  `5f3188c`. Version 0.3.6 in `VibeOrganPlugins/config.h`, `VibeOrganPlugins/CMakeLists.txt`,
+  the local `VibeOrganPlugins/resources/main.rc`, the three `.iss`, Python window titles and the
+  READMEs. `build/release` and `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`.
+  Installers not test-installed. Published as the GitHub release `v0.3.6`; older release
+  banners point to 0.3.6.
 - Next action: listen to the revised rooms; the targets were not checked by ear.
