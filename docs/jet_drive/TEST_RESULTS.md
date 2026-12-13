@@ -80,10 +80,10 @@ La version précédente du pas long, appliquée partout, a été **rejetée** su
 |---|---|---|---|
 | Tempéraments (égal, mésotonique 1/4, Werckmeister III, Vallotti), écart max, vent fixe | 0,12 à 0,20 cent | 1,2 à 1,4 cent | Le jet ne dépasse 0,15 cent qu'à MIDI 36 (−1,42) et 40 (−0,32), mesurés entre 0,45 et 0,9 s, donc dans l'attaque (t50 du Principal 36 : 431 ms). Mesuré entre 1,2 et 2,0 s : +0,06 cent. |
 | Tempéraments, vent du réservoir | 0,19 à 0,22 cent | 1,3 à 1,5 cent | même cause |
-| Tremblant 5,5 Hz, profondeur 0,5 : modulation d'amplitude | 9,6 dB crête à crête | 3,0 dB | **Le jet module trois fois moins l'amplitude** (§ 6) |
-| Tremblant : modulation de fréquence | 53,9 cents c. à c. | 50,5 cents | comparable |
-| Vent ±5 %, Principal C4 | ±2,5 cents, ±0,4 dB | ±2,0 cents, ±0,08 dB | même sens |
-| Vent ±5 %, Bourdon C4 | ±4,6 cents, ±0,28 dB | ±4,8 cents, ±0,05 dB | même sens |
+| Tremblant 5,5 Hz, profondeur 0,5 : modulation d'amplitude | 9,6 dB crête à crête | 3,0 dB, **9,4 dB après correction** | le jet seul modulait trois fois moins l'amplitude (§ 6) |
+| Tremblant : modulation de fréquence | 53,9 cents c. à c. | 50,5 cents (50,6 après correction) | comparable |
+| Vent ±5 %, Principal C4 | ±2,5 cents, ±0,4 dB | ±2,0 cents, ±0,08 dB (±0,38 dB après correction) | même sens |
+| Vent ±5 %, Bourdon C4 | ±4,6 cents, ±0,28 dB | ±4,8 cents, ±0,05 dB (±0,36 dB après correction) | même sens |
 | Réattaques rapides (25 ms de silence toutes les 100 ms) | finies ; indice de clic 1,06 | finies ; indice de clic 1,54 | voir plus bas |
 | Fondamentales 8' (15 jeux, 102 tuyaux) : dérive de niveau sur 3 s | 0,24 dB | 0,60 dB | finie, sans écrêtage |
 | Plein-jeu du grand-orgue (9 jeux, 82 tuyaux) | 1,43 dB | 1,69 dB | idem |
@@ -203,10 +203,10 @@ Fichiers non versionnés, dans `build/listening/jet-drive-step5/` :
 
 ## 6. Défauts et limites relevés par la validation
 
-1. **Tremblant.**
-   - La modulation d'amplitude est trois fois plus faible avec le jet (3,0 contre 9,6 dB crête à crête).
-   - [hypothèse] La saturation du jet régule l'amplitude contre les variations de pression lentes : c'est le même mécanisme qui réduit l'effet du vent sur le niveau (±0,08 contre ±0,4 dB).
-   - Le tremblant d'un vrai orgue module aussi l'amplitude. À compenser dans le tremblant (profondeur d'amplitude propre aux voix jet-drive) ou à vérifier à l'écoute.
+1. **Tremblant — corrigé après la validation.**
+   - Constat : la modulation d'amplitude était trois fois plus faible avec le jet (3,0 contre 9,6 dB crête à crête).
+   - [hypothèse] La saturation du jet régule l'amplitude contre les variations de pression lentes : c'est le même mécanisme qui réduisait l'effet du vent sur le niveau (±0,08 contre ±0,4 dB).
+   - Correction : le niveau rayonné du jet suit vent^0,7 (`JET_DRIVE_REPORT.md` § 6.4). Résultat : 9,35 dB de modulation d'amplitude, ±0,38 dB pour ±5 % de vent ; son tenu sans tremblant inchangé à 0,005 dB près.
 2. **Relâchement borné** à 0,6 s + 150 ms de fondu. La résonance libre des basses est plus longue (2,5 s à C2). En salle, la réverbération masque la coupure. Sans salle, elle peut s'entendre.
 3. **Attaques lentes des basses des principaux** : 431 ms à C2. Ce compromis avec la stabilité du fondamental est documenté à l'étape 3.
 4. **Style `classical`** : il écarte le timbre tenu des principaux et des gambes de 3 à 10 dB sur H3 à H5 (§ 4.3).

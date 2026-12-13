@@ -63,6 +63,8 @@ struct Pipe {
     // (higher pressure) shortens the delay and sharpens the pipe, the physical
     // origin of tremulant vibrato. lastWind tracks the applied deviation.
     double windPitch = 0, lastWind = 0;
+    // Jet drive: last wind deviation and its level gain (see JetWindLevel).
+    double levelWind = 0, levelGain = 1;
     // Tilt weight per unit of jet length in periods (flue_dsp.JET_TILT_SCALE).
     static constexpr double JetTiltScale = 10;
     // Stopped pipes: band-pass at the twelfth instead of the high-pass.
@@ -135,6 +137,13 @@ struct Pipe {
     // Longest ring-down kept after the wind release (s) and the fade that ends a
     // longer one (s).
     static constexpr double JetRing = .6, JetRingFade = .15;
+    // Jet drive only: radiated level versus the wind deviation (tremulant, reservoir,
+    // wander), amplitude ~ wind^JetWindLevel on top of the jet's own response. The
+    // saturated jet alone follows the wind as p^0.1 to p^0.35, the original loop as
+    // p^0.7 to p^0.9; together they give that level slope back (a tremulant of
+    // depth 0.5 swings about 9.6 dB again instead of 3 dB).
+    // docs/jet_drive/JET_DRIVE_REPORT.md, tremulant.
+    static constexpr double JetWindLevel = .7;
     double wanderPhase = 0, wanderFrom = 0, wanderTo = 0;
     uint32_t wanderRng = 1;
     void seedWander() noexcept {
@@ -622,6 +631,16 @@ struct Pipe {
                    : parameters[FlueParam::Closed] > .5
                        ? synthesizeFactor<false, true>(windFactor)
                        : synthesizeFactor<false, false>(windFactor);
+        if (jd.on && windFactor != 1) {
+            const double deviation = windFactor - 1;
+            if (deviation != levelWind) {
+                // wind^m, second-order expansion (within 0.1 dB for |deviation| <= 0.5).
+                const double d = std::clamp(deviation, -.5, .5), m = JetWindLevel;
+                levelWind = deviation;
+                levelGain = 1 + m * d + .5 * m * (m - 1) * d * d;
+            }
+            y *= levelGain;
+        }
         // Radiation modes are parallel; the voicing filters are cascaded.
         double a = y;
         for (std::size_t i = 0; i < radiation.size(); ++i)

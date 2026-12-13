@@ -143,6 +143,14 @@ void pipeCase(const char *name, const std::array<double, 36> &row, double f) {
             peak = std::max(peak, std::abs(v));
         check(finite(y) && peak < 4, label + "bounded at wind " + std::to_string(wind));
     }
+    // The radiated level follows the wind like the original loop (amplitude about
+    // wind^0.7 to wind^1): a tremulant must still swing the level, not only the pitch.
+    {
+        auto low = make(row, f, 1), high = make(row, f, 1);
+        const auto yl = render(low, 1.5, true, .8), yh = render(high, 1.5, true, 1.2);
+        const double k = std::log(rms(yh, 1.1, 1.5) / rms(yl, 1.1, 1.5)) / std::log(1.2 / .8);
+        check(k > .5 && k < 1.5, label + "level follows the wind (exponent " + std::to_string(k) + ")");
+    }
     // Deterministic for a given seed.
     auto r1 = make(row, f, 1), r2 = make(row, f, 1);
     check(render(r1, .3, true) == render(r2, .3, true), label + "deterministic");

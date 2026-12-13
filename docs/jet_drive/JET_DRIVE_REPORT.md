@@ -159,10 +159,37 @@ Valeurs chiffrées : [figures/attack_summary.txt](figures/attack_summary.txt).
   - tempéraments : 0,07 à 0,15 cent hors des deux notes les plus graves. À MIDI 36 et 40, l'écart de −1,4 et −0,3 cent est mesuré pendant l'attaque ; tenu, il vaut +0,06 cent.
 - **Vent ±5 %.**
   - Hauteur : ±2,0 cents (Principal) et ±4,8 cents (Bourdon), comme avant ;
-  - niveau : ±0,05 à ±0,08 dB, contre ±0,3 à ±0,4 dB avant. La saturation du jet régule le niveau.
+  - niveau : ±0,34 à ±0,40 dB, contre ±0,26 à ±0,44 dB avant (§ 6.4).
 - **Tremblant.**
-  - Modulation de fréquence : 50,5 cents crête à crête (53,9 avant) ;
-  - modulation d'amplitude : 3,0 dB (9,6 avant). C'est une limite (§ 9).
+  - Modulation de fréquence : 50,6 cents crête à crête (53,9 avant) ;
+  - modulation d'amplitude : 9,4 dB (9,6 avant), après correction (§ 6.4).
+
+### 6.4 Niveau et vent : correction du tremblant
+
+**Constat [mesuré].** Le jet seul suit à peine le vent. Mesuré sur 6 familles × 3 notes, vent tenu de 0,7 à 1,3, l'amplitude tenue varie comme :
+- jet seul : p^0,1 à p^0,35 ;
+- ancienne boucle : p^0,7 à p^0,9 pour les principaux, bourdons, soubasses et nasards, et davantage pour la flûte et la gambe.
+
+Conséquence : avec un tremblant de profondeur 0,5 (vent ±50 %), la modulation d'amplitude tombait à 3,0 dB crête à crête, contre 9,6 dB.
+
+[hypothèse] Le niveau est régulé par la saturation du jet (tanh du profil) et par les pertes de bouche, qui fixent l'amplitude presque indépendamment de la vitesse du jet. Le terme de Bernoulli seul donnerait p^0,5.
+
+**Correction.** Le niveau rayonné d'un tuyau jet-drive est multiplié par vent^0,7 (`Pipe::JetWindLevel`).
+- Le vent est l'écart instantané de vent du tuyau : tremblant, réservoir, dérive lente, sensibilité de la voix.
+- Le calcul utilise un développement du second ordre, mis en cache tant que le vent ne change pas (écart ≤ 0,1 dB pour ±50 %).
+- Au vent nominal, le gain vaut exactement 1.
+
+[hypothèse calibrée] L'exposant 0,7 rend au jet la pente de l'ancienne boucle, sur laquelle les profondeurs de tremblant des exemples ont été réglées. Il n'a pas été mesuré sur de vrais tuyaux.
+
+**Résultat [mesuré].**
+- Exposant total : 0,6 à 1,1 selon le tuyau ;
+- tremblant : modulation d'amplitude 9,35 dB (boucle 9,55 dB), modulation de fréquence 50,6 cents (inchangée) ;
+- vent ±5 % : ±0,38 dB au Principal, ±0,36 dB au Bourdon ;
+- sans tremblant (274 tuyaux) : niveau ±0,005 dB, diapason 0,000 cent, crête ±0,03 dB, t50 ≤ 0,27 ms. Ce reste vient de la dérive lente (`wander_depth`, 0,3 à 0,6 %) des voix.
+
+Le test `jet_drive_regression` vérifie que l'exposant reste entre 0,5 et 1,5.
+
+**Coût [mesuré]** (moteur, 48 kHz, 128 et 510 tuyaux, blocs de 64 et 256, scénarios tenu, tremblant et pression) : aucun surcoût mesurable. Le jet est entre −3 et −15 % par rapport à la matrice précédente, et la boucle, inchangée, entre +3 et −13 % : c'est la dispersion d'une passe à l'autre (`engine_trem.csv`). Le gain n'est recalculé que lorsque le vent change, pour une multiplication par échantillon de sortie.
 
 ### 6.3 Relâchements, réattaques, registrations
 
@@ -267,7 +294,7 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
 
 ## 9. Limites connues
 
-1. **Tremblant** : modulation d'amplitude trois fois plus faible qu'avec l'ancien modèle (3,0 contre 9,6 dB).
+1. **Niveau et vent** : la pente niveau/vent du jet vient d'un gain de sortie calibré sur l'ancienne boucle (vent^0,7, § 6.4), pas de la physique du jet seul. Ce gain a corrigé le tremblant (9,4 dB de modulation d'amplitude, contre 3,0 dB avant correction).
 2. **Relâchement borné** : la résonance libre des basses (2,5 s à C2) est coupée par un fondu après 0,6 s. Une fenêtre de 3 s faisait échouer trois tests (voix bloquées, silence attendu en fin de queue).
 3. **Attaques des basses des principaux** : 431 ms à C2. Les accélérer réduit la marge de stabilité du fondamental sur le mode 4 (étape 3).
 4. **Partiels des principaux et des cordes** : ils viennent encore des correcteurs résiduels (≈ 19 dB et 23 à 26 dB), pas du jet seul. Les cordes perdent 2,7 à 3 dB dans l'orgue.
@@ -281,7 +308,7 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
 ## 10. Améliorations futures
 
 - **Coût** : traiter plusieurs tuyaux de même facteur de suréchantillonnage en lots entrelacés (sans SIMD explicite), pour masquer la latence des récurrences du pied, de la bouche et des filtres. C'est la seule piste de gain important identifiée par le profil.
-- **Tremblant** : profondeur d'amplitude propre aux voix jet-drive, ou tremblant appliqué au vent en amont du pied, avec mesure de l'AM obtenue.
+- **Niveau et vent** : remplacer le gain calibré (§ 6.4) par la physique. Comprendre pourquoi les pertes de bouche fixent l'amplitude, puis comparer à des mesures de niveau en fonction de la pression sur de vrais tuyaux.
 - **Relâchement** : fenêtre plus longue pour les basses, à condition d'adapter les tests de « voix bloquée » à une queue légitime. Une autre voie est de laisser la salle porter la fin de la queue.
 - **Timbre physique** :
   - décalage du biseau compatible avec une attaque rapide, pour les partiels pairs des principaux ;
@@ -311,6 +338,8 @@ Les fichiers d'orgue antérieurs au jet-drive se chargent et sonnent comme avant
 | Fichier | Changement |
 |---|---|
 | `VibeOrganPlugins/src/dsp/PipeModel.h` | pas long du pied près de l'équilibre ; tranches de convection entrelacées (`JetDrive::Slot`) ; fenêtre de relâchement du jet (−60 dB, ≤ 0,6 s, fondu de 150 ms) |
+| `VibeOrganPlugins/src/dsp/PipeModel.h` (après la validation) | niveau rayonné du jet ∝ vent^0,7 (`JetWindLevel`) : correction du tremblant (§ 6.4) |
+| `VibeOrganPlugins/tests/jet_drive_test.cpp` | contrôle de la pente niveau/vent |
 | `VibeOrganPlugins/src/NativeApi.cpp` | la sonde rapporte la vitesse de jet interpolée |
 | `VibeOrganPlugins/tests/benchmark_jet_drive.cpp`, `CMakeLists.txt` | outil de mesure `organ_jet_benchmark` (modes `engine`, `pipe`, `release`, `memory`) |
 | `docs/jet_drive/JET_DRIVE_REPORT.md`, `BENCHMARK_RESULTS.md`, `TEST_RESULTS.md`, `final.json`, `figures/` | rapports et mesures de l'étape 5 |
