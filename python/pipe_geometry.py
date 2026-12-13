@@ -14,8 +14,8 @@ NU = 1.5e-5
 PR = .71
 GAMMA = 1.4
 GEOMETRY_PARAMS = [
-    ('boreDiameter', 'Bore inlet diameter (mm)', .3, 600., .1, 25.),
-    ('boreTaper', 'Outlet / inlet diameter (1 = cylinder)', .2, 8., .01, 1.),
+    ('boreDiameter', 'Bore inlet diameter (mm)', .1, 1200., .1, 25.),
+    ('boreTaper', 'Outlet / inlet diameter (1 = cylinder)', .05, 20., .01, 1.),
 ]
 
 @lru_cache(maxsize=8192)
@@ -27,7 +27,7 @@ def bore_effects(freq, diameter, taper, closed, length_ratio, reed=False):
     Closed flues radiate at the mouth only; reeds radiate at the outlet.
     """
     r = max(.00015, diameter*.0005)
-    t = max(.2, min(8., taper))
+    t = max(.05, min(20., taper))
     outlet = r*t
     length = max(.001, C*length_ratio/(2*freq*(2 if closed and not reed else 1)))
     end = .6*(outlet if reed else r if closed else r+outlet)

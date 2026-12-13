@@ -522,6 +522,43 @@ void testJsonForm() {
         rejected = true;
     }
     check(rejected, "A non-numeric value is rejected");
+    // SDN space, decay and microphone patterns are drop-down choices; only listed
+    // values apply. A room hides the obsolete late engine and the FDN parameters.
+    const std::string late =
+        R"({"late_engine": "fdn", "rt60_bands": [2, 2, 2, 2, 2, 2, 2, 2], "size": 1.1,)"
+        R"( "spin": 0.6, "sdn_space": "chapel", "sdn_decay": "space", "mic_l": "Cardioid"})";
+    auto choices = formEntries(late);
+    check(std::none_of(choices.begin(), choices.end(),
+                       [](const auto &e) {
+                           return e.key == "late_engine" || e.key == "size" || e.key == "spin";
+                       }),
+          "The late engine and the FDN parameters are hidden in a room");
+    check(std::all_of(choices.begin(), choices.end(),
+                      [](const auto &e) {
+                          return e.key == "rt60_bands" || e.kind == FormEntry::Kind::Choice;
+                      }),
+          "SDN space, SDN decay and microphone pattern are choices");
+    for (auto &entry : choices)
+        if (entry.key == "sdn_decay")
+            entry.text = "room";
+    const auto appliedLate = applyForm(late, choices);
+    check(appliedLate.find("\"room\"") != std::string::npos &&
+              appliedLate.find("\"late_engine\"") != std::string::npos,
+          "Selecting the room decay applies; hidden keys are kept");
+    for (const auto &entry : choices)
+        if (entry.key == "sdn_space")
+            check(entry.choices.size() == 24 && entry.text == "chapel_neutral",
+                  "24 SDN spaces; a legacy space key is shown as its current key");
+    for (auto &entry : choices)
+        if (entry.key == "sdn_space")
+            entry.text = "barn";
+    rejected = false;
+    try {
+        applyForm(late, choices);
+    } catch (const std::invalid_argument &) {
+        rejected = true;
+    }
+    check(rejected, "An unlisted choice is rejected");
     const std::string zones = R"([{"id": "a", "name": "Great", "gain_db": 0}, {"id": "b", "gain_db": -3}])";
     check(formElementNames(zones) == std::vector<std::string>{"Great", "b"}, "Zone names");
     const auto gain = [](auto &&items) {

@@ -336,10 +336,12 @@ namespace studio {
         auto draft=voice;
         auto row=voice.at("values").at(note);
         auto level=parameter(voice, "outputLevel"), diameter=parameter(voice, "boreDiameter");
+        // Clamp to the schema bounds, as python/bank_io.propagated_bank does.
+        const auto* bounds=voice.at("type")=="reed"?organ::schema::reed:organ::schema::flue;
         for(int n=0; n<128; ++n) {
             auto r=row;
-            r[diameter]=std::clamp(row[diameter].get<double>()*std::exp2(-(n-note)/16.), .3, 600.);
-            r[level]=std::min(2., row[level].get<double>()*std::pow(10., -decay*(n-note)/240.));
+            r[diameter]=std::clamp(row[diameter].get<double>()*std::exp2(-(n-note)/16.), bounds[diameter].lo, bounds[diameter].hi);
+            r[level]=std::min(bounds[level].hi, row[level].get<double>()*std::pow(10., -decay*(n-note)/240.));
             draft["values"][n]=std::move(r);
         }
         validateVoice(draft);

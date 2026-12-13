@@ -16,7 +16,10 @@
 namespace {
 constexpr int maxBank = 64 * 1024 * 1024;
 constexpr int legacyMagic = 0x564f3031;
-constexpr int magic = 0x564f3032;
+// 0x564f3032: zone stereo and five parameters. 0x564f3033 adds the late engine
+// and the direct / early / late levels after them.
+constexpr int fiveParameterMagic = 0x564f3032;
+constexpr int magic = 0x564f3033;
 
 } // namespace
 
@@ -36,6 +39,14 @@ VibeOrgan::VibeOrgan(const InstanceInfo &info) : iplug::Plugin(info, MakeConfig(
         ->InitEnum("Temperament", 0,
                    {"Equal", "Quarter-comma meantone", "Werckmeister III", "Vallotti"},
                    IParam::kFlagCannotAutomate);
+    // The SDN is the only late engine. The parameter keeps its index and two
+    // values so that saved sessions keep their layout; both select the SDN.
+    GetParam(LateEngine)
+        ->InitEnum("Late engine", 1, {"Architectural SDN", "Architectural SDN"},
+                   IParam::kFlagCannotAutomate);
+    GetParam(DirectLevel)->InitDouble("Direct level", 0., -80., 12., .1, "dB");
+    GetParam(EarlyLevel)->InitDouble("Early level", 0., -80., 12., .1, "dB");
+    GetParam(LateLevel)->InitDouble("Late level", 0., -80., 12., .1, "dB");
 #if IPLUG_EDITOR
     mMakeGraphicsFunc = [&] {
         return MakeGraphics(*this, PLUG_WIDTH, PLUG_HEIGHT, PLUG_FPS,
@@ -61,6 +72,17 @@ VibeOrgan::VibeOrgan(const InstanceInfo &info) : iplug::Plugin(info, MakeConfig(
                                              EDirection::Horizontal));
         g->AttachControl(new IVSliderControl(rect(layout::gain), Gain, "Gain (dB)", style, true,
                                              EDirection::Horizontal));
+        // Acoustics page: slider with an editable value (click the value to type).
+        const std::pair<int, const char *> levels[] = {
+            {DirectLevel, "Direct (dB)"}, {EarlyLevel, "Early reflections (dB)"},
+            {LateLevel, "Late reverberation (dB)"}};
+        for (int i = 0; i < 3; ++i) {
+            auto *slider = new IVSliderControl(rect(layout::acousticLevel(i)), levels[i].first,
+                                               levels[i].second, style, true,
+                                               EDirection::Horizontal);
+            g->AttachControl(slider, DirectTag + i);
+            slider->Hide(true);
+        }
     };
 #endif
 }
@@ -72,6 +94,13 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
     if (next) {
         if (rate > 0) next->setOutputRate(rate);
         next->enableFixedLatency(true);
+        // Build the SDN here, off the audio thread (Engine::load normally has
+        // already). A failure is reported in the header.
+        std::string sdnError;
+        if (!next->prepareLateReverb(&sdnError)) {
+            std::lock_guard<std::mutex> e(errorMutex);
+            error = "Architectural SDN unavailable: " + sdnError;
+        }
         // Opt-in per instance, to avoid oversubscribing DAW worker threads.
         if (const char *workers = std::getenv("VIBEORGAN_RT_THREADS")) {
             char *end = nullptr;
@@ -80,6 +109,7 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
                 next->prepareWorkers(int(count));
         }
     }
+    const bool sdnReady = !next || next->lateReverbPrepared();
     auto nextControls = next ? std::make_shared<organ::ConsoleControls>(*next) : nullptr;
     auto nextBank = std::make_shared<const std::string>(std::move(bytes));
     std::shared_ptr<const SaveState> snapshot =
@@ -89,7 +119,7 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
     exchange.publish(std::move(state));
     std::atomic_store(&saveState, std::move(snapshot));
     std::atomic_store(&controls, std::move(nextControls));
-    {
+    if (sdnReady) {
         std::lock_guard<std::mutex> e(errorMutex);
         error.clear();
     }
@@ -108,7 +138,9 @@ bool VibeOrgan::LoadBank(const char *path) {
             e->setStop(stop, false);
         auto wet = e->defaultWetDb();
         const auto width = e->defaultStereoWidth();
+        const double late = double(e->defaultLateReverbModel());
         GetParam(StereoWidth)->Set(width);
+        GetParam(LateEngine)->Set(late);
         Install(std::move(e), std::move(bytes));
 #if IPLUG_EDITOR
         BeginInformHostOfParamChangeFromUI(Wet);
@@ -120,6 +152,11 @@ bool VibeOrgan::LoadBank(const char *path) {
         SendParameterValueFromUI(StereoWidth, normalizedWidth);
         EndInformHostOfParamChangeFromUI(StereoWidth);
         SendParameterValueFromDelegate(StereoWidth, normalizedWidth, true);
+        const auto normalizedLate = GetParam(LateEngine)->ToNormalized(late);
+        BeginInformHostOfParamChangeFromUI(LateEngine);
+        SendParameterValueFromUI(LateEngine, normalizedLate);
+        EndInformHostOfParamChangeFromUI(LateEngine);
+        SendParameterValueFromDelegate(LateEngine, normalizedLate, true);
 #endif
         return true;
     } catch (const std::exception &e) {
@@ -190,6 +227,9 @@ void VibeOrgan::ProcessBlock(sample **, sample **out, int n) {
     engine->setWetDb(GetParam(Wet)->Value());
     engine->setGainDb(GetParam(Gain)->Value());
     engine->setStereoWidth(GetParam(StereoWidth)->Value());
+    engine->setLateReverbModel(organ::LateReverbModel::ScatteringDelayNetwork);
+    engine->setAcousticBalanceDb(GetParam(DirectLevel)->Value(), GetParam(EarlyLevel)->Value(),
+                                 GetParam(LateLevel)->Value());
     std::array<float, 256> a{}, b{};
     int cursor = 0;
     auto render = [&](int end) {
@@ -295,7 +335,8 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
         int bankSize = 0;
         read(marker);
         read(bankSize);
-        if ((marker != magic && marker != legacyMagic) || bankSize < 0 || bankSize > maxBank) {
+        if ((marker != magic && marker != fiveParameterMagic && marker != legacyMagic) ||
+            bankSize < 0 || bankSize > maxBank) {
             return -1;
         }
 
@@ -348,7 +389,7 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
                 }
                 restored->setTremulant(source, rate, depth);
             }
-            if (marker == magic) {
+            if (marker != legacyMagic) {
                 for (int z = 0; z < restored->zoneCount(); ++z) {
                     double width;
                     int layout;
@@ -362,16 +403,24 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
             }
         }
 
-        if (marker == legacyMagic) {
-            double values[StereoWidth];
-            for (double &value : values) {
-                read(value);
-                if (!std::isfinite(value))
+        // Older states hold fewer parameters; the new ones take their defaults
+        // (the late engine selected by the document).
+        if (marker == legacyMagic || marker == fiveParameterMagic) {
+            const int stored = marker == legacyMagic ? StereoWidth : LateEngine;
+            double values[LateEngine];
+            for (int i = 0; i < stored; ++i) {
+                read(values[i]);
+                if (!std::isfinite(values[i]))
                     return -1;
             }
-            for (int i = 0; i < StereoWidth; ++i)
+            for (int i = 0; i < stored; ++i)
                 GetParam(i)->Set(values[i]);
-            GetParam(StereoWidth)->Set(0.);
+            if (marker == legacyMagic)
+                GetParam(StereoWidth)->Set(0.);
+            GetParam(LateEngine)
+                ->Set(restored ? double(restored->defaultLateReverbModel()) : 0.);
+            for (int i : {DirectLevel, EarlyLevel, LateLevel})
+                GetParam(i)->Set(0.);
             OnParamReset(kPresetRecall);
             Install(std::move(restored), std::move(bank));
             return pos;

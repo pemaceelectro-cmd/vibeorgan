@@ -39,7 +39,10 @@ def test():
                 roman = re.sub(r"\s+\([^)]*\)$", "", label).split()[-1]
                 for midi in range(division.low, division.low+keys):
                     resolved = stop.resolve(midi)
-                    ratios = [p.pipe.ratio for p in resolved]
+                    # Overblown harmonic flute pipes (harmonic_flute.py) are an octave
+                    # long and sound their octave: count them at their sounding ratio.
+                    ratios = [p.pipe.ratio * (2 if p.pipe.name.split(' [')[0].endswith(' Overblown') else 1)
+                              for p in resolved]
                     assert all(p.audible for p in resolved), (recipe.name, label, midi)
                     if (model.startswith('Celeste:') and midi < 48) or ((model.startswith('Treble:') or model == 'Cornet V (treble)') and midi < 60):
                         assert not resolved, (recipe.name, label, midi)

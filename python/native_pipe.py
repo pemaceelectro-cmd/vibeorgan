@@ -7,7 +7,8 @@ from native_abi import DP, NativeHandle, library, _error
 CHARACTER_ORDER = (('formant_hz', 0.), ('formant_slope', 0.), ('formant_gain_db', 0.),
                    ('formant_q', 4.), ('wander_depth', 0.), ('wander_rate_hz', 1.5),
                    ('wind_sensitivity', 1.), ('wind_pitch_cents', 0.), ('chiff_db', 0.),
-                   ('chiff_periods', 0.), ('chiff_spread_db', 0.))
+                   ('chiff_periods', 0.), ('chiff_spread_db', 0.),
+                   ('fundamental_lock', 1.))
 
 
 class NativePipe(NativeHandle):

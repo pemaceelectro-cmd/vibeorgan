@@ -26,6 +26,13 @@ VO_API void vo_wet(void *, double);
 VO_API void vo_gain(void *, double);
 VO_API void vo_width(void *, double);
 VO_API void vo_bypass(void *, int);
+// ABI 3. Late engine: 1 = Architectural SDN, the only engine offered (load
+// prepares it); 0 selects the internal FDN reference, for tests only. Returns
+// 0 with vo_error on failure. The previous network decays.
+VO_API int vo_late_model(void *, int model);
+VO_API int vo_late_default(void *);
+// Live direct / early / late trims in dB (-80 = off, at most +12), smoothed.
+VO_API void vo_balance(void *, double direct, double early, double late);
 VO_API double vo_pressure(void *, int);
 VO_API int vo_render(void *, float *, float *, int);
 VO_API int vo_zones(void *);
@@ -33,8 +40,8 @@ VO_API const char *vo_zone_name(void *, int);
 VO_API void vo_monitor_wet(void *, double);
 VO_API int vo_monitor_render(void *, const double *, double *, int, int);
 VO_API void *vo_pipe_open(const char *kind, const double *, int count, double frequency, unsigned seed);
-// Optional voice character: the 11 values of schema::character in order, or the
-// first 8 or 9 (older callers), or count 0. A preview pipe has no chiff spread.
+// Optional voice character: the 12 values of schema::character in order, or the
+// first 8, 9 or 11 (older callers), or count 0. A preview pipe has no chiff spread.
 VO_API void *vo_pipe_open_character(const char *kind, const double *, int count, double frequency,
                                     unsigned seed, const double *character, int characterCount);
 VO_API void vo_pipe_close(void *);

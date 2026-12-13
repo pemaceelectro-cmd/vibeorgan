@@ -31,9 +31,17 @@ constexpr Rect wet{12, 466, 356, 512};
 constexpr Rect gain{372, 466, 710, 512};
 constexpr Rect open{578, 14, 660, 43};
 constexpr Rect panic{666, 14, 718, 43};
+// Six page tabs: Console, MIDI Routing, Couplers, Tremulant, Tuning, Acoustics.
+constexpr int tabCount = 6;
 inline Rect tab(int i) noexcept {
-    const float x = 18.f + 141.f * i;
-    return {x, 55, x + 136, 82};
+    const float x = 18.f + 117.f * i;
+    return {x, 55, x + 112, 82};
+}
+// Acoustics page: late engine banner, then the direct / early / late sliders.
+constexpr Rect lateEngine{18, 132, 718, 172};
+inline Rect acousticLevel(int i) noexcept {
+    const float y = 236.f + 58.f * i;
+    return {18, y, 718, y + 52};
 }
 inline Rect divisionTab(int index, int count) noexcept {
     const float step = (divisionTabs.r - divisionTabs.l) / std::max(1, count);

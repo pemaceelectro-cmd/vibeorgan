@@ -7,6 +7,10 @@
 - `VibeOrganStudio/` contains VibeOrgan Studio Native, a C++17 desktop application (Tcl/Tk interface, PortAudio) that links the same `organ_core`. See `VibeOrganStudio/README.md` for its build and tests.
 - `examples/` contains editable organs, voices, stops, and acoustic presets. See `docs/` for maintenance notes and validation reports.
 
+## Work in Progress
+
+- Architectural SDN (late reverberation): read `docs/SDN_HANDOFF.md` first. It covers the state of `prompt1.txt`–`prompt5.txt`, the uncommitted work, the last test results, the build pitfalls and the open points.
+
 ## Current Architecture
 
 - Read `docs/MAINTAINER_GUIDE.md` before changing the DSP or editors. Native DSP is the production implementation for C++ plugins and Python applications.

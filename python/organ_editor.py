@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 from organ_layout import Layout, preset_names, load_preset, decode_room, standard_zones, MAX_ZONES, division_pair, split_zone, STANDARD_COMPOSITIONS, composition_zones, CASE_PLACEMENTS, case_pair
 from pipe_stereo import LAYOUTS
-from vibeverb_dsp import BANDS, PATTERNS
+from vibeverb_dsp import BANDS, PATTERNS, SDN_SPACES, SDN_DECAY, sdn_space_diffusion
 from gain_ui import db_to_gain, format_db
 from ui_common import ScrollablePanel, SURFACE, LINE
 
@@ -37,10 +37,11 @@ class LayoutEditor:
         bottom.pack(side='bottom', fill='x', pady=(8, 0))
         tabs = ttk.Notebook(base)
         tabs.pack(fill='both', expand=True)
-        panels = [ScrollablePanel(tabs, 700, 420), ScrollablePanel(tabs, 800, 410), ScrollablePanel(tabs, 700, 390)]
-        for panel, title in zip(panels, ('Source zones & listener', 'Decay & room', 'Advanced')):
+        panels = [ScrollablePanel(tabs, 700, 420), ScrollablePanel(tabs, 800, 410), ScrollablePanel(tabs, 700, 390),
+                  ScrollablePanel(tabs, 700, 400)]
+        for panel, title in zip(panels, ('Source zones & listener', 'Decay & room', 'Advanced', 'Late engine')):
             tabs.add(panel, text=title)
-        self.space, self.decay, self.advanced = (panel.content for panel in panels)
+        self.space, self.decay, self.advanced, self.late = (panel.content for panel in panels)
         self.vars = {}
         self.rt = []
         self.band = []
@@ -49,17 +50,104 @@ class LayoutEditor:
         self._build_space()
         self._build_decay()
         self._build_advanced()
+        self._build_late()
         self.fill_room(layout.room)
         self.refresh_zones()
         ttk.Button(bottom, text='Cancel', command=self.w.destroy).pack(side='right')
         ttk.Button(bottom, text='Apply layout', style='Accent.TButton', command=self.apply).pack(side='right', padx=8)
-        ttk.Label(bottom, text='Shared room • common late FDN', style='Section.TLabel').pack(side='left')
+        ttk.Label(bottom, text='Shared room • one common late network', style='Section.TLabel').pack(side='left')
 
     def field(self, parent, row, col, key, label, width=10):
         ttk.Label(parent, text=label).grid(row=row, column=col, sticky='w', padx=4, pady=3)
         v = tk.StringVar()
         self.vars[key] = v
         ttk.Entry(parent, textvariable=v, width=width).grid(row=row, column=col+1, sticky='ew', padx=4, pady=3)
+
+    def scale_field(self, parent, row, key, label, low, high, digits=2):
+        """Slider and numeric entry on one StringVar, kept in step both ways."""
+        ttk.Label(parent, text=label).grid(row=row, column=0, sticky='w', padx=4, pady=3)
+        text = tk.StringVar()
+        self.vars[key] = text
+        number = tk.DoubleVar(value=low)
+        busy = [False]
+
+        def from_scale(value):
+            if not busy[0]:
+                busy[0] = True
+                text.set(f'{float(value):.{digits}f}')
+                busy[0] = False
+
+        def from_text(*_):
+            if busy[0]:
+                return
+            try:
+                value = float(text.get())
+            except ValueError:
+                return
+            busy[0] = True
+            number.set(min(high, max(low, value)))
+            busy[0] = False
+
+        text.trace_add('write', from_text)
+        scale = ttk.Scale(parent, from_=low, to=high, variable=number, command=from_scale, length=260)
+        scale.grid(row=row, column=1, sticky='ew', padx=4, pady=3)
+        entry = ttk.Entry(parent, textvariable=text, width=8)
+        entry.grid(row=row, column=2, sticky='w', padx=4, pady=3)
+        self.late_widgets[key] = (scale, entry)
+
+    def _build_late(self):
+        self.late_widgets = {}
+        engine = ttk.LabelFrame(self.late, text='Late reverberation: Architectural SDN', padding=6)
+        engine.pack(fill='x')
+        self.sdn_space = tk.StringVar()
+        self.sdn_decay = tk.StringVar()
+        ttk.Label(engine, text='SDN space').grid(row=1, column=0, sticky='w', padx=4, pady=3)
+        space = ttk.Combobox(engine, textvariable=self.sdn_space, values=tuple(SDN_SPACES.values()),
+                             state='readonly', width=22)
+        space.grid(row=1, column=1, sticky='w', padx=4)
+        space.bind('<<ComboboxSelected>>', lambda _event: self.update_late_state())
+        ttk.Label(engine, text='SDN decay').grid(row=2, column=0, sticky='w', padx=4, pady=3)
+        ttk.Combobox(engine, textvariable=self.sdn_decay, values=tuple(SDN_DECAY.values()),
+                     state='readonly', width=34).grid(row=2, column=1, sticky='w', padx=4)
+        ttk.Label(engine, text='Space: the calibrated decay and size of the space; the zones and microphones are '
+                  'placed proportionally in its main volume. Room: the RT60 bands of the Decay tab, with the '
+                  'space scaled to the room box. Chapels, churches and cathedrals couple their volumes '
+                  'through their arches: the listener\'s volume decays with the target, the others with '
+                  'their own. Gain bands apply at the output.', wraplength=640).grid(
+            row=3, column=0, columnspan=3, sticky='w', padx=4, pady=(4, 0))
+        balance = ttk.LabelFrame(self.late, text='Balance', padding=6)
+        balance.pack(fill='x', pady=6)
+        self.scale_field(balance, 0, 'direct_gain', 'Direct level (dB)', -24, 12, 1)
+        ttk.Label(balance, text='Early and late levels, and Wet, are on the Decay tab. Wet at 100 % removes '
+                  'the direct sound.', wraplength=640).grid(row=1, column=0, columnspan=3, sticky='w', padx=4)
+        diffusion = ttk.LabelFrame(self.late, text='SDN all-pass diffusion', padding=6)
+        diffusion.pack(fill='x')
+        self.sdn_defaults = tk.BooleanVar()
+        ttk.Checkbutton(diffusion, text='Use the defaults of the selected space', variable=self.sdn_defaults,
+                        command=self.update_late_state).grid(row=0, column=0, columnspan=3, sticky='w')
+        self.scale_field(diffusion, 1, 'sdn_line_allpass', 'Line all-pass gain (0 = off)', 0, .9)
+        self.scale_field(diffusion, 2, 'sdn_output_allpass_stages', 'Output all-pass stages', 0, 6, 0)
+        self.scale_field(diffusion, 3, 'sdn_output_allpass_gain', 'Output all-pass gain', 0, .9)
+        self.scale_field(diffusion, 4, 'sdn_output_allpass_scale', 'Output all-pass delay scale', .25, 3)
+        air = ttk.LabelFrame(self.late, text='Air absorption (ISO 9613-1, eight bands)', padding=6)
+        air.pack(fill='x', pady=6)
+        self.scale_field(air, 0, 'air_temperature', 'Temperature (°C)', -10, 40, 1)
+        self.scale_field(air, 1, 'air_humidity', 'Relative humidity (%)', 10, 100, 0)
+
+    DIFFUSION_KEYS = ('sdn_line_allpass', 'sdn_output_allpass_stages', 'sdn_output_allpass_gain',
+                      'sdn_output_allpass_scale')
+
+    def update_late_state(self):
+        defaults = self.sdn_defaults.get()
+        space = next((k for k, v in SDN_SPACES.items() if v == self.sdn_space.get()), 'church_neutral')
+        # Defaults of the C++ presets (SdnPresets.cpp), shown when editing starts.
+        for key, value in zip(self.DIFFUSION_KEYS, sdn_space_diffusion(space)):
+            scale, entry = self.late_widgets[key]
+            state = ['disabled'] if defaults else ['!disabled']
+            scale.state(state)
+            entry.state(state)
+            if not defaults and self.vars[key].get() in ('', '-1', '-1.0', '-1.00'):
+                self.vars[key].set(str(value))
 
     def _build_space(self):
         left = ttk.Frame(self.space)
@@ -146,28 +234,35 @@ class LayoutEditor:
         mix.pack(fill='x')
         for i, (k, t) in enumerate([('wet_db', 'Wet amplitude (dB)'), ('output_db', 'Output (dB)'), ('early_gain', 'Early level (dB)'), ('late_gain', 'Late level (dB)'), ('wall_absorption', 'Wall absorption'), ('floor_absorption', 'Floor absorption'), ('ceiling_absorption', 'Ceiling absorption'), ('predelay', 'Extra predelay (ms)')]):
             self.field(mix, i//2, 2*(i%2), k, t)
-        ttk.Label(self.decay, text='RT60 targets set FDN decay; real churches have coupled spaces and position-dependent measured decay.', wraplength=750).pack(anchor='w', pady=8)
+        ttk.Label(self.decay, text='RT60 targets set the SDN decay in the "room" decay mode, for the '
+                  'listener\'s volume; the coupled volumes of the space keep their own ratios.', wraplength=750).pack(anchor='w', pady=8)
 
     def _build_advanced(self):
-        fr = ttk.LabelFrame(self.advanced, text='FDN and stereo controls', padding=8)
+        # The FDN-only parameters (size, diffusion, modulation, spin, wander)
+        # stay in documents for the Python reference path but are not edited.
+        fr = ttk.LabelFrame(self.advanced, text='Stereo and microphone controls', padding=8)
         fr.pack(fill='x')
-        for i, (k, t) in enumerate([('size', 'Late delay scale'), ('diffusion', 'Diffusion'), ('stereo', 'Late field stereo width'), ('modulation', 'Modulation'), ('spin', 'Spin (Hz)'), ('wander', 'Wander (rad)'), ('dry_delay_scale', 'Dry distance scale'), ('dry_delay_ms', 'Extra dry delay (ms)'), ('pair_angle', 'Pair rotation (°)'), ('angle_l', 'Left direction (°)'), ('angle_r', 'Right direction (°)')]):
+        for i, (k, t) in enumerate([('stereo', 'Late field stereo width'), ('dry_delay_scale', 'Dry distance scale'), ('dry_delay_ms', 'Extra dry delay (ms)'), ('pair_angle', 'Pair rotation (°)'), ('angle_l', 'Left direction (°)'), ('angle_r', 'Right direction (°)')]):
             self.field(fr, i//2, 2*(i%2), k, t)
         for i, k in enumerate(('mic_l', 'mic_r')):
             self.vars[k] = tk.StringVar()
-            ttk.Label(fr, text='Left pattern' if i == 0 else 'Right pattern').grid(row=6, column=i*2, sticky='w')
-            ttk.Combobox(fr, textvariable=self.vars[k], values=tuple(PATTERNS), state='readonly', width=16).grid(row=6, column=i*2+1)
+            ttk.Label(fr, text='Left pattern' if i == 0 else 'Right pattern').grid(row=3, column=i*2, sticky='w')
+            ttk.Combobox(fr, textvariable=self.vars[k], values=tuple(PATTERNS), state='readonly', width=16).grid(row=3, column=i*2+1)
 
     def fill_room(self, p):
         self.room = p
         for k, v in self.vars.items():
             if k == 'wet_db':
                 value = format_db(math.sin(p.wet*math.pi/2))
-            elif k in ('early_gain', 'late_gain'):
+            elif k in ('early_gain', 'late_gain', 'direct_gain'):
                 value = format_db(getattr(p, k))
             else:
                 value = getattr(p, k)
             v.set(value)
+        self.sdn_space.set(SDN_SPACES[p.sdn_space])
+        self.sdn_decay.set(SDN_DECAY[p.sdn_decay])
+        self.sdn_defaults.set(all(getattr(p, k) < 0 for k in self.DIFFUSION_KEYS))
+        self.update_late_state()
         for v, x in zip(self.rt, p.rt60_bands):
             v.set(x)
         for v, x in zip(self.band, p.band_gain_db):
@@ -179,13 +274,19 @@ class LayoutEditor:
             if k == 'wet_db':
                 if v.get() != format_db(math.sin(self.room.wet*math.pi/2)):
                     d['wet'] = 2*math.asin(db_to_gain(v.get(), 1.))/math.pi
-            elif k in ('early_gain', 'late_gain'):
+            elif k in ('early_gain', 'late_gain', 'direct_gain'):
                 if v.get() != format_db(getattr(self.room, k)):
                     d[k] = db_to_gain(v.get(), 4.)
             elif k in ('mic_l', 'mic_r'):
                 d[k] = v.get()
+            elif k in self.DIFFUSION_KEYS and self.sdn_defaults.get():
+                d[k] = -1 if k == 'sdn_output_allpass_stages' else -1.
+            elif k == 'sdn_output_allpass_stages':
+                d[k] = int(round(float(v.get())))
             else:
                 d[k] = float(v.get())
+        d['sdn_space'] = next(k for k, v in SDN_SPACES.items() if v == self.sdn_space.get())
+        d['sdn_decay'] = next(k for k, v in SDN_DECAY.items() if v == self.sdn_decay.get())
         d['rt60_bands'] = [float(v.get()) for v in self.rt]
         d['band_gain_db'] = [float(v.get()) for v in self.band]
         # Source in room is just an unused template; actual zones replace it.

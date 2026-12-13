@@ -24,6 +24,7 @@ FIELDS = (
     ('chiff_db', 'Chiff (attack noise, dB)', -12., 12., 0., True),
     ('chiff_periods', 'Chiff length (periods, 0 = voice)', 0., 200., 0., True),
     ('chiff_spread_db', 'Chiff spread per pipe (dB)', 0., 6., 0., True),
+    ('fundamental_lock', 'Fundamental lock (0 = overblow)', 0., 1., 1., True),
 )
 DEFAULTS = {key: default for key, _, _, _, default, _ in FIELDS}
 

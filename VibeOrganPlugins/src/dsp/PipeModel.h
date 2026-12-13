@@ -5,6 +5,7 @@
 #include "NativeParameters.h"
 #include "../FastTanh.h"
 #include "../PipeStereo.h"
+#include <cmath>
 #include <cstdint>
 #include <numeric>
 
@@ -61,6 +62,17 @@ struct Pipe {
     // (higher pressure) shortens the delay and sharpens the pipe, the physical
     // origin of tremulant vibrato. lastWind tracks the applied deviation.
     double windPitch = 0, lastWind = 0;
+    // Tilt weight per unit of jet length in periods (flue_dsp.JET_TILT_SCALE).
+    static constexpr double JetTiltScale = 20;
+    // Flue jet instability: the jet velocity follows the foot pressure (sqrt).
+    // While the wind is above its held level (the overshoot after the pallet
+    // opens), the faster jet amplifies higher frequencies more, which favours
+    // the next mode: the octave of an open pipe, the twelfth of a stopped one.
+    // jetTilt is a high-pass at 1.5 f added to the jet signal with the weight
+    // jetTiltGain * (sqrt(w / sustain) - 1); jetTiltGain grows with the jet
+    // length in periods. At the held pressure the weight is zero.
+    Biquad jetTilt;
+    double jetTiltGain = 0;
     double wanderPhase = 0, wanderFrom = 0, wanderTo = 0;
     uint32_t wanderRng = 1;
     void seedWander() noexcept {
@@ -150,10 +162,12 @@ struct Pipe {
         bore.read(r, size);
         if (reed) {
             // Parameter bounds mirror the Python reed model after geometry correction.
-            const double lo[24] = {.5, -1200, 0, .01, 0,    .05,  0,   0, 0, .01, -32, 0,
-                                   .2, 0,     0, 0,   .001, .005, 200, 0, 0, .3,  .2,  0};
-            const double hi[24] = {1.5, 1200, 2, .5, 2,  2,   2,     8, 2, 3,   100, .97,
-                                   12,  .5,   2, .3, .5, .15, 18000, 1, 2, 600, 8,   1};
+            // The length offset includes the end correction (at most 42 ms for the
+            // widest, most flared bore of the schema).
+            const double lo[24] = {.25, -2400, 0, .002, 0, .01, 0, 0, 0, .01, -63, 0,
+                                   .1,  0,     0, 0,    .0005, .001, 50, 0, 0, .1, .05, 0};
+            const double hi[24] = {3,  2400, 4, 1, 4, 4,  4,     20, 5, 6,    110, .99,
+                                   24, 1,    4, .6, 2, 1, 24000, 1,  4, 1200, 20,  1};
             for (int i = 0; i < 24; ++i)
                 if (parameters[i] < lo[i] - 1e-9 || parameters[i] > hi[i] + 1e-9)
                     r.fail();
@@ -173,10 +187,10 @@ struct Pipe {
             windA = 1 - std::exp(-1 / (fs * parameters[ReedParam::WindAttack]));
             windOffA =
                 1 - std::exp(-1 / (fs * std::max(.001, parameters[ReedParam::WindRelease] / 5)));
-            relStep = 1 / std::max(1., fs * bound(parameters[ReedParam::WindRelease], .005, .15));
+            relStep = 1 / std::max(1., fs * bound(parameters[ReedParam::WindRelease], .001, 1.));
         } else {
-            const double lo[17] = {0, .01, 0, 0, 0, 0, .1, .1, -1.5, 0, .1, .1, .005, .1, 0, 0, 0};
-            const double hi[17] = {2, 7.01, 22, 2, 2, 1, 10, 10, 1.5, 1, 10, 10, .5, 10, 1, 1, 1};
+            const double lo[17] = {0, .01, 0, 0, 0, 0, .02, .02, -3, 0, .02, .02, .001, .02, 0, 0, 0};
+            const double hi[17] = {4, 20, 50, 4, 4, 1, 50, 50, 3, 1, 50, 50, 2, 50, 2, 2, 1};
             for (int i = 0; i < 17; ++i)
                 if (parameters[i] < lo[i] - 1e-9 || parameters[i] > hi[i] + 1e-9)
                     r.fail();
@@ -196,6 +210,15 @@ struct Pipe {
                 parameters[FlueParam::ChiffDecay], parameters[FlueParam::NoiseSustain],
                 bound(period * 2, 10, 50) * .001 * parameters[FlueParam::ChiffRelease]);
             bias = fastTanh(parameters[FlueParam::JetBias]);
+            {
+                // RBJ high-pass, Q = 1/sqrt(2), at 1.5 times the sounding pitch.
+                const double w0 = 2 * pi * std::min(1.5 * freq, .45 * fs) / fs,
+                             alpha = std::sin(w0) / std::sqrt(2.), c = std::cos(w0),
+                             a0 = 1 + alpha;
+                jetTilt.c = {(1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, 1,
+                             -2 * c / a0, (1 - alpha) / a0};
+                jetTiltGain = JetTiltScale * jet.baseDelay * freq / fs;
+            }
         }
         decimator = readFilters(r, 4);
         radiation = readFilters(r, 6);
@@ -235,6 +258,7 @@ struct Pipe {
         jet.restore();
         lastWind = 0;
         jet.reset();
+        jetTilt.reset();
         for (auto &f : filters)
             f.reset();
         for (auto *a : {&decimator, &radiation, &voicing})
@@ -254,8 +278,12 @@ struct Pipe {
                         parameters[FlueParam::NoiseAttack] * e *
                         parameters[FlueParam::ExcitationScale],
                input = breath + feedback;
+        double d = jet.tick(input);
+        const double tilt = jetTilt.tick(d);
+        if (gate && windEnv.stage < 3 && w > windRates.sustain && windRates.sustain > 0)
+            d += jetTiltGain * (std::sqrt(w / windRates.sustain) - 1) * tilt;
         double j = filters[FlueFilter::JetHighpass].tick(
-                   fastTanh(parameters[FlueParam::Drive] * jet.tick(input) +
+                   fastTanh(parameters[FlueParam::Drive] * d +
                             parameters[FlueParam::JetBias]) -
                    bias),
                y = bore.tick(j);

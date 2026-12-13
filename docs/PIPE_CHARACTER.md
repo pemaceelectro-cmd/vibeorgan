@@ -31,7 +31,7 @@ All measurements were made with the native engine at 48 kHz, dry, on the Le Havr
 
 **Wind sensitivity (`wind_sensitivity`).** The pipe's wind becomes 1 + s × (w − 1), where w is the division's tremulant and reservoir pressure. The value 0.6 gives the Vox humana a gentle tremulant on any division. The value 0 removes the tremulant entirely; the regression test checks that this case matches the render with the tremulant off exactly.
 
-**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to its bound of 2, and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The first factory values (0.3.1 and 0.3.2) brought principals to about −24 dB; the 0.3.3 values left them at about −27 dB, and the current values about 2 dB lower (see below):
+**Chiff (`chiff_db`, flue only).** The chiff is the breath noise burst of the attack: the excitation noise peaks at `noiseAttack` and decays in `chiffDecay` seconds to `noiseAttack` × `noiseSustain`, the steady breath. The compiler multiplies `noiseAttack` by 10^(chiff_db / 20), up to 2 (or the voice's own `noiseAttack` when it is set higher), and divides `noiseSustain` so that the steady breath is unchanged. The measure is the energy outside ±f/5 of every harmonic in the first max(60 ms, 6 periods), relative to the steady tone, with the native engine (median of MIDI 36 to 96). Before this change the median was about −30 dB for principals, −31 to −36 dB for mutations, −32 to −33 dB for open flutes, −34 to −36 dB for stopped flutes and the Subbass, and −23 to −26 dB for strings, so the chiff was barely audible on most stops. The first factory values (0.3.1 and 0.3.2) brought principals to about −24 dB; the 0.3.3 values left them at about −27 dB, and the current values about 2 dB lower (see below):
 - The noise follows `noiseAttack` linearly (+6 dB gives +4 to +6 dB of attack noise).
 - A longer `chiffDecay` adds less than 1 dB in this window, so it is not used.
 - With the factory values the steady pitch changes by at most 0.013 cent and the steady level and breath noise by less than 0.1 dB.
@@ -107,7 +107,7 @@ Three new flue-only character fields and values follow from this:
 
 - `chiff_periods` (0 to 200, default 0 = keep the voice's `chiffDecay`). The chiff decays in that many periods of the sounding pitch, at least 30 ms and never longer than `chiffDecay` (100 ms in every factory voice). The factory value is 20 periods, 45 for stopped flutes: from about C4 upwards the chiff is now shorter (76 ms at C4, 30 ms from about 670 Hz) and the bass keeps 100 ms. A shorter burst carries less energy, so the compiler raises the peak by 15 log10 of the shortening (10 log10 would keep the injected energy; the jet's response needed more). The measured attack noise then stays within 1 dB of the previous chiff, except the stopped flutes, which reach the `noiseAttack` bound of 2 sooner and keep 45 periods for the same level.
 - `chiff_spread_db` (0 to 6, default 0). Each pipe of an organ gets a fixed extra 0 to `chiff_spread_db` dB, drawn from its register name and note, so that the chiff varies from one pipe to the next and never falls below the family value. Factory value: 2 dB (1 dB on average). Single-pipe previews have no spread.
-- Voices with the `[Classical]` style get 1 dB more chiff (`CLASSICAL_CHIFF_DB` in `pipe_character.py`); `[Romantic]` and unstyled voices keep the table value.
+- Voices with the `[Classical]` style have the family chiff lowered by 6 dB, `[Romantic]` voices by 12 dB (almost no chiff); unstyled voices keep the table value (`STYLE_CHIFF_DB` in `pipe_character.py`).
 
 Attack noise of the factory voices, same measure, before (0.3.6 values set by ear) and with the new length (no spread, which only exists in an organ):
 
@@ -125,16 +125,107 @@ Attack noise of the factory voices, same measure, before (0.3.6 values set by ea
 | Salicional | −25.3 dB | −25.5 dB | −20.8 dB |
 | Gamba | −23.7 dB | −23.8 dB | −19.2 dB |
 
-In an organ the spread adds 0 to 2 dB per pipe and the Classical style 1 dB. The measure is the energy over max(60 ms, 6 periods), a proxy for loudness: it does not show the timing, and the shorter, stronger burst was not compared with recordings of real pipes. The model still injects broadband noise; it does not reproduce the 3–5 kHz mouth tones or the octave precursor that Castellengo and Pykett describe.
+In an organ the spread adds 0 to 2 dB per pipe; the style lowers the chiff (−6 dB Classical, −12 dB Romantic). The measure is the energy over max(60 ms, 6 periods), a proxy for loudness: it does not show the timing, and the shorter, stronger burst was not compared with recordings of real pipes. The model still injects broadband noise; it does not reproduce the 3–5 kHz mouth tones or the octave precursor that Castellengo and Pykett describe.
 
 The H2–H8 family profiles in `character_profiles.py` were checked against the sources above and the earlier research in `CHARACTER_RESEARCH.md`. No measured evidence justified changing them, so only the Vox humana trims changed, through the formant compensation.
+
+## Overblowing (`fundamental_lock`, flue only) and wider pipe ranges
+
+An open flue's feedback loop runs through a peak filter tuned to the fundamental (`feedback = 0.1 raw + 0.9 peak(raw)`). It keeps the pipe on its first mode. A sweep at C4 with the Principal and Open Flute rows showed that no value in the former ranges made the pipe overblow: `jetRatio` pulled the pitch between 0.8 and 1.35 f, and the pitch did not jump to another mode. The bore loss low-pass (`lossRatio`, formerly at most 6) also damps the second mode.
+
+- `fundamental_lock` (0 to 1, default 1 = exact bypass) blends that loop filter towards a flat response: (1 − m) + m × peak, still one biquad, so the kernel is unchanged. It acts on open flues only; stopped flues have no such filter.
+- To make a pipe sound its octave, lower the lock and raise `lossRatio`, then shorten the jet. Native single pipe at C4, `lossMaxCutoff` 24 kHz:
+
+| Voice | Lock | `lossRatio` | `jetRatio` 0.05 / 0.1 / 0.2 |
+| --- | --- | --- | --- |
+| Open Flute | 1 | 12 | no steady tone / no steady tone / 1.15 f (pulled first mode) |
+| Open Flute | 0.5 | 12 | 1.99 f / 1.80 f / 1.51 f |
+| Open Flute | 0 | 24 | 2.06 f / 1.86 f / 4.72 f |
+| Principal | 0.5 | 24 | 1.76 f / 1.62 f / 1.38 f |
+| Principal | 0 | 12 | 1.75 f / 3.22 f / 2.77 f |
+
+  The jet delay still pulls the pitch, so an overblown note is not an exact octave; retune it with `lengthOffset` or `jetOffset`. Listening examples: `build/listening/flue-overblow/` (not versioned).
+- The flue and reed parameter bounds were widened at the same time, about twice the former span. Multipliers and cutoff frequencies were widened further. Fractions (`noiseSustain`, `windSustain`, `directMix`, `reedCurvature`, `closed`) keep 0 to 1. The bounds are in `OrganSchema.h`, the Python `PARAMS` tables and the kernel checks of `dsp/PipeModel.h`. The delay buffers grow with the new length bounds: flue sr/2 × 10 + 125 ms, reed 3 sr + 0.5 s. Native pipes only allocate what their delay needs. A one-at-a-time stress render of every bound (MIDI 24, 60 and 96, native) stays finite. A +48 dB harmonic trim can reach a peak of about 3.5.
+- Harmonic flutes in the examples: the Flûte harmonique 8 and Flûte octaviante 4 stops of the 18 examples that have them split at sounding D3 (MIDI 50). The bass keeps the HarmonicFlute voice. The treble uses `HarmonicFlute Overblown` (or `HarmonicFlute4 Overblown`), with these settings:
+  - pipes at half the sounding frequency;
+  - `fundamental_lock` 0.5, `lossRatio` 12, `lossMaxCutoff` 24 kHz, `jetRatio` 0.05 or 0.08;
+  - a `lengthOffset` and an output level factor per note;
+  - the H2–H4 trims moved to H4, H6 and H8, because the pipe's harmonic 2k is the sounding partial k.
+
+  `python/harmonic_flute.py table` measures these values on native pipes and stores them in `harmonic_flute_overblow.json`; the example generator only applies the stored values. From the break up, the pitch is within 0.5 cent and settles within 0.2 s. Below MIDI 50 the octave regime glides for 0.35 to 1.15 s before it settles, so the break sits where the 0.25 s limit is met throughout the treble. On Cavaillé-Coll's harmonic flutes, too, only the treble is harmonic. Steady levels match the former flute note by note, within about 0.7 dB at the break, so the stops keep their level curve.
+- Compatibility: values inside the former ranges compile and sound exactly as before. A voice that uses a widened value or `fundamental_lock` does not load in an earlier VibeOrgan release.
+
+## Attack transient: what the references say and what the model can do
+
+References:
+- Nolle and Finch, [Starting transients of flue organ pipes in relation to pressure rise time](https://pubs.aip.org/asa/jasa/article-abstract/91/4/2190/663246/Starting-transients-of-flue-organ-pipes-in?redirectedFrom=fulltext) (JASA 91, 1992).
+  - A precursor is followed by a burst of the next mode above the fundamental: the octave in an open pipe, the twelfth in a stopped one.
+  - Both are strongest when the foot pressure rises in 1 to 10 fundamental periods.
+- Verge, Fabre et al., [Transient behavior of flue organ pipes](https://www.researchgate.net/publication/238990628_Transient_behavior_of_flue_organ_pipes); Castellengo, [Acoustical analysis of initial transients in flute-like instruments](https://www.researchgate.net/publication/233575480_Acoustical_Analysis_of_Initial_Transients_in_Flute_Like_Instruments); C. Pykett, [A second in the life of a Violone](https://www.colinpykett.org.uk/violone.htm).
+  - The modes coexist, with no switch from one to the other.
+  - The attack partials stay within about 2 Hz of their final frequencies.
+  - The attack lasts 10 to 50 periods, and the transient varies from pipe to pipe.
+- [The Diapason, The Sound of Samuel Green](https://www.thediapason.com/content/sound-samuel-green) and [The Sound of D. A. Flentrop](https://www.thediapason.com/content/sound-d-flentrop-st-marks-episcopal-cathedral-seattle-wa); Pykett, [How the flue pipe speaks](http://www.colinpykett.org.uk/how_the_flue_pipe_speaks.htm).
+  - Chiff follows a fast pressure rise at the flueway, given by an open toe; a closed toe slows it.
+  - Nicks reduce the transient and act like a higher cut-up.
+  - Romantic voicing (nicks, closed toes, higher pressure) almost suppresses chiff. Classical voicing (open toes, little nicking) speaks franker.
+
+### What was missing in the model
+
+The flue model could not reproduce the next-mode lead with its settings. A sweep was made on Principal, Octave, Open Flute, Gambe, Bourdon, Gedackt and Rohrflöte, MIDI 36 to 79, with each case retuned to the same pitch. The lead is the time for H1 to reach half its steady amplitude minus that of H2 (open) or H3 (stopped).
+- `windAttack`, the pressure overshoot, `driveAmt`, `noiseAttack`, `excCutoff` and `fundamental_lock` moved the median lead by −5 to +4 ms, never consistently from note to note.
+- `jetRatio` had no effect once retuned.
+- `lossRatio` mostly detuned the pipe and changed its timbre.
+- No setting made H3 lead in a stopped pipe.
+
+The reason was structural. The jet was a frequency-flat delay followed by a saturation, in the same loop as the resonator delay. Jet delay and pipe length were therefore interchangeable, every harmonic shared the same round trip, and the fundamental had the highest loop gain.
+
+### Jet instability (flue kernel, no new setting)
+
+The jet velocity follows the foot pressure (√p). A jet that is faster than at the held pressure amplifies higher frequencies more, which favours the next mode. This is how a pipe overblows when the wind is too high, and the foot pressure overshoots for a moment after the pallet opens. The kernel (`PipeModel.h`, mirrored in `flue_dsp.py`) applies this:
+- While the gate is open and the wind envelope `w` is above its held level `s` (before the sustain stage), the jet signal gets a high-pass (RBJ, Q 1/√2, at 1.5 f) added with the weight 20 × (jet delay / period) × (√(w/s) − 1).
+- At the held pressure the weight is zero, so the steady state is that of the pipe.
+- The jet length (`jetRatio`, `jetOffset`) sets the strength. The overshoot (`windSustain`, the held fraction of the peak pressure, and `windDecay`) and the rise (`windAttack`) set its depth and timing.
+- Measured on the base voices, retuned or not, the steady pitch moves by at most 0.03 cent. The audible partials move by at most 0.1 dB. The only differences are in C2 notes that are still settling after 0.6 s, and in even partials of stopped pipes 50 to 80 dB below the fundamental.
+
+### Voicing by style (`tonal_styles.SPEECH`)
+
+The settings are existing ones. The held pressure (`pressure` × `windSustain`) is kept, so the steady tone does not change.
+- `[Classical]` (open toes, little or no nicking): `windSustain` 0.5 (a peak twice the held pressure), `windDecay` ×2, `windAttack` ×0.5. The foot pressure rises in about one period, then overshoots for about six.
+- `[Romantic]` (closed toes, nicks): `windSustain` 0.95, `windAttack` ×2. The rise is slow and there is almost no overshoot. The speech is smooth and led by the fundamental.
+- Unstyled voices keep `windSustain` 0.85.
+
+### Check of every flue pipe of the examples
+
+All 87 flue voices of the 50 organs were measured on every third note from MIDI 24, up to 4 kHz: 2,027 notes, overblown harmonic flute trebles excluded. Each note is a native render of 1 s. The table gives the share of notes whose next mode (H2 open, H3 stopped) reaches half its steady amplitude before the fundamental, and the median lead. "Before" means without the jet instability and without the style speech.
+
+| Voices | Pipes | Register | Before | After |
+|---|---|---|---|---|
+| Classical | open, H2 | bass C1–B2 | 53 %, +0.5 ms | 83 %, +10.1 ms (3.8 periods) |
+| Classical | open, H2 | middle C3–B4 | 62 %, +1.4 ms | 94 %, +2.5 ms (2.3 periods) |
+| Classical | open, H2 | treble C5+ | 86 %, +1.8 ms | 100 %, +1.4 ms (2.0 periods) |
+| Classical | stopped, H3 | bass | 4 %, −15.1 ms | 46 %, −0.9 ms |
+| Classical | stopped, H3 | middle | 0 %, −3.1 ms | 20 %, −0.8 ms |
+| Classical | stopped, H3 | treble | 18 %, −0.6 ms | 26 %, −0.1 ms |
+| Unstyled | open, H2 | middle | 84 %, +3.3 ms | 81 %, +4.1 ms |
+| Romantic | open, H2 | middle | 43 %, −0.2 ms | 51 %, +0.0 ms |
+| Romantic | stopped, H3 | bass | 8 %, −8.4 ms | 11 %, −6.9 ms |
+
+- Classical open pipes now speak with the octave first.
+- In stopped pipes the twelfth and the fundamental now settle within the same period, and the twelfth comes first in half of the bass notes. A stronger lead would need a jet model with its own phase per mode, which this loop does not have.
+- Romantic voices keep a fundamental-led speech.
+- The steady state of the same 2,027 notes is unchanged: pitch median 0.003 cent, level median 0.001 dB.
+  - The largest differences after 1 s are on pipes below 66 Hz that are still settling; the slower Romantic rise delays them.
+  - Over 4 s they match within 0.1 dB and 0.1 cent.
+
+Listening: `build/listening/attaque-jet/` (not versioned), with A before and B after.
 
 ## Format
 
 - The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
 - The fields, bounds and defaults are defined once for C++ in `VibeOrganPlugins/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
 - The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load. `chiff_db` adds nothing to the bank: it changes the compiled `noiseAttack` and `noiseSustain`.
-- `vo_pipe_open_character` takes the eleven character values in the order of `schema::character`, or the first eight or nine (the missing chiff fields are 0). A preview pipe has no register, so it has no per-pipe chiff spread.
+- `vo_pipe_open_character` takes the fourteen character values in the order of `schema::character`, or the first eight, nine, eleven, twelve or thirteen (missing fields take their bypass default). A preview pipe has no register, so it has no per-pipe chiff spread.
 - `chiff_periods` and `chiff_spread_db` add nothing to the bank either: they change the compiled `noiseAttack`, `noiseSustain` and `chiffDecay` of each pipe.
 - The voicing cascade holds up to eight sections: H2–H8 plus the formant.
 

@@ -32,8 +32,8 @@ def _load():
         raise RuntimeError('Native DSP library not found; build vibeorgan_native or set VIBEORGAN_NATIVE_LIBRARY')
     lib = C.CDLL(str(path))
     lib.vo_abi_version.restype = I
-    if lib.vo_abi_version() != 2:
-        raise RuntimeError('Unsupported native DSP ABI; rebuild vibeorgan_native (ABI 2)')
+    if lib.vo_abi_version() != 3:
+        raise RuntimeError('Unsupported native DSP ABI; rebuild vibeorgan_native (ABI 3)')
     signatures = {
         'abi_version': (I, []), 'error': (S, []), 'open': (P, [S,I,I]), 'close': (None,[P]),
         'divisions': (I,[P]), 'division_name': (S,[P,I]), 'active': (I,[P]), 'latency': (I,[P]),
@@ -41,6 +41,7 @@ def _load():
         'coupler': (None,[P,I,I,I]), 'trem': (None,[P,I,D,D]), 'tuning': (I,[P,D,I]),
         'wet': (None,[P,D]), 'gain': (None,[P,D]), 'width': (None,[P,D]), 'bypass': (None,[P,I]),
         'pressure': (D,[P,I]), 'render': (I,[P,FP,FP,I]),
+        'late_model': (I,[P,I]), 'late_default': (I,[P]), 'balance': (None,[P,D,D,D]),
         'zones': (I,[P]), 'zone_name': (S,[P,I]), 'monitor_wet': (None,[P,D]),
         'monitor_render': (I,[P,DP,DP,I,I]), 'pipe_open': (P,[S,DP,I,D,U]),
         'pipe_open_character': (P,[S,DP,I,D,U,DP,I]),

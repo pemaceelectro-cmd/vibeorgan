@@ -9,7 +9,9 @@ from catalogue_extra import EXTRA, ABSENT_KEYS as EXTRA_ABSENT_KEYS, STOP_MODELS
 from catalogue_stereo import catalogue_stereo
 from catalogue_voicing import extend_voices, SPECIAL as CATALOGUE_SPECIAL
 from organ_model import Organ
+from dataclasses import replace
 from organ_layout import Layout, load_preset
+from vibeverb_dsp import default_sdn_space
 from instrument_placement import instrument_zones
 from room_assignments import assign_room
 from shared_fdn_calibration import calibrate
@@ -19,6 +21,7 @@ from gain_ui import db_to_gain
 from export_presets import chorus, build_stop, StopRecipe, section
 from stop_io import load_voice
 from tonal_styles import style_library, styled_stop
+from harmonic_flute import overblow_stop
 
 ROOT = Path(__file__).resolve().parent.parent / 'examples'
 # Unpublished breaks are illustrative, not transcribed. English bass intervals
@@ -55,10 +58,45 @@ def model_stop(model, files, voices):
     return Stop.decode(read_json(files[model.replace('/', '-')]))
 
 
+def example_sdn_layout(name, layout):
+    """Use the assigned building's dimensions and decay with a compatible SDN graph."""
+    if name == '06 French Neoclassical - Paris - Notre Dame choir':
+        # The measured room changes the box. Keep the existing case positions
+        # relative to its dimensions, with the original divisions and pipe spread.
+        preset = '27 SDN France - Notre-Dame de Paris 1987'
+        room = load_preset(preset)
+        old = layout.room
+        zones = tuple(replace(z, x=z.x/old.width*room.width, y=z.y/old.depth*room.depth,
+                              z=z.z/old.height*room.height) for z in layout.zones)
+        return replace(layout, room=room, zones=zones, preset=preset)
+
+    room = layout.room
+    template = layout.preset[:2]
+    low = name.lower()
+    if template == '01' and 'chamber' in low:
+        family = 'chamber'
+    elif template in ('01', '09', '10', '11'):
+        # Compact gallery, timber-roofed or single-nave buildings.
+        family = 'chapel'
+    elif template in ('05', '06', '07', '08'):
+        family = 'cathedral'
+    else:
+        family = default_sdn_space(room.width, room.depth, room.height).rsplit('_', 1)[0]
+    if ('baroque' in low and 'neo-baroque' not in low) or 'classical' in low:
+        character = 'clear'
+    elif 'romantic' in low:
+        character = 'warm'
+    else:
+        character = 'neutral'
+    room = replace(room, sdn_space=f'{family}_{character}', sdn_decay='room')
+    return replace(layout, room=room)
+
+
 def build_organ(recipe, files, voices):
     room = load_preset(recipe.church)
     zones = instrument_zones(recipe, room)
     layout, _ = calibrate(Layout(room, zones, recipe.church))
+    layout = example_sdn_layout(recipe.name, layout)
     organ = Organ(recipe.name, catalogue_stereo(layout, recipe.name))
     organ.master = db_to_gain(recipe.master_db)
     styled = style_library(voices, recipe.style)
@@ -78,6 +116,7 @@ def build_organ(recipe, files, voices):
                 for note in ABSENT_KEYS.get(recipe.name[:2], ()):
                     pipe.curve[note] = 0.
             follow_level_curve(stop, *organ.compasses[d.id])
+            overblow_stop(stop)  # harmonic flutes: overblown treble (level-matched)
             organ.add_stop(stop, enabled)
     # Pedalboards without their own ranks are playable through a coupler.
     if any(d.id == "pedal" and not d.stops for d in recipe.divisions):

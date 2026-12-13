@@ -184,6 +184,7 @@ array set ::voiceCharacterLabels {
     chiff_db {Chiff (attack noise, dB)}
     chiff_periods {Chiff length (periods, 0 = voice)}
     chiff_spread_db {Chiff spread per pipe (dB)}
+    fundamental_lock {Fundamental lock (0 = overblow)}
 }
 
 proc addVoiceCharacterRows {row} {
@@ -512,9 +513,10 @@ proc moveZone {x y} {
 
 proc windDialog {} {safe wind_init; dialog .wind "Wind supply" 480x170; ttk::button .wind.settings -text {Reservoir and division settings} -command {fieldsDialog organ /wind_supply {Wind supply}}; pack .wind.settings -fill x; ttk::button .wind.add -text {Add independent reservoir} -command {organOp reservoir_add}; pack .wind.add -fill x; ttk::label .wind.tip -text "Assign reservoir indices to divisions and set pressure, capacity, droop and recovery." -wraplength 450; pack .wind.tip}
 proc organTools {} {
-    dialog .organTools "Organ and acoustics" 510x320
+    dialog .organTools "Organ and acoustics" 510x350
     foreach {id label cmd} {
         room {Room, microphones, 8-band decay and absorption} {fieldsDialog organ /acoustics/room {Room settings}}
+        late {Late reverberation (Architectural SDN)} lateEngineDialog
         preset {Load room preset} loadRoomPreset
         zones {Zone placement / pipe stereo} zoneDialog
         stereo {Global stereo width} {fieldsDialog organ /acoustics/stereo_width {Stereo width}}
@@ -523,6 +525,112 @@ proc organTools {} {
         gain {Organ master gain (dB)} {askValue "Master gain" "Gain in dB" 0 {organOp gain}}
         name {Organ name} {fieldsDialog organ /name {Organ name}}
     } {ttk::button .organTools.$id -text $label -command $cmd; pack .organTools.$id -fill x -padx 5 -pady 2}
+}
+# Late reverberation (the Architectural SDN, the only engine): space and decay
+# source, direct level, all-pass diffusion and air. Each continuous value has a slider and a
+# synchronised entry. Diffusion values of -1 follow the selected space; the
+# spaces and their defaults come from the C++ preset library (sdn_spaces).
+array set ::sdnDecayNames {space {Space (calibrated decay and size)} room {Room (RT60 bands, scaled space)}}
+set ::sdnDiffusionKeys {sdn_line_allpass sdn_output_allpass_stages sdn_output_allpass_gain sdn_output_allpass_scale}
+proc lateEngineDialog {} {
+    dialog .late "Late reverberation: Architectural SDN" 600x500
+    set f [ttk::frame .late.form -padding 8]; pack $f -fill both -expand 1
+    set ::sdnSpaceOrder {}
+    foreach row [studio sdn_spaces] {
+        lassign $row key name line stages gain scale
+        set ::sdnSpaceNames($key) $name
+        set ::sdnSpaceDiffusion($key) [list $line $stages $gain $scale]
+        lappend ::sdnSpaceOrder $key
+    }
+    foreach row [studio room_options] {
+        lassign $row name value lo hi integer
+        set ::lateOption($name) $value
+        set ::lateBounds($name) [list $lo $hi $integer]
+    }
+    set ::lateSpace $::sdnSpaceNames($::lateOption(sdn_space))
+    set ::lateDecay $::sdnDecayNames($::lateOption(sdn_decay))
+    ttk::label $f.spaceLabel -text {SDN space}
+    ttk::combobox $f.space -textvariable ::lateSpace -state readonly -width 24         -values [lmap k $::sdnSpaceOrder {set ::sdnSpaceNames($k)}] -height 12
+    bind $f.space <<ComboboxSelected>> lateDefaultsChanged
+    ttk::label $f.decayLabel -text {SDN decay}
+    ttk::combobox $f.decay -textvariable ::lateDecay -state readonly -width 34         -values [list $::sdnDecayNames(space) $::sdnDecayNames(room)]
+    grid $f.spaceLabel -row 1 -column 0 -sticky w; grid $f.space -row 1 -column 1 -sticky w -pady 2
+    grid $f.decayLabel -row 2 -column 0 -sticky w; grid $f.decay -row 2 -column 1 -columnspan 2 -sticky w -pady 2
+    set direct $::lateOption(direct_gain)
+    set ::lateOption(direct_gain) [expr {$direct > 0 ? 20 * log10($direct) : -80}]
+    set ::lateBounds(direct_gain) {-24 12 0}
+    set row 3
+    foreach {name label} {direct_gain {Direct level (dB)}} {lateSlider $f [incr row] $name $label}
+    set ::lateDefaults [expr {[lsearch -exact [lmap k $::sdnDiffusionKeys {expr {$::lateOption($k) < 0}}] 0] < 0}]
+    ttk::checkbutton $f.defaults -text {Use the all-pass defaults of the selected space}         -variable ::lateDefaults -command lateDefaultsChanged
+    grid $f.defaults -row [incr row] -column 0 -columnspan 3 -sticky w -pady {8 2}
+    foreach {name label} {
+        sdn_line_allpass {Line all-pass gain (0 = off)} sdn_output_allpass_stages {Output all-pass stages}
+        sdn_output_allpass_gain {Output all-pass gain} sdn_output_allpass_scale {Output delay scale}
+        air_temperature {Air temperature (°C)} air_humidity {Relative humidity (%)}
+    } {
+        if {$name eq "sdn_line_allpass" || $name eq "sdn_output_allpass_gain"} {set ::lateBounds($name) [list 0 0.9 0]}
+        if {$name eq "sdn_output_allpass_stages"} {set ::lateBounds($name) [list 0 6 1]}
+        if {$name eq "sdn_output_allpass_scale"} {set ::lateBounds($name) [list 0.25 3 0]}
+        lateSlider $f [incr row] $name $label
+    }
+    lateDefaultsChanged
+    ttk::label $f.tip -wraplength 560 -text "Space: the calibrated decay and size of the space, zones and microphones placed proportionally in it. Room: the room's RT60 bands, the space scaled to the room box. Chapels, churches and cathedrals couple their volumes through their arches; the listener's volume follows the decay. Gain bands apply at the output. Wet at 100 % removes the direct sound."
+    grid $f.tip -row [incr row] -column 0 -columnspan 3 -sticky w -pady 6
+    ttk::frame .late.buttons; pack .late.buttons -fill x -padx 8 -pady 4
+    button .late.buttons apply {Apply} applyLateEngine
+    button .late.buttons close Cancel {destroy .late}
+    grab set .late
+}
+proc lateSlider {f row name label} {
+    lassign $::lateBounds($name) lo hi integer
+    set ::lateScale($name) [expr {max($lo, min($hi, $::lateOption($name)))}]
+    set ::lateText($name) [lateFormat $name $::lateOption($name)]
+    ttk::label $f.l$name -text $label
+    ttk::scale $f.s$name -from $lo -to $hi -length 260 -variable ::lateScale($name)         -command [list lateScaleMoved $name]
+    ttk::entry $f.e$name -textvariable ::lateText($name) -width 9
+    bind $f.e$name <Return> [list lateTextEntered $name]
+    bind $f.e$name <FocusOut> [list lateTextEntered $name]
+    grid $f.l$name -row $row -column 0 -sticky w
+    grid $f.s$name -row $row -column 1 -sticky ew -padx 6 -pady 2
+    grid $f.e$name -row $row -column 2 -sticky w
+}
+proc lateFormat {name value} {
+    lassign $::lateBounds($name) lo hi integer
+    if {$integer} {return [expr {int(round($value))}]}
+    return [format %.3g $value]
+}
+proc lateScaleMoved {name value} {set ::lateText($name) [lateFormat $name $value]}
+proc lateTextEntered {name} {
+    lassign $::lateBounds($name) lo hi integer
+    if {![string is double -strict $::lateText($name)]} {set ::lateText($name) [lateFormat $name $::lateScale($name)]; return}
+    set value [expr {max($lo, min($hi, $::lateText($name)))}]
+    set ::lateScale($name) $value
+    set ::lateText($name) [lateFormat $name $value]
+}
+proc lateSpaceKey {} {
+    foreach {key label} [array get ::sdnSpaceNames] {if {$label eq $::lateSpace} {return $key}}
+    return church_neutral
+}
+proc lateDefaultsChanged {} {
+    set state [expr {$::lateDefaults ? "disabled" : "!disabled"}]
+    foreach name $::sdnDiffusionKeys value $::sdnSpaceDiffusion([lateSpaceKey]) {
+        .late.form.s$name state $state; .late.form.e$name state $state
+        if {$::lateDefaults || $::lateOption($name) < 0} {
+            set ::lateScale($name) $value; set ::lateText($name) [lateFormat $name $value]
+        }
+    }
+}
+proc applyLateEngine {} {
+    foreach name [array names ::lateText] {lateTextEntered $name}
+    set pairs [list sdn_space [lateSpaceKey] sdn_decay [expr {$::lateDecay eq $::sdnDecayNames(room) ? "room" : "space"}]]
+    set db $::lateScale(direct_gain)
+    lappend pairs direct_gain [expr {min(4.0, pow(10, $db / 20.0))}]
+    foreach name $::sdnDiffusionKeys {lappend pairs $name [expr {$::lateDefaults ? -1 : $::lateScale($name)}]}
+    foreach name {air_temperature air_humidity} {lappend pairs $name $::lateScale($name)}
+    if {[catch {safe room_options_set {*}$pairs}]} {return}
+    invalidate; refreshAll
+    destroy .late
 }
 # Editable piano roll with snapped tick positions, scroll, zoom, note movement and resize.
 proc pianoEditor {} {

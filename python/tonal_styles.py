@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from bank_io import MODELS, encode_bank
 from pipe_character import apply_to_voice
-from harmonic_voicing import VOICING_NAMES, MAX_GAIN_DB
+from harmonic_voicing import VOICING_NAMES, VOICING_TOOL_DB
 from preset_catalog import CATALOG
 from stop_io import Voice
 from pitch import sounding_freq
@@ -46,14 +46,43 @@ PROFILES = {
         'Short-resonator reed': Tone((0, 0, 0, 0, 0, -1, -2), 0),
     },
 }
+# Speech of the flue pipes (docs/PIPE_CHARACTER.md, "Attack transient"). The foot
+# pressure overshoot after the pallet opens speeds up the jet, which favours the next
+# mode (octave, or twelfth when stopped) before the fundamental settles. Classical
+# voicing (open toes, little or no nicking) gives a large, quick overshoot and a fast
+# rise; Romantic voicing (closed toes, nicks) almost none and a slower rise.
+# windSustain is the held fraction of the peak pressure; pressure is rescaled so the
+# held pressure, hence the steady tone, is unchanged.
+SPEECH = {
+    'classical': {'windSustain': .5, 'windDecay': 2., 'windAttack': .5},
+    'romantic': {'windSustain': .95, 'windDecay': 1., 'windAttack': 2.},
+}
 FAMILIES = {p.name: p.family for p in CATALOG}
 FAMILIES.update({'Quint 5 1/3': 'Principal', 'Gross Quint 10 2/3': 'Principal',
                  'Principal 2/3': 'Principal', 'Principal 1/2': 'Principal',
                  'Principal 1/3': 'Principal'})
 
 
+def voiced_speech(bank, style):
+    """Flue bank with the style's foot-pressure overshoot and rise; steady tone kept."""
+    speech = SPEECH.get(style)
+    if not speech:
+        return bank
+    model = MODELS['flue']
+    ix = model.PARAM_INDEX
+    bank = np.array(bank, dtype=float)
+    held = bank[:, ix['pressure']] * bank[:, ix['windSustain']]
+    bank[:, ix['windSustain']] = speech['windSustain']
+    bank[:, ix['pressure']] = np.clip(held / speech['windSustain'], 0, 4)
+    for name in ('windDecay', 'windAttack'):
+        lo, hi = model.PARAMS[ix[name]][2:4]
+        bank[:, ix[name]] = np.clip(bank[:, ix[name]] * speech[name], lo, hi)
+    return bank
+
+
 def styled_voice(voice, style):
-    """Change only the post-oscillator gains; native pitch is unchanged."""
+    """Change the post-oscillator gains and, for flues, the speech (foot pressure
+    overshoot and rise); the steady pitch and tone are unchanged."""
     if style == 'neutral':
         return voice
     family = FAMILIES[voice.name]
@@ -63,10 +92,12 @@ def styled_voice(voice, style):
     columns = [model.PARAM_INDEX[name] for name in VOICING_NAMES]
     corrections = (np.stack([style_corrections(sounding_freq(m, voice.voice_ratio), style) for m in range(128)])
                    if voice.name == "Vox humana" else np.asarray(tone.partials))
-    bank[:, columns] = np.clip(bank[:, columns] + corrections, -MAX_GAIN_DB, MAX_GAIN_DB)
+    bank[:, columns] = np.clip(bank[:, columns] + corrections, -VOICING_TOOL_DB, VOICING_TOOL_DB)
     gain = model.PARAM_INDEX['outputLevel']
     # Conservative headroom for positive EQ corrections; no per-note jumps.
     bank[:, gain] = np.clip(bank[:, gain] * 10**((tone.level_db - max(0., float(np.max(corrections)))*.35)/20), 0, 2)
+    if voice.kind == 'flue':
+        bank = voiced_speech(bank, style)
     name = f'{voice.name} [{style.title()}]'
     # Keep the parent character: its formant matches the compensated trims.
     data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio,

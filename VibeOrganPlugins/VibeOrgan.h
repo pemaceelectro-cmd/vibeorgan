@@ -13,7 +13,21 @@ using namespace igraphics;
 class OrganPanel;
 class VibeOrgan final : public iplug::Plugin {
 public:
-    enum { Wet, Gain, ReferencePitch, Temperament, StereoWidth, NumParams };
+    // Parameters after StereoWidth were added with state marker 0x564f3033.
+    enum {
+        Wet,
+        Gain,
+        ReferencePitch,
+        Temperament,
+        StereoWidth,
+        LateEngine,
+        DirectLevel,
+        EarlyLevel,
+        LateLevel,
+        NumParams
+    };
+    // Control tags of the acoustic sliders, shown only on the Acoustics page.
+    enum { DirectTag = 100, EarlyTag, LateTag };
     VibeOrgan(const InstanceInfo &info);
     bool SerializeState(IByteChunk &chunk) const override;
     int UnserializeState(const IByteChunk &chunk, int pos) override;

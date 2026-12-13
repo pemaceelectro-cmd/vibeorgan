@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
 REPORT = ROOT.parent.parent / 'docs' / 'CATALOGUE_TUNING.json'
 MEASUREMENT_SEED = 20261130
 TOLERANCE_CENTS = 2
+SR_MEASURE = 48000 // 4
 ENGINES = {}
 
 
@@ -62,6 +63,31 @@ def offset_parameter(kind):
 
 def needs_correction(error_cents):
     return error_cents is None or abs(error_cents) > TOLERANCE_CENTS
+
+
+def native_job(job):
+    """Overblowing flues (fundamental_lock < 1, harmonic_flute.py) sound the octave of
+    their pipe, which the Python reference does not model: measure the native pipe
+    against twice the pipe frequency. Their offsets come from harmonic_flute's table."""
+    from harmonic_flute import _pitch, _render
+    import math
+    key, kind, row, frequency, label, midi, character = job
+    pitch = _pitch(_render(np.asarray(row, float), frequency, character))
+    cents = None if pitch is None else 1200 * math.log2(pitch / (2 * frequency))
+    x = _render(np.asarray(row, float), frequency, character, 1.)
+    level = float(20 * np.log10(max(np.sqrt(np.mean(x[-SR_MEASURE:] ** 2)), 1e-15)))
+    offset_index = MODELS[kind].PARAM_INDEX[offset_parameter(kind)]
+    return key, dict(voice=label, midi=midi, frequency=2 * frequency, before=cents, after=cents,
+                     level_db=level, changed=False, offset=float(row[offset_index]),
+                     measured='native, octave of the pipe')
+
+
+def overblowing(character):
+    return character.get('fundamental_lock', 1.) < 1
+
+
+def run_job(job):
+    return native_job(job) if overblowing(job[6]) else test_job(job[:6])
 
 
 def test_job(job):
@@ -110,6 +136,7 @@ def collect_jobs(paths):
             if key not in jobs:
                 jobs[key] = (
                     key, voice['type'], voice['values'][midi], frequency, voice['register'], midi,
+                    dict(voice.get('character', {})),
                 )
     return jobs, assignment_count, out_of_range
 
@@ -150,7 +177,7 @@ def main(update=False):
         warm_engine(kind, model)
 
     with ProcessPoolExecutor(max_workers=4) as pool:
-        measurements = pool.map(test_job, pending, chunksize=12)
+        measurements = pool.map(run_job, pending, chunksize=12)
         for count, (key, result) in enumerate(measurements, 1):
             results[key] = result
             if count % 250 == 0:

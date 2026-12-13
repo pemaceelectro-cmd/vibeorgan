@@ -40,7 +40,7 @@ def tune_row(kind, model, original, f, cancelled=lambda:False):
         p = model.pipe_period(f, row)
         slope = -1200/(math.log(2)*p*1000/SR)
         # Respect the exact delay bounds, including the bore end correction.
-        cap = 1 << max(14, (math.ceil(SR/2*5.02 + SR*.0625)+8).bit_length())
+        cap = 1 << max(14, (math.ceil(SR/2*10 + SR*.125)+8).bit_length())
         mn, mx = model.nominal_bounds(f, row, cap)
         lo, hi = max(lo,(mn-p*row[0])*1000/SR), min(hi,(mx-p*row[0])*1000/SR)
     else:

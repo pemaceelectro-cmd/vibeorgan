@@ -115,7 +115,7 @@ void DrawFittedText(IGraphics &g, const IText &style, const std::string &label, 
 // iPlug2 view only: the atomic ConsoleControls model conveys commands.
 // The view owns neither pipes nor reverb states.
 class OrganPanel final : public IControl {
-    enum Page { kStops = 0, kRouting, kCouplers, kTremulant, kTuning };
+    enum Page { kStops = 0, kRouting, kCouplers, kTremulant, kTuning, kAcoustics };
     enum Style { kButton = 0, kTab, kKnob, kCard, kMini };
 
     struct Item {
@@ -172,10 +172,19 @@ class OrganPanel final : public IControl {
         items.push_back({r, std::move(title), std::move(subtitle), selected, style, std::move(fn)});
     }
 
+    // The level sliders are separate controls, visible on the Acoustics page only.
+    void ShowAcousticSliders() {
+        if (auto *ui = GetUI())
+            for (int tag : {VibeOrgan::DirectTag, VibeOrgan::EarlyTag, VibeOrgan::LateTag})
+                if (auto *control = ui->GetControlWithTag(tag))
+                    control->Hide(page != kAcoustics || !model);
+    }
+
     void ChangePage(int n) {
         ReleaseActiveKey();
         draggingKey = false;
         page = n;
+        ShowAcousticSliders();
         hoveredItem = -1;
         items.clear();
         itemsDirty = true;
@@ -231,8 +240,9 @@ class OrganPanel final : public IControl {
             })
                   : std::function<void()>{});
 
-        const char *names[] = {"Console", "MIDI Routing", "Couplers", "Tremulant", "Tuning"};
-        for (int i = 0; i < 5; ++i)
+        const char *names[] = {"Console", "MIDI Routing", "Couplers", "Tremulant", "Tuning",
+                               "Acoustics"};
+        for (int i = 0; i < layout::tabCount; ++i)
             Add(bounds(layout::tab(i)), names[i],
                 model ? std::function<void()>([this, i] { ChangePage(i); })
                       : std::function<void()>{},
@@ -552,6 +562,15 @@ class OrganPanel final : public IControl {
         }
     }
 
+    void BuildAcousticsPage() {
+        Add(bounds(layout::lateEngine), "Late reverberation: Architectural SDN", {}, true, kTab);
+        Add({18, 182, 718, 226},
+            "Shared scattering network in the document's space, coupled volumes included",
+            {}, false, kCard,
+            "Space, RT60 bands and all-passes come from the organ file.");
+        Add({18, 410, 718, 432}, "Wet / dry at +24 dB removes the direct sound", {}, false, kMini);
+    }
+
     void BuildZonePage(organ::ConsoleControls &e) {
         for (int z = 0; z < int(e.zoneNames.size()); ++z) {
             const float x = 18.f + 176.f * (z % 4), y = 132.f + 36.f * (z / 4);
@@ -611,6 +630,9 @@ class OrganPanel final : public IControl {
                 else
                     BuildTuningPage();
                 break;
+            case kAcoustics:
+                BuildAcousticsPage();
+                break;
             }
         }
         itemsDirty = false;
@@ -667,6 +689,7 @@ public:
             drawnTemperament = temperament;
             drawnPending = p.tuningPending.load();
         }
+        ShowAcousticSliders();
         if (itemsDirty)
             RebuildItems();
         g.FillRect(background, mRECT);
@@ -694,7 +717,8 @@ public:
             const char *headings[] = {"", "MIDI routing  /  Click a channel to change its destination",
                                       "Couplers  /  Choose which divisions a manual plays",
                                       "Tremulant  /  Adjust rate and depth for each division",
-                                      "Tuning  /  Reference pitch, temperament and stereo width"};
+                                      "Tuning  /  Reference pitch, temperament and stereo width",
+                                      "Acoustics  /  Late reverberation engine and acoustic balance"};
             DrawFittedText(g, TitleText(14), page == kTuning && showZones
                                ? "Zone placement" : headings[page], bounds(layout::settingsTitle));
         }

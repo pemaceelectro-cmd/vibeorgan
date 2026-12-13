@@ -23,7 +23,8 @@ AcousticOverrides authoredAcoustics(const std::filesystem::path &path);
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency);
 // The same with a voice character: values in the order formant_hz, formant_slope,
 // formant_gain_db, formant_q, wander_depth, wander_rate_hz, wind_sensitivity,
-// wind_pitch_cents (characterCount 8), or none (characterCount 0).
+// wind_pitch_cents (characterCount 8), then chiff_db, chiff_periods, chiff_spread_db
+// and fundamental_lock (counts 9, 11 and 12), or none (characterCount 0).
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount);
 std::string compileDocument(const std::filesystem::path &path, int rate);

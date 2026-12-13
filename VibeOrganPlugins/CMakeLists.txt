@@ -65,12 +65,52 @@ add_library(organ_core STATIC
     src/dsp/NativeParameters.h
     src/dsp/PipeModel.h
     src/dsp/RoomAcoustics.h
-    src/dsp/Tremulant.h)
+    src/dsp/Tremulant.h
+    src/sdn/SdnPresetId.h
+    src/sdn/SdnTopology.h
+    src/sdn/SdnTopology.cpp
+    src/sdn/SdnGeometry.h
+    src/sdn/SdnGeometry.cpp
+    src/sdn/SdnCoupling.h
+    src/sdn/SdnCoupling.cpp
+    src/sdn/SdnScattering.h
+    src/sdn/SdnBands.h
+    src/sdn/SdnMaterials.h
+    src/sdn/SdnAtmosphere.h
+    src/sdn/SdnAtmosphere.cpp
+    src/sdn/SdnFilters.h
+    src/sdn/SdnFilters.cpp
+    src/sdn/SdnDecayAnalysis.h
+    src/sdn/SdnDecayAnalysis.cpp
+    src/sdn/SdnNetwork.h
+    src/sdn/SdnNetwork.cpp
+    src/sdn/SdnPresets.h
+    src/sdn/SdnPresets.cpp
+    src/sdn/SdnPresetCalibration.inc
+    src/sdn/SdnRoomMetrics.h
+    src/sdn/SdnRoomMetrics.cpp)
 # Keep every translation unit that uses the private engine layout in sync,
 # including on localized MSVC/Ninja installations that miss showIncludes dependencies.
 set_source_files_properties(src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
     PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/OrganEngineState.h")
+# These files share the concrete SDN object layout across translation units.
+set_property(SOURCE
+    src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
+    src/sdn/SdnNetwork.cpp src/sdn/SdnPresets.cpp
+    tests/sdn_test.cpp tests/sdn_audit.cpp tools/sdn_calibration/sdn_calibrate.cpp
+    APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnNetwork.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnPresets.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnTopology.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnCoupling.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnFilters.h")
+set_property(SOURCE src/sdn/SdnPresets.cpp APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnPresetCalibration.inc")
 target_include_directories(organ_core PUBLIC src)
+option(ORGAN_SDN_PROFILE "Sample acoustic stage timings for the offline audit" OFF)
+if(ORGAN_SDN_PROFILE)
+    target_compile_definitions(organ_core PUBLIC ORGAN_SDN_PROFILE)
+endif()
 target_link_libraries(organ_core PRIVATE nlohmann_json::nlohmann_json PUBLIC Threads::Threads)
 set_target_properties(organ_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(MSVC)
@@ -111,6 +151,13 @@ organ_tool(organ_render_benchmark benchmark_render.cpp LINK organ_core)
 organ_tool(organ_stereo_benchmark benchmark_pipe_stereo.cpp LINK organ_core)
 organ_tool(organ_compile_test compile_document.cpp LINK organ_core)
 organ_tool(organ_pipe_profile profile_pipe.cpp LINK organ_core nlohmann_json::nlohmann_json)
+# Shared FDN versus SDN late field on a real instrument (cost and finite output).
+organ_tool(organ_late_reverb_benchmark benchmark_late_reverb.cpp LINK organ_core)
+organ_tool(sdn_audit sdn_audit.cpp LINK organ_core nlohmann_json::nlohmann_json)
+# Offline calibration and measurement of the SDN presets (docs/SDN_IMPLEMENTATION.md).
+add_executable(sdn_calibrate tools/sdn_calibration/sdn_calibrate.cpp)
+target_link_libraries(sdn_calibrate PRIVATE organ_core nlohmann_json::nlohmann_json)
+target_include_directories(sdn_calibrate PRIVATE src)
 
 # --- Regression tests --------------------------------------------------------
 
@@ -126,6 +173,9 @@ if(BUILD_TESTING)
     target_include_directories(pitch_resampler_test PRIVATE src)
     organ_tool(fast_tanh_test fast_tanh_test.cpp TEST)
     target_include_directories(fast_tanh_test PRIVATE src)
+    organ_tool(sdn_test sdn_test.cpp LINK organ_core TEST)
+    organ_tool(acoustic_integration_test acoustic_integration_test.cpp
+               LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(character_test character_test.cpp
                LINK organ_core nlohmann_json::nlohmann_json TEST)
 
@@ -133,6 +183,12 @@ if(BUILD_TESTING)
     add_test(NAME realtime_exchange_regression COMMAND realtime_exchange_test)
     add_test(NAME pitch_resampler_regression COMMAND pitch_resampler_test)
     add_test(NAME fast_tanh_regression COMMAND fast_tanh_test)
+    add_test(NAME sdn_regression COMMAND sdn_test)
+    # The calibration tool on one family: renders, measures and checks the
+    # Clear / Neutral / Warm orderings (the full run is documented, not a test).
+    add_test(NAME sdn_calibration_studio
+             COMMAND sdn_calibrate --strict --only studio_clear,studio_neutral,studio_warm
+                     --report "${CMAKE_CURRENT_BINARY_DIR}/sdn_calibration_studio.json")
     if(ORGAN_TEST_BANK)
         add_test(NAME render_tile_regression COMMAND render_tile_test "${ORGAN_TEST_BANK}")
         add_test(NAME organ_core_regression COMMAND organ_core_test "${ORGAN_TEST_BANK}")
@@ -140,6 +196,8 @@ if(BUILD_TESTING)
         add_test(NAME organ_upgrade_regression COMMAND organ_upgrade_test "${ORGAN_TEST_BANK}")
         set_tests_properties(organ_upgrade_regression PROPERTIES TIMEOUT 90)
         add_test(NAME voice_character_regression COMMAND character_test "${ORGAN_TEST_BANK}")
+        add_test(NAME acoustic_integration COMMAND acoustic_integration_test "${ORGAN_TEST_BANK}")
+        set_tests_properties(acoustic_integration PROPERTIES TIMEOUT 900)
     endif()
     file(GLOB ORGAN_EXAMPLE_DOCUMENTS
         "${CMAKE_CURRENT_SOURCE_DIR}/../examples/organs/*.organ.json"

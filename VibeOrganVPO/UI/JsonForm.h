@@ -1,18 +1,22 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace vpo::ui {
 // One editable top-level member of a JSON object. Numbers, strings and lists of numbers are
 // editable; other members are kept unchanged when the form is applied.
 struct FormEntry {
-    enum class Kind { Number, Text, NumberList };
+    // Choice: a text member with a fixed set of values (late engine, SDN space,
+    // microphone pattern), shown as a drop-down list; choices are {label, value}.
+    enum class Kind { Number, Text, NumberList, Choice };
     std::string key;
     std::string label;
     std::string text; // Lists are comma-separated.
     Kind kind = Kind::Number;
     bool readOnly = false; // Identifiers must match the instrument.
+    std::vector<std::pair<std::string, std::string>> choices;
 };
 
 // element selects an object of a top-level array; -1 uses the document object itself.

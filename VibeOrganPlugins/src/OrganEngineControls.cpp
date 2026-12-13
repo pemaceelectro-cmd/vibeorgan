@@ -140,6 +140,179 @@ void Engine::setReverbBypass(bool enabled) noexcept {
     p->lastWet = std::numeric_limits<double>::quiet_NaN();
     setWetDb(requested);
 }
+// The SDN fits its absorption to the room's eight RT60 bands and applies the
+// room's eight band gains at its output, as the FDN does per band. A version 6
+// bank adds the document's all-pass, air and placement options.
+sdn::SdnSettings Engine::Impl::sdnSettings(sdn::SdnPreset preset) const {
+    const auto &room = rooms.front().parameters;
+    auto settings = sdn::sdnPresetSettings(preset, sr);
+    for (int band = 0; band < sdn::sdnBandCount; ++band) {
+        settings.decayFit.rt60[band] = room[RoomParam::RT60Start + band];
+        settings.outputBandGains[band] = std::clamp(room[RoomParam::BandGainStart + band], 0., 4.);
+    }
+    if (!acoustic.present)
+        return settings;
+    const auto &a = acoustic;
+    if (a.lineAllpass >= 0) {
+        settings.diffusion.enabled = a.lineAllpass > 0;
+        if (a.lineAllpass > 0)
+            settings.diffusion.allpassGain = a.lineAllpass;
+    }
+    auto &diffusers = settings.outputDiffusion;
+    if (a.outputStages >= 0)
+        diffusers.stages = int(a.outputStages);
+    if (a.outputGain >= 0)
+        diffusers.gain = a.outputGain;
+    if (a.outputScale >= 0)
+        diffusers.delayScale = std::max(.25, a.outputScale);
+    diffusers.enabled = diffusers.stages > 0 && diffusers.gain > 0;
+    settings.atmosphere.temperatureCelsius = a.temperature;
+    settings.atmosphere.relativeHumidityPercent = a.humidity;
+    if (a.decay == 0) {
+        // The space's own decay (Eyring with this air) and the calibrated level
+        // of its character relative to the Neutral variant of its family, so
+        // that the late level stays matched to the shared FDN on average.
+        const auto volumes = sdn::sdnPresetVolumeRt60(preset, settings.atmosphere);
+        settings.decayFit.rt60 = volumes.front();
+        settings.decayFit.volumeRatio = sdn::sdnVolumeRatios(volumes);
+        const auto &scale = sdn::sdnPresetDefinition(preset).calibration.rt60Scale;
+        for (int band = 0; band < sdn::sdnBandCount; ++band)
+            settings.decayFit.rt60[band] =
+                std::clamp(settings.decayFit.rt60[band] * scale[band], .05, 30.);
+        const auto neutral =
+            sdn::sdnPresetOf(sdn::sdnFamilyOf(preset), sdn::SdnCharacter::Neutral);
+        const double trim = std::pow(
+            10., (sdn::sdnPresetDefinition(preset).calibration.outputGainDb -
+                  sdn::sdnPresetDefinition(neutral).calibration.outputGainDb) / 20);
+        for (auto &bandGain : settings.outputBandGains)
+            bandGain = std::clamp(bandGain * trim, 0., 4.);
+    }
+    // The image sources render the direct sound and first-order reflections.
+    settings.excludeFirstOrder = true;
+    return settings;
+}
+
+bool Engine::Impl::buildSdn(sdn::SdnPreset preset, std::unique_ptr<sdn::SdnNetwork> &network,
+                            std::string &error) const {
+    if (rooms.empty()) {
+        error = "no acoustic zone";
+        return false;
+    }
+    network = std::make_unique<sdn::SdnNetwork>();
+    const auto settings = sdnSettings(preset);
+    if (!acoustic.present)
+        return sdn::prepareSdnPreset(preset, settings, *network, error);
+    // Two spatial buses per zone, left and right of the case along the
+    // microphone pair axis, so the pipe stereo spread excites different nodes.
+    const auto &a = acoustic;
+    sdn::SdnRoomPlacement placement;
+    placement.size = a.size;
+    // With the space's own decay, the network keeps the space's size: room
+    // positions map proportionally into its main volume.
+    const bool ownSize = a.decay == 0;
+    if (ownSize)
+        placement.size = sdn::sdnPresetSize(preset);
+    const auto place = [&](const sdn::Vec3 &p) {
+        if (!ownSize)
+            return p;
+        return sdn::sdnPresetMainVolumePoint(
+            preset, {p.x / a.size.x, p.y / a.size.y, p.z / a.size.z});
+    };
+    double ax = a.microphone[1].x - a.microphone[0].x, ay = a.microphone[1].y - a.microphone[0].y;
+    const double length = std::hypot(ax, ay);
+    if (length < 1e-6) {
+        ax = 1;
+        ay = 0;
+    } else {
+        ax /= length;
+        ay /= length;
+    }
+    const double halfWidth = std::min(1., .1 * std::min(a.size.x, a.size.y));
+    for (const auto &zone : a.zones)
+        for (int side : {-1, 1})
+            placement.sources.push_back(
+                place({std::clamp(zone.x + side * halfWidth * ax, .05, a.size.x - .05),
+                       std::clamp(zone.y + side * halfWidth * ay, .05, a.size.y - .05), zone.z}));
+    for (int ear = 0; ear < 2; ++ear) {
+        placement.listener[ear] = place(a.microphone[ear]);
+        placement.microphone[ear] = a.pattern[ear];
+    }
+    return sdn::prepareSdnInRoom(preset, placement, settings, *network, error);
+}
+
+bool Engine::selectLateReverb(LateReverbModel model, sdn::SdnPreset preset) {
+    if (model == LateReverbModel::SharedFdn) {
+        p->requestedLate.store(0);
+        p->lateModel = model;
+        p->sdnInputMix = 0.;
+        p->secondOrder = 1.;
+        return true;
+    }
+    if (model != LateReverbModel::ScatteringDelayNetwork)
+        return false;
+    std::unique_ptr<sdn::SdnNetwork> network;
+    std::string error;
+    if (!p->buildSdn(preset, network, error))
+        return false;
+    p->acoustic.space = int(preset);
+    p->sdnLive.store(nullptr);
+    p->sdn = nullptr;
+    p->sdnNetwork = std::move(network);
+    p->sdnZoneBuses = p->acoustic.present;
+    p->sdnTailSamples = std::uint64_t(std::ceil(p->sdnNetwork->tailSeconds() * p->sr));
+    p->sdnRemaining = 0;
+    p->sdnLive.store(p->sdnNetwork.get(), std::memory_order_release);
+    p->requestedLate.store(1);
+    p->syncLate();
+    p->sdnInputMix = 1.;
+    p->secondOrder = p->sdnZoneBuses ? 0. : 1.;
+    return true;
+}
+
+bool Engine::prepareLateReverb(std::string *error) {
+    if (p->sdnLive.load(std::memory_order_acquire))
+        return true;
+    std::unique_ptr<sdn::SdnNetwork> network;
+    std::string message;
+    if (!p->buildSdn(sdn::SdnPreset(p->acoustic.space), network, message)) {
+        if (error)
+            *error = message;
+        return false;
+    }
+    // The audio thread reads only sdnLive; these fields are set before the release store.
+    p->sdnZoneBuses = p->acoustic.present;
+    p->sdnTailSamples = std::uint64_t(std::ceil(network->tailSeconds() * p->sr));
+    p->sdnNetwork = std::move(network);
+    p->sdnLive.store(p->sdnNetwork.get(), std::memory_order_release);
+    return true;
+}
+
+bool Engine::lateReverbPrepared() const noexcept {
+    return p->sdnLive.load(std::memory_order_acquire) != nullptr;
+}
+
+void Engine::setLateReverbModel(LateReverbModel model) noexcept {
+    p->requestedLate.store(model == LateReverbModel::ScatteringDelayNetwork ? 1 : 0,
+                           std::memory_order_relaxed);
+}
+
+LateReverbModel Engine::lateReverbModel() const noexcept {
+    return p->requestedLate.load(std::memory_order_relaxed) == 1
+               ? LateReverbModel::ScatteringDelayNetwork
+               : LateReverbModel::SharedFdn;
+}
+
+LateReverbModel Engine::defaultLateReverbModel() const noexcept {
+    return LateReverbModel::ScatteringDelayNetwork;
+}
+
+void Engine::setAcousticBalanceDb(double directDb, double earlyDb, double lateDb) noexcept {
+    const double values[3] = {directDb, earlyDb, lateDb};
+    for (int i = 0; i < 3; ++i)
+        if (std::isfinite(values[i]))
+            p->balanceTarget[i].store(values[i] <= -80 ? 0. : std::pow(10., bound(values[i], -80, 12) / 20),
+                                      std::memory_order_relaxed);
+}
 double Engine::windPressure(int division) const noexcept {
     if (division < 0 || division >= int(p->divs.size()) || !p->dynamicWind) return 1.;
     return p->reservoirs[p->reservoirFor[division]].pressure;
@@ -235,6 +408,9 @@ void Engine::reset() noexcept {
     p->active.clear();
     for (auto &r : p->rooms)
         r.reset();
+    if (auto *network = p->sdnLive.load(std::memory_order_acquire))
+        network->reset();
+    p->sdnRemaining = 0;
     for (auto &t : p->trem)
         t.reset();
 }
@@ -373,7 +549,7 @@ void Engine::setWetDb(double db) noexcept {
     if (!std::isfinite(db) || p->lastWet == db)
         return;
     p->lastWet = db;
-    double w = db <= -80 ? 0 : 2 / pi * std::atan(std::pow(10., bound(db, -80, 24) / 20));
+    const double w = wetFromDb(db);
     for (auto &r : p->rooms)
         r.targetWet = p->reverbBypass ? 0. : w;
 }

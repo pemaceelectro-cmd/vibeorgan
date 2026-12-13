@@ -9,7 +9,7 @@ from pathlib import Path
 import argparse
 import numpy as np
 from bank_io import validate_bank
-from harmonic_voicing import VOICING_NAMES, MAX_GAIN_DB
+from harmonic_voicing import VOICING_NAMES, VOICING_TOOL_DB
 from json_io import read_json, write_json_atomic
 
 # H2 through H8. Distinguish solo reeds from the more brilliant chorus reeds.
@@ -52,7 +52,7 @@ def revise_factory(document):
         bank = np.asarray(record['values'], dtype=float)
         columns = [record['parameters'].index(key) for key in VOICING_NAMES]
         bank[:, columns] = np.clip(bank[:, columns] + TRIMS[name],
-                                   -MAX_GAIN_DB, MAX_GAIN_DB)
+                                   -VOICING_TOOL_DB, VOICING_TOOL_DB)
         record['values'] = validate_bank(record['type'], bank).tolist()
     return document
 

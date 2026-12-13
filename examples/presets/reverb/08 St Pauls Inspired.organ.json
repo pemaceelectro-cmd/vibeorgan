@@ -65,7 +65,16 @@
       "dry_delay_ms": 0.0,
       "modulation": 0.02,
       "spin": 0.18,
-      "wander": 0.18
+      "wander": 0.18,
+      "sdn_space": "cathedral_neutral",
+      "sdn_decay": "room",
+      "direct_gain": 1.0,
+      "sdn_line_allpass": -1.0,
+      "sdn_output_allpass_stages": -1,
+      "sdn_output_allpass_gain": -1.0,
+      "sdn_output_allpass_scale": -1.0,
+      "air_temperature": 20.0,
+      "air_humidity": 50.0
     },
     "zones": [
       {

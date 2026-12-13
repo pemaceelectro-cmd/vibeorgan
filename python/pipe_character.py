@@ -51,13 +51,17 @@ _CHIFF = dict(chiff_periods=20., chiff_spread_db=2.)
 _PRINCIPAL = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=1.)
 _MIXTURE = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=1.)
 _OPEN_FLUTE = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=1.)
+# Treble of the harmonic flutes, overblown to the octave: a freer flue loop (harmonic_flute.py).
+_HARMONIC_FLUTE = dict(_OPEN_FLUTE, fundamental_lock=.5)
 _STOPPED = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=7.,
                 chiff_periods=45.)
 _BASS_WOOD = dict(_CHIFF, wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=1.)
 _STRING = dict(_CHIFF, wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5)
-# Classical (Baroque) pipes are little or not nicked and speak with a franker
-# chiff (Silbermann); Romantic voicing nicks the languid and suppresses it.
-CLASSICAL_CHIFF_DB = 1.
+# Classical (Baroque) voicing has little or no nicking and a franker speech; Romantic
+# voicing nicks the languid and almost suppresses the chiff (The Diapason; Pykett).
+# The added attack noise is kept low in both, much lower in Romantic voices.
+# Unstyled voices keep the family values. See docs/CHIFF_VOICING.md.
+STYLE_CHIFF_DB = {'classical': -6., 'romantic': -12.}
 CHIFF_KEYS = ('chiff_db', 'chiff_periods', 'chiff_spread_db')
 _REED = dict(wander_depth=.003, wander_rate_hz=1.4)
 _SOLO_REED = dict(wander_depth=.004, wander_rate_hz=1.2)
@@ -73,7 +77,8 @@ FAMILIES = {
     'Tierce': _MIXTURE, 'Tierce 4/5': _MIXTURE, 'Larigot': _MIXTURE, 'Nazard': _MIXTURE,
     'Quint 5 1/3': _MIXTURE, 'Gross Quint 10 2/3': _MIXTURE,
     'Open Flute': _OPEN_FLUTE, 'Flute 4': _OPEN_FLUTE, 'Piccolo': _OPEN_FLUTE,
-    'HarmonicFlute': _OPEN_FLUTE, 'HarmonicFlute4': _OPEN_FLUTE, 'Spitzflute4': _OPEN_FLUTE,
+    'HarmonicFlute': _OPEN_FLUTE, 'HarmonicFlute4': _OPEN_FLUTE,
+    'HarmonicFlute Overblown': _HARMONIC_FLUTE, 'HarmonicFlute4 Overblown': _HARMONIC_FLUTE, 'Spitzflute4': _OPEN_FLUTE,
     'Bourdon': _STOPPED, 'Gedackt': _STOPPED, 'Rohrflute': _STOPPED, 'Rohrflute4': _STOPPED,
     'Quintadena': _STOPPED, 'Quintadena16': _STOPPED, 'Chamber Holpijp': _STOPPED,
     'Chamber Stopped Flute 4': _STOPPED,
@@ -115,8 +120,8 @@ def character_for(kind, register):
         character = dict(VOX_HUMANA.get(style, VOX_HUMANA[None]))
     else:
         character = dict(FAMILIES.get(base, {}))
-        if style == 'classical' and 'chiff_db' in character:
-            character['chiff_db'] += CLASSICAL_CHIFF_DB
+        if style in STYLE_CHIFF_DB and 'chiff_db' in character:
+            character['chiff_db'] = max(-12., character['chiff_db'] + STYLE_CHIFF_DB[style])
     if kind != 'flue':
         character.pop('wind_pitch_cents', None)
         for key in CHIFF_KEYS:

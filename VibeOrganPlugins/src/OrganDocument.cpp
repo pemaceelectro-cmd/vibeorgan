@@ -62,6 +62,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
         val(r, b.name, b.lo, b.hi);
     if (val(r, "mz") >= val(r, "height"))
         fail("listener outside room");
+    validateRoomOptions(r);
     auto &zones = arr(at(acoustics, "zones"), 2, 8);
     auto &stops = arr(at(root, "stops"), 0, 64);
     std::vector<std::string> zn, ds;
@@ -115,7 +116,8 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
     std::ostringstream out;
     out.imbue(std::locale::classic());
     // Version 5: version 3/4 layout (wind model flag first) plus per-pipe character.
-    out << std::setprecision(17) << "ORGAN_NATIVE_5 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
+    // Version 6: version 5 plus the acoustic layout trailer before END.
+    out << std::setprecision(17) << "ORGAN_NATIVE_6 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
         << ' ' << zn.size() << ' ' << stops.size() << ' ' << imgs.size() << '\n';
     name(out, text(root, "name"));
     out << val(root, "master_gain", 0, 16) << ' ' << width << '\n';
@@ -227,6 +229,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
             }
         }
     }
+    acousticLayout(out, r, zones, sr);
     out << "END\n";
     auto bank = out.str();
     if (rankMetadata)

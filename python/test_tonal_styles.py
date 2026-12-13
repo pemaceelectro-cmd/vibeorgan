@@ -27,9 +27,16 @@ def test():
         for name, voice in lib.items():
             original = base[name]
             model = MODELS[voice.kind]
-            changed_columns = {model.PARAM_INDEX[k] for k in (*VOICING_NAMES, 'outputLevel')}
+            speech = ('windSustain', 'pressure', 'windDecay', 'windAttack') if voice.kind == 'flue' else ()
+            changed_columns = {model.PARAM_INDEX[k] for k in (*VOICING_NAMES, 'outputLevel', *speech)}
             fixed = sorted(set(range(voice.bank.shape[1])) - changed_columns)
             np.testing.assert_array_equal(voice.bank[:, fixed], original.bank[:, fixed])
+            if speech:
+                # The held pressure (pressure x windSustain) is kept: same steady tone.
+                ix = model.PARAM_INDEX
+                np.testing.assert_allclose(voice.bank[:, ix['pressure']] * voice.bank[:, ix['windSustain']],
+                                           original.bank[:, ix['pressure']] * original.bank[:, ix['windSustain']],
+                                           rtol=1e-12)
             assert not np.array_equal(voice.bank, original.bank)
             assert voice.voice_ratio == original.voice_ratio
             delivered_voice = load_voice(EXAMPLES/'tonal'/style/'voice_banks'/voice.source)

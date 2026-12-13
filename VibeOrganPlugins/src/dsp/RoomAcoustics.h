@@ -19,6 +19,12 @@ inline constexpr int outputSign[2][8] = {{1, -1, 1, 1, -1, 1, -1, -1},
 // base gains scaled by diffusion / 0.85. All-pass: flat magnitude response.
 inline constexpr std::array<double, 4> allpassDelays{113, 79, 197, 149};
 inline constexpr std::array<double, 4> allpassGains{.75, .75, .625, .625};
+// Live balance applied by earlyTick. direct and early multiply the authored
+// gains; secondOrder scales the second-order image sources (0 when the SDN
+// renders the higher orders, so they are not counted twice).
+struct EarlyMix {
+    double direct = 1, early = 1, secondOrder = 1;
+};
 // Each zone owns an early propagation history. Only the first
 // zone allocates the shared 8 x 8 FDN delays (network=true on load).
 struct Room {
@@ -40,6 +46,11 @@ struct Room {
     };
     std::vector<EarlyPath> preparedPaths;
     EarlyPath preparedPredelay;
+    // Direct path plus first-order images (images() sorts by order).
+    int firstOrderPaths = 1;
+    // Extra (authored) predelay of the SDN spatial buses: the SDN adds the
+    // geometric propagation itself.
+    EarlyPath sdnPredelay{1, 0, 1};
     std::array<std::array<Biquad, 8>, 8> inFilters;
     std::array<std::array<std::array<Biquad, 8>, 8>, 2> outFilters;
     // First index: frequency band; second: FDN delay line.
@@ -109,6 +120,7 @@ struct Room {
         hist.resize(earlyTail);
         r.allocate(hist.size() * sizeof(double));
         preparedPredelay = preparePath(parameters[RoomParam::Predelay]);
+        firstOrderPaths = std::min(np, 7);
         preparedPaths.reserve(paths.size() / 2);
         for (std::size_t i = 0; i < paths.size(); i += 2)
             preparedPaths.push_back(preparePath(paths[i], paths[i + 1]));
@@ -210,14 +222,17 @@ struct Room {
     void updateMix() noexcept {
         if (cachedWet != parameters[RoomParam::Wet]) {
             cachedWet = parameters[RoomParam::Wet];
-            dryGain = std::cos(cachedWet * pi / 2);
+            // Exactly no dry sound when fully wet (cos(pi/2) is not exactly zero).
+            dryGain = cachedWet >= 1 ? 0. : std::cos(cachedWet * pi / 2);
             wetGain = std::sin(cachedWet * pi / 2);
         }
     }
     // Produce stereo direct sound and early reflections, and return the
     // pre-delayed mono FDN excitation. The late wet gain is applied only once.
-    double earlyTick(double input, bool active, double &l, double &r,
-                     double side = 0.) noexcept {
+    // With sdnBus, also writes the two spatial buses of the zone (left and right
+    // of the case) for the shared SDN: undelayed apart from the extra predelay.
+    double earlyTick(double input, bool active, double &l, double &r, double side = 0.,
+                     const EarlyMix &mix = EarlyMix{}, double *sdnBus = nullptr) noexcept {
         if (std::abs(targetWet - parameters[RoomParam::Wet]) < 1e-12)
             parameters[RoomParam::Wet] = targetWet;
         else
@@ -227,8 +242,11 @@ struct Room {
             remaining = earlyTail;
         else if (remaining > 0)
             --remaining;
-        else
+        else {
+            if (sdnBus)
+                sdnBus[0] = sdnBus[1] = 0;
             return 0.;
+        }
         // Decode before evaluating the path bank. Each ear reads one history.
         // Keep both histories aligned even when side is temporarily zero.
         if (side != 0)
@@ -241,21 +259,37 @@ struct Room {
         const double leftExcite = tap(preparedPredelay, hist);
         const double ex = stereoTail ? .5 * (leftExcite + tap(preparedPredelay, rightHist))
                                      : leftExcite;
-        const double dg = dryGain, wg = wetGain;
+        const double dg = dryGain * mix.direct, wg = wetGain;
+        const int first = wg == 0. ? 1 : firstOrderPaths;
+        const int last = wg == 0. || mix.secondOrder == 0. ? first : pathCount;
         double out[2]{};
         for (int c = 0; c < 2; ++c) {
             const auto &history = c && stereoTail ? rightHist : hist;
-            double dry = 0, early = 0;
-            for (int j = 0; j < (wg == 0. ? 1 : pathCount); ++j) {
-                auto i = c * pathCount + j;
-                double a = tap(preparedPaths[i], history);
-                if (j == 0)
-                    dry = a;
-                else
-                    early += a;
+            const EarlyPath *path = &preparedPaths[std::size_t(c) * pathCount];
+            const double dry = tap(path[0], history);
+            double early = 0;
+            for (int j = 1; j < first; ++j)
+                early += tap(path[j], history);
+            if (mix.secondOrder == 1.) {
+                for (int j = first; j < last; ++j) // same summation order as before
+                    early += tap(path[j], history);
+            } else {
+                double second = 0;
+                for (int j = first; j < last; ++j)
+                    second += tap(path[j], history);
+                early += mix.secondOrder * second;
             }
             out[c] = zoneGain * parameters[RoomParam::OutputGain] *
-                     (dg * dry + wg * parameters[RoomParam::EarlyGain] * early);
+                     (dg * dry + wg * parameters[RoomParam::EarlyGain] * mix.early * early);
+        }
+        if (sdnBus) {
+            // 1/sqrt(2) each: the two buses reach the nodes with different delays,
+            // so their energies add up to the mono excitation.
+            const double scale = .7071067811865476 * zoneGain * parameters[RoomParam::OutputGain] *
+                                 parameters[RoomParam::LateGain];
+            const double left = tap(sdnPredelay, hist);
+            sdnBus[0] = scale * left;
+            sdnBus[1] = scale * (stereoTail ? tap(sdnPredelay, rightHist) : left);
         }
         if (++historyCursor == hist.size())
             historyCursor = 0;

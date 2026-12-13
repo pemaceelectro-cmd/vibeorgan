@@ -1,5 +1,6 @@
 // Engine lifetime and validated native-bank loading.
 #include "OrganEngineState.h"
+#include "OrganSchema.h"
 
 namespace organ {
 
@@ -11,12 +12,16 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     Reader r{stream};
     const auto version = r.word();
     // Version 5 starts with the wind-model flag and adds per-pipe character.
-    const bool character = version == "ORGAN_NATIVE_5";
+    // Version 6 adds the acoustic layout trailer before END.
+    const bool layout = version == "ORGAN_NATIVE_6";
+    const bool character = layout || version == "ORGAN_NATIVE_5";
     const bool windModel = version == "ORGAN_NATIVE_4" || (character && r.integer(0, 1) != 0);
     const bool spatial = character || windModel || version == "ORGAN_NATIVE_3";
     if (!spatial && version != "ORGAN_NATIVE_2" && version != "ORGAN_NATIVE_1")
         r.fail();
     auto p = std::make_unique<Impl>();
+    for (auto &target : p->balanceTarget)
+        target.store(1.);
     p->sr = r.integer(48000, 48000);
     // Legacy reference banks at the calibrated rate remain usable. Old
     // host-rate-specific banks must be reloaded from the original JSON.
@@ -76,11 +81,7 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
         p->rooms.push_back(std::move(a));
     }
     p->updateActivePan();
-    p->wetDb =
-        p->rooms[0].parameters[RoomParam::Wet] <= 0
-            ? -80
-            : bound(20 * std::log10(std::tan(p->rooms[0].parameters[RoomParam::Wet] * pi / 2)), -80,
-                    24);
+    p->wetDb = dbFromWet(p->rooms[0].parameters[RoomParam::Wet]);
     for (int s = 0; s < ns; ++s) {
         StopInfo st;
         st.name = r.name();
@@ -109,7 +110,39 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
             }
         }
     }
-    if (r.word() != "END")
+    auto word = r.word();
+    if (layout) {
+        if (word != "ACOUSTICS")
+            r.fail();
+        auto &a = p->acoustic;
+        a.present = true;
+        a.model = r.integer(0, 1);
+        a.space = r.integer(0, sdn::sdnPresetCount - 1);
+        a.decay = r.integer(0, 1);
+        a.extraPredelay = r.real(0, p->sr * .15 + 1);
+        double *options[] = {&a.directGain,  &a.lineAllpass, &a.outputStages, &a.outputGain,
+                             &a.outputScale, &a.temperature, &a.humidity};
+        int option = 0;
+        for (const auto &b : schema::roomOptional)
+            *options[option++] = r.real(b.lo, b.hi);
+        a.size = {r.real(2, 80), r.real(2, 80), r.real(2, 35)};
+        for (int ear = 0; ear < 2; ++ear) {
+            a.microphone[ear] = {r.real(0, a.size.x), r.real(0, a.size.y), r.real(0, a.size.z)};
+            a.pattern[ear].azimuthDegrees = r.real(-180, 180);
+            a.pattern[ear].omni = r.real(0, 1);
+            a.pattern[ear].dipole = r.real(0, 1);
+        }
+        if (r.integer(nz, nz) != nz)
+            r.fail();
+        for (int z = 0; z < nz; ++z)
+            a.zones.push_back({r.real(0, a.size.x), r.real(0, a.size.y), r.real(0, a.size.z)});
+        for (auto &room : p->rooms)
+            room.sdnPredelay = Room::preparePath(std::max(1., a.extraPredelay));
+        a.model = 1; // the retired FDN value of older banks selects the SDN too
+        p->requestedLate.store(1);
+        word = r.word();
+    }
+    if (word != "END")
         r.fail();
     std::string extra;
     if (stream >> extra)
@@ -123,7 +156,20 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
         p->pitchGroups[k].reserve(k == 0 ? p->pipes.size() : groupSizes[k]);
     for (int c = 0; c < 16; ++c)
         p->routes[c] = c < nd ? c : -1;
-    return std::unique_ptr<Engine>(new Engine(std::move(p)));
+    std::unique_ptr<Engine> engine(new Engine(std::move(p)));
+    // The SDN is the late engine of every instrument; it is built before
+    // publication. A bank without the version 6 trailer uses the preset's own
+    // geometry with the room's RT60 bands.
+    engine->p->acoustic.model = 1;
+    engine->p->requestedLate.store(1);
+    {
+        std::string error;
+        if (!engine->prepareLateReverb(&error))
+            throw std::runtime_error("Architectural SDN: " + error);
+        engine->p->sdnInputMix = 1.;
+        engine->p->secondOrder = 0.;
+    }
+    return engine;
 }
 
 } // namespace organ

@@ -12,7 +12,7 @@ namespace hosttest {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
-constexpr int kStateMagic = 0x564f3032; // VibeOrgan SerializeState marker
+constexpr int kStateMagic = 0x564f3033; // VibeOrgan SerializeState marker (nine parameters)
 
 struct Stereo {
     std::vector<float> l, r;
@@ -38,8 +38,9 @@ template <class T> void put(std::vector<uint8_t> &b, T v) {
 }
 
 // Same layout as VibeOrgan::SerializeState: bank, stop flags, routes, couplers and
-// tremulants per division, zone stereo, then the five plug-in parameters.
-std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std::string &info) {
+// tremulants per division, zone stereo, then the nine plug-in parameters.
+std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std::string &info,
+                               bool &usesSdn) {
     std::string text(bank.begin(), bank.end());
     for (size_t at; (at = text.find("\r\n")) != std::string::npos;)
         text.erase(at, 1);
@@ -47,13 +48,15 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
     std::string version;
     int sampleRate = 0, outputRate = 0, divisions = 0, zones = 0, stops = 0;
     head >> version;
-    if (version == "ORGAN_NATIVE_5") {
-        int windModel = 0; // Version 5 writes the wind-model flag after the version word.
+    if (version == "ORGAN_NATIVE_5" || version == "ORGAN_NATIVE_6") {
+        int windModel = 0; // Versions 5 and 6 write the wind-model flag after the version word.
         head >> windModel;
     }
     head >> sampleRate >> outputRate >> divisions >> zones >> stops;
     info = version + " stops=" + std::to_string(stops) + " divisions=" + std::to_string(divisions) +
            " zones=" + std::to_string(zones);
+    usesSdn = text.rfind("\nACOUSTICS 1 ") != std::string::npos;
+    info += usesSdn ? " late=SDN" : " late=FDN";
     std::vector<uint8_t> b;
     put<int32_t>(b, kStateMagic);
     put<int32_t>(b, int32_t(text.size()));
@@ -72,7 +75,8 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
         put<double>(b, 50.0);
         put<int32_t>(b, 0);
     }
-    for (double v : {-6.0, 0.0, 440.0, 0.0, 50.0}) // Wet, Gain, A4, Temperament, Width
+    // Wet, Gain, A4, Temperament, Width, authored late engine, direct, early and late levels.
+    for (double v : {-6.0, 0.0, 440.0, 0.0, 50.0, usesSdn ? 1.0 : 0.0, 0.0, 0.0, 0.0})
         put<double>(b, v);
     if (bypassSuffix)
         put<int32_t>(b, 0);
@@ -230,7 +234,8 @@ int runTests(const HostOptions &o, const HostFactory &make) {
         rep.line("FAIL", "read bank", o.bankPath);
         return 1;
     }
-    const auto blob = makeState(bank, o.stateHasBypassSuffix, bankInfo);
+    bool usesSdn = false;
+    const auto blob = makeState(bank, o.stateHasBypassSuffix, bankInfo, usesSdn);
     std::printf("   bank: %s (%zu bytes), state blob %zu bytes\n", bankInfo.c_str(), bank.size(),
                 blob.size());
     auto fresh = [&](const char *what) -> std::unique_ptr<PluginHost> {
@@ -241,6 +246,8 @@ int runTests(const HostOptions &o, const HostFactory &make) {
         return h;
     };
     const double sr = 48000;
+    // Keep the 60 dB decay check and give long architectural spaces time to release.
+    const double chordSeconds = usesSdn ? 20.0 : 8.0;
     const auto cMajor = chord(sr, 0.1, 2.1, {48, 52, 55, 60});
 
     // 1. Instantiation and default state.
@@ -290,11 +297,11 @@ int runTests(const HostOptions &o, const HostFactory &make) {
     Stereo ref;
     {
         rep.check(a->start(sr, 512), "activate with bank", "");
-        ref = render(*a, sr, 512, 8.0, cMajor);
+        ref = render(*a, sr, 512, chordSeconds, cMajor);
         a->stop();
         const double p = db(peak(ref));
         const double sustain = db(rms(ref, size_t(1.0 * sr), size_t(2.0 * sr)));
-        const double tail = db(rms(ref, size_t(7.5 * sr), size_t(8.0 * sr)));
+        const double tail = db(rms(ref, size_t((chordSeconds - .5) * sr), size_t(chordSeconds * sr)));
         rep.check(finite(ref), "chord output finite", "");
         rep.check(p > -40 && p <= 0, "chord level",
                   fmt("peak %.2f dBFS, sustain RMS %.1f dB", p, sustain));
@@ -316,7 +323,7 @@ int runTests(const HostOptions &o, const HostFactory &make) {
             continue;
         h->loadState(blob);
         h->start(sr, block);
-        const auto s = render(*h, sr, block, 8.0, cMajor);
+        const auto s = render(*h, sr, block, chordSeconds, cMajor);
         h->stop();
         const double d = db(maxDiff(ref, s));
         rep.check(d < -90, "block " + std::to_string(block) + " vs 512",
@@ -329,7 +336,7 @@ int runTests(const HostOptions &o, const HostFactory &make) {
         if (h) {
             rep.check(h->loadState(saved), "load saved state (new instance)", "");
             h->start(sr, 512);
-            const auto s = render(*h, sr, 512, 8.0, cMajor);
+            const auto s = render(*h, sr, 512, chordSeconds, cMajor);
             h->stop();
             const double d = db(maxDiff(ref, s));
             rep.check(d < -90, "instance determinism", fmt("max difference %.1f dBFS", d));

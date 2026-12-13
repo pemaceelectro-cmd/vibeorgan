@@ -10,7 +10,11 @@ import numpy as np
 from scipy.signal import sosfilt, sosfreqz
 
 HARMONICS = tuple(range(2, 9))
-MAX_GAIN_DB = 36.
+# Editable bound of the H2-H8 trims (schema, editors).
+MAX_GAIN_DB = 48.
+# Range used by the factory voicing tools (tonal styles, character fits); kept at
+# the former bound so that the delivered examples regenerate unchanged.
+VOICING_TOOL_DB = 36.
 Q_PER_HARMONIC = 2.5
 VOICING_PARAMS = tuple((f'harmonic{h}Gain', f'H{h} radiation trim (dB)',
                         -MAX_GAIN_DB, MAX_GAIN_DB, .1, 0.) for h in HARMONICS)

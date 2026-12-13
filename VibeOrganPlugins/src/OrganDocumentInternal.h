@@ -55,6 +55,8 @@ struct PipeCharacter {
     // Chiff length in periods of the sounding pitch (0 keeps chiffDecay), and the
     // range of a fixed per-pipe chiff increase in dB (see chiffShape).
     double chiffPeriods = 0, chiffSpreadDb = 0;
+    // Flue loop filter: 1 keeps the fundamental-mode peak, 0 removes it (overblowing).
+    double fundamentalLock = 1;
 };
 inline PipeCharacter pipeCharacter(const J &v) {
     PipeCharacter c;
@@ -73,7 +75,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
         const auto &b = schema::character[i];
         x[i] = j.contains(b.name) ? val(j, b.name, b.lo, b.hi) : b.fallback;
     }
-    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]};
+    c = {x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11]};
     if (c.formantHz != 0 && c.formantHz < 200)
         fail("voice formant frequency");
     return c;
@@ -135,4 +137,7 @@ struct Image {
 std::vector<Image> images();
 void room(std::ostream &out, const J &r, const J &z, int sr,
           const std::vector<Image> &imgs, const Sos &filters);
+// Optional late-engine fields of acoustics.room, and the version 6 trailer.
+void validateRoomOptions(const J &r);
+void acousticLayout(std::ostream &out, const J &r, const A &zones, int sr);
 } // namespace organ::document

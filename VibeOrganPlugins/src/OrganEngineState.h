@@ -11,9 +11,11 @@
 #include "dsp/PipeModel.h"
 #include "dsp/RoomAcoustics.h"
 #include "dsp/Tremulant.h"
+#include "sdn/SdnPresets.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <atomic>
 #include <utility>
 #include <locale>
 
@@ -26,6 +28,33 @@ using detail::Trem;
 using detail::bound;
 using detail::pi;
 namespace RoomParam = detail::RoomParam;
+
+// Wet control in dB (wet/dry amplitude ratio) to the room's wet fraction:
+// 2/pi atan(10^(dB/20)), reaching fully wet (no dry) progressively between
+// +12 and +24 dB. dbFromWet is its inverse.
+inline double wetFromDb(double db) noexcept {
+    if (db <= -80)
+        return 0;
+    db = bound(db, -80, 24);
+    double w = 2 / pi * std::atan(std::pow(10., db / 20));
+    if (db > 12) {
+        const double top = 2 / pi * std::atan(std::pow(10., 24. / 20)), t = (db - 12) / 12;
+        w += (1 - top) * t * t;
+    }
+    return std::min(w, 1.);
+}
+inline double dbFromWet(double wet) noexcept {
+    if (wet <= 0)
+        return -80;
+    if (wet >= 1)
+        return 24;
+    double low = -80, high = 24;
+    for (int i = 0; i < 60; ++i) {
+        const double middle = .5 * (low + high);
+        (wetFromDb(middle) < wet ? low : high) = middle;
+    }
+    return .5 * (low + high);
+}
 
 // Private engine state. byNote indexes pipes by MIDI key; active
 // contains speaking and releasing pipes without duplicates.
@@ -76,6 +105,43 @@ struct Engine::Impl {
     std::vector<Division> divs;
     std::vector<StopInfo> stops;
     std::vector<Room> rooms;
+    // Acoustic layout of a version 6 bank (absent in older banks).
+    struct AcousticLayout {
+        bool present = false;
+        int model = 0, space = int(sdn::SdnPreset::ChurchNeutral);
+        int decay = 0; // 0: the space's own decay and size, 1: the room's RT60, scaled space
+        double extraPredelay = 0; // samples, authored predelay of the late field
+        double directGain = 1, lineAllpass = -1, outputStages = -1, outputGain = -1,
+               outputScale = -1, temperature = 20, humidity = 50;
+        sdn::Vec3 size, microphone[2];
+        sdn::SdnDirectivity pattern[2];
+        std::vector<sdn::Vec3> zones;
+    } acoustic;
+    // Shared late networks. The FDN lives in rooms[0]; the SDN is owned here and
+    // published through sdnLive (prepared once, never replaced while published).
+    std::atomic<int> requestedLate{0};
+    LateReverbModel lateModel = LateReverbModel::SharedFdn; // audio thread
+    std::unique_ptr<sdn::SdnNetwork> sdnNetwork;
+    std::atomic<sdn::SdnNetwork *> sdnLive{nullptr};
+    sdn::SdnNetwork *sdn = nullptr; // audio thread copy of sdnLive
+    bool sdnZoneBuses = false;      // two buses per zone (version 6) or one summed source
+    std::uint64_t sdnRemaining = 0, sdnTailSamples = 0;
+    double sdnInputMix = 0.;
+    std::array<double, 2 * maxZones> sdnBuses{};
+    // Live balance: targets set by setAcousticBalanceDb, smoothed per sample.
+    std::array<std::atomic<double>, 3> balanceTarget{};
+    std::array<double, 3> balance{1, 1, 1};
+    double secondOrder = 1;
+    detail::EarlyMix earlyMix;
+    sdn::SdnSettings sdnSettings(sdn::SdnPreset preset) const;
+    bool buildSdn(sdn::SdnPreset preset, std::unique_ptr<sdn::SdnNetwork> &network,
+                  std::string &error) const;
+    // Block start (audio thread): adopt a published SDN and the requested model.
+    void syncLate() noexcept;
+    // Per sample, before the early ticks.
+    void advanceBalance() noexcept;
+    // Shared late field of all zones, after the early ticks of the sample.
+    void lateTick(double excite, bool sounding, double &left, double &right) noexcept;
     std::vector<Pipe> pipes;
     // Precomputed key index; never rebuild it in real time.
     std::array<std::vector<int>, 128> byNote;

@@ -14,27 +14,27 @@ from scipy.signal import butter, sosfilt
 
 # Attribute, label, minimum, maximum, step, default
 PARAMS = [
-    ('reedRatio', 'Reed frequency ratio', .5, 1.5, .001, .81),
-    ('reedOffset', 'Reed tuning offset (cents)', -1200, 1200, .1, 0.),
-    ('pressure', 'Wind pressure', 0, 2, .01, .8),
-    ('reedDamping', 'Mechanical damping', .01, .5, .001, .06),
-    ('aeroGain', 'Aerodynamic excitation', 0, 2, .01, .45),
-    ('reedGap', 'Rest opening', .05, 2, .01, .65),
-    ('reedStiffness', 'Nonlinear stiffness', 0, 2, .01, .08),
-    ('contactStiffness', 'Beating contact stiffness', 0, 8, .01, 2.),
-    ('contactDamping', 'Contact damping', 0, 2, .01, .25),
-    ('lengthRatio', 'Resonator length ratio', .01, 3, .001, 1.),
-    ('lengthOffset', 'Resonator delay offset (ms)', -31.25, 31.25, .001, 0.),
-    ('reflection', 'Resonator reflection', 0, .97, .001, .72),
-    ('lossRatio', 'Resonator loss cutoff ratio', .2, 12, .01, 4.),
-    ('coupling', 'Acoustic feedback to reed', 0, .5, .001, .06),
-    ('flowGain', 'Airflow gain', 0, 2, .01, .7),
-    ('noiseLevel', 'Turbulence level', 0, .3, .001, .015),
-    ('windAttack', 'Wind attack (seconds)', .001, .5, .001, .035),
-    ('windRelease', 'Wind release (seconds)', .005, .15, .001, .025),
-    ('radiationCutoff', 'Radiation low-pass (Hz)', 200, 18000, 10, 7000.),
+    ('reedRatio', 'Reed frequency ratio', 0.25, 3, .001, .81),
+    ('reedOffset', 'Reed tuning offset (cents)', -2400, 2400, .1, 0.),
+    ('pressure', 'Wind pressure', 0, 4, .01, .8),
+    ('reedDamping', 'Mechanical damping', 0.002, 1, .001, .06),
+    ('aeroGain', 'Aerodynamic excitation', 0, 4, .01, .45),
+    ('reedGap', 'Rest opening', 0.01, 4, .01, .65),
+    ('reedStiffness', 'Nonlinear stiffness', 0, 4, .01, .08),
+    ('contactStiffness', 'Beating contact stiffness', 0, 20, .01, 2.),
+    ('contactDamping', 'Contact damping', 0, 5, .01, .25),
+    ('lengthRatio', 'Resonator length ratio', 0.01, 6, .001, 1.),
+    ('lengthOffset', 'Resonator delay offset (ms)', -62.5, 62.5, .001, 0.),
+    ('reflection', 'Resonator reflection', 0, 0.99, .001, .72),
+    ('lossRatio', 'Resonator loss cutoff ratio', 0.1, 24, .01, 4.),
+    ('coupling', 'Acoustic feedback to reed', 0, 1, .001, .06),
+    ('flowGain', 'Airflow gain', 0, 4, .01, .7),
+    ('noiseLevel', 'Turbulence level', 0, 0.6, .001, .015),
+    ('windAttack', 'Wind attack (seconds)', 0.0005, 2, .001, .035),
+    ('windRelease', 'Wind release (seconds)', 0.001, 1, .001, .025),
+    ('radiationCutoff', 'Radiation low-pass (Hz)', 50, 24000, 10, 7000.),
     ('directMix', 'Direct reed / resonator mix', 0, 1, .01, .35),
-    ('outputLevel', 'Output level', 0, 2, .01, .5),
+    ('outputLevel', 'Output level', 0, 4, .01, .5),
 ]
 
 from fractional_delay import delay_coefficients
@@ -71,7 +71,7 @@ def process_block(out, noise, sr, freq, gate, p, buf, pos, state, wind_factors=N
     rad_a = 1-math.exp(-2*math.pi*min(.45*sr, radiation)/sr)
     dc_a = 1-math.exp(-2*math.pi*min(12., .25*freq)/sr)
     wind_a = 1-math.exp(-1/(sr*(attack if gate else max(.001, release/5.))))
-    release_step = 1. / max(1., sr * min(.15, max(.005, release)))
+    release_step = 1. / max(1., sr * min(1., max(.001, release)))
     x, v, wind, lp, dc, rad, release_gain = state
     if not gate and release_gain <= 0.:
         out[:] = 0.
@@ -142,7 +142,7 @@ class OrganReed:
         self.workspace = DSPWorkspace()
         self._mechanical_key = None
         self._mechanical_vector = None
-        self.max_delay_capacity = 1 << max(14, (math.ceil(self.sr*3/2 + self.sr*.03125*8)+8).bit_length())
+        self.max_delay_capacity = 1 << max(14, (math.ceil(self.sr*6/2 + self.sr*.0625*8)+8).bit_length())
         self.buffer = np.zeros(16 if compact else self.max_delay_capacity)
         self.pos = 0
         self.state = np.zeros(7)

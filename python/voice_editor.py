@@ -451,14 +451,14 @@ class OrganGUI(AudioWorkspace):
             closed = bool(p['closed'])
             self.pipe_type.set(PIPE_TYPES[int(closed)])
             self.pipe_freq_label.configure(text=f'Internal delay frequency: {target*(2 if closed else 1):.2f} Hz')
-            delay, jet = flue.pipe_delays(SR*factor, target, p['closed'], p['lengthRatio'], p['lengthOffset']+correction, p['jetRatio'], p['jetOffset'], engine.buffers.shape[1] if engine is not None else 1 << max(14, (math.ceil(SR/2*5.02 + SR*.0625)+8).bit_length()))
+            delay, jet = flue.pipe_delays(SR*factor, target, p['closed'], p['lengthRatio'], p['lengthOffset']+correction, p['jetRatio'], p['jetOffset'], engine.buffers.shape[1] if engine is not None else 1 << max(14, (math.ceil(SR/2*10 + SR*.125)+8).bit_length()))
             raw = flue.pipe_period(target, self.params)*p['lengthRatio']+(p['lengthOffset']+correction)*SR/1000
             limited = ' (clamped)' if abs(raw-delay/factor) > 1e-8 else ''
             self.length_label.configure(text=f'Pipe: {delay*1000/(SR*factor):.5f} ms{limited} | Jet: {jet*1000/(SR*factor):.5f} ms | Offset: {p["lengthOffset"]:+.7f} ms | DSP x{factor}')
             period_ms = 1000/target
             settle = max(.65, min(30., max(3., 2*period_ms))*.001*p['windAttack']+min(60., max(5., 3*period_ms))*.001*p['windDecay']+.35, min(20., max(2., 1.5*period_ms))*.001*p['chiffAttack']+p['chiffDecay']+.35)
         else:
-            raw, delay = reed.resonator_delay(SR*factor, target, p['lengthRatio'], p['lengthOffset']+correction, len(engine.buffer) if engine is not None else 1 << max(14, (math.ceil(SR*3/2 + SR*.03125*8)+8).bit_length()))
+            raw, delay = reed.resonator_delay(SR*factor, target, p['lengthRatio'], p['lengthOffset']+correction, len(engine.buffer) if engine is not None else 1 << max(14, (math.ceil(SR*6/2 + SR*.0625*8)+8).bit_length()))
             limited = ' (clamped)' if raw != delay else ''
             self.length_label.configure(text=f'Resonator: {delay*1000/(SR*factor):.5f} ms{limited} | Reed offset: {p["reedOffset"]:+.5f} cents | DSP x{factor}')
             settle = max(.65, 5*p['windAttack'])

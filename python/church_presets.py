@@ -95,6 +95,18 @@ def targets(profile):
     return tuple(decay) if isinstance(decay, tuple) else decay_targets(decay, shape)
 
 
+# Architectural SDN space of each template (the only late engine). The
+# templates keep their RT60 bands: "sdn_decay": "room".
+SDN_SPACE = {
+    '01 Intimate Chapel': 'chapel_neutral', '02 Parish Church Occupied': 'church_clear',
+    '03 Parish Church Stone': 'church_warm', '04 Romanesque Abbey': 'church_warm',
+    '05 Gothic Cathedral Occupied': 'cathedral_clear', '06 Gothic Cathedral Empty': 'cathedral_warm',
+    '07 Bath Abbey Inspired': 'church_neutral', '08 St Pauls Inspired': 'cathedral_neutral',
+    '09 Lutheran Gallery Church': 'church_clear', '10 Timber-Roofed Village Church': 'chapel_clear',
+    '11 Southern Single-Nave Church': 'church_neutral', '12 Baroque Abbey Church': 'church_neutral',
+    '13 Gothic Collegiate Church': 'church_neutral'}
+
+
 def export():
     PRESET_DIR.mkdir(parents=True, exist_ok=True)
     for profile in PROFILES:
@@ -106,7 +118,8 @@ def export():
                  rt60_bands=rt, band_gain_db=(-3., 0., 0., 0., 0., -1., -3., -6.), size=size, diffusion=.8,
                  wall_absorption=absorption[0], floor_absorption=absorption[1], ceiling_absorption=absorption[2],
                  predelay=0., early_gain=.8, late_gain=.35, stereo=.95, wet=.45, output_db=6.,
-                 dry_delay_scale=1., dry_delay_ms=0., modulation=.02, spin=.18, wander=.18)
+                 dry_delay_scale=1., dry_delay_ms=0., modulation=.02, spin=.18, wander=.18,
+                 sdn_space=SDN_SPACE[name], sdn_decay='room')
         p = fit_decay(p, rt)
         layout = Layout(p, standard_zones(p), name)
         layout, _ = calibrate(layout)

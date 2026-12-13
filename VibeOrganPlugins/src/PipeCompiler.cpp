@@ -57,7 +57,8 @@ ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double 
         h ^= h >> 16;
         db += c.chiffSpreadDb * (h / 4294967296.);
     }
-    const double a = std::min(2., attack * std::pow(10., db / 20));
+    // Capped at 2, or at the voice's own attack when the voice sets it higher.
+    const double a = std::min(std::max(2., attack), attack * std::pow(10., db / 20));
     return {a, a > 0 ? std::min(1., attack * sustain / a) : sustain, d};
 }
 }
@@ -82,7 +83,7 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
            bore = period * p("lengthRatio") + (p("lengthOffset") + correction) * rate / 1000;
     double jet = reed ? 0 : period * p("jetRatio") + p("jetOffset") * rate / 1000;
     int capacity = bitCapacity(
-        std::ceil(reed ? sr * 3. / 2 + sr * .03125 * 8 : sr / 2. * 5.02 + sr * .0625) + 8, 1 << 14);
+        std::ceil(reed ? sr * 6. / 2 + sr * .0625 * 8 : sr / 2. * 10 + sr * .125) + 8, 1 << 14);
     // Room for a wind-dependent jet delay (tremulant vibrato) when enabled.
     const double headroom = !reed && v.character.windPitchCents != 0 ? 1.5 : 1.;
     int size = std::min(capacity,
@@ -136,9 +137,16 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
         filter(2, p("outputHighpass"), true);
         filter(1, p("radiationCutoff"), false);
         double ka = 2 * pi * f * p("boreDiameter") * .0005 / 343;
-        array(out,
-              design::peak(f, std::clamp(3.8 / (1 + 2 * ka + .4 * std::abs(std::log(t))), 1.8, 4.),
-                           rate));
+        auto mode =
+            design::peak(f, std::clamp(3.8 / (1 + 2 * ka + .4 * std::abs(std::log(t))), 1.8, 4.),
+                         rate);
+        // Fundamental lock m: the loop filter is (1 - m) + m * peak, still one
+        // biquad. m = 1 is the exact peak; lower values free the upper modes and
+        // let the pipe overblow.
+        if (const double m = v.character.fundamentalLock; m != 1)
+            for (int i = 0; i < 3; ++i)
+                mode[i] = (1 - m) * mode[i + 3] + m * mode[i];
+        array(out, mode);
     }
     sos(out, factor > 1 ? design::butter(8, 0, .45 * sr, rate) : Sos{});
     double cone = std::min(1., std::abs(std::log(t)) / std::log(5.));
@@ -204,9 +212,9 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount) {
     // Callers built before chiff_db pass the first eight fields, before
-    // chiff_periods the first nine.
+    // chiff_periods the first nine, before fundamental_lock the first eleven.
     if (characterCount != 0 &&
-        (!character || (characterCount != 8 && characterCount != 9 &&
+        (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

@@ -12,7 +12,7 @@ from scipy.optimize import least_squares
 from bank_io import MODELS, validate_bank
 from character_profiles import PROFILES
 from vox_humana_profile import spectral_targets
-from harmonic_voicing import HARMONICS, MAX_GAIN_DB, Q_PER_HARMONIC, VOICING_NAMES, band_weight, response_db
+from harmonic_voicing import HARMONICS, VOICING_TOOL_DB, Q_PER_HARMONIC, VOICING_NAMES, band_weight, response_db
 from json_io import read_json, write_json_atomic
 from pitch import sounding_freq, playable_notes
 
@@ -46,8 +46,8 @@ def fit(f, measured, target, stopped=False):
         db = 20*np.log10(np.maximum(np.abs(num/den), 1e-15)).sum(axis=1)
         priority = 1./np.sqrt(hs[1:]/2)
         return np.r_[priority*(measured[1:]+db[1:]-db[0]-wanted), .045*g]
-    initial = np.clip(wanted-measured[1:], -MAX_GAIN_DB, upper)
-    sol = least_squares(error, initial, bounds=(-MAX_GAIN_DB, upper), max_nfev=40, ftol=1e-5).x
+    initial = np.clip(wanted-measured[1:], -VOICING_TOOL_DB, upper)
+    sol = least_squares(error, initial, bounds=(-VOICING_TOOL_DB, upper), max_nfev=40, ftol=1e-5).x
     return np.pad(sol, (0, len(HARMONICS)-len(sol)))
 
 

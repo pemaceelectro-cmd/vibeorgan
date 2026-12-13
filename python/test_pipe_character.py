@@ -25,8 +25,50 @@ def test_validation():
     assert io.validate_character({'wander_depth': .004}) == {'wander_depth': .004}
     for bad in ({'unknown': 1}, {'formant_hz': 150}, {'wander_depth': .2},
                 {'wind_pitch_cents': 9}, {'formant_q': 0}, [], {'wander_rate_hz': 'fast'},
-                {'chiff_db': 13}):
+                {'chiff_db': 13}, {'fundamental_lock': 1.5}, {'fundamental_lock': -.1}):
         rejected(lambda bad=bad: io.validate_character(bad))
+    assert io.validate_character({'fundamental_lock': .5}) == {'fundamental_lock': .5}
+    # A chiff raise stops at 2, or at a widened noiseAttack above 2 (PipeCompiler.cpp).
+    assert io.chiff_noise(1.5, .2, 12)[0] == 2.
+    assert io.chiff_noise(3., .2, 6)[0] == 3.
+    assert io.chiff_noise(3., .2, -6)[0] < 3.
+
+
+def test_fundamental_lock_overblows():
+    """Lock 1 is the exact bypass; a free loop with low losses leaves the first mode."""
+    try:
+        from native_pipe import NativePipe
+    except (ImportError, OSError, RuntimeError):
+        return
+    import numpy as np
+    import flue_tuning as flue
+    from preset_catalog import FLUE_REGISTERS
+    row = flue.DEFAULTS.copy()
+    for key, value in FLUE_REGISTERS['Open Flute'].items():
+        row[flue.PARAM_INDEX[key]] = value
+
+    def render(row, character):
+        pipe = NativePipe('flue', row, 261.63, seed=3, character=character)
+        pipe.gate = True
+        out = pipe.process(48000)
+        pipe.close()
+        return out
+
+    def pitch(x):
+        x = x[-24000:] - x[-24000:].mean()
+        spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 18))
+        freq = np.fft.rfftfreq(1 << 18, 1 / 48000)
+        band = (freq > 60) & (freq < 4000)
+        spectrum, freq = spectrum[band], freq[band]
+        return freq[spectrum > .3 * spectrum.max()].min()
+
+    assert np.array_equal(render(row, {'fundamental_lock': 1.}), render(row, {'chiff_db': 0.}))
+    free = row.copy()
+    free[flue.PARAM_INDEX['lossRatio']] = 12.
+    free[flue.PARAM_INDEX['lossMaxCutoff']] = 24000.
+    free[flue.PARAM_INDEX['jetRatio']] = .05
+    ratio = pitch(render(free, {'fundamental_lock': .5})) / 261.63
+    assert 1.9 < ratio < 2.1, ratio
 
 
 def test_round_trip():
@@ -73,9 +115,12 @@ def test_factory_table():
     assert pc.character_for('flue', 'Bourdon')['chiff_db'] > pc.character_for('flue', 'Principal')['chiff_db']
     assert 'chiff_db' not in pc.character_for('reed', 'Trompette')
     assert 'chiff_periods' not in pc.character_for('reed', 'Trompette')
-    # Classical (little nicked) voices have a franker chiff than Romantic ones.
-    assert pc.character_for('flue', 'Principal [Classical]')['chiff_db'] == 2
-    assert pc.character_for('flue', 'Principal [Romantic]')['chiff_db'] == 1
+    # Classical (little nicked) voices speak through a brief overblowing produced by
+    # the model, with little added noise; Romantic (nicked) voices have almost no chiff.
+    classical = pc.character_for('flue', 'Principal [Classical]')
+    assert classical['chiff_db'] == -5
+    assert pc.character_for('flue', 'Principal [Romantic]')['chiff_db'] == -11
+    assert pc.character_for('flue', 'Bourdon [Romantic]')['chiff_db'] == -5
     assert pc.character_for('flue', 'Principal')['chiff_periods'] == 20
     assert pc.character_for('flue', 'Bourdon')['chiff_periods'] == 45
     assert pc.character_for('flue', 'Principal')['chiff_spread_db'] == 2
@@ -115,4 +160,5 @@ if __name__ == '__main__':
     test_round_trip()
     test_compensation_and_idempotence()
     test_factory_table()
-    print('PASS: voice character validation, round trip, formant compensation and factory table')
+    test_fundamental_lock_overblows()
+    print('PASS: voice character validation, round trip, formant compensation, factory table and fundamental lock')

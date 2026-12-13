@@ -20,7 +20,7 @@ template<class F> void *open(F f) noexcept {
 }
 }
 extern "C" {
-int vo_abi_version() { return 2; }
+int vo_abi_version() { return 3; }
 const char *vo_error() { return error.c_str(); }
 void *vo_open(const char *path, int rate, int workers) {
     return open([&]() -> void * {
@@ -45,6 +45,19 @@ void vo_wet(void *p, double x) { if(p) engine(p)->setWetDb(x); }
 void vo_gain(void *p, double x) { if(p) engine(p)->setGainDb(x); }
 void vo_width(void *p, double x) { if(p) engine(p)->setStereoWidth(x); }
 void vo_bypass(void *p, int on) { if(p) engine(p)->setReverbBypass(on != 0); }
+int vo_late_model(void *p, int model) {
+    if (!p || model < 0 || model > 1) return 0;
+    if (model == 1) {
+        std::string message;
+        if (!engine(p)->prepareLateReverb(&message)) { error = message; return 0; }
+    }
+    engine(p)->setLateReverbModel(organ::LateReverbModel(model));
+    return 1;
+}
+int vo_late_default(void *p) { return p ? int(engine(p)->defaultLateReverbModel()) : 0; }
+void vo_balance(void *p, double direct, double early, double late) {
+    if (p) engine(p)->setAcousticBalanceDb(direct, early, late);
+}
 double vo_pressure(void *p, int d) { return p ? engine(p)->windPressure(d) : 1.; }
 int vo_render(void *p, float *l, float *r, int n) { if(!p || !l || !r || n < 0) return 0; engine(p)->render(l,r,n); return 1; }
 int vo_zones(void *p) { return p ? engine(p)->zoneCount() : 0; }

@@ -453,10 +453,25 @@ void SettingsView::rebuildForm() {
         auto *name = child(*canvas_, L"STATIC", SS_LEFTNOWORDWRAP | SS_CENTERIMAGE | SS_ENDELLIPSIS,
                            {bounds.l, bounds.t, bounds.l + labelWidth - 4, bounds.b});
         SetWindowTextW(name, wide(entry.label).c_str());
-        auto *edit = child(*canvas_, L"EDIT",
-                           WS_TABSTOP | ES_AUTOHSCROLL | (entry.readOnly ? ES_READONLY : 0),
-                           {bounds.l + labelWidth, bounds.t, bounds.r - 8, bounds.b});
-        SetWindowTextW(edit, wide(entry.text).c_str());
+        HWND edit = nullptr;
+        if (entry.kind == FormEntry::Kind::Choice) {
+            // Drop-down list; the height covers the open list.
+            edit = child(*canvas_, L"COMBOBOX", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST,
+                         {bounds.l + labelWidth, bounds.t, bounds.r - 8, bounds.t + 200});
+            int index = -1;
+            for (std::size_t i = 0; i < entry.choices.size(); ++i) {
+                SendMessageW(edit, CB_ADDSTRING, 0,
+                             reinterpret_cast<LPARAM>(wide(entry.choices[i].first).c_str()));
+                if (entry.choices[i].second == entry.text)
+                    index = static_cast<int>(i);
+            }
+            SendMessageW(edit, CB_SETCURSEL, index, 0);
+        } else {
+            edit = child(*canvas_, L"EDIT",
+                         WS_TABSTOP | ES_AUTOHSCROLL | (entry.readOnly ? ES_READONLY : 0),
+                         {bounds.l + labelWidth, bounds.t, bounds.r - 8, bounds.b});
+            SetWindowTextW(edit, wide(entry.text).c_str());
+        }
         formWindows_.push_back(name);
         formWindows_.push_back(edit);
         formFields_.emplace_back(entry, edit);
@@ -482,7 +497,13 @@ std::vector<FormEntry> SettingsView::formValues() const {
     std::vector<FormEntry> values;
     for (const auto &[entry, edit] : formFields_) {
         auto value = entry;
-        value.text = read(edit);
+        if (entry.kind == FormEntry::Kind::Choice) {
+            const auto index = SendMessageW(edit, CB_GETCURSEL, 0, 0);
+            if (index >= 0 && static_cast<std::size_t>(index) < entry.choices.size())
+                value.text = entry.choices[static_cast<std::size_t>(index)].second;
+        } else {
+            value.text = read(edit);
+        }
         values.push_back(std::move(value));
     }
     return values;

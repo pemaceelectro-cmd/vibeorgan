@@ -7,6 +7,7 @@ from catalogue_30 import RECIPES
 from organ_layout import Layout, load_preset, preset_names, standard_zones
 from organ_model import Organ
 from instrument_placement import instrument_zones
+from export_organs import RECIPES as EXPORTED, example_sdn_layout
 from vibeverb_dsp import make_targets, mic_positions, C
 
 ROOT = Path(__file__).resolve().parent
@@ -28,11 +29,19 @@ def test():
         organ = Organ.load(ROOT.parent / 'examples'/'organs'/(recipe.name+'.organ.json'))
         layout = organ.layout
         room = layout.room
-        # Intra-zone stereo metadata is independent of the case geometry.
+        # Intra-zone stereo metadata is independent of the case geometry. The
+        # zones are placed in the recipe's church, then follow the room the
+        # example uses: the Paris choir organ moves into the measured 1987 room
+        # with its case positions scaled to that box (example_sdn_layout).
+        # The exported recipes carry the room assignments (room_assignments.py).
+        exported = next(r for r in EXPORTED if r.name == recipe.name)
+        church = load_preset(exported.church)
+        placed = example_sdn_layout(exported.name,
+                                    Layout(church, instrument_zones(exported, church), exported.church))
+        assert placed.room.width == room.width and placed.room.depth == room.depth and placed.room.height == room.height
         delivered = [(z.id, z.name, z.x, z.y, z.z, z.gain_db) for z in layout.zones]
-        expected = [(z.id, z.name, z.x, z.y, z.z, z.gain_db)
-                    for z in instrument_zones(recipe, room)]
-        assert delivered == expected
+        expected = [(z.id, z.name, z.x, z.y, z.z, z.gain_db) for z in placed.zones]
+        assert delivered == expected, recipe.name
         great = layout.get('great_c')
         if 'positive' in layout.divisions:
             assert great.y < layout.get('positive_c').y < room.my*room.depth

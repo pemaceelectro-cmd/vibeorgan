@@ -28,6 +28,7 @@ CHARACTER_BOUNDS = {
     'chiff_db': (-12., 12.),         # flue attack noise change; steady breath noise kept
     'chiff_periods': (0., 200.),     # chiff length in periods of the pitch; 0 keeps chiffDecay
     'chiff_spread_db': (0., 6.),     # range of a fixed per-pipe chiff increase
+    'fundamental_lock': (0., 1.),    # open flue loop: 1 keeps the fundamental peak, 0 lets it overblow
 }
 
 
@@ -52,7 +53,7 @@ def validate_character(value):
 def chiff_noise(attack, sustain, chiff_db):
     """Compiled (noiseAttack, noiseSustain) for a chiff change, as in PipeCompiler.cpp:
     the attack peak is scaled and attack * sustain, the steady breath, is kept."""
-    scaled = min(2., attack * 10 ** (chiff_db / 20))
+    scaled = min(max(2., attack), attack * 10 ** (chiff_db / 20))
     return scaled, (min(1., attack * sustain / scaled) if scaled > 0 else sustain)
 
 

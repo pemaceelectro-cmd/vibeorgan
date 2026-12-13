@@ -5,6 +5,7 @@
 #include "VoiceAnalysis.h"
 #include "EditorOperations.h"
 #include "OrganSchema.h"
+#include "sdn/SdnPresets.h"
 #include "PitchResampler.h"
 #include <set>
 #include <map>
@@ -270,7 +271,18 @@ namespace studio {
                 }
                 // Shared structured editor: values are parsed and validated on a draft before commit.
                 if(c=="fields") {
-                    std::vector<std::string> rows;for(auto& r:scalarFields(doc(k(1)),k(2)))rows.push_back(list({str(r[0]),str(r[1]),str(r[2])}));return list(rows);
+                    // The room hides the parameters of the retired FDN (kept in documents
+                    // for the Python reference path) and the obsolete late_engine key.
+                    static const char* retired[]={"/size","/diffusion","/modulation","/spin","/wander","/late_engine"};
+                    const bool room=k(1)=="organ"&&k(2)=="/acoustics/room";
+                    std::vector<std::string> rows;
+                    for(auto& r:scalarFields(doc(k(1)),k(2))){
+                        const auto path=str(r[0]);
+                        if(room&&std::any_of(std::begin(retired),std::end(retired),[&](const char* s){
+                            return path==k(2)+s;}))continue;
+                        rows.push_back(list({path,str(r[1]),str(r[2])}));
+                    }
+                    return list(rows);
                 }
                 if(c=="fields_apply") {
                     if(a.size()<4||a.size()%2!=0)throw std::runtime_error("Expected path/value pairs");
@@ -302,6 +314,55 @@ namespace studio {
                     if(draft.contains("character")&&draft["character"].empty())draft.erase("character");
                     validateVoice(draft);voice=std::move(draft);playback.stop();playbackWorkspace.clear();
                     return "Character updated";
+                }
+                if(c=="room_options") {
+                    // name, value, low, high, integer for each optional late-engine field of
+                    // acoustics.room, then sdn_space and sdn_decay (absent fields: the
+                    // compiler's defaults; a legacy space key is shown as its current key).
+                    const auto& room=organ.at("acoustics").at("room");
+                    std::vector<std::string> rows;
+                    for(const auto& b:organ::schema::roomOptional)
+                        rows.push_back(list({b.name, Json(room.value(b.name, b.fallback)).dump(),
+                                             Json(b.lo).dump(), Json(b.hi).dump(), b.integer?"1":"0"}));
+                    const int space=organ::schema::defaultSdnSpace(room.value("width",12.),room.value("depth",16.),room.value("height",5.));
+                    const int named=organ::sdn::sdnPresetIndex(room.value("sdn_space", std::string()));
+                    rows.push_back(list({"sdn_space", organ::sdn::sdnPresetKeys[named>=0?named:space], "", "", "0"}));
+                    const bool selectsSdn=room.value("late_engine", std::string())=="sdn";
+                    const int decay=organ::schema::defaultSdnDecay(room.contains("sdn_space"), selectsSdn);
+                    rows.push_back(list({"sdn_decay", room.value("sdn_decay", std::string(organ::schema::sdnDecayKeys[decay])), "", "", "0"}));
+                    return list(rows);
+                }
+                if(c=="sdn_spaces") {
+                    // key, name and the all-pass defaults (line gain, output stages, output
+                    // gain, delay scale) of every SDN space, from the C++ preset library.
+                    std::vector<std::string> rows;
+                    for(auto id:organ::sdn::allSdnPresets()){
+                        const auto& p=organ::sdn::sdnPresetDefinition(id);
+                        rows.push_back(list({p.key, p.name, Json(p.diffusion.allpassGain).dump(),
+                                             std::to_string(p.outputDiffusion.stages),
+                                             Json(p.outputDiffusion.gain).dump(),
+                                             Json(p.outputDiffusion.delayScale).dump()}));
+                    }
+                    return list(rows);
+                }
+                if(c=="room_options_set") {
+                    // name/value pairs; the whole organ is recompiled before the change is kept.
+                    if(a.size()<3||a.size()%2==0)throw std::runtime_error("Expected name/value pairs");
+                    auto draft=organ;
+                    auto& room=draft.at("acoustics").at("room");
+                    for(size_t i=1;i<a.size();i+=2){
+                        const auto name=k(i), value=k(i+1);
+                        if(name=="sdn_space"||name=="sdn_decay"){room[name]=value;continue;}
+                        auto bound=std::find_if(std::begin(organ::schema::roomOptional), std::end(organ::schema::roomOptional),
+                                                [&](const auto& b){return name==b.name;});
+                        if(bound==std::end(organ::schema::roomOptional))throw std::runtime_error("Unknown room option");
+                        const double v=number(value);
+                        if(bound->integer)room[name]=static_cast<std::int64_t>(std::lround(v));
+                        else room[name]=v;
+                    }
+                    room.erase("late_engine"); // obsolete: the SDN is the only late engine
+                    engine(draft);organ=std::move(draft);playback.stop();playbackWorkspace.clear();
+                    return "Room options updated";
                 }
                 if(c=="voice_character_reset") {
                     // "factory" restores the loaded voice's character, "none" removes it.

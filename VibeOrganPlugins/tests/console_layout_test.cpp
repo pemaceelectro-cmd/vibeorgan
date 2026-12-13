@@ -44,8 +44,14 @@ int main() {
                     inside(l::footer, l::footerWithConvention),
                 "manual order selector bounds");
         std::vector<Rect> header{l::open, l::panic, l::brand, l::instrument, l::status};
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < l::tabCount; ++i)
             header.push_back(l::tab(i));
+        std::vector<Rect> acoustics{l::lateEngine};
+        for (int i = 0; i < 3; ++i)
+            acoustics.push_back(l::acousticLevel(i));
+        disjoint(acoustics);
+        for (auto r : acoustics)
+            require(inside(l::settings, r), "acoustics page bounds");
         disjoint(header);
         for (auto r : header)
             require(inside(l::header, r), "header control bounds");

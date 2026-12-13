@@ -8,6 +8,9 @@ from scipy.signal import butter, sosfilt, iirpeak
 from numba import njit
 
 from fractional_delay import delay_coefficients
+
+# Jet instability tilt per unit of jet length in periods (PipeModel.h JetTiltScale).
+JET_TILT_SCALE = 20.
 from pipe_geometry import BoreRadiation, bore_effects
 from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS
 
@@ -96,6 +99,7 @@ def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
     bk, bc = delay_coefficients(bore, buffers.shape[1])
     jk, jc = delay_coefficients(jet, buffers.shape[1])
     bias = fast_tanh(jet_bias)
+    tilt_gain = JET_TILT_SCALE*jet*f/sr
     reflection = -1.0 if closed >= .5 else 1.0
     for n in range(len(out)):
         wind = adsr_tick(env, 0, gate, sr, wa, wd, wind_sustain, wr)
@@ -103,6 +107,11 @@ def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
         breath = filter_tick(noise[n], b, a, z, 0)*noise_attack*exc*excitation_scale
         x = breath + feedback
         j = delay_tick_prepared(buffers[0], positions, 0, x, jk, jc)
+        # Jet instability (VibeOrganPlugins/src/dsp/PipeModel.h): while the wind
+        # is above its held level the faster jet favours the next mode.
+        tilt = filter_tick(j, b, a, z, 6)
+        if gate and env[0, 1] < 3 and wind > wind_sustain and wind_sustain > 0:
+            j += tilt_gain*(math.sqrt(wind/wind_sustain) - 1.)*tilt
         j = filter_tick((fast_tanh(drive*j + jet_bias) - bias), b, a, z, 2)
         y = delay_tick_prepared(buffers[1], positions, 1, j, bk, bc)
         raw_feedback = reflection*filter_tick(y, b, a, z, 1)*boost*pressure*(1. if wind_factors is None else wind_factors[n//factor])*wind*feedback_scale
@@ -152,14 +161,14 @@ class OrganJetDrive:
             setattr(self, parameter, default)
         self.rng = np.random.default_rng(seed)
         self.workspace = DSPWorkspace()
-        size = 1 << max(14, (math.ceil(sr/2*5.02 + sr*.0625)+8).bit_length())
+        size = 1 << max(14, (math.ceil(sr/2*10 + sr*.125)+8).bit_length())
         self.max_delay_capacity = size
         self.buffers = np.zeros((2, 16 if compact else size))
         self.positions = np.zeros(2, dtype=np.int64)
         self.env = np.zeros((2, 4))
-        self.b = np.zeros((6, 3))
-        self.a = np.zeros((6, 3))
-        self.z = np.zeros((6, 2))
+        self.b = np.zeros((7, 3))
+        self.a = np.zeros((7, 3))
+        self.z = np.zeros((7, 2))
         self.feedback = 0.0
         self.last_cutoffs = None
         self._bore_key = None
@@ -209,6 +218,12 @@ class OrganJetDrive:
             ka = 2*math.pi*self.freq*self.boreDiameter*.0005/343.
             q = max(1.8, min(4., 3.8/(1+2*ka+.4*abs(math.log(self.boreTaper)))))
             self.b[5], self.a[5] = iirpeak(self.freq, q, fs=self.dsp_sr)
+            # Jet instability tilt: RBJ high-pass, Q 1/sqrt(2), at 1.5 f.
+            w0 = 2*math.pi*min(1.5*self.freq, .45*self.dsp_sr)/self.dsp_sr
+            alpha, c = math.sin(w0)/math.sqrt(2.), math.cos(w0)
+            a0 = 1 + alpha
+            self.b[6] = ((1+c)/2/a0, -(1+c)/a0, (1+c)/2/a0)
+            self.a[6] = (1., -2*c/a0, (1-alpha)/a0)
         self.last_cutoffs = cuts
 
     def reset_state(self):

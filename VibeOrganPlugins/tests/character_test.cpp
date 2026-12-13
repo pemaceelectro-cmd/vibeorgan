@@ -3,6 +3,7 @@
 #include "OrganDocument.h"
 #include "OrganEngine.h"
 #include <nlohmann/json.hpp>
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <fstream>
@@ -95,7 +96,8 @@ int main(int argc, char **argv) {
             voice["character"] = {{"formant_hz", 0},     {"formant_gain_db", 0},
                                   {"wander_depth", 0},   {"wind_sensitivity", 1},
                                   {"wind_pitch_cents", 0}, {"chiff_db", 0},
-                                  {"chiff_periods", 0},   {"chiff_spread_db", 0}};
+                                  {"chiff_periods", 0},   {"chiff_spread_db", 0},
+                                  {"fundamental_lock", 1}};
         });
         assert(render(defaults, flue, 60) == reference);
         Json empty = plain;
@@ -160,6 +162,28 @@ int main(int argc, char **argv) {
         assert(spreadBank != compile(plain) && spreadBank == compile(spread));
         assert(render(spread, flue, 60) != reference);
 
+        // A lower fundamental lock blends the open-flue loop peak towards a flat
+        // response: the coefficients and the sound change, and lock 0 still renders.
+        // Stopped flues have no such peak, so pick an open one.
+        int open = -1;
+        for (int s = 0; s < int(plain["stops"].size()) && open < 0; ++s) {
+            const auto &voice = plain["stops"][s]["stop"]["voices"][0]["voice"];
+            if (voice["type"] != "flue")
+                continue;
+            const auto &names = voice["parameters"];
+            const auto closed = std::find(names.begin(), names.end(), "closed") - names.begin();
+            if (voice["values"][60][closed] == 0)
+                open = s;
+        }
+        assert(open >= 0);
+        Json free = plain;
+        forEachVoice(free, [](Json &voice) { voice["character"] = {{"fundamental_lock", 0}}; });
+        assert(compile(free) != compile(plain));
+        const auto unlocked = render(free, open, 60);
+        assert(difference(unlocked, render(plain, open, 60)) > 1e-4);
+        for (float x : unlocked)
+            assert(std::isfinite(x));
+
         // Validation mirrors bank_io.CHARACTER_BOUNDS.
         auto withCharacter = [&](const Json &character) {
             Json bad = plain;
@@ -173,6 +197,7 @@ int main(int argc, char **argv) {
         expectFailure(withCharacter({{"chiff_db", 13}}), "chiff");
         expectFailure(withCharacter({{"chiff_periods", 201}}), "chiff periods");
         expectFailure(withCharacter({{"chiff_spread_db", 7}}), "chiff spread");
+        expectFailure(withCharacter({{"fundamental_lock", 1.5}}), "fundamental lock");
         expectFailure(withCharacter(Json::array()), "non-object character");
 
         fs::remove_all(scratch);

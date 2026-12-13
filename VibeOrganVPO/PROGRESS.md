@@ -818,3 +818,55 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`. Installers not test-installed.
   Published as the GitHub release `v0.3.7`; older release banners point to 0.3.7.
 - Next action: listen to the examples and confirm the chiff level by ear.
+
+## Architectural SDN integration (2026-12-12)
+
+- User request (`prompt3.txt`): integrate the shared scattering delay network into every
+  VibeOrgan application, with an engine selector, without duplicating the DSP. Details in
+  `docs/SDN_IMPLEMENTATION.md`, "Engine integration".
+- Shared engine changes:
+  - optional `acoustics.room` keys (`late_engine`, `sdn_space`, `direct_gain`, SDN
+    all-passes, air);
+  - bank `ORGAN_NATIVE_6` with an acoustic trailer;
+  - two SDN buses per zone; first-order exclusion; microphone directivity;
+  - `setLateReverbModel` (live, tail kept), `prepareLateReverb`, `setAcousticBalanceDb`;
+  - `wetFromDb` reaches fully wet at +24 dB.
+- VPO: the Audio Settings room form shows `late_engine`, `sdn_space`, `mic_l` and `mic_r`
+  as drop-down lists (`FormEntry::Kind::Choice` in `UI/JsonForm.*`, `UI/SettingsView.cpp`).
+  The keys are saved in the session acoustic overrides as before.
+- Tests: `build/vpo` rebuilt; `ctest -R ^vibeorgan_vpo_` 11/11 passed (UI test extended
+  for the choices). Core, Studio, plugin and host results are in `docs/SDN_IMPLEMENTATION.md`.
+- Next action: listen to the SDN spaces and check the Audio Settings form at 800 × 600.
+
+## Architectural SDN: 24 calibrated presets (2026-12-12)
+
+- User request (`prompt4.txt`): research with verified sources, 24 SDN presets (eight
+  families × Clear / Neutral / Warm), an offline calibration tool, and examples updated
+  where relevant. Details:
+  - `docs/SDN_ACOUSTIC_RESEARCH.md` (sources, conventions, results);
+  - `docs/SDN_IMPLEMENTATION.md`, "Step 4";
+  - report `docs/sdn_calibration_report.json`.
+- VPO: the room form lists the 24 SDN spaces from `organ::sdn::sdnPresetKeys`
+  (`UI/JsonForm.cpp`, `choicesFor`).
+  - `sdn_decay` (space / room) is a new choice.
+  - A legacy key (`chapel`, …) is shown as its current key.
+  - UI test extended.
+- Tests:
+  - `build/vpo` ctest **24/24 passed**; core 13/13 and Studio 17/17;
+  - CLAP and VST3 hosts: 0 failures;
+  - Python: 23 suites.
+- Handoff for another agent: `docs/SDN_HANDOFF.md`.
+- Next action: listen to the 24 spaces in `space` mode. In VPO, check that the
+  24-item list stays usable at 800 × 600.
+
+## Architectural SDN only, coupled volumes (2026-12-12)
+
+- User request: integrate the coupled-volume SDN (one weight per opening), update the
+  presets and the example organs, and stop offering the late FDN. Details:
+  `docs/SDN_IMPLEMENTATION.md`, "Step 6".
+- VPO: the room form hides `late_engine` and the FDN-only keys (`size`, `diffusion`,
+  `modulation`, `spin`, `wander`) of a room; they stay in the document
+  (`UI/JsonForm.cpp`, `formEntries`). UI test updated.
+- Tests: `build/vpo` ctest **24/24 passed**; core 13/13, Studio 17/17; CLAP and VST3
+  hosts 0 failures (Chester).
+- Next action: check the room form at 800 × 600; listen to the Cathedral spaces.

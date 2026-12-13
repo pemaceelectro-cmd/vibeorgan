@@ -16,11 +16,12 @@ def parse(path):
     def take(n):
         return np.array([float(next(it)) for _ in range(n)])
     version = next(it)
-    assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3', 'ORGAN_NATIVE_5')
-    character = version == 'ORGAN_NATIVE_5'
+    assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3', 'ORGAN_NATIVE_5',
+                       'ORGAN_NATIVE_6')
+    character = version in ('ORGAN_NATIVE_5', 'ORGAN_NATIVE_6')
     if character:
         assert next(it) == '0', 'wind-model banks are not supported by this comparison'
-    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5')
+    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5', 'ORGAN_NATIVE_6')
     sr = int(next(it))
     if version != 'ORGAN_NATIVE_1':
         output_rate = int(next(it))
@@ -55,7 +56,14 @@ def parse(path):
                 if character:
                     take(4)  # Wind wander depth and rate, wind sensitivity, wind pitch
                 pipes.append(((st, n, reed, factor, size, zone), data, dec, rad, weights, voicing))
-    assert next(it) == 'END'
+    word = next(it)
+    if version == 'ORGAN_NATIVE_6':
+        # Acoustic layout trailer: engine options, room, two microphones, zone positions.
+        assert word == 'ACOUSTICS'
+        take(4 + 7 + 3 + 12)  # engine, space, decay, predelay; options; box; microphones
+        take(3 * int(next(it)))
+        word = next(it)
+    assert word == 'END'
     assert next(it, None) is None
     return meta, rooms, stops, pipes
 

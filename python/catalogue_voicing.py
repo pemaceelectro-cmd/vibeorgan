@@ -7,7 +7,7 @@ import numpy as np
 from bank_io import MODELS, encode_bank
 from pipe_character import apply_to_voice
 from stop_io import Voice
-from harmonic_voicing import VOICING_NAMES, MAX_GAIN_DB
+from harmonic_voicing import VOICING_NAMES, VOICING_TOOL_DB
 from export_presets import StopRecipe, section, chorus, native_references
 from tonal_styles import FAMILIES
 from example_names import english_file_label
@@ -36,7 +36,7 @@ def extend_voices(voices, derived=DERIVED):
         bank = v.bank[np.clip(np.arange(128)+12*octaves, 0, 127)].copy()
         ratio = v.voice_ratio*2**octaves
         cols = [MODELS[v.kind].PARAM_INDEX[p] for p in VOICING_NAMES]
-        bank[:, cols] = np.clip(bank[:, cols]+np.array(eq), -MAX_GAIN_DB, MAX_GAIN_DB)
+        bank[:, cols] = np.clip(bank[:, cols]+np.array(eq), -VOICING_TOOL_DB, VOICING_TOOL_DB)
         data = encode_bank((v.kind, name), bank, native_references(ratio), ratio, dict(v.character))
         apply_to_voice(data)  # the derived voice's own family character
         voices[name] = Voice.from_data(data, english_file_label(name)+'.voice.organ')
