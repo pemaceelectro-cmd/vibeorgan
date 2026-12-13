@@ -202,6 +202,31 @@ Le test `jet_drive_regression` vérifie que l'exposant reste entre 0,5 et 1,5.
   - Par jeu : −0,3 à −0,6 dB pour les fonds ; −1,8 dB pour la Doublette ; −2,7 à −3,0 dB pour les cordes.
   - Mélanges : +1,0 dB en moyenne, avec ±2 dB d'un accord à l'autre [hypothèse : relations de phase entre rangs].
 
+### 6.5 Styles classique et romantique : correction
+
+**Constat [mesuré]** (voix stylées comparées à la voix de base, Principal, Bourdon, Gambe, Flûte ouverte, C2 à C6) :
+- Timbre tenu :
+  - classique : H1 +0,6 à +1,5 dB, H2–H5 jusqu'à 11 dB d'écart ;
+  - romantique : H1 −0,3 à −0,6 dB, jusqu'à 7 dB.
+- Cause : `voiced_speech` (`tonal_styles.py`) donne au style sa surpression d'attaque en changeant `windSustain`, puis multiplie `pressure` par 0,85/`windSustain` pour garder `pressure` × `windSustain`.
+  - Pour l'ancienne boucle, c'est bien la pression tenue.
+  - Le jet, lui, prend sa pression tenue sur `pressure` seul : le style classique le soufflait 42 % plus fort, le romantique 10 % moins fort.
+- Deuxième défaut, dans les fichiers d'exemple : les profils de timbre des styles (`PROFILES`, en dB par partiel) étaient ajoutés aux correcteurs H2–H8. Sur les principaux et les gambes, dont les correcteurs résiduels sont forts, les sections en cloche se recouvrent, et la réponse obtenue dépassait le profil de 1,5 à 2,8 dB.
+
+**Corrections** :
+- `voiced_speech(bank, style, jet)` : pour une voix jet-drive, `pressure` reste inchangé. Seuls `windSustain`, `windDecay` et `windAttack` changent, donc la surpression et la vitesse de montée. `tonal_styles.uses_jet` détermine le modèle de la voix, y compris avant que `pipe_character.py` pose le caractère.
+- `pipe_character.offset_trims` : les correcteurs stylés sont résolus, note par note, pour que la réponse compilée à H2–H8 soit celle de la voix de base plus le profil du style. C'est la même méthode que `compensated_trims` pour le formant.
+
+Les exemples, la table de niveaux (`flue_loudness.json`) et les courbes de niveau des jeux ont été régénérés. Les jeux de base ne bougent que de 0,01 dB au plus. Les jeux stylés reprennent leur niveau par la courbe : jusqu'à 2,4 dB (classique) et 0,65 dB (romantique) sur les gains de note.
+
+**Résultat [mesuré]** (`build/listening/jet-drive-step5/style_profile.py`, fichiers d'exemple stylés comparés aux voix de base, 5 familles × 2 styles × 3 notes) :
+- **Profil de timbre** : écart au profil ≤ 0,4 dB sur H2–H8 pour les principaux, bourdons, flûtes et nasards. Exceptions : jusqu'à 1,0 dB sur la gambe, et 1,8 dB sur un partiel faible de la gambe romantique en C5. Le H8 du nasard en C5 est atténué par le fondu près de Nyquist, comme pour toute voix.
+- **Correctif de pression seul** (`voiced_speech`, sans les profils) : H1 0,0 dB, H2–H5 ≤ 0,1 dB d'écart au timbre de base.
+- **Attaque** (t50 de H1, base → classique → romantique) : Principal C4 106 → 79 → 127 ms ; Bourdon C4 23 → 16 → 32 ms ; Flûte ouverte C4 36 → 23 → 56 ms ; Gambe C4 76 → 59 → 99 ms.
+  - Le classique parle plus vite, avec une surpression franche (pied ouvert) ;
+  - le romantique parle plus lentement (pied fermé, dents).
+- **Niveau de la voix** : classique −1,0 à −2,1 dB, romantique −2,2 à +1,0 dB. C'est la marge voulue par `styled_voice` (`level_db` et la réserve des profils positifs), puis la courbe de niveau des jeux corrige l'ensemble.
+
 ## 7. Performances
 
 Détail : `BENCHMARK_RESULTS.md`. Mesures sur un seul fil, Release, orgue 47.
@@ -298,8 +323,8 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
 2. **Relâchement borné** : la résonance libre des basses (2,5 s à C2) est coupée par un fondu après 0,6 s. Une fenêtre de 3 s faisait échouer trois tests (voix bloquées, silence attendu en fin de queue).
 3. **Attaques des basses des principaux** : 431 ms à C2. Les accélérer réduit la marge de stabilité du fondamental sur le mode 4 (étape 3).
 4. **Partiels des principaux et des cordes** : ils viennent encore des correcteurs résiduels (≈ 19 dB et 23 à 26 dB), pas du jet seul. Les cordes perdent 2,7 à 3 dB dans l'orgue.
-5. **Style `classical`** : son timbre tenu s'écarte de 3 à 10 dB sur H3 à H5. Les correcteurs, ajustés sur le style de base, ne suivent pas le changement de jet du style.
-6. **`voiced_speech`** : il multiplie encore `pressure` par `windSustain`, alors que le jet prend sa pression tenue sur `pressure` (+1,4 à 1,7 dB tenus, compensés par la courbe de niveau).
+5. **Styles `classical` et `romantic` — corrigé** (§ 6.5). Le timbre tenu des voix stylées s'écartait de 3 à 11 dB, parce que `voiced_speech` changeait la pression tenue du jet. Les profils de style étaient aussi exagérés jusqu'à 1,4 fois sur les correcteurs forts.
+6. **Pression tenue** : pour l'ancienne boucle, elle vaut `pressure` × `windSustain` ; pour le jet, elle vaut `pressure`, et la surpression d'attaque vient de 1/`windSustain`. Les deux sens coexistent : `voiced_speech` traite chacun selon le modèle de la voix.
 7. **Flûte harmonique** : le régime est choisi par le jet et une reprise vers les tuyaux ordinaires dans le haut, sans trou de mi-longueur.
 8. **Coût** : +13 à +34 % de CPU, +45 % de mémoire, compilation ×3,8.
 9. **Pas de référence Python** du jet-drive : une seule implémentation, en C++.
@@ -316,7 +341,7 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
   - trou de mi-longueur pour la flûte harmonique.
 
   Le but est de réduire les correcteurs résiduels.
-- **Styles** : correcteurs résiduels par style, ou styles qui ne touchent que l'attaque.
+- **Styles** : réunir les deux sens de la pression tenue (boucle : `pressure` × `windSustain` ; jet : `pressure`) dans un seul champ, pour que l'ancienne boucle et le jet lisent la même voix de la même façon.
 - **Multifil** : remesurer la répartition des workers avec le jet.
 - **Écoute** comparative avant/après, et réglages qui en découlent.
 

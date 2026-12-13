@@ -209,7 +209,7 @@ Fichiers non versionnés, dans `build/listening/jet-drive-step5/` :
    - Correction : le niveau rayonné du jet suit vent^0,7 (`JET_DRIVE_REPORT.md` § 6.4). Résultat : 9,35 dB de modulation d'amplitude, ±0,38 dB pour ±5 % de vent ; son tenu sans tremblant inchangé à 0,005 dB près.
 2. **Relâchement borné** à 0,6 s + 150 ms de fondu. La résonance libre des basses est plus longue (2,5 s à C2). En salle, la réverbération masque la coupure. Sans salle, elle peut s'entendre.
 3. **Attaques lentes des basses des principaux** : 431 ms à C2. Ce compromis avec la stabilité du fondamental est documenté à l'étape 3.
-4. **Style `classical`** : il écarte le timbre tenu des principaux et des gambes de 3 à 10 dB sur H3 à H5 (§ 4.3).
+4. **Style `classical`** : il écartait le timbre tenu des principaux et des gambes de 3 à 10 dB sur H3 à H5 (§ 4.3). **Corrigé après la validation**, avec le style `romantic` (`JET_DRIVE_REPORT.md` § 6.5) : le style ne change plus la pression tenue du jet, et ses profils de timbre sont appliqués exactement (≤ 0,4 dB, 1,8 dB au pire sur un partiel faible de gambe).
 5. **Cordes** :
    - leur niveau dans l'orgue baisse de 2,7 à 3,0 dB ;
    - leurs partiels viennent surtout des correcteurs (23 à 26 dB).

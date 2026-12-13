@@ -192,7 +192,7 @@ The jet velocity follows the foot pressure (√p). A jet that is faster than at 
 
 ### Voicing by style (`tonal_styles.SPEECH`)
 
-The settings are existing ones. The held pressure (`pressure` × `windSustain`) is kept, so the steady tone does not change.
+The settings are existing ones. The held pressure is kept, so the steady tone does not change: for the original loop it is `pressure` × `windSustain` (pressure is rescaled), while a jet-drive voice takes its held pressure from `pressure` alone, which the style leaves as it is (docs/jet_drive/JET_DRIVE_REPORT.md § 6.5). The style's timbre profile (`tonal_styles.PROFILES`) is the change of the compiled H2–H8 response, solved per note (`pipe_character.offset_trims`).
 - `[Classical]` (open toes, little or no nicking): `windSustain` 0.6 (a peak 1.7 times the held pressure), `windDecay` ×2, `windAttack` ×0.5. The foot pressure rises in about one period, then overshoots for about six.
 - `[Romantic]` (closed toes, nicks): `windSustain` 0.95, `windAttack` ×2. The rise is slow and there is almost no overshoot. The speech is smooth and led by the fundamental.
 - Unstyled voices keep `windSustain` 0.85.

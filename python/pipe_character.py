@@ -265,6 +265,22 @@ def compensated_trims(trims, old, new, frequency, iterations=12):
     return out
 
 
+def offset_trims(trims, character, frequency, offsets, iterations=12):
+    """Trims whose compiled H2-H8 response is the present one plus offsets (dB, one per
+    harmonic), for the tonal styles. The peaking sections overlap, so adding the offsets
+    to large trims would overshoot (up to 1.4 times); this solves them instead. Harmonics
+    near Nyquist (fade below one half) take the offset as it is.
+    """
+    active = [h for h in HARMONICS if _fade(h * frequency) >= .5]
+    target = {h: voicing_db(trims, character, frequency, h) + offsets[h - 2] for h in active}
+    out = [min(max(x + d, -36.), 36.) for x, d in zip(trims, offsets)]
+    for _ in range(iterations):
+        error = {h: target[h] - voicing_db(out, character, frequency, h) for h in active}
+        out = [min(max(x + error[h] / _fade(h * frequency), -36.), 36.) if h in error else x
+               for x, h in zip(out, HARMONICS)]
+    return out
+
+
 def apply_to_voice(voice):
     """Set the factory character on one voice document in place.
 

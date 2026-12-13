@@ -58,7 +58,7 @@ Rapports :
   - registrations finies jusqu'au tutti (358 tuyaux).
   - Limites relevées :
     - modulation d'amplitude du tremblant 3 fois plus faible : **corrigé** (niveau du jet ∝ vent^0,7, 9,4 dB contre 9,6 dB pour l'ancien modèle ; `JET_DRIVE_REPORT.md` § 6.4) ;
-    - style `classical` éloigné de 3 à 10 dB sur H3–H5 ;
+    - style `classical` éloigné de 3 à 10 dB sur H3–H5 : **corrigé**, avec le romantique (pression tenue du jet conservée, profils de timbre résolus exactement ; `JET_DRIVE_REPORT.md` § 6.5) ;
     - cordes −3 dB dans l'orgue.
 - **Exemples audio** (non versionnés) : `build/listening/jet-drive-step5/` :
   - `audio/` : 136 paires de tuyaux ;
@@ -83,7 +83,6 @@ Voir `JET_DRIVE_REPORT.md` § 9 et § 10 :
 - fenêtre de relâchement des basses ;
 - coût (tuyaux entrelacés) ;
 - partiels physiques des principaux et des cordes ;
-- correcteurs par style ;
 - écoute.
 
 **Retour à l'ancien modèle** : `JET_DRIVE_REPORT.md` § 11.

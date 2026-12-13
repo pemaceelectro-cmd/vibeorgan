@@ -173,7 +173,8 @@ def measure(write=True):
     for label, file in VOICES:
         voice = load_voice(ROOT / f'examples/voices/{file}.voice.organ')
         for style in STYLES:
-            bank = voice.bank if style == 'base' else voiced_speech(voice.bank, style)
+            bank = voice.bank if style == 'base' else voiced_speech(
+                voice.bank, style, float(voice.character.get('jet_drive', 0)) == 1)
             for note in NOTES:
                 f = sounding_freq(note, voice.voice_ratio)
                 row = bank[note]

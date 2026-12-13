@@ -39,7 +39,7 @@ HOLD, RELEASE = 1.6, .4
 
 def pipe_setting(voice_file, note, sets=None, style='base', jet=True, row_sets=None):
     voice = load_voice(ROOT / f'examples/voices/{voice_file}.voice.organ')
-    bank = voice.bank if style == 'base' else voiced_speech(voice.bank, style)
+    bank = voice.bank if style == 'base' else voiced_speech(voice.bank, style, jet)
     row = np.array(bank[note], dtype=float)
     for key, value in (row_sets or {}).items():
         row[IX[key]] = value

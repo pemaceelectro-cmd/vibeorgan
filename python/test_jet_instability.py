@@ -97,6 +97,9 @@ def test_held_pressure_kept():
         np.testing.assert_allclose(bank[:, IX['pressure']] * bank[:, IX['windSustain']],
                                    voice.bank[:, IX['pressure']] * voice.bank[:, IX['windSustain']],
                                    rtol=1e-12)
+        # The jet drive takes its held pressure from pressure: it is kept as it is.
+        jet = voiced_speech(voice.bank, style, jet=True)
+        np.testing.assert_array_equal(jet[:, IX['pressure']], voice.bank[:, IX['pressure']])
 
 
 if __name__ == '__main__':

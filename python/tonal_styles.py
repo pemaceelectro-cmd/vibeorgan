@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
 from bank_io import MODELS, encode_bank
-from pipe_character import apply_to_voice
+from pipe_character import apply_to_voice, character_for, offset_trims
 from harmonic_voicing import VOICING_NAMES, VOICING_TOOL_DB
 from preset_catalog import CATALOG
 from stop_io import Voice
@@ -52,7 +52,9 @@ PROFILES = {
 # voicing (open toes, little or no nicking) gives a large, quick overshoot and a fast
 # rise; Romantic voicing (closed toes, nicks) almost none and a slower rise.
 # windSustain is the held fraction of the peak pressure; pressure is rescaled so the
-# held pressure, hence the steady tone, is unchanged.
+# held pressure, hence the steady tone, is unchanged. The jet drive takes its held
+# pressure from pressure alone (its foot reaches pressure / windSustain at the peak),
+# so for a jet voice pressure is kept as it is (docs/jet_drive/JET_DRIVE_REPORT.md).
 SPEECH = {
     'classical': {'windSustain': .6, 'windDecay': 2., 'windAttack': .5},
     'romantic': {'windSustain': .95, 'windDecay': 1., 'windAttack': 2.},
@@ -63,8 +65,10 @@ FAMILIES.update({'Quint 5 1/3': 'Principal', 'Gross Quint 10 2/3': 'Principal',
                  'Principal 1/3': 'Principal'})
 
 
-def voiced_speech(bank, style):
-    """Flue bank with the style's foot-pressure overshoot and rise; steady tone kept."""
+def voiced_speech(bank, style, jet=False):
+    """Flue bank with the style's foot-pressure overshoot and rise; steady tone kept.
+
+    jet: the voice uses the jet drive, whose held pressure is pressure itself."""
     speech = SPEECH.get(style)
     if not speech:
         return bank
@@ -73,11 +77,19 @@ def voiced_speech(bank, style):
     bank = np.array(bank, dtype=float)
     held = bank[:, ix['pressure']] * bank[:, ix['windSustain']]
     bank[:, ix['windSustain']] = speech['windSustain']
-    bank[:, ix['pressure']] = np.clip(held / speech['windSustain'], 0, 4)
+    if not jet:
+        bank[:, ix['pressure']] = np.clip(held / speech['windSustain'], 0, 4)
     for name in ('windDecay', 'windAttack'):
         lo, hi = model.PARAMS[ix[name]][2:4]
         bank[:, ix[name]] = np.clip(bank[:, ix[name]] * speech[name], lo, hi)
     return bank
+
+
+def uses_jet(voice):
+    """True when the voice speaks with the jet drive, now or once the factory character
+    is applied (pipe_character.py)."""
+    factory = character_for(voice.kind, voice.name).get('jet_drive')
+    return float(dict(voice.character).get('jet_drive', factory or 0)) == 1
 
 
 def styled_voice(voice, style):
@@ -92,12 +104,22 @@ def styled_voice(voice, style):
     columns = [model.PARAM_INDEX[name] for name in VOICING_NAMES]
     corrections = (np.stack([style_corrections(sounding_freq(m, voice.voice_ratio), style) for m in range(128)])
                    if voice.name == "Vox humana" else np.asarray(tone.partials))
-    bank[:, columns] = np.clip(bank[:, columns] + corrections, -VOICING_TOOL_DB, VOICING_TOOL_DB)
+    # The profile is the change of the compiled H2-H8 response, solved per note (the
+    # trim sections overlap, so their values do not add up exactly).
+    per_note = np.broadcast_to(corrections, (128, len(columns)))
+    character = dict(voice.character)
+    for m in range(128):
+        f = sounding_freq(m, voice.voice_ratio)
+        if 20 <= f < .45 * 48000:
+            bank[m, columns] = offset_trims(list(bank[m, columns]), character, f, list(per_note[m]))
+        else:
+            bank[m, columns] = bank[m, columns] + per_note[m]
+    bank[:, columns] = np.clip(bank[:, columns], -VOICING_TOOL_DB, VOICING_TOOL_DB)
     gain = model.PARAM_INDEX['outputLevel']
     # Conservative headroom for positive EQ corrections; no per-note jumps.
     bank[:, gain] = np.clip(bank[:, gain] * 10**((tone.level_db - max(0., float(np.max(corrections)))*.35)/20), 0, 2)
     if voice.kind == 'flue':
-        bank = voiced_speech(bank, style)
+        bank = voiced_speech(bank, style, uses_jet(voice))
     name = f'{voice.name} [{style.title()}]'
     # Keep the parent character: its formant matches the compensated trims.
     data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio,
