@@ -10,7 +10,9 @@ from numba import njit
 from fractional_delay import delay_coefficients
 
 # Jet instability tilt per unit of jet length in periods (PipeModel.h JetTiltScale).
-JET_TILT_SCALE = 20.
+JET_TILT_SCALE = 10.
+# Stopped pipes: band-pass at the twelfth (PipeModel.h JetStoppedScale, JetStoppedQ).
+JET_STOPPED_SCALE, JET_STOPPED_Q = 15., 4.
 from pipe_geometry import BoreRadiation, bore_effects
 from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS
 
@@ -99,7 +101,7 @@ def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
     bk, bc = delay_coefficients(bore, buffers.shape[1])
     jk, jc = delay_coefficients(jet, buffers.shape[1])
     bias = fast_tanh(jet_bias)
-    tilt_gain = JET_TILT_SCALE*jet*f/sr
+    tilt_gain = (JET_STOPPED_SCALE if closed >= .5 else JET_TILT_SCALE)*jet*f/sr
     reflection = -1.0 if closed >= .5 else 1.0
     for n in range(len(out)):
         wind = adsr_tick(env, 0, gate, sr, wa, wd, wind_sustain, wr)
@@ -201,7 +203,8 @@ class OrganJetDrive:
             self.decimator_state = np.zeros((len(self.decimator), 2)) if factor > 1 else None
         floor = min(20., max(1., .625*self.freq))
         cuts = (self.excCutoff, min(self.lossMaxCutoff, max(1., self.freq)*self.lossRatio),
-                max(floor, self.freq * self.feedbackHighpassRatio), self.radiationCutoff, self.outputHighpass, self.freq, self.boreDiameter, self.boreTaper)
+                max(floor, self.freq * self.feedbackHighpassRatio), self.radiationCutoff, self.outputHighpass, self.freq, self.boreDiameter, self.boreTaper,
+                self.closed >= .5)
         if self.last_cutoffs is None or cuts[0] != self.last_cutoffs[0]:
             self._filter(0, 1, cuts[0], 'lowpass')
         if self.last_cutoffs is None or cuts[1] != self.last_cutoffs[1]:
@@ -224,6 +227,12 @@ class OrganJetDrive:
             a0 = 1 + alpha
             self.b[6] = ((1+c)/2/a0, -(1+c)/a0, (1+c)/2/a0)
             self.a[6] = (1., -2*c/a0, (1-alpha)/a0)
+            if self.closed >= .5:
+                # Stopped pipes: band-pass at the twelfth, zero phase at its centre.
+                w3 = 2*math.pi*min(3*self.freq, .45*self.dsp_sr)/self.dsp_sr
+                al, c3 = math.sin(w3)/(2*JET_STOPPED_Q), math.cos(w3)
+                self.b[6] = (al/(1+al), 0., -al/(1+al))
+                self.a[6] = (1., -2*c3/(1+al), (1-al)/(1+al))
         self.last_cutoffs = cuts
 
     def reset_state(self):

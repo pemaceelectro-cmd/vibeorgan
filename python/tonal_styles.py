@@ -54,7 +54,7 @@ PROFILES = {
 # windSustain is the held fraction of the peak pressure; pressure is rescaled so the
 # held pressure, hence the steady tone, is unchanged.
 SPEECH = {
-    'classical': {'windSustain': .5, 'windDecay': 2., 'windAttack': .5},
+    'classical': {'windSustain': .6, 'windDecay': 2., 'windAttack': .5},
     'romantic': {'windSustain': .95, 'windDecay': 1., 'windAttack': 2.},
 }
 FAMILIES = {p.name: p.family for p in CATALOG}

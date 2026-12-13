@@ -183,7 +183,9 @@ The reason was structural. The jet was a frequency-flat delay followed by a satu
 ### Jet instability (flue kernel, no new setting)
 
 The jet velocity follows the foot pressure (√p). A jet that is faster than at the held pressure amplifies higher frequencies more, which favours the next mode. This is how a pipe overblows when the wind is too high, and the foot pressure overshoots for a moment after the pallet opens. The kernel (`PipeModel.h`, mirrored in `flue_dsp.py`) applies this:
-- While the gate is open and the wind envelope `w` is above its held level `s` (before the sustain stage), the jet signal gets a high-pass (RBJ, Q 1/√2, at 1.5 f) added with the weight 20 × (jet delay / period) × (√(w/s) − 1).
+- While the gate is open and the wind envelope `w` is above its held level `s` (before the sustain stage), the jet signal gets a filtered copy of itself added with the weight K × (jet delay / period) × (√(w/s) − 1).
+  - Open pipes: a high-pass (RBJ, Q 1/√2, at 1.5 f), K = 10.
+  - Stopped pipes: the jet answers the twelfth with its own phase. A band-pass (RBJ, 0 dB peak, Q 4) at 3 f has zero phase at its centre, so the added part returns in phase with the third mode only and leaves H1, H5 and H7 alone. K = 15. In a sweep of Q 1–8 and K 20–120 on Bourdon, Gedackt, Rohrflöte, Quintadena and Subbass, stronger values make the twelfth hold for 100 to 200 ms, and the fundamental of the Gedackt then starts up to five times later.
 - At the held pressure the weight is zero, so the steady state is that of the pipe.
 - The jet length (`jetRatio`, `jetOffset`) sets the strength. The overshoot (`windSustain`, the held fraction of the peak pressure, and `windDecay`) and the rise (`windAttack`) set its depth and timing.
 - Measured on the base voices, retuned or not, the steady pitch moves by at most 0.03 cent. The audible partials move by at most 0.1 dB. The only differences are in C2 notes that are still settling after 0.6 s, and in even partials of stopped pipes 50 to 80 dB below the fundamental.
@@ -191,9 +193,24 @@ The jet velocity follows the foot pressure (√p). A jet that is faster than at 
 ### Voicing by style (`tonal_styles.SPEECH`)
 
 The settings are existing ones. The held pressure (`pressure` × `windSustain`) is kept, so the steady tone does not change.
-- `[Classical]` (open toes, little or no nicking): `windSustain` 0.5 (a peak twice the held pressure), `windDecay` ×2, `windAttack` ×0.5. The foot pressure rises in about one period, then overshoots for about six.
+- `[Classical]` (open toes, little or no nicking): `windSustain` 0.6 (a peak 1.7 times the held pressure), `windDecay` ×2, `windAttack` ×0.5. The foot pressure rises in about one period, then overshoots for about six.
 - `[Romantic]` (closed toes, nicks): `windSustain` 0.95, `windAttack` ×2. The rise is slow and there is almost no overshoot. The speech is smooth and led by the fundamental.
 - Unstyled voices keep `windSustain` 0.85.
+
+### Strength of the precursor
+
+The first version (K 20 open, 30 stopped, Classical `windSustain` 0.5) made the octave too prominent at listening. M. Castellengo, [Flute-like instrument transients: mouth-tone production versus pressure rise time](https://www.lam.jussieu.fr/Membres/Castellengo/publications/2004c-Transient_Pressure%20rise%20time-ISMA.pdf) (ISMA 2004), measured three pallet openings on a 475 Hz pipe:
+- "slow", "short" and "impulsive" transients last 160, 45 and 26 ms, and cross the speaking threshold after 20, 4 and 2 periods;
+- the "short" transient gives the most precise sensation, not the impulsive one, and there "the fundamental frequency of the pipe tone grows somewhat simultaneously with the two first mouth tones";
+- in a regulated pipe the mouth tones are "extremely weak".
+
+The target is therefore a precursor that leads by a few periods and stays weak. The values were chosen from a sweep over Principal, Octave, Open Flute, Gambe, Salicional, Bourdon, Gedackt and Subbass (MIDI 36–84). The burst is the peak of the next mode in the first 80 ms against its steady level.
+
+| Setting | Open middle | Open treble | Stopped middle | Open bass lead |
+|---|---|---|---|---|
+| Unstyled (no instability) | +0.6 periods, +0.7 dB | +7.8 periods, +2.3 dB | +1.6 dB | −0.2 periods |
+| First version | +3.7 periods, +5.5 dB | +2.4 periods, +12.2 dB | +4.8 dB | +6.1 periods |
+| Current (K 10/15, `windSustain` 0.6) | +2.6 periods, +1.1 dB | +5.3 periods, +4.4 dB | +3.7 dB | −0.3 periods |
 
 ### Check of every flue pipe of the examples
 
@@ -201,24 +218,26 @@ All 87 flue voices of the 50 organs were measured on every third note from MIDI 
 
 | Voices | Pipes | Register | Before | After |
 |---|---|---|---|---|
-| Classical | open, H2 | bass C1–B2 | 53 %, +0.5 ms | 83 %, +10.1 ms (3.8 periods) |
-| Classical | open, H2 | middle C3–B4 | 62 %, +1.4 ms | 94 %, +2.5 ms (2.3 periods) |
-| Classical | open, H2 | treble C5+ | 86 %, +1.8 ms | 100 %, +1.4 ms (2.0 periods) |
-| Classical | stopped, H3 | bass | 4 %, −15.1 ms | 46 %, −0.9 ms |
-| Classical | stopped, H3 | middle | 0 %, −3.1 ms | 20 %, −0.8 ms |
-| Classical | stopped, H3 | treble | 18 %, −0.6 ms | 26 %, −0.1 ms |
-| Unstyled | open, H2 | middle | 84 %, +3.3 ms | 81 %, +4.1 ms |
-| Romantic | open, H2 | middle | 43 %, −0.2 ms | 51 %, +0.0 ms |
-| Romantic | stopped, H3 | bass | 8 %, −8.4 ms | 11 %, −6.9 ms |
+| Classical | open, H2 | bass C1–B2 | 53 %, +0.5 ms | 61 %, +2.2 ms (0.5 periods) |
+| Classical | open, H2 | middle C3–B4 | 62 %, +1.4 ms | 75 %, +2.3 ms (2.9 periods) |
+| Classical | open, H2 | treble C5+ | 86 %, +1.8 ms | 99 %, +2.1 ms (3.4 periods) |
+| Classical | stopped, H3 | bass | 4 %, −15.1 ms | 19 %, −9.0 ms |
+| Classical | stopped, H3 | middle | 0 %, −3.1 ms | 2 %, −2.1 ms |
+| Classical | stopped, H3 | treble | 18 %, −0.6 ms | 13 %, −0.3 ms |
+| Unstyled | open, H2 | middle | 84 %, +3.3 ms | 82 %, +3.9 ms |
+| Romantic | open, H2 | middle | 43 %, −0.2 ms | 48 %, −0.1 ms |
+| Romantic | stopped, H3 | bass | 8 %, −8.4 ms | 11 %, −7.0 ms |
 
-- Classical open pipes now speak with the octave first.
-- In stopped pipes the twelfth and the fundamental now settle within the same period, and the twelfth comes first in half of the bass notes. A stronger lead would need a jet model with its own phase per mode, which this loop does not have.
+- Classical open pipes speak with a short, weak octave first in the middle and treble, as in Castellengo's "short" transient. In the bass the octave and the fundamental start together.
+- In stopped pipes the twelfth now leads only in a few bass notes, as a brief burst (Stopped Flute C2: 1.6 periods). In the middle and treble the twelfth and the fundamental settle within the same period: the model's stopped pipes reach half their steady amplitude in 1 to 3 periods.
+  - The band-pass at the twelfth gives the jet its own phase per mode and touches only the third mode.
+  - Stronger settings (K 30, `windSustain` 0.5) made the twelfth lead in half the bass notes. At K 30 the bass is bistable: either nothing, or a twelfth of about 18 periods (Gedackt, Rohrflöte at C2).
 - Romantic voices keep a fundamental-led speech.
 - The steady state of the same 2,027 notes is unchanged: pitch median 0.003 cent, level median 0.001 dB.
   - The largest differences after 1 s are on pipes below 66 Hz that are still settling; the slower Romantic rise delays them.
   - Over 4 s they match within 0.1 dB and 0.1 cent.
 
-Listening: `build/listening/attaque-jet/` (not versioned), with A before and B after.
+Listening: `build/listening/attaque-jet/` (not versioned), with A before and B after. Files 11-5 to 11-7 are the stopped stops: Rohrflöte 8, Gedackt 8 with Rohrflöte 4, Subbass 16.
 
 ## Format
 

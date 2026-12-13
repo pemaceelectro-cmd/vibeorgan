@@ -63,12 +63,15 @@ struct Pipe {
     // origin of tremulant vibrato. lastWind tracks the applied deviation.
     double windPitch = 0, lastWind = 0;
     // Tilt weight per unit of jet length in periods (flue_dsp.JET_TILT_SCALE).
-    static constexpr double JetTiltScale = 20;
+    static constexpr double JetTiltScale = 10;
+    // Stopped pipes: band-pass at the twelfth instead of the high-pass.
+    static constexpr double JetStoppedScale = 15, JetStoppedQ = 4;
     // Flue jet instability: the jet velocity follows the foot pressure (sqrt).
     // While the wind is above its held level (the overshoot after the pallet
     // opens), the faster jet amplifies higher frequencies more, which favours
     // the next mode: the octave of an open pipe, the twelfth of a stopped one.
-    // jetTilt is a high-pass at 1.5 f added to the jet signal with the weight
+    // jetTilt (open pipes: a high-pass at 1.5 f; stopped pipes: a band-pass at
+    // the twelfth, see read) is added to the jet signal with the weight
     // jetTiltGain * (sqrt(w / sustain) - 1); jetTiltGain grows with the jet
     // length in periods. At the held pressure the weight is zero.
     Biquad jetTilt;
@@ -218,6 +221,16 @@ struct Pipe {
                 jetTilt.c = {(1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, 1,
                              -2 * c / a0, (1 - alpha) / a0};
                 jetTiltGain = JetTiltScale * jet.baseDelay * freq / fs;
+                if (parameters[FlueParam::Closed] == 1) {
+                    // Stopped pipe: the jet answers the twelfth with its own phase.
+                    // RBJ band-pass (0 dB peak, Q 4) at 3 f: zero phase at its centre,
+                    // so the added part returns in phase with the third mode only.
+                    const double w3 = 2 * pi * std::min(3 * freq, .45 * fs) / fs,
+                                 al = std::sin(w3) / (2 * JetStoppedQ), c3 = std::cos(w3),
+                                 b0 = 1 + al;
+                    jetTilt.c = {al / b0, 0, -al / b0, 1, -2 * c3 / b0, (1 - al) / b0};
+                    jetTiltGain = JetStoppedScale * jet.baseDelay * freq / fs;
+                }
             }
         }
         decimator = readFilters(r, 4);

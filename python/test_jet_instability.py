@@ -36,17 +36,28 @@ def render(row, f, character):
     return x
 
 
+def burst_db(e, steady_from=.6):
+    steady = np.median(e[int(steady_from * SR):int(.8 * SR)])
+    return 20 * np.log10(e[:int(.15 * SR)].max() / steady)
+
+
 def test_classical_speech():
+    # Castellengo (ISMA 2004): with a normal pallet the octave leads by a few periods and
+    # stays weak; the fundamental follows almost at once.
     voice = load_voice(ROOT / 'examples/voices/01 Principal.voice.organ')
     leads = []
-    for note in (36, 48):
+    for note in (48, 60, 72):
         f = sounding_freq(note, voice.voice_ratio)
         plain = render(voice.bank[note], f, voice.character)
         speech = render(voiced_speech(voice.bank, 'classical')[note], f, voice.character)
-        lead = onset_ms(envelope(speech, f)) - onset_ms(envelope(speech, 2 * f))
-        before = onset_ms(envelope(plain, f)) - onset_ms(envelope(plain, 2 * f))
+        e1, e2 = envelope(speech, f), envelope(speech, 2 * f)
+        lead = (onset_ms(e1) - onset_ms(e2)) * f / 1000
+        before = (onset_ms(envelope(plain, f)) - onset_ms(envelope(plain, 2 * f))) * f / 1000
         leads.append((before, lead))
-        assert lead > 5 and lead > before + 5, (note, before, lead)
+        assert lead < 6, (note, lead)
+        assert burst_db(e2) < 4, (note, burst_db(e2))
+        if note == 60:
+            assert lead > before + .5, (before, lead)
         # Same held pressure: the steady tone is the pipe's own.
         tail = slice(-SR // 4, None)
         a, b = plain[tail], speech[tail]
@@ -60,6 +71,22 @@ def test_classical_speech():
     return leads
 
 
+def test_stopped_twelfth():
+    # Stopped pipes: band-pass at the twelfth; it leads in the bass, the held tone is kept.
+    voice = load_voice(ROOT / 'examples/voices/09 Stopped Flute.voice.organ')
+    note = 36
+    f = sounding_freq(note, voice.voice_ratio)
+    plain = render(voice.bank[note], f, voice.character)
+    speech = render(voiced_speech(voice.bank, 'classical')[note], f, voice.character)
+    lead = onset_ms(envelope(speech, f)) - onset_ms(envelope(speech, 3 * f))
+    before = onset_ms(envelope(plain, f)) - onset_ms(envelope(plain, 3 * f))
+    assert 0 < lead and lead > before + 5, (before, lead)
+    tail = slice(-SR // 4, None)
+    a, b = plain[tail], speech[tail]
+    assert abs(20 * np.log10(np.sqrt(np.mean(b * b)) / np.sqrt(np.mean(a * a)))) < .2
+    return before, lead
+
+
 def test_held_pressure_kept():
     voice = load_voice(ROOT / 'examples/voices/02 Bourdon.voice.organ')
     for style in ('classical', 'romantic'):
@@ -71,6 +98,8 @@ def test_held_pressure_kept():
 
 if __name__ == '__main__':
     leads = test_classical_speech()
+    stopped = test_stopped_twelfth()
     test_held_pressure_kept()
-    print('PASS: jet instability, H2 lead (ms) plain -> classical '
-          + ', '.join(f'{a:+.0f} -> {b:+.0f}' for a, b in leads) + '; steady tone kept')
+    print('PASS: jet instability, H2 lead (periods) plain -> classical '
+          + ', '.join(f'{a:+.1f} -> {b:+.1f}' for a, b in leads)
+          + ', stopped H3 lead %+.0f -> %+.0f; steady tone kept' % stopped)

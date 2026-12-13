@@ -31,8 +31,10 @@ Le bruit d'attaque ajouté est abaissé selon le style :
 - voix sans style : inchangées.
 
 Le transitoire où l'octave (tuyau ouvert) ou la douzième (tuyau bouché) s'installe avant le fondamental vient maintenant du modèle lui-même. Pendant la surpression du pied qui suit l'ouverture de la soupape, le jet plus rapide amplifie davantage les fréquences hautes. Le voicing par style n'utilise que des réglages existants :
-- voix `[Classical]` : surpression forte et montée rapide (pied ouvert) ;
+- voix `[Classical]` : surpression marquée et montée rapide (pied ouvert) ; l'octave précède de 2 à 3 périodes dans le médium, à peine plus forte que son niveau tenu (Castellengo, ISMA 2004 : précurseurs brefs et faibles, fondamental presque simultané) ;
 - voix `[Romantic]` : presque pas de surpression et montée lente (pied fermé, dents).
+
+Dans les tuyaux bouchés, le jet répond à la douzième avec sa propre phase. La douzième ne passe devant que dans quelques notes de basse, brièvement. Dans le médium et l'aigu, elle s'installe dans la même période que la fondamentale, car les bouchés du modèle parlent en 1 à 3 périodes.
 
 Détails et mesures : [PIPE_CHARACTER.md](PIPE_CHARACTER.md), section « Attack transient ».
 
