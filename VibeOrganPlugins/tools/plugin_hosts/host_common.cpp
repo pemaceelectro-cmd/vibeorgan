@@ -48,8 +48,8 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
     std::string version;
     int sampleRate = 0, outputRate = 0, divisions = 0, zones = 0, stops = 0;
     head >> version;
-    if (version == "ORGAN_NATIVE_5" || version == "ORGAN_NATIVE_6") {
-        int windModel = 0; // Versions 5 and 6 write the wind-model flag after the version word.
+    if (version == "ORGAN_NATIVE_5" || version == "ORGAN_NATIVE_6" || version == "ORGAN_NATIVE_7") {
+        int windModel = 0; // Versions 5 to 7 write the wind-model flag after the version word.
         head >> windModel;
     }
     head >> sampleRate >> outputRate >> divisions >> zones >> stops;

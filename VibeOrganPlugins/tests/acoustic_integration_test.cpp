@@ -114,7 +114,7 @@ void testNonfiniteMonitorInput(const Fixture &f) {
 
 void testDocumentOptions(const Fixture &f) {
     const auto plain = compileWith(f, f.room);
-    check(plain.rfind("ORGAN_NATIVE_6", 0) == 0, "documents compile to version 6 banks");
+    check(plain.rfind("ORGAN_NATIVE_7", 0) == 0, "documents compile to version 7 banks");
     auto engine = load(plain);
     check(engine->defaultLateReverbModel() == organ::LateReverbModel::ScatteringDelayNetwork &&
               engine->lateReverbPrepared() &&

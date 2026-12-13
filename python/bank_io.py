@@ -29,6 +29,20 @@ CHARACTER_BOUNDS = {
     'chiff_periods': (0., 200.),     # chiff length in periods of the pitch; 0 keeps chiffDecay
     'chiff_spread_db': (0., 6.),     # range of a fixed per-pipe chiff increase
     'fundamental_lock': (0., 1.),    # open flue loop: 1 keeps the fundamental peak, 0 lets it overblow
+    # Jet drive (docs/jet_drive/02_JET_MODEL.md): jet_drive = 1 selects the physical jet
+    # model; the other fields act only then (their defaults are physical values).
+    'jet_drive': (0., 1.),           # 0 original loop, 1 jet drive
+    'jet_height': (.05, 1.),         # jet thickness h / mouth height W
+    'cut_up': (.2, 3.),              # mouth height W, relative to the authored jet length
+    'labium_offset': (-1., 1.),      # labium offset y0 / h
+    'jet_convection': (.2, .7),      # convection speed of the perturbations / jet speed
+    'jet_growth': (.05, 1.),         # spatial growth rate alpha_i * h
+    'foot_pressure_rise': (.2, 200.),  # foot time constant (ms)
+    'mouth_loss': (0., 10.),         # 1 / alpha_vc^2 (vena contracta)
+    'turbulence': (0., 1.),          # jet turbulence
+    'mouth_width': (.1, .4),         # mouth width / pipe circumference
+    'speaking_mode': (1., 3.),       # resonance the pipe speaks on (2: harmonic flute octave)
+    'cut_up_slope': (-.5, .5),       # cut-up x (f / C4)^-slope above C4 (treble cut lower)
 }
 
 
@@ -47,6 +61,10 @@ def validate_character(value):
         out[key] = float(number)
     if 0 < out.get('formant_hz', 0) < 200:
         raise ValueError('Voice formant frequency out of range')
+    if out.get('jet_drive', 0.) not in (0., 1.):
+        raise ValueError('Voice jet_drive must be 0 or 1')
+    if out.get('speaking_mode', 1.) != int(out.get('speaking_mode', 1.)):
+        raise ValueError('Voice speaking_mode must be a whole number')
     return dict(sorted(out.items()))  # canonical key order
 
 

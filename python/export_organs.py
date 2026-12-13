@@ -116,7 +116,7 @@ def build_organ(recipe, files, voices):
                 for note in ABSENT_KEYS.get(recipe.name[:2], ()):
                     pipe.curve[note] = 0.
             follow_level_curve(stop, *organ.compasses[d.id])
-            overblow_stop(stop)  # harmonic flutes: overblown treble (level-matched)
+            overblow_stop(stop, organ.compasses[d.id][1])  # harmonic flutes: overblown treble
             organ.add_stop(stop, enabled)
     # Pedalboards without their own ranks are playable through a coupler.
     if any(d.id == "pedal" and not d.stops for d in recipe.divisions):

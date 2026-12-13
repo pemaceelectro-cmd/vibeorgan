@@ -20,7 +20,7 @@ template<class F> void *open(F f) noexcept {
 }
 }
 extern "C" {
-int vo_abi_version() { return 3; }
+int vo_abi_version() { return 4; }
 const char *vo_error() { return error.c_str(); }
 void *vo_open(const char *path, int rate, int workers) {
     return open([&]() -> void * {
@@ -78,7 +78,7 @@ void *vo_pipe_open_character(const char *kind, const double *values, int count, 
             organ::compilePipe(kind, values, count, frequency, character, characterCount));
         organ::detail::Reader reader{input};
         auto p = std::make_unique<Pipe>();
-        p->read(reader, 48000, 1, true, false, characterCount != 0);
+        p->read(reader, 48000, 1, true, false, characterCount != 0, characterCount != 0);
         p->rng = seed ? seed : 1;
         p->seedWander();
         return p.release();
@@ -125,4 +125,31 @@ int vo_pipe_mix(const VoMixVoice *commands, int count, double *sources, int fram
     return 1;
 }
 int vo_pipe_release_samples(void *p) { return p ? pipe(p)->releaseMax : 0; }
+int vo_pipe_render_probe(void *p, double *out, double *probe, const double *wind, int n, int gate) {
+    if (!p || !out || !probe || n < 0) return 0;
+    organ::ScopedDenormals denormals;
+    auto &v=*pipe(p);
+    if (gate && !v.gate) { if(!v.tail) v.reset(); v.gate=true; v.tail=0; }
+    else if (!gate && v.gate) v.beginRelease();
+    const auto &j=v.jd;
+    for(int i=0;i<n;++i) {
+        out[i]=v.tick(wind ? wind[i] : 1.,48000);
+        double *q=probe+5*std::size_t(i);
+        q[0]=j.pressure; q[1]=j.speed; q[2]=1000*j.delay/v.fs;
+        q[3]=j.deflection; q[4]=j.velocity;
+    }
+    return 1;
+}
+int vo_pipe_jet_coefficients(void *p, double *out, int count) {
+    if (!p || !out || count < 22) return 0;
+    const auto &v=*pipe(p);
+    if (!v.jd.on) return 0;
+    const auto &j=v.jd;
+    const auto &l=v.filters[organ::detail::FlueFilter::BoreLoss].c;
+    const double values[22]={v.fs, v.freq, v.parameters[organ::detail::FlueParam::Closed], j.crossing,
+        j.amp, j.offset, j.source, j.z, j.mass, j.loss, j.band, j.foot, j.turbulence, j.output,
+        j.attenuation, v.bore.baseDelay, l[0], l[1], l[2], l[4], l[5], j.chest};
+    std::copy(values, values+22, out);
+    return 22;
+}
 }

@@ -40,11 +40,20 @@ VO_API const char *vo_zone_name(void *, int);
 VO_API void vo_monitor_wet(void *, double);
 VO_API int vo_monitor_render(void *, const double *, double *, int, int);
 VO_API void *vo_pipe_open(const char *kind, const double *, int count, double frequency, unsigned seed);
-// Optional voice character: the 12 values of schema::character in order, or the
-// first 8, 9 or 11 (older callers), or count 0. A preview pipe has no chiff spread.
+// Optional voice character: the 21 values of schema::character in order, or the
+// first 8, 9, 11 or 12 (older callers), or count 0. A preview pipe has no chiff spread.
 VO_API void *vo_pipe_open_character(const char *kind, const double *, int count, double frequency,
                                     unsigned seed, const double *character, int characterCount);
 VO_API void vo_pipe_close(void *);
+// Analysis (docs/jet_drive/03_TRANSIENTS.md): vo_pipe_render with, per frame, five probe
+// values of a jet-drive pipe after its last internal sample: foot pressure / P0, jet
+// velocity / U0, convection delay (ms), labium deflection (eta - y0) / b, mouth velocity / U0.
+VO_API int vo_pipe_render_probe(void *, double *out, double *probe, const double *wind,
+                                int frames, int gate);
+// The compiled jet-drive record of a pipe: internal rate, frequency, closed, crossing, amp,
+// offset, source, z, mass, loss, band, foot, turbulence, output, attenuation, bore delay,
+// BoreLoss b0 b1 b2 a1 a2, chest scale (22 values). Returns 22, or 0 for the original loop.
+VO_API int vo_pipe_jet_coefficients(void *, double *out, int count);
 VO_API void vo_pipe_reset(void *, unsigned seed);
 VO_API int vo_pipe_render(void *, double *, const double *wind, int frames, int gate);
 // A block command for a single prepared preview pipe. Caller retains handles.

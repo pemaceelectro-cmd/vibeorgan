@@ -13,7 +13,9 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     const auto version = r.word();
     // Version 5 starts with the wind-model flag and adds per-pipe character.
     // Version 6 adds the acoustic layout trailer before END.
-    const bool layout = version == "ORGAN_NATIVE_6";
+    // Version 7 adds the jet drive record of each pipe.
+    const bool jetDrive = version == "ORGAN_NATIVE_7";
+    const bool layout = jetDrive || version == "ORGAN_NATIVE_6";
     const bool character = layout || version == "ORGAN_NATIVE_5";
     const bool windModel = version == "ORGAN_NATIVE_4" || (character && r.integer(0, 1) != 0);
     const bool spatial = character || windModel || version == "ORGAN_NATIVE_3";
@@ -97,7 +99,7 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
                 v.stop = s;
                 v.note = n;
                 v.division = st.division;
-                v.read(r, p->sr, nz, spatial, windModel, character);
+                v.read(r, p->sr, nz, spatial, windModel, character, jetDrive);
                 if (p->rooms[v.zone].division != st.division)
                     r.fail();
                 p->updatePan(v, 0);

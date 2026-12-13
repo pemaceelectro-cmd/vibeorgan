@@ -41,11 +41,17 @@ def test_examples():
         if not any(r.startswith('HarmonicFlute') for r in registers):
             continue
         found += 1
-        bass, treble = stop['sections'][0], stop['sections'][-1]
+        bass, treble = stop['sections'][0], stop['sections'][1]
         low = voices[bass['pipes'][0]['voice_id']]
         high = voices[treble['pipes'][0]['voice_id']]
         shift = round(12 * np.log2(low['frequency_multiplier']))
         assert treble['start_midi'] == hf.table()['break'] - shift
+        # Jet drive: the smallest pipes return to the ordinary voice (JET_TOP_SOUNDING).
+        for top in stop['sections'][2:]:
+            assert top['start_midi'] == hf.JET_TOP_SOUNDING - shift
+            assert voices[top['pipes'][0]['voice_id']] == low
+            assert top['pipes'][0]['note_gains'] == bass['pipes'][0]['note_gains']
+        assert len(stop['sections']) <= 3
         assert 'Overblown' not in low['register'] and 'Overblown' in high['register']
         assert high['frequency_multiplier'] == low['frequency_multiplier'] / 2
         assert high['character'] == character_for('flue', high['register'])

@@ -1,5 +1,6 @@
 #include "OrganDocumentInternal.h"
 #include "dsp/NativeParameters.h"
+#include <complex>
 #include <iomanip>
 #include <locale>
 #include <sstream>
@@ -61,6 +62,287 @@ ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double 
     const double a = std::min(std::max(2., attack), attack * std::pow(10., db / 20));
     return {a, a > 0 ? std::min(1., attack * sustain / a) : sustain, d};
 }
+// Jet drive (docs/jet_drive/02_JET_MODEL.md). The physical quantities are computed
+// in SI units; the kernel works in normalised units: pressure / nominal foot
+// pressure P0, velocity / nominal jet velocity U0 = Cd sqrt(2 P0 / rho).
+struct JetDrive {
+    bool on = false;
+    double crossing = 0, amp = 0, offset = 0, source = 0, z = 0, mass = 0, loss = 0, band = 0,
+           foot = 0, turbulence = 0, output = 0, attenuation = 1, bore = 0;
+    int size = 16;
+};
+namespace jet {
+constexpr double rho = 1.2, c0 = 343, cd = .9;
+// Reference convection ratio of the authored jet length, reference wind pressure
+// (WindSupply nominal, Pa) and toe loss (A_jet / A_toe)^2 of the foot model.
+constexpr double cRef = .4, pRef = 750, toe = .5;
+// Scales of the turbulence in the jet deflection (units of h) and of the output.
+constexpr double turbulenceScale = .05, outputPa = 500;
+// Effective length of the window inertance, in mouth heights W [hypothesis].
+constexpr double mouthInertia = 1;
+// Resonator losses of the jet-drive pipe relative to theory: wall losses (smooth-wall
+// viscothermal) and radiation ((k r)^2 / 2 per open end). Open pipes: calibrated so that
+// the passive Q of a Principal 8' C4 is about 50 / 38 / 31 / 27 for modes 1-4, the
+// smallest losses that keep the fourth mode below the fundamental at nominal pressure.
+// Stopped pipes: the theoretical radiation of the mouth. [Hypothesis: mouth edges, wall
+// roughness, the wide mouth aperture; docs/jet_drive/03_TRANSIENTS.md.]
+constexpr double wallLoss = 2, radiationLoss = 3, stoppedRadiationLoss = 1;
+} // namespace jet
+// Harmonic balance of the held jet-drive regime: the round trip D (samples) that makes
+// the period exactly 1 / f, with the mouth velocity as a Fourier series of K harmonics
+// (and its mean). It refines the describing-function tuning, which misses the pitch
+// shift from the harmonics through the quadratic mouth loss (stopped pipes: several
+// cents). Unknowns: X0, X1 (real, phase reference), X2..XK, D. The equations are those of
+// Pipe::jetFlue at u = 1 per harmonic, with the nonlinear terms (jet profile, mouth loss)
+// sampled N times per period. Returns 0 when Newton does not converge.
+namespace balance {
+constexpr int K = 6, N = 64, M = 2 * K + 1;
+} // namespace balance
+double harmonicBalance(const JetDrive &j, double f, double rate, bool closed, double tau,
+                       const std::array<double, 6> &boreLoss, double amplitude, double bore) {
+    using C = std::complex<double>;
+    using balance::K, balance::M, balance::N;
+    const double om = 2 * pi * f / rate, lp = j.band / (1 + j.band), sign = closed ? 1 : -1;
+    std::array<C, K + 1> loss{}, path{}, diff{}, mass{};
+    for (int k = 0; k <= K; ++k) {
+        const C e = std::polar(1., -om * k);
+        loss[k] = (boreLoss[0] + boreLoss[1] * e + boreLoss[2] * e * e) /
+                  (1. + boreLoss[4] * e + boreLoss[5] * e * e);
+        path[k] = lp / (1. - (1 - lp) * e) * std::polar(1., -om * k * tau * rate);
+        diff[k] = j.source * (1. - e);
+        mass[k] = j.mass * e;
+    }
+    std::array<std::array<C, K + 1>, N> basis{};
+    for (int n = 0; n < N; ++n)
+        for (int k = 0; k <= K; ++k)
+            basis[n][k] = std::polar(1., 2 * pi * k * n / N);
+    auto unpack = [&](const std::array<double, M> &q) {
+        std::array<C, K + 1> x{};
+        x[0] = q[0];
+        x[1] = q[1];
+        for (int k = 2; k <= K; ++k)
+            x[k] = C(q[2 * k - 2], q[2 * k - 1]);
+        return x;
+    };
+    auto synth = [&](const std::array<C, K + 1> &x, int n) {
+        double v = x[0].real();
+        for (int k = 1; k <= K; ++k)
+            v += 2 * (x[k] * basis[n][k]).real();
+        return v;
+    };
+    auto residual = [&](const std::array<double, M> &q) {
+        const auto x = unpack(q);
+        std::array<C, K + 1> jet{}, profile{}, drag{};
+        for (int k = 0; k <= K; ++k)
+            jet[k] = path[k] * x[k];
+        for (int n = 0; n < N; ++n) {
+            const double m = synth(x, n), t = std::tanh(j.amp * synth(jet, n) - j.offset),
+                         l = j.loss * std::abs(m) * m;
+            for (int k = 0; k <= K; ++k) {
+                profile[k] += t * std::conj(basis[n][k]) / double(N);
+                drag[k] += l * std::conj(basis[n][k]) / double(N);
+            }
+        }
+        std::array<double, M> r{};
+        for (int k = 0; k <= K; ++k) {
+            const C b = sign * j.attenuation * loss[k] * std::polar(1., -om * k * q[M - 1]);
+            const C incoming = b * j.z * x[k] / (1. - b);
+            const C e = (j.z + j.mass) * x[k] + drag[k] -
+                        (diff[k] * profile[k] - 2. * incoming + mass[k] * x[k]);
+            if (k == 0) {
+                r[0] = e.real();
+            } else {
+                r[2 * k - 1] = e.real();
+                r[2 * k] = e.imag();
+            }
+        }
+        return r;
+    };
+    auto norm = [](const std::array<double, M> &r) {
+        double s = 0;
+        for (double v : r)
+            s += v * v;
+        return std::sqrt(s);
+    };
+    std::array<double, M> q{};
+    q[1] = amplitude / 2;
+    q[M - 1] = bore;
+    const double floor = .1 * amplitude;
+    for (int iteration = 0; iteration < 40; ++iteration) {
+        const auto r = residual(q);
+        const double r0 = norm(r);
+        if (!std::isfinite(r0))
+            return 0;
+        if (r0 < 1e-12)
+            return q[M - 1];
+        std::array<std::array<double, M + 1>, M> a{};
+        for (int i = 0; i < M; ++i) {
+            auto p = q;
+            const double h = 1e-7 * std::max(1., std::abs(q[i]));
+            p[i] += h;
+            const auto rp = residual(p);
+            for (int row = 0; row < M; ++row)
+                a[row][i] = (rp[row] - r[row]) / h;
+        }
+        for (int row = 0; row < M; ++row)
+            a[row][M] = -r[row];
+        for (int col = 0; col < M; ++col) {
+            int pivot = col;
+            for (int row = col + 1; row < M; ++row)
+                if (std::abs(a[row][col]) > std::abs(a[pivot][col]))
+                    pivot = row;
+            if (std::abs(a[pivot][col]) < 1e-300)
+                return 0;
+            std::swap(a[col], a[pivot]);
+            for (int row = col + 1; row < M; ++row) {
+                const double factor = a[row][col] / a[col][col];
+                for (int c = col; c <= M; ++c)
+                    a[row][c] -= factor * a[col][c];
+            }
+        }
+        std::array<double, M> step{};
+        for (int row = M - 1; row >= 0; --row) {
+            double v = a[row][M];
+            for (int c = row + 1; c < M; ++c)
+                v -= a[row][c] * step[c];
+            step[row] = v / a[row][row];
+        }
+        // At most a quarter sample of D and a fifth of the amplitude per step, then
+        // halve until the residual falls (the trivial solution X = 0 stays out of reach).
+        double largest = 0;
+        for (int i = 0; i < M - 1; ++i)
+            largest = std::max(largest, std::abs(step[i]));
+        const double scale = std::max({1., std::abs(step[M - 1]) / .25, largest / (.1 * amplitude)});
+        double size = 1 / scale, best = r0;
+        std::array<double, M> next = q;
+        for (int tries = 0; tries < 12; ++tries, size /= 2) {
+            auto trial = q;
+            for (int i = 0; i < M; ++i)
+                trial[i] += size * step[i];
+            trial[1] = std::max(trial[1], floor);
+            const double rn = norm(residual(trial));
+            if (rn < best) {
+                best = rn;
+                next = trial;
+                break;
+            }
+        }
+        if (best >= r0)
+            return 0;
+        double change = 0;
+        for (int i = 0; i < M; ++i)
+            change = std::max(change, std::abs(next[i] - q[i]));
+        q = next;
+        if (change < 1e-11)
+            return q[M - 1];
+    }
+    return norm(residual(q)) < 1e-9 ? q[M - 1] : 0;
+}
+JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed, double radius,
+                  double attenuation, const std::array<double, 6> &boreLoss, int capacity) {
+    JetDrive j;
+    const auto &c = v.character;
+    auto p = [&](const char *k) { return v.get(note, k); };
+    if (v.reed || c.jetDrive != 1 || p("pressure") <= 0)
+        return j;
+    using namespace jet;
+    j.on = true;
+    const double p0 = pRef * p("pressure"), u0 = cd * std::sqrt(2 * p0 / rho);
+    // Mouth height W from the authored jet length (seconds at the reference
+    // convection speed), then the transit time at the voice's convection speed. Above C4
+    // the cut-up may fall along the compass (voicers cut the treble lower, which keeps the
+    // jet gain above the growing losses of small pipes): cut_up_slope, at the sounding
+    // pitch of the regime. Below C4 it keeps the voice's value.
+    const int mode = int(c.speakingMode), order = closed ? 2 * mode - 1 : mode;
+    const double fr = f * order,
+                 cutUp = c.cutUp * std::pow(std::max(1., fr / 261.6255653), -c.cutUpSlope);
+    const double transit = cutUp * std::max(p("jetRatio") / f + p("jetOffset") / 1000, 2 / rate);
+    // The convection delay is at least three internal samples (interpolation window).
+    const double w = cRef * u0 * transit, tau = std::max(w / (c.jetConvection * u0), 3 / rate);
+    const double h = c.jetHeight * w, b = .4 * h, y0 = c.labiumOffset * h;
+    // Cylindrical pipe of diameter d; mouth width Lm = mouthWidth * pi d (a quarter of the
+    // circumference for a Principal).
+    const double d = 2 * radius, width = c.mouthWidth;
+    const double dipole = 4 / pi * std::sqrt(2 * h * w);
+    j.crossing = 1 / (tau * rate);
+    j.amp = 2.5 * std::exp(c.jetGrowth / c.jetHeight);
+    j.offset = y0 / b;
+    j.source = 2 * cd * cd * dipole * b / (w * u0) * rate;
+    // Mouth velocity per pressure wave: pipe area / mouth area = (pi d^2 / 4) / (W Lm).
+    j.z = 2 * cd * cd * c0 * 4 * width * w / (u0 * d);
+    // Inertance of the window: the flow between the flue and the labium, effective
+    // length mouthInertia * W. The rest of the mouth correction is in the bore delay.
+    j.mass = 2 * cd * cd * mouthInertia * w / u0 * rate;
+    j.loss = cd * cd * c.mouthLoss;
+    j.band = u0 / h / rate;
+    j.foot = 2 * toe / ((1 + toe) * c.footPressureRise * .001 * rate);
+    j.turbulence = turbulenceScale * c.turbulence;
+    // Radiated level: the mouth velocity times the jet gain, in proportion to P0 and to
+    // the mouth width (the radiated flow), 1 for a quarter of the circumference.
+    j.output = j.amp * p0 / outputPa * 4 * width;
+    j.attenuation = attenuation;
+    // Tuning: the round trip that gives a loop phase of zero at f, for the held
+    // regime (u = 1) in the describing-function approximation. The loop is the bore
+    // (delay, losses, end reflection) and the mouth reflection
+    // -(z - Y - R + N G) / (z + Y + R - N G): Y the inertance (backward Euler), G the
+    // linear jet (difference, jet low-pass, convection delay), N the fundamental gain
+    // of the tanh around the labium offset for a deflection of amplitude A, and
+    // R = 8 K V / (3 pi) the equivalent resistance of the vena contracta loss for a
+    // mouth velocity of amplitude V. V is the smallest amplitude with |loop| = 1. The
+    // harmonic balance then refines the round trip (harmonicBalance).
+    // The regime is the resonance the pipe is voiced to speak on: the fundamental f, or
+    // for a harmonic flute (speakingMode 2) its octave 2 f, so that the round trip holds
+    // two wavelengths of the sounding pitch (three for a stopped pipe on its twelfth).
+    using C = std::complex<double>;
+    const double om = 2 * pi * fr / rate;
+    const C e = std::polar(1., -om);
+    const C loss = (boreLoss[0] + boreLoss[1] * e + boreLoss[2] * e * e) /
+                   (1. + boreLoss[4] * e + boreLoss[5] * e * e);
+    const C y = j.mass * (1. - e);
+    const double lp = j.band / (1 + j.band);
+    const C band = lp / (1. - (1 - lp) * e);
+    const C g = j.source * j.amp * (1. - e) * band * std::polar(1., -om * tau * rate);
+    auto gain = [&](double a) {
+        // (1 / (pi A)) * integral over a period of tanh(A sin t - offset) sin t.
+        if (a < 1e-9)
+            return 1 - std::pow(std::tanh(j.offset), 2);
+        double sum = 0;
+        for (int i = 0; i < 256; ++i) {
+            const double t = 2 * pi * (i + .5) / 256;
+            sum += std::tanh(a * std::sin(t) - j.offset) * std::sin(t);
+        }
+        return sum * 2 / (256 * a);
+    };
+    auto mouth = [&](double amplitude) {
+        const double n = gain(j.amp * std::abs(band) * amplitude),
+                     resistance = 8 * j.loss * amplitude / (3 * pi);
+        return (j.z - y - resistance + n * g) / (j.z + y + resistance - n * g);
+    };
+    auto excess = [&](double amplitude) {
+        return attenuation * std::abs(loss * mouth(amplitude)) - 1;
+    };
+    double amplitude = 0;
+    if (excess(0) > 0) {
+        double lo = 0, hi = 1e-4;
+        while (hi < 1e3 && excess(hi) > 0)
+            lo = hi, hi *= 1.25;
+        for (int i = 0; i < 60; ++i)
+            (excess(.5 * (lo + hi)) > 0 ? lo : hi) = .5 * (lo + hi);
+        amplitude = .5 * (lo + hi);
+    }
+    const double nominal = rate / (f * (closed ? 2 : 1));
+    j.bore = std::max(3., nominal + (std::arg(loss) + std::arg(mouth(amplitude))) / om);
+    if (amplitude > 0) {
+        const double balanced = harmonicBalance(j, fr, rate, closed, tau, boreLoss, amplitude, j.bore);
+        if (balanced >= 3 && std::abs(balanced - j.bore) < .05 * nominal)
+            j.bore = balanced;
+    }
+    int size = 16;
+    while (size < 8 * tau * rate + 8 && size < capacity)
+        size *= 2;
+    j.size = size;
+    return j;
+}
 }
 // Offline preparation: geometry, delays, filters and per-pipe coefficients.
 // The write order is the contract consumed by Pipe::read in dsp/PipeModel.h.
@@ -84,8 +366,74 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
     double jet = reed ? 0 : period * p("jetRatio") + p("jetOffset") * rate / 1000;
     int capacity = bitCapacity(
         std::ceil(reed ? sr * 6. / 2 + sr * .0625 * 8 : sr / 2. * 10 + sr * .125) + 8, 1 << 14);
+    // Flue resonator losses. Original loop: the authored Butterworth low-pass. Jet-drive:
+    // physical losses per round trip, wall (viscothermal, growing as sqrt(f)) and
+    // radiation of the open ends ((k r)^2 / 2 per end: the open end and the mouth, the
+    // mouth only for a stopped pipe), scaled by jet::wallLoss and jet::radiationLoss.
+    // `attenuation` keeps the theoretical wall loss at f; the filter adds the rest. It
+    // is a bilinear one-pole low-pass fitted on the fundamental and on the third harmonic
+    // (the next mode of a stopped pipe); its phase lag falls with frequency faster than a
+    // delay, so the upper modes are slightly sharp, as with a real end correction.
+    const bool physical = character && !reed && v.character.jetDrive == 1 && p("pressure") > 0;
+    design::Biquad boreLoss{};
+    if (physical) {
+        const double wall = -std::log(attenuation), ends = closed ? 1 : 2;
+        auto target = [&](double n) {
+            const double kr = 2 * pi * n * f / 343 * r;
+            return std::exp(-wall * (jet::wallLoss * std::sqrt(n) - 1) -
+                            (closed ? jet::stoppedRadiationLoss : jet::radiationLoss) * ends *
+                                kr * kr / 2);
+        };
+        double upper = 3;
+        while (upper > 2 && upper * f > .4 * rate)
+            --upper;
+        const double h1 = target(1), h2 = target(upper), t1 = std::tan(pi * f / rate),
+                     t2 = std::tan(pi * upper * f / rate), ratio = h1 * h1 / (h2 * h2);
+        // One-pole low-pass |H|^2 = L^2 / (1 + (t / k)^2), fitted on both modes.
+        const bool slope = ratio > 1 + 1e-9;
+        const double k2 = slope && t2 * t2 > ratio * t1 * t1
+                              ? (t2 * t2 - ratio * t1 * t1) / (ratio - 1)
+                              : slope ? 0 : 1e6;
+        const double k = std::min(std::sqrt(k2), std::tan(.45 * pi)),
+                     level = k > 0 ? h1 * std::sqrt(1 + t1 * t1 / (k * k)) : 2;
+        if (level <= 1) {
+            boreLoss = {level * k / (1 + k), level * k / (1 + k), 0, 1, (k - 1) / (1 + k), 0};
+        } else {
+            // Wide scales (flutes) and high notes: the radiation loss grows as (k r)^2,
+            // faster than a one-pole roll-off can follow from the fundamental to the
+            // third harmonic with a gain of at most one. A second-order Butterworth
+            // low-pass |H|^2 = L^2 / (1 + (t / K)^4) matches both. Where that would need a
+            // gain above one (the cut-off falling towards zero as the wanted slope nears
+            // the filter's), it keeps the loss at the fundamental with L = 1 and the lowest
+            // cut-off that allows it, so the filter changes continuously along the compass
+            // and never delays the fundamental by more than a Butterworth at its cut-off.
+            const double t14 = std::pow(t1, 4), t24 = std::pow(t2, 4);
+            double kb = std::tan(.45 * pi), lb = std::min(1., h1);
+            const double kMin = h1 < 1 ? t1 * std::pow(1 / (h1 * h1) - 1, -.25) : 0;
+            if (t24 > ratio * t14) {
+                kb = std::min(std::max(std::pow((t24 - ratio * t14) / (ratio - 1), .25), kMin), kb);
+                lb = std::min(1., h1 * std::sqrt(1 + t14 / std::pow(kb, 4)));
+            } else if (h1 < 1) {
+                kb = std::min(kMin, kb);
+                lb = 1;
+            }
+            const double n = 1 / (1 + std::sqrt(2.) * kb + kb * kb), b = lb * kb * kb * n;
+            boreLoss = {b, 2 * b, b, 1, 2 * (kb * kb - 1) * n, (1 - std::sqrt(2.) * kb + kb * kb) * n};
+        }
+    } else if (!reed) {
+        boreLoss = design::butter(2, 0,
+                                  std::clamp(std::min(p("lossMaxCutoff"), f * p("lossRatio")), 1.,
+                                             .499 * rate),
+                                  rate)
+                       .front();
+    }
+    const auto jd = character && !reed
+                        ? jetDrive(v, note, f, rate, closed, r, attenuation, boreLoss, capacity)
+                        : JetDrive{};
+    if (jd.on)
+        bore = jd.bore;
     // Room for a wind-dependent jet delay (tremulant vibrato) when enabled.
-    const double headroom = !reed && v.character.windPitchCents != 0 ? 1.5 : 1.;
+    const double headroom = !reed && !jd.on && v.character.windPitchCents != 0 ? 1.5 : 1.;
     int size = std::min(capacity,
                         bitCapacity(std::ceil(std::max({3., bore, jet * headroom}) + 5), 16));
     out << reed << ' ' << factor << ' ' << size << ' ' << zone << '\n' << f << ' ' << gain << ' ' << rank << '\n';
@@ -131,7 +479,7 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
             array(out, design::butter(n, hp ? c : 0, hp ? 0 : c, rate).front());
         };
         filter(1, p("excCutoff"), false);
-        filter(2, std::min(p("lossMaxCutoff"), f * p("lossRatio")), false);
+        array(out, boreLoss);
         filter(2, std::max(std::min(20., std::max(1., .625 * f)), f * p("feedbackHighpassRatio")),
                true);
         filter(2, p("outputHighpass"), true);
@@ -200,6 +548,14 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
         // wind-dependent pitch.
         out << c.wanderDepth << ' ' << c.wanderRate << ' ' << c.windSensitivity << ' '
             << c.windPitchCents << '\n';
+        // Version 7: jet drive flag, then its coefficients (see Pipe::read).
+        if (jd.on)
+            out << "1 " << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
+                << ' ' << jd.z << ' ' << jd.mass << ' ' << jd.loss << ' ' << jd.band << ' '
+                << jd.foot << ' ' << jd.turbulence << ' ' << jd.output << ' ' << jd.attenuation
+                << ' ' << jd.size << '\n';
+        else
+            out << "0\n";
     }
 }
 } // namespace organ::document
@@ -212,9 +568,11 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount) {
     // Callers built before chiff_db pass the first eight fields, before
-    // chiff_periods the first nine, before fundamental_lock the first eleven.
+    // chiff_periods the first nine, before fundamental_lock the first eleven,
+    // before the jet drive the first twelve, before mouth_width the first 21.
     if (characterCount != 0 &&
         (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
+                        characterCount != 12 && characterCount != 21 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

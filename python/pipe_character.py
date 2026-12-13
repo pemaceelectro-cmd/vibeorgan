@@ -92,6 +92,71 @@ FAMILIES = {
     'Chamber Regal': _SOLO_REED,
 }
 
+# Jet drive (docs/jet_drive/04_VOICING.md): the physical jet model and its family voicing.
+# The bank keeps the per-note voicing (scale, jet transit time, wind); these voice-wide
+# ratios give each family its mouth: width as a fraction of the circumference, cut-up as a
+# multiple of the voiced jet length, jet thickness h / W, convection speed, jet growth.
+# Only values that differ from the physical defaults of the schema are written.
+# JET_ENABLED = False returns every family to the original loop (with
+# ``jet_drive_trims.py revert`` for the trims and levels of the flue sources).
+JET_ENABLED = True
+_JET = dict(jet_drive=1.)
+# Principals: the physical defaults (step 3). A larger labium offset (y0 = 0.2 h) raises
+# H2 by about 5 dB but slows the speech by 1.7 times (C2: 0.7 s); the residual trims
+# (jet_drive_trims.py) give the rest of the even partials instead.
+_JET_PRINCIPAL = dict(_JET)
+# Large pedal principals and their quints speak slowly on the default jet; a faster
+# growing jet (alpha_i h = 0.4, within the measured 0.3-0.5) brings C1 under 0.7 s.
+_JET_PRINCIPAL_BASS = dict(_JET_PRINCIPAL, jet_growth=.4)
+# Flutes: wide mouth (2/9 of the circumference) and high cut-up; the treble is cut lower
+# (cut_up_slope), as voicers do, so that the jet keeps up with the losses of small pipes.
+# A faster growing jet (alpha_i h = 0.45, within the measured 0.3-0.5) keeps the smallest
+# pipes speaking (without it the top of the Romantic Tierce, above 8.8 kHz, is mute).
+_JET_OPEN_FLUTE = dict(_JET, mouth_width=.22, cut_up=.85, cut_up_slope=.1, jet_growth=.45)
+# Wide-scaled cornet ranks (Nazard, Larigot, Tierce): their treble reaches 10 kHz and is
+# cut lower still.
+_JET_CORNET = dict(_JET_OPEN_FLUTE, cut_up_slope=.15)
+# Overblown treble of the harmonic flutes: the pipe speaks its octave (speaking_mode 2).
+# The generator gives these pipes the jet of the ordinary pipe of the same sounding pitch
+# (harmonic_flute.overblown_voice); the shorter cut-up stands for the higher wind of the
+# harmonic trebles: it selects the octave with the jet alone, without the mid-length hole.
+# The default jet growth (0.3): a faster jet lets these pipes fall to their fundamental.
+_JET_HARMONIC_FLUTE = dict(_JET_OPEN_FLUTE, cut_up=.7, speaking_mode=2., jet_growth=.3)
+_JET_STOPPED = dict(_JET, mouth_width=.28, cut_up=.85)
+_JET_QUINTADENA = dict(_JET, mouth_width=.2, cut_up=.55)
+_JET_BASS_WOOD = dict(_JET, mouth_width=.28, cut_up=.85)
+# Strings: narrow mouth and low cut-up, so a jet thick relative to the cut-up (h / W); its
+# low-pass at U_j / h keeps the weakly damped upper modes of the narrow resonator from
+# taking over (the role of the beards of real strings). Below 0.85 the bass may lock on
+# its sixth mode (Salicional C1#), and a 16' string bass speaks in about a second.
+_JET_STRING = dict(_JET, mouth_width=.2, cut_up=.5, jet_height=.85, jet_growth=.5)
+_JET_WOOD_PRINCIPAL = dict(_JET, mouth_width=.25, cut_up=.75)
+JET_FAMILIES = {
+    'Principal': _JET_PRINCIPAL, 'Octave': _JET_PRINCIPAL, 'Super Octave': _JET_PRINCIPAL,
+    'Principal Bass': _JET_PRINCIPAL_BASS, 'Dutch Chamber Octaaf': _JET_PRINCIPAL,
+    'Dutch Chamber Prestant': _JET_PRINCIPAL, 'Dutch Chamber Prestant 4': _JET_PRINCIPAL,
+    'Chamber Wood Principal': _JET_WOOD_PRINCIPAL, 'Chamber Wood Diapason': _JET_WOOD_PRINCIPAL,
+    'Gemshorn2': _JET_PRINCIPAL,
+    'Principal 1': _JET_PRINCIPAL, 'Principal 1 1/3': _JET_PRINCIPAL,
+    'Principal 1/2': _JET_PRINCIPAL, 'Principal 1/3': _JET_PRINCIPAL,
+    'Principal 2/3': _JET_PRINCIPAL, 'Twelfth': _JET_PRINCIPAL,
+    'Quint 5 1/3': _JET_PRINCIPAL_BASS, 'Gross Quint 10 2/3': _JET_PRINCIPAL_BASS,
+    # Wide-scaled mutations (cornet ranks) are flutes.
+    'Tierce': _JET_CORNET, 'Tierce 4/5': _JET_CORNET, 'Larigot': _JET_CORNET,
+    'Nazard': _JET_CORNET,
+    'Open Flute': _JET_OPEN_FLUTE, 'Flute 4': _JET_OPEN_FLUTE, 'Piccolo': _JET_OPEN_FLUTE,
+    'HarmonicFlute': _JET_OPEN_FLUTE, 'HarmonicFlute4': _JET_OPEN_FLUTE,
+    'HarmonicFlute Overblown': _JET_HARMONIC_FLUTE,
+    'HarmonicFlute4 Overblown': _JET_HARMONIC_FLUTE, 'Spitzflute4': _JET_OPEN_FLUTE,
+    'Bourdon': _JET_STOPPED, 'Gedackt': _JET_STOPPED, 'Rohrflute': _JET_STOPPED,
+    'Rohrflute4': _JET_STOPPED, 'Chamber Holpijp': _JET_STOPPED,
+    'Chamber Stopped Flute 4': _JET_STOPPED,
+    'Quintadena': _JET_QUINTADENA, 'Quintadena16': _JET_QUINTADENA,
+    'Subbass': _JET_BASS_WOOD,
+    'Gambe': _JET_STRING, 'Gambe16': _JET_STRING, 'Gambe4': _JET_STRING,
+    'Salicional': _JET_STRING, 'Chamber Dulciana': _JET_STRING,
+}
+
 # Vox humana: formant and gentle tremulant response, by tonal style.
 _VOX_WIND = dict(wander_depth=.004, wander_rate_hz=1.2, wind_sensitivity=.6)
 VOX_HUMANA = {
@@ -119,7 +184,7 @@ def character_for(kind, register):
     if base == 'Vox humana':
         character = dict(VOX_HUMANA.get(style, VOX_HUMANA[None]))
     else:
-        character = dict(FAMILIES.get(base, {}))
+        character = dict(FAMILIES.get(base, {}), **(JET_FAMILIES.get(base, {}) if JET_ENABLED else {}))
         if style in STYLE_CHIFF_DB and 'chiff_db' in character:
             character['chiff_db'] = max(-12., character['chiff_db'] + STYLE_CHIFF_DB[style])
     if kind != 'flue':

@@ -6,6 +6,7 @@
 #include "../FastTanh.h"
 #include "../PipeStereo.h"
 #include <cmath>
+#include <complex>
 #include <cstdint>
 #include <numeric>
 
@@ -76,6 +77,64 @@ struct Pipe {
     // length in periods. At the held pressure the weight is zero.
     Biquad jetTilt;
     double jetTiltGain = 0;
+    // Jet drive (bank version 7, voice character jet_drive = 1), selected per pipe
+    // instead of the loop above; docs/jet_drive/02_JET_MODEL.md. Normalised units:
+    // pressure / nominal foot pressure, velocity / nominal jet velocity.
+    struct JetDrive {
+        bool on = false;
+        // Compiled by PipeCompiler.cpp (jetDrive): convection phase per sample at
+        // the nominal jet speed, (5/2) e^(alpha_i W), y0 / b, source gain (kappa * fs),
+        // mouth impedance, mouth inertance * fs, vena contracta loss, jet band
+        // (rad per sample at the nominal speed), foot filling rate, turbulence,
+        // output gain and resonator attenuation.
+        double crossing = 0, amp = 0, offset = 0, source = 0, z = 0, mass = 0, loss = 0,
+               band = 0, foot = 0, turbulence = 0, output = 0, attenuation = 1;
+        // Chest pressure scale: the wind envelope divided by its held level.
+        double chest = 1;
+        // Per internal sample: accumulated convection phase (mouth crossings) and
+        // transverse jet deflection at the flue exit (units of h), side by side so
+        // that one interpolation reads one cache line.
+        struct Slot {
+            double phase = 0, eta = 0;
+        };
+        std::vector<Slot> slots;
+        std::size_t mask = 0;
+        // count: samples written; emitted: newest sample at most one crossing old.
+        std::uint64_t count = 0, emitted = 0;
+        // entering: last flow into the pipe u (1 + profile), normalised.
+        double pressure = 0, crossed = 0, lowpass = 0, entering = 0, velocity = 0;
+        // Last convection delay (internal samples) and labium deflection ((eta - y0) / b),
+        // kept for the analysis probe (vo_pipe_render_probe).
+        double delay = 0, deflection = 0;
+        // Near equilibrium (held note, tremulant, slow wind changes) the foot is a slow
+        // variable: it is then integrated every footStep internal samples (about 1/16
+        // of its time constant, at most 8) and the jet speed is interpolated linearly
+        // in between. Outside the sustain of the wind envelope, or while the pressure
+        // moves faster than FootQuiet per sample, it is integrated at every sample,
+        // exactly as with footStep 1: the orifice law is stiff near zero pressure. footNext: the span
+        // of the next step. speed: the jet speed used by the current sample.
+        int footStep = 1, footLeft = 0, footNext = 1;
+        double speed = 0, speedStep = 0, speedTarget = 0;
+        void reset() noexcept {
+            std::fill(slots.begin(), slots.end(), Slot{});
+            count = emitted = 0;
+            pressure = crossed = lowpass = entering = velocity = delay = deflection = 0;
+            footLeft = 0;
+            footNext = 1;
+            speed = speedStep = speedTarget = 0;
+        }
+    } jd;
+    // Foot model: toe loss (A_jet / A_toe)^2, its square root, and the smoothing
+    // of sign(x) sqrt(|x|) near zero (normalised pressure).
+    static constexpr double JetToe = .5, JetToeRoot = .70710678118654752, JetSmooth = 1e-4;
+    // Lowest jet velocity used to convert the mouth velocity into a deflection.
+    static constexpr double JetFloor = .05;
+    // Largest foot pressure change per internal sample (normalised) still integrated
+    // with the long step (see JetDrive::footStep).
+    static constexpr double FootQuiet = 2e-4;
+    // Longest ring-down kept after the wind release (s) and the fade that ends a
+    // longer one (s).
+    static constexpr double JetRing = .6, JetRingFade = .15;
     double wanderPhase = 0, wanderFrom = 0, wanderTo = 0;
     uint32_t wanderRng = 1;
     void seedWander() noexcept {
@@ -145,7 +204,7 @@ struct Pipe {
 
     // Validate parameters and prepare filters/delays before audio publication.
     void read(Reader &r, int sr, int zones, bool spatial, bool windModel = false,
-              bool character = false) {
+              bool character = false, bool jetDriveRecord = false) {
         reed = r.integer(0, 1) != 0;
         factor = r.integer(1, 16);
         if (factor != 1 && factor != 4 && factor != 8 && factor != 16)
@@ -253,12 +312,67 @@ struct Pipe {
             const double cents = r.real(-5, 5);
             windPitch = reed ? 0. : .5 * cents / 2.1;
         }
+        if (jetDriveRecord && r.integer(0, 1)) {
+            if (reed)
+                r.fail();
+            jd.on = true;
+            jd.crossing = r.real(1e-7, .5);
+            jd.amp = r.real(1, 2e9);
+            jd.offset = r.real(-10, 10);
+            jd.source = r.real(0, 1e9);
+            jd.z = r.real(1e-6, 1e6);
+            jd.mass = r.real(0, 1e9);
+            jd.loss = r.real(0, 100);
+            jd.band = r.real(0, 1e9);
+            jd.foot = r.real(1e-9, 1);
+            jd.turbulence = r.real(0, 1);
+            jd.output = r.real(0, 2e9);
+            jd.attenuation = r.real(0, 1);
+            const int n = r.integer(16, 1 << 22);
+            if ((n & (n - 1)) || bore.k < 1)
+                r.fail();
+            r.allocate(std::size_t(n) * sizeof(JetDrive::Slot));
+            jd.slots.assign(n, JetDrive::Slot{});
+            jd.mask = std::size_t(n) - 1;
+            jd.chest = 1 / std::max(.05, windRates.sustain);
+            // Foot time constant in internal samples: foot = 2 toe / ((1 + toe) rise).
+            const double rise = 2 * JetToe / ((1 + JetToe) * jd.foot);
+            jd.footStep = std::clamp(int(rise / 16), 1, 8);
+            // The jet replaces the jet delay line and the wind-pitch emulation.
+            std::vector<double>().swap(jet.buf);
+            windPitch = 0;
+        }
         removeIdentitySections(decimator);
         removeIdentitySections(voicing);
         const double envelope = reed ? 1. / (relStep * fs)
             : std::max(windRates.releaseSamples, chiffRates.releaseSamples) / fs;
         releaseMin = int(std::ceil(envelope * sr));
         releaseMax = releaseMin + int(.30 * sr);
+        if (jd.on) {
+            // Without wind the jet stops and the resonator rings down on its own losses
+            // (bore loss, wall attenuation, passive mouth: inertance and radiation
+            // impedance), much more slowly than the original loop, whose resonance passes
+            // through the wind gain. Keep the voice until that free decay is 60 dB down,
+            // at most 0.6 s more than the wind release (voices released in fast playing
+            // stay bounded); when the limit cuts the decay, the end of the tail fades out
+            // over 150 ms instead of 8 ms. The quiet detector in tick() still frees the
+            // voice earlier.
+            const double om = 2 * pi * freq / fs;
+            const std::complex<double> e = std::polar(1., -om);
+            const auto &c = filters[FlueFilter::BoreLoss].c;
+            const auto loss = (c[0] + c[1] * e + c[2] * e * e) / (1. + c[4] * e + c[5] * e * e);
+            const auto y = jd.mass * (1. - e);
+            const double g = jd.attenuation * std::abs(loss) * std::abs((jd.z - y) / (jd.z + y));
+            if (g > 0 && g < 1 && bore.baseDelay > 0) {
+                const double dbPerSample = -20 * std::log10(g) / bore.baseDelay;
+                const double ring = 60 / dbPerSample / factor;
+                if (ring > .30 * sr) {
+                    releaseMax = releaseMin + int(std::ceil(std::min(ring, JetRing * sr)));
+                    if (ring > JetRing * sr)
+                        tailScale = 1 / std::max(1., JetRingFade * sr);
+                }
+            }
+        }
     }
     void resetReedState() noexcept {
         bore.reset();
@@ -279,6 +393,7 @@ struct Pipe {
                 f.reset();
         windEnv = {};
         chiffEnv = {};
+        jd.reset();
         feedback = 0;
         x = .001;
         v = wind = lp = dc = rad = rel = 0;
@@ -313,6 +428,97 @@ struct Pipe {
             feedback = raw;
         return fastTanh(filters[FlueFilter::RadiationLowpass].tick(
                    filters[FlueFilter::OutputHighpass].tick(source))) *
+               parameters[FlueParam::OutputLevel];
+    }
+    // Jet drive (docs/jet_drive/02_JET_MODEL.md): foot pressure, jet velocity
+    // (Bernoulli), convected and amplified jet deflection, jet-drive source at the
+    // labium and nonlinear mouth losses, coupled to the resonator at the mouth.
+    template <bool Closed> double jetFlue(double n, double windFactor) noexcept {
+        const double w = windEnv.tick(gate, windRates), e = chiffEnv.tick(gate, chiffRates);
+        // Foot: the chest pressure behind the pallet (the voice's wind envelope over
+        // its held level, times the wind supply) fills the foot through the toe hole
+        // and the flue empties it, both as orifices (sign(x) sqrt(|x|)). Linearly
+        // implicit Euler: stable for any foot time constant.
+        // With footStep > 1 one step covers footStep samples (chest pressure held over
+        // the step) and the speed ramps to the new value over the following samples.
+        // Long steps only while the wind envelope holds (stage 3, sustain): any other
+        // stage (attack, decay, release, idle) cuts a long step short.
+        const bool held = windEnv.stage == 3;
+        if (jd.footLeft == 0 || !held) {
+            const int span = held ? jd.footNext : 1;
+            const double step = jd.foot * span, before = jd.pressure;
+            const double gap = (1 + JetToe) * w * jd.chest * windFactor - jd.pressure;
+            const double a = std::abs(gap) + JetSmooth, q = jd.pressure + JetSmooth;
+            const double sa = std::sqrt(a), sq = std::sqrt(q);
+            const double flow = gap / (sa * JetToeRoot) - jd.pressure / sq;
+            const double slope = (.5 * std::abs(gap) + JetSmooth) / (a * sa * JetToeRoot) +
+                                 (.5 * jd.pressure + JetSmooth) / (q * sq);
+            jd.pressure = std::max(0., jd.pressure + step * flow / (1 + step * slope));
+            jd.footNext = held && std::abs(jd.pressure - before) < FootQuiet * span ? jd.footStep : 1;
+            // Jet velocity (Bernoulli), normalised by its nominal value.
+            jd.speedTarget = std::sqrt(jd.pressure);
+            jd.speedStep = (jd.speedTarget - jd.speed) / span;
+            jd.footLeft = span;
+        }
+        // The ramp ends exactly on the target (footStep 1: the target itself).
+        jd.speed = --jd.footLeft ? jd.speed + jd.speedStep : jd.speedTarget;
+        const double u = jd.speed;
+        // Attack noise (chiff and breath): jet turbulence, proportional to its speed.
+        const double breath = filters[FlueFilter::Excitation].tick(n) *
+                              parameters[FlueParam::NoiseAttack] * e *
+                              parameters[FlueParam::ExcitationScale] * u;
+        // Convection: a deflection reaches the labium after one mouth crossing,
+        // integrated over the varying jet speed. The emission index only moves
+        // forward; between two samples the phase is linear.
+        jd.crossed += u * jd.crossing;
+        const std::size_t at = jd.count & jd.mask;
+        auto *slot = jd.slots.data();
+        slot[at].phase = jd.crossed;
+        const double target = jd.crossed - 1;
+        const std::uint64_t newest = jd.count >= 3 ? jd.count - 3 : 0;
+        const std::uint64_t oldest = jd.count > jd.mask - 4 ? jd.count - (jd.mask - 4) : 0;
+        if (jd.emitted < oldest)
+            jd.emitted = oldest;
+        while (jd.emitted < newest && slot[(jd.emitted + 1) & jd.mask].phase <= target)
+            ++jd.emitted;
+        const double p0 = slot[jd.emitted & jd.mask].phase,
+                     p1 = slot[(jd.emitted + 1) & jd.mask].phase;
+        const double t = p1 > p0 ? std::clamp((target - p0) / (p1 - p0), 0., 1.) : 0.;
+        // Third-order Lagrange interpolation between emitted - 1 and emitted + 2.
+        const double em = slot[(jd.emitted - 1) & jd.mask].eta, e0 = slot[jd.emitted & jd.mask].eta,
+                     e1 = slot[(jd.emitted + 1) & jd.mask].eta,
+                     e2 = slot[(jd.emitted + 2) & jd.mask].eta;
+        const double tm = t + 1, t1 = t - 1, t2 = t - 2;
+        const double deflection = -t * t1 * t2 / 6 * em + tm * t1 * t2 / 2 * e0 -
+                                  tm * t * t2 / 2 * e1 + tm * t * t1 / 6 * e2;
+        // The jet amplifies only below k b ~ 1: one-pole low-pass at U_j / h.
+        const double wc = jd.band * u;
+        jd.lowpass += wc / (1 + wc) * (deflection - jd.lowpass);
+        // Flow split at the labium (integrated Bickley profile): the flow into the pipe
+        // is u (1 + profile), and its time derivative the jet-drive pressure source,
+        // including the pulse of the arriving (or vanishing) jet when u changes. The
+        // attack noise deflects the jet.
+        jd.delay = double(jd.count - jd.emitted) - t;
+        jd.deflection = jd.amp * jd.lowpass - jd.offset + breath;
+        const double entering = u * (1 + fastTanh(jd.deflection));
+        const double source = jd.source * (entering - jd.entering);
+        jd.entering = entering;
+        // Mouth junction: p+ + p- = p_mouth, v = (p+ - p-) / z, with the mouth
+        // inertance and the vena contracta loss solved in closed form.
+        const double incoming = (Closed ? 1. : -1.) * jd.attenuation *
+                                filters[FlueFilter::BoreLoss].tick(bore.tap());
+        const double zt = jd.z + jd.mass;
+        const double drive = source - 2 * incoming + jd.mass * jd.velocity;
+        const double mouth = 2 * drive / (zt + std::sqrt(zt * zt + 4 * jd.loss * std::abs(drive)));
+        jd.velocity = mouth;
+        bore.write(jd.z * mouth + incoming);
+        // Deflection at the flue exit for the next crossings, with jet turbulence.
+        slot[at].eta = mouth / std::max(u, JetFloor) + jd.turbulence * std::min(u, 1.) * noise();
+        ++jd.count;
+        // The attack noise is heard through the jet only (deflection above): adding it
+        // to the output as well would count it twice.
+        return fastTanh(filters[FlueFilter::RadiationLowpass].tick(
+                   filters[FlueFilter::OutputHighpass].tick(jd.output * mouth))) *
                parameters[FlueParam::OutputLevel];
     }
     // Beating reed: smoothed pressure, normalised mechanical oscillator
@@ -377,7 +583,8 @@ struct Pipe {
             if constexpr (Reed)
                 y = cascade(decimator, reedTick(n, windFactor));
             else
-                y = cascade(decimator, flue<Closed>(n, windFactor));
+                y = cascade(decimator, jd.on ? jetFlue<Closed>(n, windFactor)
+                                             : flue<Closed>(n, windFactor));
         }
         return y;
     }

@@ -1,5 +1,8 @@
 """Jet instability (PipeModel.h, flue_dsp.py): the foot pressure overshoot favours the next
-mode at the attack and leaves the steady tone of the pipe unchanged."""
+mode at the attack and leaves the steady tone of the pipe unchanged.
+
+This is the original flue loop's mechanism: the example voices now use the jet drive
+(docs/jet_drive/04_VOICING.md), so the renders here select the original loop."""
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +32,7 @@ def onset_ms(e):
 
 
 def render(row, f, character):
-    pipe = NativePipe('flue', row, f, seed=3, character=dict(character))
+    pipe = NativePipe('flue', row, f, seed=3, character=dict(character, jet_drive=0.))
     pipe.gate = True
     x = pipe.process(SR)
     pipe.close()

@@ -17,11 +17,12 @@ def parse(path):
         return np.array([float(next(it)) for _ in range(n)])
     version = next(it)
     assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3', 'ORGAN_NATIVE_5',
-                       'ORGAN_NATIVE_6')
-    character = version in ('ORGAN_NATIVE_5', 'ORGAN_NATIVE_6')
+                       'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
+    character = version in ('ORGAN_NATIVE_5', 'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
+    jet_drive = version == 'ORGAN_NATIVE_7'
     if character:
         assert next(it) == '0', 'wind-model banks are not supported by this comparison'
-    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5', 'ORGAN_NATIVE_6')
+    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5', 'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
     sr = int(next(it))
     if version != 'ORGAN_NATIVE_1':
         output_rate = int(next(it))
@@ -55,9 +56,11 @@ def parse(path):
                 weights, voicing = take(len(rad)), sos()
                 if character:
                     take(4)  # Wind wander depth and rate, wind sensitivity, wind pitch
+                if jet_drive:
+                    assert next(it) == '0', 'jet-drive voices are not supported by this comparison'
                 pipes.append(((st, n, reed, factor, size, zone), data, dec, rad, weights, voicing))
     word = next(it)
-    if version == 'ORGAN_NATIVE_6':
+    if version in ('ORGAN_NATIVE_6', 'ORGAN_NATIVE_7'):
         # Acoustic layout trailer: engine options, room, two microphones, zone positions.
         assert word == 'ACOUSTICS'
         take(4 + 7 + 3 + 12)  # engine, space, decay, predelay; options; box; microphones

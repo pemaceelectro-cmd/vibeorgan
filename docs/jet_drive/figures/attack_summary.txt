@@ -1,0 +1,14 @@
+01 Principal 36 avant (boucle, HEAD): H1 t50   193.3 ms ( 12.6 T) settle    236 ms  lead H2  -4.1 T  H2/H1 max  -8.2 dB (   0 ms)  H3/H1 max -15.0 dB (   0 ms)  growth H1  3.79 H2  0.28 dB/T
+01 Principal 36 après (jet-drive): H1 t50   430.6 ms ( 28.2 T) settle    609 ms  lead H2 -14.7 T  H2/H1 max  -8.8 dB (   0 ms)  H3/H1 max -15.5 dB (   0 ms)  growth H1  1.13 H2  0.71 dB/T
+01 Principal 60 avant (boucle, HEAD): H1 t50    27.8 ms (  7.3 T) settle     37 ms  lead H2  +1.6 T  H2/H1 max  +7.1 dB (  13 ms)  H3/H1 max -15.2 dB (   0 ms)  growth H1  3.89 H2  4.84 dB/T
+01 Principal 60 après (jet-drive): H1 t50   105.8 ms ( 27.7 T) settle    140 ms  lead H2 -11.5 T  H2/H1 max  -8.7 dB (   0 ms)  H3/H1 max -15.7 dB (   0 ms)  growth H1  1.48 H2  0.45 dB/T
+01 Principal 84 avant (boucle, HEAD): H1 t50     5.6 ms (  5.8 T) settle      8 ms  lead H2  +0.3 T  H2/H1 max  +8.2 dB (   4 ms)  H3/H1 max  -3.9 dB (   0 ms)  growth H1  4.10 H2 16.73 dB/T
+01 Principal 84 après (jet-drive): H1 t50    25.2 ms ( 26.3 T) settle     33 ms  lead H2  +4.9 T  H2/H1 max +12.5 dB (   6 ms)  H3/H1 max -17.4 dB (   0 ms)  growth H1  1.62 H2  1.92 dB/T
+02 Bourdon 48 avant (boucle, HEAD): H1 t50    23.6 ms (  3.1 T) settle     32 ms  lead H3  -1.9 T  H2/H1 max  +nan dB (   0 ms)  H3/H1 max -12.7 dB (   0 ms)  growth H1 12.47 H3  4.76 dB/T
+02 Bourdon 48 après (jet-drive): H1 t50    42.1 ms (  5.5 T) settle     64 ms  lead H3  -5.1 T  H2/H1 max  +nan dB (   0 ms)  H3/H1 max -12.8 dB (   0 ms)  growth H1  4.57 H3  2.57 dB/T
+02 Bourdon 72 avant (boucle, HEAD): H1 t50     5.0 ms (  2.6 T) settle      7 ms  lead H3  -1.8 T  H2/H1 max  +nan dB (   0 ms)  H3/H1 max -14.0 dB (   0 ms)  growth H1 13.35 H3  1.90 dB/T
+02 Bourdon 72 après (jet-drive): H1 t50    12.5 ms (  6.6 T) settle     17 ms  lead H3  -4.9 T  H2/H1 max  +nan dB (   0 ms)  H3/H1 max -14.3 dB (   0 ms)  growth H1  5.67 H3  2.81 dB/T
+14 Gamba 60 avant (boucle, HEAD): H1 t50    69.6 ms ( 18.2 T) settle     97 ms  lead H2  +7.6 T  H2/H1 max +20.0 dB (  36 ms)  H3/H1 max +23.8 dB (  20 ms)  growth H1  1.35 H2  0.09 dB/T
+14 Gamba 60 après (jet-drive): H1 t50    75.5 ms ( 19.8 T) settle    104 ms  lead H2  +1.6 T  H2/H1 max  +3.1 dB (   7 ms)  H3/H1 max  +9.0 dB (  16 ms)  growth H1  1.79 H2  1.04 dB/T
+04 Open Flute 60 avant (boucle, HEAD): H1 t50    65.2 ms ( 17.1 T) settle     89 ms  lead H2  +3.6 T  H2/H1 max  +5.5 dB (   8 ms)  H3/H1 max  +nan dB (   0 ms)  growth H1  1.65 H2 14.96 dB/T
+04 Open Flute 60 après (jet-drive): H1 t50    35.9 ms (  9.4 T) settle     48 ms  lead H2  +nan T  H2/H1 max  +nan dB (   0 ms)  H3/H1 max  +nan dB (   0 ms)  growth H1  4.49 H2  1.44 dB/T

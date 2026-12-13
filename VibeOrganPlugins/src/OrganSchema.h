@@ -22,6 +22,19 @@ inline constexpr CharacterBound character[] = {
     {"wind_sensitivity", 0, 2, 1, false},    {"wind_pitch_cents", -5, 5, 0, true},
     {"chiff_db", -12, 12, 0, true},          {"chiff_periods", 0, 200, 0, true},
     {"chiff_spread_db", 0, 6, 0, true},      {"fundamental_lock", 0, 1, 1, true},
+    // Jet drive (docs/jet_drive/02_JET_MODEL.md). jet_drive selects the physical jet
+    // model (1) or the original loop (0); the other fields only act when it is 1, so
+    // their fallbacks are the model's physical defaults rather than a bypass.
+    {"jet_drive", 0, 1, 0, true},            {"jet_height", .05, 1, .35, true},
+    {"cut_up", .2, 3, .7, true},             {"labium_offset", -1, 1, .1, true},
+    {"jet_convection", .2, .7, .5, true},    {"jet_growth", .05, 1, .3, true},
+    {"foot_pressure_rise", .2, 200, 4, true}, {"mouth_loss", 0, 10, 2.8, true},
+    {"turbulence", 0, 1, .1, true},
+    // mouth_width: mouth width / pipe circumference. speaking_mode: the resonance the
+    // pipe is voiced to speak on (1 the fundamental, 2 the octave of a harmonic flute).
+    // cut_up_slope: the cut-up falls in the treble, cut_up * (f / C4)^-slope above C4.
+    {"mouth_width", .1, .4, .25, true},      {"speaking_mode", 1, 3, 1, true},
+    {"cut_up_slope", -.5, .5, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 10},

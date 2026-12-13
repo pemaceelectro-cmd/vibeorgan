@@ -86,7 +86,37 @@ def overblowing(character):
     return character.get('fundamental_lock', 1.) < 1
 
 
+def jet_job(job):
+    """Jet-drive flues (docs/jet_drive/04_VOICING.md): the Python reference does not model
+    them, and their compiler tunes each pipe on its speaking regime (harmonic balance), so
+    the native pipe is measured on that regime and never corrected here."""
+    from harmonic_flute import _pitch, _render
+    import math
+    key, kind, row, frequency, label, midi, character = job
+    mode = int(character.get('speaking_mode', 1))
+    closed = row[MODELS[kind].PARAM_INDEX['closed']] > .5
+    target = frequency * (2 * mode - 1 if closed else mode)
+    x = _render(np.asarray(row, float), frequency, character)
+    # Phase slope of the speaking partial over the last 300 ms (jet_drive_voicing.check);
+    # above 5 kHz the period estimator makes octave errors, so it only checks the regime
+    # below that.
+    import jet_drive_transients as jt
+    z = jt.demodulate(x, target, target)[-int(.3 * jt.SR):]
+    slope = np.polyfit(np.arange(len(z)) / jt.SR, np.unwrap(np.angle(z)), 1)[0]
+    cents = 1200 * math.log2((target + slope / (2 * math.pi)) / target)
+    pitch = _pitch(x) if target < 5000 else None
+    if pitch is not None and abs(1200 * math.log2(pitch / target)) > 50:
+        cents = 1200 * math.log2(pitch / target)  # another regime
+    level = float(20 * np.log10(max(np.sqrt(np.mean(x[-SR_MEASURE:] ** 2)), 1e-15)))
+    offset_index = MODELS[kind].PARAM_INDEX[offset_parameter(kind)]
+    return key, dict(voice=label, midi=midi, frequency=target, before=cents, after=cents,
+                     level_db=level, changed=False, offset=float(row[offset_index]),
+                     measured='native jet drive, speaking regime')
+
+
 def run_job(job):
+    if job[1] == 'flue' and job[6].get('jet_drive'):
+        return jet_job(job)
     return native_job(job) if overblowing(job[6]) else test_job(job[:6])
 
 

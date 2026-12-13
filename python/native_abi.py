@@ -32,8 +32,8 @@ def _load():
         raise RuntimeError('Native DSP library not found; build vibeorgan_native or set VIBEORGAN_NATIVE_LIBRARY')
     lib = C.CDLL(str(path))
     lib.vo_abi_version.restype = I
-    if lib.vo_abi_version() != 3:
-        raise RuntimeError('Unsupported native DSP ABI; rebuild vibeorgan_native (ABI 3)')
+    if lib.vo_abi_version() != 4:
+        raise RuntimeError('Unsupported native DSP ABI; rebuild vibeorgan_native (ABI 4)')
     signatures = {
         'abi_version': (I, []), 'error': (S, []), 'open': (P, [S,I,I]), 'close': (None,[P]),
         'divisions': (I,[P]), 'division_name': (S,[P,I]), 'active': (I,[P]), 'latency': (I,[P]),
@@ -46,7 +46,8 @@ def _load():
         'monitor_render': (I,[P,DP,DP,I,I]), 'pipe_open': (P,[S,DP,I,D,U]),
         'pipe_open_character': (P,[S,DP,I,D,U,DP,I]),
         'pipe_close': (None,[P]), 'pipe_reset': (None,[P,U]), 'pipe_render': (I,[P,DP,DP,I,I]),
-        'pipe_release_samples': (I,[P]), 'pipe_mix': (I,[C.POINTER(MixVoice),I,DP,I,I])}
+        'pipe_release_samples': (I,[P]), 'pipe_mix': (I,[C.POINTER(MixVoice),I,DP,I,I]),
+        'pipe_render_probe': (I,[P,DP,DP,DP,I,I]), 'pipe_jet_coefficients': (I,[P,DP,I])}
     for name, (restype, argtypes) in signatures.items():
         f = getattr(lib, 'vo_' + name)
         f.restype = restype

@@ -171,7 +171,8 @@ proc refreshVoiceParameters {note} {
 }
 
 # Voice-wide pipe character (docs/PIPE_CHARACTER.md): the same for every note.
-# Bounds and the field list come from the engine schema through the bridge.
+# Bounds and the field list come from the engine schema through the bridge. The air jet
+# fields (docs/jet_drive/04_VOICING.md) are grouped in their own sections.
 array set ::voiceCharacterLabels {
     formant_hz {Formant at 139 Hz (Hz, 0 = off)}
     formant_slope {Formant pitch slope}
@@ -185,33 +186,129 @@ array set ::voiceCharacterLabels {
     chiff_periods {Chiff length (periods, 0 = voice)}
     chiff_spread_db {Chiff spread per pipe (dB)}
     fundamental_lock {Fundamental lock (0 = overblow)}
+    jet_drive {Jet drive model (0 = original loop)}
+    mouth_width {Mouth width (of circumference)}
+    cut_up {Cut-up (x voiced jet length)}
+    cut_up_slope {Treble cut-up fall (per octave)}
+    jet_height {Jet thickness (h / cut-up)}
+    speaking_mode {Speaking mode (1 = fundamental)}
+    labium_offset {Labium offset (y0 / h)}
+    jet_convection {Convection speed (cp / Uj)}
+    jet_growth {Jet growth (alpha_i h)}
+    foot_pressure_rise {Foot pressure rise (ms)}
+    mouth_loss {Mouth loss (1 / alpha_vc^2)}
+    turbulence {Jet turbulence (0 to 1)}
+}
+set ::voiceCharacterSections {
+    {Pipe character (whole voice)} {formant_hz formant_slope formant_gain_db formant_q
+        wander_depth wander_rate_hz wind_sensitivity wind_pitch_cents chiff_db chiff_periods
+        chiff_spread_db fundamental_lock}
+    {Air jet (jet drive, whole voice)} {jet_drive mouth_width cut_up cut_up_slope jet_height
+        speaking_mode}
+    {Air jet, advanced} {labium_offset jet_convection jet_growth foot_pressure_rise mouth_loss
+        turbulence}
+}
+# Whole-number fields: the slider moves in steps of one.
+set ::voiceCharacterIntegers {jet_drive speaking_mode}
+set jetOnly { Acts only when the jet drive model is on.}
+array set ::voiceCharacterTips [list \
+    fundamental_lock {Original flue loop only: 1 keeps the fundamental peak of the loop filter, 0 lets the pipe overblow. The jet drive model selects its regime from the jet instead.} \
+    jet_drive {Physical air-jet model: the jet crossing the mouth, deflected by the sound of the pipe, drives the resonator, so the speech, the competition of the pipe's resonances and the response to the wind come from the physics. 0 keeps the original flue loop; the air jet fields act only when it is 1.} \
+    mouth_width "Mouth width divided by the pipe circumference. Principals about 1/4 (0.25), flutes 2/9 (0.22), strings 1/5 (0.2), wooden stopped pipes up to 0.3. A narrower mouth couples the jet more strongly to the pipe and radiates less flow.$jetOnly" \
+    cut_up "Mouth height (flue to upper lip) relative to the jet length voiced note by note (Jet ratio). A higher cut-up lengthens the jet's travel: rounder, more fundamental, slower speech (flutes 0.85). A low cut-up gives a keener tone that overblows more easily (strings 0.5).$jetOnly" \
+    cut_up_slope "Voicers cut the treble lower, so that the jet keeps up with the losses of small pipes. Above C4 the cut-up is multiplied by (f / 261.6 Hz) to the power -slope: 0.1 lowers it by 7 % per octave. Below C4 the cut-up is unchanged.$jetOnly" \
+    jet_height "Flue (windway) thickness relative to the cut-up, typically 0.15 to 0.5. A relatively thick jet follows only slow deflections, which steadies narrow pipes (strings 0.7); a thin jet amplifies more and speaks faster.$jetOnly" \
+    speaking_mode "Resonance the pipe is voiced to speak on. 2 is the overblown treble of a harmonic flute: a double-length pipe sounding its octave, tuned on that regime (the note frequency is that of the long pipe). 1 for every other pipe.$jetOnly" \
+    labium_offset "Offset of the upper lip from the jet axis, in jet thicknesses. 0 centres the jet (odd partials, the steadiest speech); 0.1 to 0.3 adds even partials but slows the attack.$jetOnly" \
+    jet_convection "Speed of the disturbances along the jet relative to the jet speed: 0.3 to 0.6 in measurements. It sets the delay of the jet across the mouth, and so which resonance the jet favours: lower values push the pipe towards higher regimes.$jetOnly" \
+    jet_growth "Spatial growth rate of the jet's sinuous instability times its thickness, about 0.3 to 0.5. More growth means more gain: a faster speech, and a pipe more ready to overblow.$jetOnly" \
+    foot_pressure_rise "Time constant of the pipe foot filling through the toe hole when the pallet opens: a few ms with an open toe, tens of ms with a closed-in toe (gentler, slower speech). The release follows the voice's wind envelope (Wind release).$jetOnly" \
+    mouth_loss "Nonlinear loss of the flow through the mouth (vena contracta), 1 / alpha_vc^2 with the discharge coefficient alpha_vc: about 0.6 for sharp edges (2.8), towards 1 for rounded ones. It limits the amplitude and softens the tone.$jetOnly" \
+    turbulence "Random fluctuation of the jet, heard only through the jet and the pipe. It can seed the oscillation and colours the attack, but adds no noise to the output.$jetOnly" \
+]
+unset jetOnly
+
+# Monochrome hover help, shown after a short delay and kept on screen.
+proc tooltip {widget text} {
+    bind $widget <Enter> +[list tooltipSchedule $widget $text]
+    bind $widget <Leave> +[list tooltipHide]
+    bind $widget <ButtonPress> +[list tooltipHide]
+}
+proc tooltipSchedule {widget text} {
+    tooltipHide
+    set ::tooltipJob [after 600 [list tooltipShow $widget $text]]
+}
+proc tooltipShow {widget text} {
+    unset -nocomplain ::tooltipJob
+    if {![winfo exists $widget] || ![winfo viewable $widget]} {return}
+    set w .tooltip
+    catch {destroy $w}
+    toplevel $w -background $::ink
+    wm overrideredirect $w 1
+    catch {wm attributes $w -topmost 1}
+    label $w.text -text $text -justify left -wraplength 300 -background $::surface \
+        -foreground $::ink -padx 6 -pady 4 -font TkTooltipFont
+    pack $w.text -padx 1 -pady 1
+    update idletasks
+    set width [winfo reqwidth $w]
+    set height [winfo reqheight $w]
+    set x [expr {min([winfo rootx $widget] + 12, [winfo screenwidth $widget] - $width - 4)}]
+    set y [expr {[winfo rooty $widget] + [winfo height $widget] + 4}]
+    if {$y + $height > [winfo screenheight $widget]} {
+        set y [expr {[winfo rooty $widget] - $height - 4}]
+    }
+    wm geometry $w +[expr {max(0, $x)}]+$y
+}
+proc tooltipHide {} {
+    if {[info exists ::tooltipJob]} {after cancel $::tooltipJob; unset ::tooltipJob}
+    catch {destroy .tooltip}
 }
 
 proc addVoiceCharacterRows {row} {
     set form $::voiceParameterForm
     array unset ::voiceCharacterText
     array unset ::voiceCharacterScale
-    set label [ttk::label $form.characterHeading -text {Pipe character (whole voice)} -style Section.TLabel]
-    grid $label -row $row -column 0 -columnspan 3 -sticky ew
-    bindVoiceParameterScroll $label
+    # Fields that apply to this pipe type (reeds have no air jet), in schema order.
+    set fields {}
     foreach entry [studio voice_character] {
         lassign $entry name value lo hi
-        incr row
-        set key character$name
-        ttk::label $form.label$key -text $::voiceCharacterLabels($name)
-        ttk::scale $form.scale$key -from $lo -to $hi -length 110             -variable ::voiceCharacterScale($name)             -command [list previewVoiceCharacter $name]
-        bind $form.scale$key <ButtonRelease-1> [list commitVoiceCharacterScale $name]
-        ttk::entry $form.entry$key -textvariable ::voiceCharacterText($name) -width 18
-        bind $form.entry$key <Return> [list commitVoiceCharacter $name]
-        bind $form.entry$key <Escape> refreshVoiceCharacter
-        grid $form.label$key -row $row -column 0 -sticky w -padx 6
-        grid $form.scale$key -row $row -column 1
-        grid $form.entry$key -row $row -column 2 -padx {8 12}
-        foreach widget [list $form.label$key $form.scale$key $form.entry$key] {
-            bindVoiceParameterScroll $widget
-        }
+        dict set fields $name [list $lo $hi]
     }
-    incr row
+    set section 0
+    foreach {heading names} $::voiceCharacterSections {
+        set shown {}
+        foreach name $names {
+            if {[dict exists $fields $name]} {lappend shown $name}
+        }
+        if {![llength $shown]} {continue}
+        set label [ttk::label $form.characterHeading$section -text $heading -style Section.TLabel]
+        grid $label -row $row -column 0 -columnspan 3 -sticky ew
+        bindVoiceParameterScroll $label
+        incr section
+        foreach name $shown {
+            lassign [dict get $fields $name] lo hi
+            incr row
+            set key character$name
+            ttk::label $form.label$key -text $::voiceCharacterLabels($name) -wraplength 190
+            ttk::scale $form.scale$key -from $lo -to $hi -length 110 \
+                -variable ::voiceCharacterScale($name) \
+                -command [list previewVoiceCharacter $name]
+            bind $form.scale$key <ButtonRelease-1> [list commitVoiceCharacterScale $name]
+            ttk::entry $form.entry$key -textvariable ::voiceCharacterText($name) -width 18
+            bind $form.entry$key <Return> [list commitVoiceCharacter $name]
+            bind $form.entry$key <Escape> refreshVoiceCharacter
+            grid $form.label$key -row $row -column 0 -sticky w -padx 6
+            grid $form.scale$key -row $row -column 1
+            grid $form.entry$key -row $row -column 2 -padx {8 12}
+            foreach widget [list $form.label$key $form.scale$key $form.entry$key] {
+                bindVoiceParameterScroll $widget
+                if {[info exists ::voiceCharacterTips($name)]} {
+                    tooltip $widget $::voiceCharacterTips($name)
+                }
+            }
+        }
+        incr row
+    }
     set buttons [ttk::frame $form.characterButtons]
     ttk::button $buttons.factory -text {Loaded character}         -command {voiceCharacterReset factory}
     ttk::button $buttons.none -text {No character} -command {voiceCharacterReset none}
@@ -228,11 +325,17 @@ proc refreshVoiceCharacter {} {
 }
 
 proc previewVoiceCharacter {name value} {
+    if {$name in $::voiceCharacterIntegers} {
+        set value [expr {round($value)}]
+        set ::voiceCharacterScale($name) $value
+    }
     set ::voiceCharacterText($name) [format %.6g $value]
 }
 
 proc commitVoiceCharacterScale {name} {
-    set ::voiceCharacterText($name) [format %.6g $::voiceCharacterScale($name)]
+    set value $::voiceCharacterScale($name)
+    if {$name in $::voiceCharacterIntegers} {set value [expr {round($value)}]}
+    set ::voiceCharacterText($name) [format %.6g $value]
     commitVoiceCharacter $name
 }
 

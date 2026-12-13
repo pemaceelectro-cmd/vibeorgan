@@ -39,6 +39,11 @@ MEASURED_KEYS = range(36, 109)     # sounding notes measured (examples use C2-C8
 MAX_SETTLE = .25                   # seconds for the overblown pitch to settle
 SETTLE_CENTS = 5.
 SR = 48000
+# Jet drive: the octave regime of the overblown pipes holds up to about 3.1 kHz sounding
+# (docs/jet_drive/04_VOICING.md); higher, the pipe falls to its fundamental. As in the
+# smallest pipes of real harmonic flutes, the treble from this sounding note returns to
+# ordinary pipes (only the 4' reaches it within the example compasses).
+JET_TOP_SOUNDING = 104      # G#7, 3322 Hz
 _table = None
 
 
@@ -100,16 +105,33 @@ def overblown_voice(voice):
     data['values'] = [[float(v) for v in row] for row in bank]
     data['frequency_multiplier'] = voice.voice_ratio / 2
     data['character'] = character_for('flue', name)
+    if data['character'].get('jet_drive'):
+        # Jet drive: the overblown pipe keeps the jet transit of the ordinary pipe of the
+        # same sounding pitch (half the jet ratio of a pipe at half that pitch); the
+        # table's short jets and retuned lengths serve the original loop only.
+        for note in range(128):
+            data['values'][note][ix['jetRatio']] = float(voice.bank[note][ix['jetRatio']]) / 2
     stem = voice.source.removesuffix('.voice.organ')
     head, bracket, tail = stem.partition(' [')
     source = f'{head} overblown{bracket}{tail}.voice.organ'
     return Voice.from_data(data, source)
 
 
-def overblow_stop(stop):
+def _split_at(stop, note):
+    if note not in stop.sections:
+        below = stop.section_at(note)
+        stop.add_break(note)
+        stop.sections[note].gain = below.gain
+        for pipe in below.pipes:
+            stop.add_pipe(note, pipe.voice_id, pipe.gain, pipe.curve.copy(), pipe.detune_cents)
+
+
+def overblow_stop(stop, high=127):
     """Split each harmonic flute stop at the break; the treble pipes use the overblown
     voice. Gains, note gains and detuning are kept, so the level curve already applied
-    to the stop still holds (the overblown notes are level-matched)."""
+    to the stop still holds (the overblown notes are level-matched). With the jet drive,
+    the keys from JET_TOP_SOUNDING up to ``high`` (the last key of the division) return
+    to ordinary pipes."""
     targets = {k: v for k, v in stop.library.items() if is_harmonic_flute(v)}
     if not targets:
         return stop
@@ -117,15 +139,14 @@ def overblow_stop(stop):
         brk = table()['break'] - shift(voice)
         if not 0 < brk < 128:
             continue
-        if brk not in stop.sections:
-            below = stop.section_at(brk)
-            stop.add_break(brk)
-            stop.sections[brk].gain = below.gain
-            for pipe in below.pipes:
-                stop.add_pipe(brk, pipe.voice_id, pipe.gain, pipe.curve.copy(), pipe.detune_cents)
-        new_key = stop.add_voice(overblown_voice(voice))
+        _split_at(stop, brk)
+        overblown = overblown_voice(voice)
+        top = JET_TOP_SOUNDING - shift(voice) if dict(overblown.character).get('jet_drive') else 128
+        if brk < top <= high:
+            _split_at(stop, top)
+        new_key = stop.add_voice(overblown)
         for start, section in stop.sections.items():
-            if start < brk:
+            if start < brk or start >= top:
                 continue
             for i, pipe in enumerate(section.pipes):
                 if pipe.voice_id == key:

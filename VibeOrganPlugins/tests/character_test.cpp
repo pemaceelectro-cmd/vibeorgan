@@ -1,5 +1,6 @@
 // Voice character regression: exact bypass, determinism, formant, wind
-// wander, wind sensitivity, tremulant vibrato, chiff length and spread, and validation.
+// wander, wind sensitivity, tremulant vibrato, chiff length and spread, jet drive,
+// and validation.
 #include "OrganDocument.h"
 #include "OrganEngine.h"
 #include <nlohmann/json.hpp>
@@ -184,6 +185,38 @@ int main(int argc, char **argv) {
         for (float x : unlocked)
             assert(std::isfinite(x));
 
+        // The jet drive (bank version 7) replaces the flue loop: the coefficients and
+        // the sound change, and the engine output stays finite.
+        Json jet = plain;
+        forEachVoice(jet, [](Json &voice) {
+            if (voice["type"] == "flue")
+                voice["character"] = {{"jet_drive", 1}};
+        });
+        assert(compile(jet) != compile(plain));
+        const auto jetted = render(jet, flue, 60);
+        assert(difference(jetted, reference) > 1e-3);
+        for (float x : jetted)
+            assert(std::isfinite(x));
+        // Step 4 fields (docs/jet_drive/04_VOICING.md): explicit defaults compile exactly
+        // as absent fields (older voices), and each field changes the pipe.
+        Json explicitDefaults = plain;
+        forEachVoice(explicitDefaults, [](Json &voice) {
+            if (voice["type"] == "flue")
+                voice["character"] = {{"jet_drive", 1},      {"mouth_width", .25},
+                                      {"speaking_mode", 1}, {"cut_up_slope", 0},
+                                      {"jet_height", .35},  {"cut_up", .7}};
+        });
+        assert(compile(explicitDefaults) == compile(jet));
+        for (const auto &[name, value] : std::initializer_list<std::pair<const char *, double>>{
+                 {"mouth_width", .2}, {"cut_up_slope", .1}, {"speaking_mode", 2}}) {
+            Json changed = plain;
+            forEachVoice(changed, [&](Json &voice) {
+                if (voice["type"] == "flue")
+                    voice["character"] = {{"jet_drive", 1}, {name, value}};
+            });
+            assert(compile(changed) != compile(jet));
+        }
+
         // Validation mirrors bank_io.CHARACTER_BOUNDS.
         auto withCharacter = [&](const Json &character) {
             Json bad = plain;
@@ -198,6 +231,12 @@ int main(int argc, char **argv) {
         expectFailure(withCharacter({{"chiff_periods", 201}}), "chiff periods");
         expectFailure(withCharacter({{"chiff_spread_db", 7}}), "chiff spread");
         expectFailure(withCharacter({{"fundamental_lock", 1.5}}), "fundamental lock");
+        expectFailure(withCharacter({{"jet_drive", .5}}), "jet drive flag");
+        expectFailure(withCharacter({{"cut_up", 4}}), "cut-up");
+        expectFailure(withCharacter({{"mouth_width", .5}}), "mouth width");
+        expectFailure(withCharacter({{"speaking_mode", 1.5}}), "speaking mode");
+        expectFailure(withCharacter({{"speaking_mode", 4}}), "speaking mode range");
+        expectFailure(withCharacter({{"cut_up_slope", .6}}), "cut-up slope");
         expectFailure(withCharacter(Json::array()), "non-object character");
 
         fs::remove_all(scratch);

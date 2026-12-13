@@ -101,9 +101,9 @@ def _windowed_peak(x, f):
     return float(np.sqrt(np.max(c[starts + n] - c[starts]) / n))
 
 
-def render(row, f, seed=1729):
-    """Attack (first part) and steady state of one pipe."""
-    with NativePipe("flue", tuple(row), f, seed) as pipe:
+def render(row, f, seed=1729, character=None):
+    """Attack (first part) and steady state of one pipe (with its voice character)."""
+    with NativePipe("flue", tuple(row), f, seed, character=character) as pipe:
         pipe.gate = True
         attack = pipe.process(int(SR * max(.35, 8 / f)))
         pipe.process(int(SR * max(.4, 30 / f)))
@@ -111,8 +111,8 @@ def render(row, f, seed=1729):
     return attack, steady
 
 
-def analyse(row, f, seed=1729):
-    attack, steady = render(row, f, seed)
+def analyse(row, f, seed=1729, character=None):
+    attack, steady = render(row, f, seed, character)
     if not (np.isfinite(attack).all() and np.isfinite(steady).all()):
         return None
     rms = float(np.sqrt(np.mean(steady * steady)))
@@ -336,13 +336,13 @@ def walk(node, found):
 
 
 def table_job(job):
-    key, multiplier, values = job
+    key, multiplier, values, character = job
     levels = {}
     for note in range(128):
         f = sounding_freq(note, multiplier)
         if frequency_status(f) or values[note][P_LEVEL] <= 0:
             continue
-        result = analyse(values[note], f)
+        result = analyse(values[note], f, character=character)
         if result is not None:
             levels[str(note)] = round(result['loudness'], 3)
     return key, levels
@@ -356,8 +356,12 @@ def measure_table(workers):
             found = []
             walk(json.loads(Path(path).read_text(encoding='utf-8-sig')), found)
             for voice in found:
-                key = voice_key(voice['frequency_multiplier'], voice['values'])
-                unique.setdefault(key, (key, voice['frequency_multiplier'], voice['values']))
+                character = voice.get('character')
+                key = voice_key(voice['frequency_multiplier'], voice['values'], character)
+                # Jet-drive voices are measured with their character (the jet model);
+                # other voices as before, on the bank alone.
+                unique.setdefault(key, (key, voice['frequency_multiplier'], voice['values'],
+                                        character if character and character.get('jet_drive') else None))
     table = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for key, levels in pool.map(table_job, unique.values()):

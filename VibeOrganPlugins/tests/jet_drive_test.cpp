@@ -1,0 +1,177 @@
+// Jet drive regression (docs/jet_drive/02_JET_MODEL.md): an open and a stopped
+// flue start, hold and stop; the held pitch is in tune; zero wind is silent,
+// strong wind and fast re-attacks stay finite; jet_drive = 0 keeps the original
+// loop sample for sample; the output is deterministic; invalid flags are refused.
+#include "OrganDocument.h"
+#include "ScopedDenormals.h"
+#include "dsp/PipeModel.h"
+#include <array>
+#include <cmath>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+using organ::detail::Pipe;
+constexpr int Rate = 48000;
+
+// Rows of examples/voices "01 Principal" and "02 Bourdon" at MIDI 60.
+const std::array<double, 36> principal{
+    .475, -.042924, .65, .42, 2.399021, 654.063913, 2.5, 5.895689, .199065, 0, .2, .1,
+    5000, .448807, .062388, 1, 1, 7800, .85, 1, 1, .1, 1, .33, .33, 0, 20, 35.443828, 1,
+    20.069213, -2.400942, 12.086459, 1.598532, 10.654665, 3.401763, 13.181067};
+const std::array<double, 36> bourdon{
+    .4, -.162866, .62, .32, 1.45, 654.063913, 1.8, 7.628071, .195341, 0, 0, .1, 5000, .448807,
+    .062388, 1, 1, 3900, .85, 1, 1, .1, 1, .33, .33, 1, 20, 67.934003, 1, -.106125, 2.738158,
+    -2.49836, .27076, -.158336, .984278, -.092726};
+constexpr int BoreDiameter = 27;
+
+void check(bool ok, const std::string &what) {
+    if (!ok)
+        throw std::runtime_error("jet drive: " + what);
+}
+
+// The 21 character values in schema order: bypass defaults, then the jet drive.
+std::vector<double> character(double jet) {
+    return {0, 0, 0, 4, 0, 1.5, 1, 0, 0, 0, 0, 1, jet, .35, .7, .1, .5, .3, 4, 2.8, .1};
+}
+
+Pipe make(std::array<double, 36> row, double f, double jet, int count = 21) {
+    // A narrower bore for higher notes (scale of the example voices).
+    row[BoreDiameter] *= std::pow(261.6256 / f, .75);
+    const auto values = character(jet);
+    std::istringstream input(organ::compilePipe("flue", row.data(), int(row.size()), f,
+                                                values.data(), count));
+    organ::detail::Reader reader{input};
+    Pipe p;
+    p.read(reader, Rate, 1, true, false, true, true);
+    p.rng = 12345;
+    p.seedWander();
+    return p;
+}
+
+// Gate handling of vo_pipe_render: a silent pipe is reset at the note-on, a
+// sounding one keeps its state.
+std::vector<double> render(Pipe &p, double seconds, bool gate, double wind = 1) {
+    if (gate && !p.gate) {
+        if (!p.tail)
+            p.reset();
+        p.gate = true;
+        p.tail = 0;
+    } else if (!gate && p.gate)
+        p.beginRelease();
+    std::vector<double> y(std::size_t(seconds * Rate));
+    for (auto &x : y)
+        x = p.tick(wind, Rate);
+    return y;
+}
+
+double rms(const std::vector<double> &x, double from, double to) {
+    double sum = 0;
+    const auto a = std::size_t(from * Rate), b = std::size_t(to * Rate);
+    for (auto i = a; i < b; ++i)
+        sum += x[i] * x[i];
+    return std::sqrt(sum / double(b - a));
+}
+
+bool finite(const std::vector<double> &x) {
+    for (double v : x)
+        if (!std::isfinite(v))
+            return false;
+    return true;
+}
+
+// Frequency from the normalised autocorrelation peak near the expected period.
+double pitch(const std::vector<double> &x, double from, double to, double f) {
+    const auto a = std::size_t(from * Rate), n = std::size_t((to - from) * Rate) / 2;
+    const int lo = int(Rate / f * .97), hi = int(Rate / f * 1.03) + 1;
+    std::vector<double> r(hi + 2);
+    for (int lag = lo - 1; lag <= hi + 1; ++lag) {
+        double s = 0, e0 = 0, e1 = 0;
+        for (std::size_t i = a; i < a + n; ++i) {
+            s += x[i] * x[i + lag];
+            e0 += x[i] * x[i];
+            e1 += x[i + lag] * x[i + lag];
+        }
+        r[lag] = s / std::sqrt(e0 * e1 + 1e-300);
+    }
+    int best = lo;
+    for (int lag = lo; lag <= hi; ++lag)
+        if (r[lag] > r[best])
+            best = lag;
+    const double d = r[best - 1] - 2 * r[best] + r[best + 1];
+    const double offset = d < 0 ? .5 * (r[best - 1] - r[best + 1]) / d : 0;
+    return Rate / (best + offset);
+}
+
+void pipeCase(const char *name, const std::array<double, 36> &row, double f) {
+    const std::string label = std::string(name) + " " + std::to_string(int(f)) + " Hz: ";
+    // Start and hold.
+    auto p = make(row, f, 1);
+    check(p.jd.on, label + "jet drive selected");
+    const auto held = render(p, 2.0, true);
+    check(finite(held), label + "finite while held");
+    const double level = rms(held, 1.6, 2.0);
+    check(level > 1e-3, label + "self-oscillation starts");
+    const double drift = 20 * std::log10(rms(held, 1.6, 1.8) / rms(held, 1.8, 2.0));
+    check(std::abs(drift) < .5, label + "steady level");
+    const double cents = 1200 * std::log2(pitch(held, 1.6, 2.0, f) / f);
+    check(std::abs(cents) < 1, label + "in tune (" + std::to_string(cents) + " cents)");
+    // Release: the tone decays, then the pipe falls silent.
+    const auto released = render(p, 1.0, false);
+    check(finite(released), label + "finite in release");
+    check(rms(released, .1, .2) < .7 * level, label + "decays after release");
+    check(rms(released, .9, 1.0) == 0, label + "silent at the end of the tail");
+    // A quick re-attack keeps the state and speaks at once.
+    auto q = make(row, f, 1);
+    render(q, 1.0, true);
+    render(q, .02, false);
+    const auto again = render(q, .3, true);
+    check(finite(again), label + "finite after a re-attack");
+    check(rms(again, .05, .1) > .3 * level, label + "re-attack keeps sounding");
+    // Zero wind is silent; strong wind and wind steps stay finite and bounded.
+    auto calm = make(row, f, 1);
+    const auto none = render(calm, .5, true, 0);
+    check(rms(none, 0, .5) < 1e-4, label + "silent without wind");
+    for (double wind : {.25, .5, 2., 4.}) {
+        auto strong = make(row, f, 1);
+        const auto y = render(strong, .5, true, wind);
+        double peak = 0;
+        for (double v : y)
+            peak = std::max(peak, std::abs(v));
+        check(finite(y) && peak < 4, label + "bounded at wind " + std::to_string(wind));
+    }
+    // Deterministic for a given seed.
+    auto r1 = make(row, f, 1), r2 = make(row, f, 1);
+    check(render(r1, .3, true) == render(r2, .3, true), label + "deterministic");
+    // jet_drive = 0: the original loop, identical to a twelve-field character.
+    auto a = make(row, f, 0), b = make(row, f, 0, 12);
+    check(!a.jd.on && render(a, .3, true) == render(b, .3, true), label + "original loop kept");
+    std::cout << label << "level " << 20 * std::log10(level) << " dB, " << cents << " cents\n";
+}
+} // namespace
+
+int main() {
+    try {
+        organ::ScopedDenormals denormals;
+        for (double f : {130.8128, 261.6256, 1046.502, 2093.005})
+            pipeCase("open", principal, f);
+        for (double f : {65.40639, 261.6256, 1046.502})
+            pipeCase("stopped", bourdon, f);
+        // The flag is 0 or 1.
+        bool refused = false;
+        try {
+            make(principal, 261.6256, .5);
+        } catch (const std::exception &) {
+            refused = true;
+        }
+        check(refused, "a jet_drive flag of 0.5 is refused");
+        std::cout << "jet drive regression passed\n";
+        return 0;
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

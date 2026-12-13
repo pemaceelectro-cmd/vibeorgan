@@ -25,10 +25,14 @@ def target_db(key):
     return -FALL_DB_PER_OCTAVE * max(0, key - KNEE_KEY) / 12
 
 
-def voice_key(multiplier, values):
-    """Identity of a voice's acoustic content, as stored in documents."""
-    return hashlib.sha1(repr((float(multiplier), [[float(v) for v in row] for row in values]))
-                        .encode()).hexdigest()
+def voice_key(multiplier, values, character=None):
+    """Identity of a voice's acoustic content, as stored in documents. A jet-drive voice
+    (docs/jet_drive/04_VOICING.md) also depends on its character; other voices keep the
+    key of their bank alone."""
+    content = (float(multiplier), [[float(v) for v in row] for row in values])
+    if character and character.get('jet_drive'):
+        content += (sorted((k, float(v)) for k, v in character.items()),)
+    return hashlib.sha1(repr(content).encode()).hexdigest()
 
 
 def local_fit(levels, half_width=6):
@@ -68,7 +72,7 @@ def follow_level_curve(stop, low=USED_KEYS.start, high=USED_KEYS.stop - 1):
         if voice.kind != 'flue':
             return stop
         data = voice.encode()
-        keys[voice_id] = voice_key(data['frequency_multiplier'], data['values'])
+        keys[voice_id] = voice_key(data['frequency_multiplier'], data['values'], data.get('character'))
         if keys[voice_id] not in table:
             return stop
     starts = sorted(stop.sections)

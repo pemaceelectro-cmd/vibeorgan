@@ -117,7 +117,8 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
     out.imbue(std::locale::classic());
     // Version 5: version 3/4 layout (wind model flag first) plus per-pipe character.
     // Version 6: version 5 plus the acoustic layout trailer before END.
-    out << std::setprecision(17) << "ORGAN_NATIVE_6 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
+    // Version 7: version 6 plus the jet drive record after each pipe's character.
+    out << std::setprecision(17) << "ORGAN_NATIVE_7 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
         << ' ' << zn.size() << ' ' << stops.size() << ' ' << imgs.size() << '\n';
     name(out, text(root, "name"));
     out << val(root, "master_gain", 0, 16) << ' ' << width << '\n';

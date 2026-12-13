@@ -182,6 +182,52 @@ def configure_style(root):
     style.configure('TSeparator', background=LINE)
 
 
+class Tooltip:
+    """Monochrome hover help: shown after a short delay, hidden on leave or click."""
+
+    DELAY_MS = 600
+
+    def __init__(self, widget, text, wrap=300):
+        self.widget, self.text, self.wrap = widget, text, wrap
+        self.window = self.job = None
+        widget.bind('<Enter>', self._schedule, add='+')
+        widget.bind('<Leave>', self._hide, add='+')
+        widget.bind('<ButtonPress>', self._hide, add='+')
+
+    def _schedule(self, event=None):
+        self._hide()
+        self.job = self.widget.after(self.DELAY_MS, self._show)
+
+    def _show(self):
+        self.job = None
+        if self.window is not None or not self.widget.winfo_viewable():
+            return
+        x = self.widget.winfo_rootx() + 12
+        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
+        self.window = window = tk.Toplevel(self.widget)
+        window.wm_overrideredirect(True)
+        window.wm_attributes('-topmost', True)
+        label = tk.Label(window, text=self.text, justify='left', wraplength=self.wrap,
+                         background=SURFACE, foreground=INK, relief='solid', borderwidth=1,
+                         highlightthickness=0, padx=6, pady=4, font='TkTooltipFont')
+        label.pack()
+        window.update_idletasks()
+        # Keep the tip on screen (800 x 600 windows near the edge).
+        width, height = window.winfo_reqwidth(), window.winfo_reqheight()
+        x = max(0, min(x, self.widget.winfo_screenwidth() - width - 4))
+        if y + height > self.widget.winfo_screenheight():
+            y = self.widget.winfo_rooty() - height - 4
+        window.wm_geometry(f'+{x}+{y}')
+
+    def _hide(self, event=None):
+        if self.job is not None:
+            self.widget.after_cancel(self.job)
+            self.job = None
+        if self.window is not None:
+            self.window.destroy()
+            self.window = None
+
+
 class HeaderBar(ttk.Frame):
     """Graphite title band: application name left, context and actions right."""
     def __init__(self, parent, title, context=None):
