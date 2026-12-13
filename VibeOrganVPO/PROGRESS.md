@@ -870,3 +870,18 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Tests: `build/vpo` ctest **24/24 passed**; core 13/13, Studio 17/17; CLAP and VST3
   hosts 0 failures (Chester).
 - Next action: check the room form at 800 × 600; listen to the Cathedral spaces.
+
+## Jet-drive flue pipes, style fix and release 0.4.0 (2026-12-13)
+
+- Jet-drive flue model (`docs/jet_drive/`, five steps), tremulant level swing restored (jet
+  level ~ wind^0.7), and the Classical/Romantic styles fixed: `voiced_speech` no longer
+  changes the held pressure of jet voices, and the style profiles are solved on the compiled
+  H2-H8 response (`pipe_character.offset_trims`). Examples, loudness table and level curves
+  regenerated. Details: `docs/jet_drive/JET_DRIVE_REPORT.md` § 6.4 and § 6.5.
+- Release 0.4.0 (user request). Version 0.4.0 in `VibeOrganPlugins/config.h`,
+  `VibeOrganPlugins/CMakeLists.txt`, the local `VibeOrganPlugins/resources/main.rc`, the three
+  `.iss`, Python window titles and the READMEs. `build/release` and `build/vpo` rebuilt from
+  clean; results in `TEST_REPORT.md`. Python regressions not run for this release (user
+  request). Installers not test-installed. Published as the GitHub release `v0.4.0`; older
+  release banners point to 0.4.0.
+- Next action: listen to the jet-drive examples and both styles.

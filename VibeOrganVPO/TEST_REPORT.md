@@ -237,3 +237,17 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Studio Native | `ctest` in `build/studio` | 14/14 passed. |
 | Python | `python run_regression.py --gui`, with the new chiff values | 29 suites passed. |
 | Installers | Plug-ins, Studio and VPO 0.3.7, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Jet-drive flue pipes, styles and release 0.4.0 (2026-12-13)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Styles | `build/listening/jet-drive-step5/style_profile.py`, styled example voices against their base, 5 families × 2 styles × 3 notes | Profile error at most 0.4 dB on H2-H8 except the Gamba (up to 1.8 dB on a weak partial); speech: Principal C4 t50 106 ms (base), 79 ms (Classical), 127 ms (Romantic). |
+| Tremulant | `engine_audit.py` tremulant, organ 47 | Jet level swing 9.35 dB peak to peak (original loop 9.55 dB). |
+| Core tree | `ctest` in `build/core` | 14/14 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.4.0; `ctest` | 25/25 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.4.0. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
+| Studio Native | `ctest` in `build/studio` | 18/18 passed. |
+| Python | `run_regression.py` | Not run for this release (user request); last run before the style fix: 33 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.4.0, from the current `examples` | Built with ISCC; not test-installed. |
