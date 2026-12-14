@@ -8,7 +8,8 @@ from harmonic_voicing import VOICING_NAMES
 from json_io import read_json
 from stop_io import load_voice
 from section_stop import Stop
-from tonal_styles import PROFILES, style_library, export_styles, uses_jet
+from tonal_styles import PROFILES, style_library, export_styles, styled_voice, uses_jet
+from style_levels import LIMIT_DB, correction_db
 from catalogue_30 import RECIPES
 from organ_model import Organ
 from continuity import measure
@@ -65,6 +66,14 @@ def test():
                                                original.bank[:, ix['pressure']] * original.bank[:, ix['windSustain']],
                                                rtol=1e-12)
             assert not np.array_equal(voice.bank, original.bank)
+            if voice.kind == 'flue' and uses_jet(original):
+                # The style keeps the level change it had on the original loop (style_levels.py).
+                correction = correction_db(name, style)
+                assert correction is not None and np.abs(correction).max() <= LIMIT_DB, (name, style)
+                level = model.PARAM_INDEX['outputLevel']
+                plain = styled_voice(original, style, level_fit=False).bank[:, level]
+                np.testing.assert_allclose(voice.bank[:, level],
+                                           np.clip(plain * 10 ** (correction / 20), 0, 4), rtol=1e-12)
             assert voice.voice_ratio == original.voice_ratio
             delivered_voice = load_voice(EXAMPLES/'tonal'/style/'voice_banks'/voice.source)
             assert replace(delivered_voice, bank=voice.bank).same_as(voice)

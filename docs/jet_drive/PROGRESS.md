@@ -16,6 +16,7 @@
 - **Styles classique et romantique** (13 décembre) : pression tenue du jet conservée, profils de timbre résolus exactement (§ 6.5).
 - **Release 0.4.0** (13 décembre), puis régression Python complète (14 décembre) : 33 suites PASS après mise à jour de `test_tonal_styles.py` et de `docs/CATALOGUE_TUNING.json` (`TEST_RESULTS.md` § 6.1).
 - **Release 0.4.1** (14 décembre) : même son que 0.4.0 ; tests et documentation à jour.
+- **Niveau des cordes** (14 décembre) : les voix jet stylées gardent le changement de volume perçu de leur style sur l'ancienne boucle (`style_levels.py`, `JET_DRIVE_REPORT.md` § 6.6). Reste : le Quintaton 16 (−6 dB, égalisation des voix dérivées).
 
 ## Étape 5 — ce qui a été fait
 

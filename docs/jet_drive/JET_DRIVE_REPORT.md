@@ -199,7 +199,7 @@ Le test `jet_drive_regression` vérifie que l'exposant reste entre 0,5 et 1,5.
 - **Réattaques rapides** (25 ms de silence) : sorties finies, aucun clic. L'énergie au-dessus de 8 kHz après la reprise vaut −80,3 dB, contre −79,3 dB tenu. Le maximum tombe 38 ms après la reprise, dans le transitoire.
 - **Registrations** (fonds 8', plein-jeu, tutti de 47 jeux et 358 tuyaux) : finies, sans écrêtage, dérive de niveau ≤ 1,7 dB sur 3 s.
 - **Niveaux dans l'orgue 47.**
-  - Par jeu : −0,3 à −0,6 dB pour les fonds ; −1,8 dB pour la Doublette ; −2,7 à −3,0 dB pour les cordes.
+  - Par jeu : −0,3 à −0,6 dB pour les fonds ; −1,8 dB pour la Doublette ; −2,7 à −3,0 dB pour les cordes (corrigé, § 6.6).
   - Mélanges : +1,0 dB en moyenne, avec ±2 dB d'un accord à l'autre [hypothèse : relations de phase entre rangs].
 
 ### 6.5 Styles classique et romantique : correction
@@ -228,6 +228,34 @@ Les exemples, la table de niveaux (`flue_loudness.json`) et les courbes de nivea
 - **Contraste mesuré par la régression** (`test_tonal_styles.py`, la4, classique − romantique) : Principal H5 +11,8 dB (profil +10), Bourdon H3 +6,0 dB (+6), Flûte ouverte H3 +5,8 dB (+6), Gambe H4 −5,7 dB (−6). Les voix jet y sont rendues par le moteur natif avec leur caractère : la référence Python n'a que l'ancienne boucle, qui lit `pressure` × `windSustain` et inversait le contraste.
 - **Accord** : `tune_catalogue.py --update` a mesuré les configurations stylées nouvelles, 0 correction et 0 échec ; `docs/CATALOGUE_TUNING.json` est à jour.
 - **Niveau de la voix** : classique −1,0 à −2,1 dB, romantique −2,2 à +1,0 dB. C'est la marge voulue par `styled_voice` (`level_db` et la réserve des profils positifs), puis la courbe de niveau des jeux corrige l'ensemble.
+
+### 6.6 Niveau des cordes dans les orgues : correction
+
+**Constat [mesuré]** (volume perçu tuyau par tuyau, pondération de `revoice_flues.py`, voix actuelles comparées à celles d'avant le jet, commit `f26283b`) :
+- les voix de base gardent leur niveau à 0,13 dB près : `jet_drive_trims.py` règle leur `outputLevel` pour cela ;
+- les voix stylées non : cordes romantiques −0,4 à −1,5 dB, cordes classiques jusqu'à +0,6 dB, principaux classiques −0,2 à −0,7 dB ;
+- 42 des 50 orgues d'exemple sont stylés (23 classiques, 19 romantiques) : leurs cordes paraissaient plus faibles. Dans l'orgue 47 (romantique), Salicional −1,1 dB, Violoncelle −1,25 dB, Dulciane 4 −1,6 dB.
+
+**Cause.** Le niveau d'une voix stylée est « niveau du style − 0,35 × la plus forte correction positive ». Le changement de timbre du style change aussi le volume perçu. Sur l'ancienne boucle, les profils, simplement ajoutés aux correcteurs, dépassaient leur cible (§ 6.5) : les cordes romantiques, éclaircies davantage, sonnaient plus fort, et les orgues ont été équilibrés ainsi. Depuis que les profils sont appliqués exactement, ce surplus de volume a disparu, sans compensation.
+
+**Correction** (`python/style_levels.py`, `style_levels.json`) :
+- **référence**, mesurée une fois sur les exemples de l'ancienne boucle (`f26283b`) : le changement de volume perçu du style (voix stylée − voix de base), par voix et par note (tous les 3 demi-tons, de do1 à do8). Cela couvre 62 voix à bouche stylées, dont les voix dérivées du catalogue (Gambe4, Gambe16, Quintadena…), reconstruites depuis leur voix parente comme le fait `catalogue_voicing.extend_voices` ;
+- **ajustement** : le même changement est mesuré sur les voix jet stylées actuelles, sans correction. Le gain qui restitue la référence est stocké par note, borné à ±3 dB. Les mesures ratées du grave extrême (changement > 6 dB, ou point à plus de 1,5 dB de la médiane de ses voisins) sont écartées puis interpolées ;
+- `tonal_styles.styled_voice` applique ce gain à l'`outputLevel` des voix jet-drive.
+
+Corrections obtenues (médianes) : Gambe romantique +1,0 dB, Salicional romantique +0,5 dB, Gambe16 +1,1 dB, Gambe4 +0,9 dB, cordes classiques −0,2 à −0,4 dB. Les autres familles restent sous ±0,35 dB, sauf la Quintadena (±0,8 dB). Plus forte correction : 3,0 dB.
+
+**Résultat [mesuré]** (après régénération des exemples, de la table de niveaux et du rapport d'accord) :
+- **voix stylées**, comparées à l'ancienne boucle : Gambe, Salicional, Principal, Bourdon et Flûte ouverte, classiques et romantiques, à 0,13 dB près ;
+- **cordes de l'orgue 47, tuyau par tuyau** : Salicional, Unda Maris, Voix céleste et Dulciane 4 à 0,1 dB près ;
+- **orgue complet** (moteur, salle contournée, chaque jeu seul, moyenne de trois accords de six notes) :
+  - orgue 47 : Salicional +0,2 dB, Violoncelle +0,6, Viole de gambe −0,1, Viole d'amour +0,7, Dulciane 4 −0,05, Unda Maris +0,8 ;
+  - orgue 38 (classique) : Dulciane 8 −0,6 dB ;
+  - les fonds de ces deux orgues sont à −0,7 à +0,4 dB ;
+- **Voix céleste** : −1,2 à −1,4 dB en accord, mais 0 à +0,5 dB note par note, comme la Viole de gambe, qui utilise la même voix. L'écart en accord vient des harmoniques communs aux notes de l'accord, dont la somme dépend des phases (§ 6.3, mélanges) ;
+- **accord** : `tune_catalogue.py --update`, 0 correction, 0 échec.
+
+**Hors champ.** Le Quintaton 16 de l'orgue 47 est à −6 dB dans l'orgue. Ce n'est pas un effet du style : sa voix dérivée (Quintadena16) reçoit une égalisation forte (+11 dB sur H3), ajoutée à des correcteurs résiduels déjà grands. C'est le défaut corrigé pour les styles au § 6.5, et il n'est pas traité ici.
 
 ## 7. Performances
 
@@ -324,7 +352,7 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
 1. **Niveau et vent** : la pente niveau/vent du jet vient d'un gain de sortie calibré sur l'ancienne boucle (vent^0,7, § 6.4), pas de la physique du jet seul. Ce gain a corrigé le tremblant (9,4 dB de modulation d'amplitude, contre 3,0 dB avant correction).
 2. **Relâchement borné** : la résonance libre des basses (2,5 s à C2) est coupée par un fondu après 0,6 s. Une fenêtre de 3 s faisait échouer trois tests (voix bloquées, silence attendu en fin de queue).
 3. **Attaques des basses des principaux** : 431 ms à C2. Les accélérer réduit la marge de stabilité du fondamental sur le mode 4 (étape 3).
-4. **Partiels des principaux et des cordes** : ils viennent encore des correcteurs résiduels (≈ 19 dB et 23 à 26 dB), pas du jet seul. Les cordes perdent 2,7 à 3 dB dans l'orgue.
+4. **Partiels des principaux et des cordes** : ils viennent encore des correcteurs résiduels (≈ 19 dB et 23 à 26 dB), pas du jet seul. Le niveau des cordes dans l'orgue est corrigé (§ 6.6).
 5. **Styles `classical` et `romantic` — corrigé** (§ 6.5). Le timbre tenu des voix stylées s'écartait de 3 à 11 dB, parce que `voiced_speech` changeait la pression tenue du jet. Les profils de style étaient aussi exagérés jusqu'à 1,4 fois sur les correcteurs forts.
 6. **Pression tenue** : pour l'ancienne boucle, elle vaut `pressure` × `windSustain` ; pour le jet, elle vaut `pressure`, et la surpression d'attaque vient de 1/`windSustain`. Les deux sens coexistent : `voiced_speech` traite chacun selon le modèle de la voix.
 7. **Flûte harmonique** : le régime est choisi par le jet et une reprise vers les tuyaux ordinaires dans le haut, sans trou de mi-longueur.
@@ -343,6 +371,7 @@ L'ancienne boucle (`flue`) n'est pas modifiée [lecture du code]. Les tests qui 
   - trou de mi-longueur pour la flûte harmonique.
 
   Le but est de réduire les correcteurs résiduels.
+- **Voix dérivées du catalogue** : résoudre leur égalisation (`catalogue_voicing.DERIVED`) sur la réponse compilée, comme les profils de style (`offset_trims`) ; le Quintaton 16 perd 6 dB dans l'orgue 47 (§ 6.6).
 - **Styles** : réunir les deux sens de la pression tenue (boucle : `pressure` × `windSustain` ; jet : `pressure`) dans un seul champ, pour que l'ancienne boucle et le jet lisent la même voix de la même façon.
 - **Multifil** : remesurer la répartition des workers avec le jet.
 - **Écoute** comparative avant/après, et réglages qui en découlent.

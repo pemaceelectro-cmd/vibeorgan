@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from bank_io import MODELS, encode_bank
 from pipe_character import apply_to_voice, character_for, offset_trims
+from style_levels import correction_db
 from harmonic_voicing import VOICING_NAMES, VOICING_TOOL_DB
 from preset_catalog import CATALOG
 from stop_io import Voice
@@ -92,9 +93,11 @@ def uses_jet(voice):
     return float(dict(voice.character).get('jet_drive', factory or 0)) == 1
 
 
-def styled_voice(voice, style):
+def styled_voice(voice, style, level_fit=True):
     """Change the post-oscillator gains and, for flues, the speech (foot pressure
-    overshoot and rise); the steady pitch and tone are unchanged."""
+    overshoot and rise); the steady pitch and tone are unchanged. A jet-drive voice then
+    keeps the perceived level change the style had on the original loop
+    (``style_levels.py``; ``level_fit=False`` leaves it out, for that tool)."""
     if style == 'neutral':
         return voice
     family = FAMILIES[voice.name]
@@ -119,7 +122,11 @@ def styled_voice(voice, style):
     # Conservative headroom for positive EQ corrections; no per-note jumps.
     bank[:, gain] = np.clip(bank[:, gain] * 10**((tone.level_db - max(0., float(np.max(corrections)))*.35)/20), 0, 2)
     if voice.kind == 'flue':
-        bank = voiced_speech(bank, style, uses_jet(voice))
+        jet = uses_jet(voice)
+        bank = voiced_speech(bank, style, jet)
+        correction = correction_db(voice.name, style) if jet and level_fit else None
+        if correction is not None:
+            bank[:, gain] = np.clip(bank[:, gain] * 10 ** (correction / 20), 0, 4)
     name = f'{voice.name} [{style.title()}]'
     # Keep the parent character: its formant matches the compensated trims.
     data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio,

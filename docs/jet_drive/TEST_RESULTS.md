@@ -211,7 +211,7 @@ Fichiers non versionnés, dans `build/listening/jet-drive-step5/` :
 3. **Attaques lentes des basses des principaux** : 431 ms à C2. Ce compromis avec la stabilité du fondamental est documenté à l'étape 3.
 4. **Style `classical`** : il écartait le timbre tenu des principaux et des gambes de 3 à 10 dB sur H3 à H5 (§ 4.3). **Corrigé après la validation**, avec le style `romantic` (`JET_DRIVE_REPORT.md` § 6.5) : le style ne change plus la pression tenue du jet, et ses profils de timbre sont appliqués exactement (≤ 0,4 dB, 1,8 dB au pire sur un partiel faible de gambe).
 5. **Cordes** :
-   - leur niveau dans l'orgue baisse de 2,7 à 3,0 dB ;
+   - leur niveau dans l'orgue baissait de 2,7 à 3,0 dB : **corrigé** (`JET_DRIVE_REPORT.md` § 6.6). Les voix stylées gardent le changement de volume que leur style avait sur l'ancienne boucle ; les cordes sont à ±0,8 dB dans l'orgue ;
    - leurs partiels viennent surtout des correcteurs (23 à 26 dB).
 6. **Hauteur pendant l'attaque du grave** : 1,4 cent à MIDI 36 jusqu'à 0,9 s, 16 cents au Bourdon 36 entre 50 et 200 ms. Le régime tenu reste juste.
 7. **Coût** : +13 à +34 % de CPU dans le moteur, mémoire +45 %, compilation ×3,8 (`BENCHMARK_RESULTS.md`).
