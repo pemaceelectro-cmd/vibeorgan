@@ -8,15 +8,37 @@ from harmonic_voicing import VOICING_NAMES
 from json_io import read_json
 from stop_io import load_voice
 from section_stop import Stop
-from tonal_styles import PROFILES, style_library, export_styles
+from tonal_styles import PROFILES, style_library, export_styles, uses_jet
 from catalogue_30 import RECIPES
 from organ_model import Organ
 from continuity import measure
 from pitch import sounding_freq
 from retune_factory import tune_row
+from native_pipe import NativePipe
+from pitch_estimator import estimate_pitch
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT.parent / 'examples'
+SR = 48000
+
+
+def jet_measure(voice, note, seed):
+    """Held pitch error (cents), level (dB) and H1..H8 relative to H1 (dB) of a
+    jet-drive voice, rendered natively with its character as the products do. The
+    Python reference engine has only the original loop, which reads the held
+    pressure of these voices differently (pressure x windSustain)."""
+    f = sounding_freq(note, voice.voice_ratio)
+    pipe = NativePipe('flue', voice.bank[note], f, seed=seed, character=dict(voice.character))
+    pipe.gate = True
+    x = pipe.process(int(1.6 * SR))[-int(.5 * SR):]
+    pipe.close()
+    ys = [estimate_pitch(v, SR, f > 2000) for v in np.array_split(x, 2)]
+    err = None if any(v is None for v in ys) else max((1200 * np.log2(v / f) for v in ys), key=abs)
+    level = float(20 * np.log10(max(np.sqrt(np.mean(x * x)), 1e-15)))
+    spectrum = np.abs(np.fft.rfft((x - x.mean()) * np.hanning(len(x))))
+    bins = np.fft.rfftfreq(len(x), 1 / SR)
+    amps = [spectrum[np.abs(bins - h * f) < .1 * f].max() for h in range(1, 9)]
+    return err, level, [float(20 * np.log10(max(a / amps[0], 1e-5))) for a in amps]
 
 
 def test():
@@ -32,11 +54,16 @@ def test():
             fixed = sorted(set(range(voice.bank.shape[1])) - changed_columns)
             np.testing.assert_array_equal(voice.bank[:, fixed], original.bank[:, fixed])
             if speech:
-                # The held pressure (pressure x windSustain) is kept: same steady tone.
+                # The held pressure is kept: same steady tone. The jet drive holds
+                # `pressure` itself; the original loop holds pressure x windSustain.
                 ix = model.PARAM_INDEX
-                np.testing.assert_allclose(voice.bank[:, ix['pressure']] * voice.bank[:, ix['windSustain']],
-                                           original.bank[:, ix['pressure']] * original.bank[:, ix['windSustain']],
-                                           rtol=1e-12)
+                if uses_jet(original):
+                    np.testing.assert_array_equal(voice.bank[:, ix['pressure']],
+                                                  original.bank[:, ix['pressure']])
+                else:
+                    np.testing.assert_allclose(voice.bank[:, ix['pressure']] * voice.bank[:, ix['windSustain']],
+                                               original.bank[:, ix['pressure']] * original.bank[:, ix['windSustain']],
+                                               rtol=1e-12)
             assert not np.array_equal(voice.bank, original.bank)
             assert voice.voice_ratio == original.voice_ratio
             delivered_voice = load_voice(EXAMPLES/'tonal'/style/'voice_banks'/voice.source)
@@ -79,7 +106,10 @@ def test():
         spectra = []
         for style in PROFILES:
             voice = libraries[style][name]
-            err, level, h = measure(engine, model, voice.bank[69], sounding_freq(69, voice.voice_ratio), 20261201, True)
+            if voice.kind == 'flue' and uses_jet(voice):
+                err, level, h = jet_measure(voice, 69, 20261201)
+            else:
+                err, level, h = measure(engine, model, voice.bank[69], sounding_freq(69, voice.voice_ratio), 20261201, True)
             assert err is not None and abs(err) <= 2 and level > -90
             spectra.append(h[harmonic-1])
         difference = direction * (spectra[0] - spectra[1])
