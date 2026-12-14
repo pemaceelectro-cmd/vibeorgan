@@ -8,7 +8,14 @@
 | 2. Implémentation du jet-drive (`prompt2.txt`) | **terminée** | 13 décembre 2026 |
 | 3. Transitoires et compétition des modes (`prompt3.txt`) | **terminée** | 13 décembre 2026 |
 | 4. Harmonisation et intégration (`prompt4.txt`) | **terminée** | 13 décembre 2026 |
-| 5. Optimisation et validation finale (`prompt5.txt`) | **terminée** (non commitée) | 13 décembre 2026 |
+| 5. Optimisation et validation finale (`prompt5.txt`) | **terminée** | 13 décembre 2026 |
+
+## Après l'étape 5
+
+- **Tremblant** (13 décembre) : le niveau du jet suit le vent (≈ vent^0,7) ; modulation d'amplitude 9,35 dB (`JET_DRIVE_REPORT.md` § 6.4).
+- **Styles classique et romantique** (13 décembre) : pression tenue du jet conservée, profils de timbre résolus exactement (§ 6.5).
+- **Release 0.4.0** (13 décembre), puis régression Python complète (14 décembre) : 33 suites PASS après mise à jour de `test_tonal_styles.py` et de `docs/CATALOGUE_TUNING.json` (`TEST_RESULTS.md` § 6.1).
+- **Release 0.4.1** (14 décembre) : même son que 0.4.0 ; tests et documentation à jour.
 
 ## Étape 5 — ce qui a été fait
 

@@ -225,6 +225,8 @@ Les exemples, la table de niveaux (`flue_loudness.json`) et les courbes de nivea
 - **Attaque** (t50 de H1, base → classique → romantique) : Principal C4 106 → 79 → 127 ms ; Bourdon C4 23 → 16 → 32 ms ; Flûte ouverte C4 36 → 23 → 56 ms ; Gambe C4 76 → 59 → 99 ms.
   - Le classique parle plus vite, avec une surpression franche (pied ouvert) ;
   - le romantique parle plus lentement (pied fermé, dents).
+- **Contraste mesuré par la régression** (`test_tonal_styles.py`, la4, classique − romantique) : Principal H5 +11,8 dB (profil +10), Bourdon H3 +6,0 dB (+6), Flûte ouverte H3 +5,8 dB (+6), Gambe H4 −5,7 dB (−6). Les voix jet y sont rendues par le moteur natif avec leur caractère : la référence Python n'a que l'ancienne boucle, qui lit `pressure` × `windSustain` et inversait le contraste.
+- **Accord** : `tune_catalogue.py --update` a mesuré les configurations stylées nouvelles, 0 correction et 0 échec ; `docs/CATALOGUE_TUNING.json` est à jour.
 - **Niveau de la voix** : classique −1,0 à −2,1 dB, romantique −2,2 à +1,0 dB. C'est la marge voulue par `styled_voice` (`level_db` et la réserve des profils positifs), puis la courbe de niveau des jeux corrige l'ensemble.
 
 ## 7. Performances
@@ -353,7 +355,7 @@ Le modèle d'origine reste dans le code (`Pipe::flue`) et se choisit voix par vo
 - **Pour tous les exemples** (`04_VOICING.md` § 7) :
   1. `python/pipe_character.py` : `JET_ENABLED = False` ;
   2. `cd python && python jet_drive_trims.py revert` : correcteurs et niveaux d'origine, gardés dans `jet_drive_trims.json` ;
-  3. régénérer les exemples (`export_presets.py`, `export_compositions.py`, `pipe_character.py`, puis `tune_catalogue.py --update`).
+  3. régénérer les exemples (`export_presets.py`, `export_compositions.py`, `pipe_character.py`, `revoice_flues.py table`, ces trois scripts une seconde fois, puis `tune_catalogue.py --update`).
 - **Pour les mesures comparatives** : `organ_jet_benchmark` force `jet_drive` à 0 ou 1 en mémoire, sans toucher aux fichiers.
 
 Les fichiers d'orgue antérieurs au jet-drive se chargent et sonnent comme avant. Les champs absents prennent leur valeur par défaut, et `jet_drive` vaut 0 par défaut.

@@ -251,3 +251,15 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Studio Native | `ctest` in `build/studio` | 18/18 passed. |
 | Python | `run_regression.py --gui`, after the release (2026-12-14) | 33 suites passed, after refreshing `docs/CATALOGUE_TUNING.json` for the styled voices (`tune_catalogue.py --update`: 0 corrections) and aligning `test_tonal_styles.py` with the jet held pressure. |
 | Installers | Plug-ins, Studio and VPO 0.4.0, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Release 0.4.1 (2026-12-14)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core tree | `ctest` in `build/core` | 14/14 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.4.1; `ctest` | 25/25 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.4.1. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
+| Studio Native | `ctest` in `build/studio` | 18/18 passed. |
+| Python | `run_regression.py` | Not run for this release (user request); last run, after 0.4.0 at commit `e164ccc`: 33 suites passed. |
+| Installers | Plug-ins, Studio and VPO 0.4.1, from the current `examples` | Built with ISCC; not test-installed. |

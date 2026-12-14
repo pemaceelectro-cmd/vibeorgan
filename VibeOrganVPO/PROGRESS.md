@@ -885,3 +885,15 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   request). Installers not test-installed. Published as the GitHub release `v0.4.0`; older
   release banners point to 0.4.0.
 - Next action: listen to the jet-drive examples and both styles.
+
+## Release 0.4.1 (2026-12-14)
+
+- Python regression after 0.4.0: `docs/CATALOGUE_TUNING.json` refreshed for the styled voices
+  (`tune_catalogue.py --update`: 0 corrections) and `test_tonal_styles.py` aligned with the jet
+  held pressure (jet voices measured natively); 33 suites passed (commit `e164ccc`).
+- Documentation: style rules and regeneration order in `docs/MAINTAINER_GUIDE.md`;
+  `docs/jet_drive/JET_DRIVE_REPORT.md` § 6.5, `TEST_RESULTS.md` § 6.1, `PROGRESS.md`.
+- Release 0.4.1 (user request), same sound as 0.4.0. Version 0.4.1 in the same files as 0.4.0.
+  `build/release` and `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`. Python
+  regressions not run for this release (user request). Installers not test-installed.
+  Published as the GitHub release `v0.4.1`; older release banners point to 0.4.1.

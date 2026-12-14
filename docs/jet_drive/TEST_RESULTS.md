@@ -216,6 +216,12 @@ Fichiers non versionnés, dans `build/listening/jet-drive-step5/` :
 6. **Hauteur pendant l'attaque du grave** : 1,4 cent à MIDI 36 jusqu'à 0,9 s, 16 cents au Bourdon 36 entre 50 et 200 ms. Le régime tenu reste juste.
 7. **Coût** : +13 à +34 % de CPU dans le moteur, mémoire +45 %, compilation ×3,8 (`BENCHMARK_RESULTS.md`).
 
+### 6.1 Après la correction des styles (14 décembre 2026)
+
+La correction des styles (`JET_DRIVE_REPORT.md` § 6.5) a été suivie d'un passage complet de `python python/run_regression.py --gui` : **33 suites, toutes PASS** (`build/listening/release-0.4.0/regression3.log`). Deux mises à jour étaient nécessaires :
+- `docs/CATALOGUE_TUNING.json` : les voix stylées régénérées ont de nouvelles empreintes ; `tune_catalogue.py --update` les a mesurées (0 correction, 0 échec), sinon `test_catalogue.py` échoue ;
+- `test_tonal_styles.py` : il vérifiait encore `pressure` × `windSustain` constant et mesurait le contraste des styles avec la référence Python (ancienne boucle seulement). Il vérifie désormais `pressure` inchangé pour les voix jet et les rend avec le moteur natif et leur caractère.
+
 ## 7. Tests non faits
 
 | Test | Raison |
