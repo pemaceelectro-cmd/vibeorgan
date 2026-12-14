@@ -897,3 +897,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `build/release` and `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`. Python
   regressions not run for this release (user request). Installers not test-installed.
   Published as the GitHub release `v0.4.1`; older release banners point to 0.4.1.
+
+## String level and release 0.4.2 (2026-12-14)
+
+- Styled jet voices keep the perceived level change their style had on the original loop
+  (`python/style_levels.py`, `style_levels.json`; `docs/jet_drive/JET_DRIVE_REPORT.md` § 6.6).
+  Strings in the styled example organs had lost 0.4 to 1.6 dB per pipe; now within 0.13 dB per
+  voice and 0.8 dB in the full engine. Examples, loudness table and tuning report regenerated;
+  Python regression 33 suites passed (commit `0175fcb`).
+- Release 0.4.2 (user request). Version 0.4.2 in the same files as 0.4.0. `build/release` and
+  `build/vpo` rebuilt from clean; results in `TEST_REPORT.md`. Python regression not rerun: it
+  passed on the released code. Installers not test-installed. Published as the GitHub release
+  `v0.4.2`; older release banners point to 0.4.2.
+- Next action: Quintaton 16 (derived Quintadena voice) is 6 dB too soft in organ 47.

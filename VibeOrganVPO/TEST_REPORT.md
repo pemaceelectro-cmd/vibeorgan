@@ -263,3 +263,16 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Studio Native | `ctest` in `build/studio` | 18/18 passed. |
 | Python | `run_regression.py` | Not run for this release (user request); last run, after 0.4.0 at commit `e164ccc`: 33 suites passed. |
 | Installers | Plug-ins, Studio and VPO 0.4.1, from the current `examples` | Built with ISCC; not test-installed. |
+
+## String level and release 0.4.2 (2026-12-14)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| String level | Scratchpad `strings_engine.py` (organs 47 and 38, each stop alone, three 6-note chords, room bypassed) and `strings_level.py` (per pipe) | Strings within -0.6 to +0.8 dB of the original loop in the full engine (before: -0.4 to -1.6 dB); per pipe within 0.1 dB. |
+| Python | `run_regression.py --gui` at commit `0175fcb` | 33 suites passed (not rerun after the version change). |
+| Core tree | `ctest` in `build/core` | 14/14 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.4.2; `ctest` | 25/25 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.4.2. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
+| Studio Native | `ctest` in `build/studio` | 18/18 passed. |
+| Installers | Plug-ins, Studio and VPO 0.4.2, from the current `examples` | Built with ISCC; not test-installed. |
