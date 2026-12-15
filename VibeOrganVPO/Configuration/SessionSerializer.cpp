@@ -1,5 +1,6 @@
 #include "JsonCodec.h"
 #include "OutputRateConverter.h"
+#include "PitchResampler.h"
 
 #include <atomic>
 #include <chrono>
@@ -80,7 +81,7 @@ VpoSettings decodeSession(const Json &json, const fs::path &path) {
             optional(item, "a4", [](const Json &note) { return real(note, 392., 470.); })
                 .value_or(440.),
             optional(item, "temperament", [](const Json &mode) {
-                return integer(mode, 0, 3);
+                return integer(mode, 0, organ::temperamentCount - 1);
             }).value_or(0)};
     });
     if (const auto acoustics = json.find("acoustics"); acoustics != json.end()) {

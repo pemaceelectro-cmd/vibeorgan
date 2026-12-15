@@ -67,6 +67,8 @@ struct PipeCharacter {
     // (1 fundamental; 2 the octave of a harmonic flute, the pipe sounding at 2 f).
     // cutUpSlope: above C4 the cut-up follows cutUp * (f / 261.63 Hz)^-cutUpSlope.
     double mouthWidth = .25, speakingMode = 1, cutUpSlope = 0;
+    // nodeHole: share of the round trip drained by a hole at mid-length (0 to 0.5).
+    double nodeHole = 0;
 };
 inline PipeCharacter pipeCharacter(const J &v) {
     PipeCharacter c;
@@ -80,7 +82,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
                          [&](const auto &b) { return it.key() == b.name; }) ==
             std::end(schema::character))
             fail("unknown voice character field");
-    static_assert(std::size(schema::character) == 24, "PipeCharacter mirrors schema::character");
+    static_assert(std::size(schema::character) == 25, "PipeCharacter mirrors schema::character");
     double x[std::size(schema::character)];
     for (std::size_t i = 0; i < std::size(schema::character); ++i) {
         const auto &b = schema::character[i];
@@ -88,7 +90,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
     }
     c = {x[0],  x[1],  x[2],  x[3],  x[4],  x[5],  x[6],  x[7],  x[8],  x[9],  x[10],
          x[11], x[12], x[13], x[14], x[15], x[16], x[17], x[18], x[19], x[20],
-         x[21], x[22], x[23]};
+         x[21], x[22], x[23], x[24]};
     if (c.formantHz != 0 && c.formantHz < 200)
         fail("voice formant frequency");
     if (c.jetDrive != 0 && c.jetDrive != 1)

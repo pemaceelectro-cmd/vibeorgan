@@ -1,5 +1,7 @@
 #include "UI/SettingsView.h"
 
+#include "PitchResampler.h"
+
 #include <commdlg.h>
 
 #include <algorithm>
@@ -193,6 +195,22 @@ void SettingsView::ChoiceChanged(HWND field) {
         updateRegistrations(*snapshot_);
     if (page_ == SettingsPage::Organ && field == zone_)
         selectZone();
+    // A temperament takes effect when it is chosen, with the other organ fields.
+    if (page_ == SettingsPage::Organ && field == temperament_)
+        applyOrgan();
+}
+
+void SettingsView::applyOrgan() {
+    const auto mode = selected(temperament_);
+    if (mode.empty())
+        return;
+    try {
+        post(ApplyOrganSettings{"{\"a4_hz\":" + read(pitch_) +
+                                ",\"transpose\":" + read(transpose_) +
+                                ",\"zones\":" + currentDocument() + "}", std::stoi(mode)});
+    } catch (const std::exception &failure) {
+        status_->SetText(failure.what(), TextView::Tone::Error);
+    }
 }
 
 ConsoleButton *SettingsView::button(Canvas &canvas, Rect bounds, std::string text,
@@ -768,18 +786,7 @@ void SettingsView::organPage(Canvas &g) {
     if (!advanced_)
         zone_ = field(g, {204, 170, w - 14, 198}, true);
     editor(g, {14, 204, w - 14, h - 67});
-    button(g, {14, h - 60, 130, h - 27}, "Apply organ", [this] {
-        const auto mode = selected(temperament_);
-        if (mode.empty())
-            return;
-        try {
-            post(ApplyOrganSettings{"{\"a4_hz\":" + read(pitch_) +
-                                    ",\"transpose\":" + read(transpose_) +
-                                    ",\"zones\":" + currentDocument() + "}", std::stoi(mode)});
-        } catch (const std::exception &failure) {
-            status_->SetText(failure.what(), TextView::Tone::Error);
-        }
-    });
+    button(g, {14, h - 60, 130, h - 27}, "Apply organ", [this] { applyOrgan(); });
     advancedButton(g, {136, h - 60, 252, h - 27});
     status_ = new TextView({14, h - 25, w - 14, h - 1}, "", 13, TextView::Tone::Normal);
     g.AttachControl(status_);
@@ -791,9 +798,10 @@ void SettingsView::updateOrgan(const SettingsSnapshot &s) {
         write(transpose_, std::to_string(s.transpose));
     }
     updateDocument(s);
-    updateChoices(temperament_, {{"Equal", "0"}, {"Quarter-comma meantone", "1"},
-                                 {"Werckmeister III", "2"}, {"Vallotti", "3"}},
-                  std::to_string(s.temperament));
+    std::vector<Choice> temperaments;
+    for (int i = 0; i < organ::temperamentCount; ++i)
+        temperaments.push_back({organ::temperamentNames[i], std::to_string(i)});
+    updateChoices(temperament_, std::move(temperaments), std::to_string(s.temperament));
     organInfo_->SetText(s.organInfo.empty() ? "No organ loaded" : s.organInfo, TextView::Tone::Title);
     organPath_->SetText(s.organPath.u8string(), TextView::Tone::Muted);
     status_->SetText(s.status, TextView::Tone::Normal);

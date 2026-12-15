@@ -51,6 +51,23 @@ FLOOR_DB = -40.     # reference partials below this keep the jet's own level
 LIMIT_DB = 36.      # VOICING_TOOL_DB
 LEVEL_MAX = 4.      # outputLevel bound (OrganSchema.h)
 P_LEVEL = IX['outputLevel']
+# Timbre along the compass (docs/FLUE_COMPASS_VOICING.md): bass pipes give more harmonics
+# than treble pipes (Pykett, Silbermann principals: the upper spectral slope steepens from
+# about -17 dB/octave in the bass to -22 dB/octave in the treble; the second harmonic grows
+# towards the bass). The reference spectrum is tilted by TILT_DB x log2(k) on the k-th
+# partial, TILT_DB = 1.5 dB per keyboard octave below C4 (positive) or above (negative),
+# at most +/-6 dB: C2 +3 dB on H2, +6 dB on H4; C6 -3 dB on H2, -6 dB on H4. Open pipes
+# only: the bass of stopped pipes stays dominated by its fundamental (a tilted Rohrflute C2
+# had its twelfth 6 dB above the fundamental).
+TILT_DB_PER_OCTAVE = 1.5
+TILT_LIMIT_DB = 6.
+TILT_CENTRE = 60
+
+
+def compass_tilt_db(frequency, k):
+    key = 69 + 12 * math.log2(frequency / 440)
+    s = max(-TILT_LIMIT_DB, min(TILT_LIMIT_DB, TILT_DB_PER_OCTAVE * (TILT_CENTRE - key) / 12))
+    return s * math.log2(k)
 
 
 def partials(row, f, character, target):
@@ -101,7 +118,9 @@ def residual(job):
     for k in range(2, 9):
         h = k * order
         if h in HARMONICS and _fade(h * f) >= .5:
-            want[h] = float(reference[k - 1] - raw[k - 1]) if reference[k - 1] > FLOOR_DB else 0.
+            tilt = 0. if row[IX['closed']] > .5 else compass_tilt_db(target, k)
+            want[h] = (float(reference[k - 1] - raw[k - 1]) + tilt
+                       if reference[k - 1] > FLOOR_DB else 0.)
     trims = [0.] * len(HARMONICS)
     for _ in range(16):
         error = {h: want[h] - voicing_db(trims, {}, f, h) for h in want}

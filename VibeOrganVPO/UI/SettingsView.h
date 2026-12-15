@@ -49,6 +49,7 @@ private:
     std::vector<FormEntry> formValues() const;
     std::string currentDocument() const;
     void selectZone();
+    void applyOrgan();
     ConsoleButton *advancedButton(Canvas &canvas, Rect bounds);
     void post(UiCommand command) { controller_.post(std::move(command)); }
 

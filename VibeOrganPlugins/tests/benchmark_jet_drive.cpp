@@ -341,7 +341,7 @@ int pipeMode(int argc, char **argv) {
         if (kind != "flue")
             continue;
         const auto label = j.at("register").get<std::string>();
-        std::vector<double> character(24);
+        std::vector<double> character(std::size(organ::schema::character));
         for (std::size_t i = 0; i < character.size(); ++i)
             character[i] = organ::schema::character[i].fallback;
         if (j.contains("character"))
@@ -424,7 +424,7 @@ int releaseMode(int argc, char **argv) {
         const Json j = readJson(fs::u8path(argv[a]));
         if (j.at("type").get<std::string>() != "flue")
             continue;
-        std::vector<double> character(24);
+        std::vector<double> character(std::size(organ::schema::character));
         for (std::size_t i = 0; i < character.size(); ++i)
             character[i] = organ::schema::character[i].fallback;
         if (j.contains("character"))

@@ -137,7 +137,7 @@ The generators apply the factory pipe character table themselves. Run `python pi
 
 ## Tuning and temperament
 
-Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dialog, or the MIDI Offline **Audio** page. Choose a reference pitch (392–470 Hz) and one of four temperaments. Physical voice calibration remains at A440; the tuning converter preserves rank intervals and the room's fixed sample clock. See [TUNING_AND_STABILITY_AUDIT.md](docs/TUNING_AND_STABILITY_AUDIT.md) for measurements and historical mixture corrections.
+Open the plugin's **Tuning** page, the Organ Editor's **Tuning…** preview dialog, or the MIDI Offline **Audio** page. Choose a reference pitch (392–470 Hz) and one of eleven temperaments: Equal, quarter-, fifth- and sixth-comma meantone, Werckmeister III, Vallotti, Pythagorean, Kirnberger III, Kellner, Young II and Lehman Bach. In VPO the temperament applies as soon as it is chosen in Settings > Organ. Physical voice calibration remains at A440; the tuning converter preserves rank intervals and the room's fixed sample clock. See [TUNING_AND_STABILITY_AUDIT.md](docs/TUNING_AND_STABILITY_AUDIT.md) for measurements and historical mixture corrections.
 
 ## Pipe character and chiff
 

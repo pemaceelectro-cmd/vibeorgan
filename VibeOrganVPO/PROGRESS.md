@@ -910,3 +910,36 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   passed on the released code. Installers not test-installed. Published as the GitHub release
   `v0.4.2`; older release banners point to 0.4.2.
 - Next action: Quintaton 16 (derived Quintadena voice) is 6 dB too soft in organ 47.
+
+## Reed levels, flue compass voicing and temperaments (2026-12-15)
+
+- Reed levels (user request, web research): reed stops of the example organs raised relative
+  to their principal 8 and given a compass slope (`python/reed_levels.py`,
+  `reed_levels.json`, applied by `export_organs.build_organ`); reed tail H9-H16 in
+  `PipeCompiler.cpp` and `harmonic_voicing.py`, not for formant voices. Details:
+  `docs/REED_LEVELS.md`.
+- Items of "a corriger.txt": treble balance (`flue_level_curve.py`, knee C4, -3 dB per
+  octave), bass/treble timbre (compass tilt on open pipes in `jet_drive_trims.py`), faster
+  principals (`jet_growth` 0.5), shorter attack and release glide (`dsp/PipeModel.h`), harmonic
+  flutes with a half-length hole (character field `node_hole`, schema count 25), Cromorne and
+  Vox humana reviewed. Details: `docs/FLUE_COMPASS_VOICING.md`.
+- Vox humana: two attempts to strengthen the formant failed (cancelled by the trim
+  compensation, or level jumps up to 4 dB and pitch failures); the voice stays as before. A
+  stronger formant needs a revoicing with level calibration.
+- Organ 06 master 7 -> 3.5 dB (full registration peaked at 1.33 after the reed raise).
+- `tune_catalogue.py`: harmonic-ratio estimator locks are measured on the spectrum (9 Vox and
+  Regal notes were reported out of tune, correct to 0.04 cent).
+- Temperaments: 11 temperaments shared by the plugin, Studio and VPO (`PitchResampler.h`,
+  `pitch_resampler.py`, settings and session files).
+- Examples, factory voices, tonal styles, compositions, loudness, style and reed tables and
+  `docs/CATALOGUE_TUNING.json` regenerated (`tune_catalogue --update`: 0 corrections, 0
+  failures).
+- Tests: VibeOrgan `build/vpo` rebuilt, CTest 24/24 passed (plus `vibeorgan_vpo_ui`);
+  vibeorgan-multiplatform `build/core` 14/14 and `build/vpo` 24/24 passed; Python regression
+  27 suites passed, GUI suites and `--gui` variants passed.
+- vibeorgan-multiplatform: same sources and regenerated data; Qt changes (node_hole in
+  `VoiceTab.cpp`, temperaments in `StudioWindow.cpp` and `QtUI/SettingsView`) not compiled:
+  Qt 6 is not installed on this machine.
+- Remaining: 22 reed stops reach the +12 dB cap; 19 of them are within 1.6 dB of their target,
+  three are further below (organ 27 Bombarde 16 by 5 dB, organ 26 Clairon 4 by 3.4 dB, organ 08
+  Clarionet 8 by 2.1 dB). Vox humana formant; listening.

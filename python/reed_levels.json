@@ -1,0 +1,1789 @@
+{
+  "gain_db": {
+    "02 French Romantic - Le Havre - Sacre Coeur": {
+      "Basson-Hautbois 8": 9.17,
+      "Trompette 8": 5.33,
+      "Clairon 4": 5.63
+    },
+    "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {
+      "Trompette 8": 7.6,
+      "Clairon 4": 6.35
+    },
+    "05 French Romantic - Lyon - Sacre Coeur": {
+      "Trompette harmonique 8": 2.37,
+      "Basson-Hautbois 8": 8.31
+    },
+    "06 French Neoclassical - Paris - Notre Dame choir": {
+      "Trompette 8": 8.88,
+      "Clairon 4": 10.7,
+      "Trompette en chamade 8 (D)": 8.25,
+      "Cromorne 8": 5.96,
+      "Bombarde 16": 11.91
+    },
+    "07 French Eclectic - Sezanne - Saint Denis": {
+      "Trompette 8": 9.1,
+      "Clairon 4": 6.26,
+      "Cromorne 8": 4.71,
+      "Bombarde 16": 9.81,
+      "Voix humaine 8": 11.68
+    },
+    "08 English Romantic - Chester - St Werburgh": {
+      "Tromba (from 25) 8": 4.48,
+      "Contra Faggotto 16": 10.96,
+      "Oboe 8": 7.79,
+      "Horn 8": 3.96,
+      "Clarionet 8": 12.0,
+      "Tromba (in main case) 8": 8.54,
+      "Trombone 16": 8.74
+    },
+    "09 French Classical - Lyon - Ahrend classical choir": {
+      "Trompette 8": 8.49,
+      "Clairon 4": 6.09,
+      "Cromorne 8": 4.88,
+      "Voix humaine 8": 11.5
+    },
+    "10 French Romantic - Caen - Abbaye aux Dames romantic": {
+      "Basson 16": 11.8,
+      "Trompette 8": 5.68,
+      "Basson-Hautbois 8": 7.85,
+      "Clairon 4": 3.59
+    },
+    "11 German Baroque - Reinhardtsgrimma - Silbermann 1731": {
+      "Posaunenbass 16": 8.77
+    },
+    "12 German Baroque - Grosshartmannsdorf - Silbermann 1741": {
+      "Posaunenbass 16": 8.77
+    },
+    "13 German Baroque - Fraureuth - Silbermann 1742": {
+      "Posaunenbass 16": 8.78
+    },
+    "14 German Baroque - Forchheim - Silbermann": {
+      "Posaunenbass 16": 8.77
+    },
+    "15 German Baroque - Ponitz - Silbermann 1737": {
+      "Vox humana 8": 12.0,
+      "Posaunenbass 16": 8.76
+    },
+    "16 German Baroque - Nassau - Silbermann 1748": {
+      "Posaunenbass 16": 8.76
+    },
+    "17 German Baroque - Zoblitz - Silbermann": {
+      "Posaunenbass 16": 8.77
+    },
+    "18 German Baroque - Oederan - Silbermann 1727": {
+      "Vox humana 8": 12.0,
+      "Posaunenbass 16": 8.77,
+      "Trompete 8": 7.33
+    },
+    "19 French Classical - Houdan - Saint Jacques": {
+      "Trompette 8": 8.39,
+      "Voix humaine 8": 11.97,
+      "Clairon 4": 6.81,
+      "Cromorne 8": 4.69
+    },
+    "20 Alsatian Romantic - Niedernai - Rinckenbach 1898": {
+      "Trompette 8": 4.47,
+      "Basson-Hautbois 8": 9.16,
+      "Posaunbass 16": 8.72
+    },
+    "21 French Romantic - Livarot - Saint Ouen": {
+      "Basson 16": 12.0,
+      "Trompette 8": 5.33,
+      "Basson-Hautbois 8": 9.14
+    },
+    "22 French Romantic - Le Havre - Notre Dame de Bonsecours": {
+      "Trompette 8": 5.34,
+      "Basson-Hautbois 8": 9.18
+    },
+    "23 French Romantic - Villefranche - Mongre 1869": {
+      "Basson 16": 12.0,
+      "Trompette 8": 7.89,
+      "Clairon 4": 5.17,
+      "Basson-Hautbois 8": 9.17,
+      "Trompette harmonique 8": 3.29,
+      "Voix humaine 8": 12.0
+    },
+    "24 French Romantic - Rouen - Saint Godard": {
+      "Bombarde 16": 8.32,
+      "Trompette 8": 6.15,
+      "Clairon 4": 7.77,
+      "Cromorne 8": 5.23,
+      "Tuba magna 16": 5.94,
+      "Basson-Hautbois 8": 7.4
+    },
+    "25 French Romantic - Vimoutiers - Notre Dame 1899": {
+      "Trompette 8": 5.33,
+      "Clairon 4": 5.64,
+      "Clarinette 8": 9.45,
+      "Basson 16": 12.0,
+      "Basson-Hautbois 8": 9.16,
+      "Voix humaine 8": 12.0,
+      "Bombarde 16": 8.74
+    },
+    "26 French Classical - Saint Chinian - Micot 1772": {
+      "Trompette 8": 9.67,
+      "Voix humaine 8": 12.0,
+      "Clairon 4": 12.0,
+      "Cromorne 8": 4.17
+    },
+    "27 French Classical - Roquemaure - Saint Jean Baptiste": {
+      "Trompette 8 (B+D)": 7.41,
+      "Cromorne 8 (B+D)": 6.34,
+      "Voix humaine 8 (B+D)": 12.0,
+      "Bombarde 16": 12.0
+    },
+    "28 French Classical - Rivesaltes - Grinda 1825": {
+      "Trompette 8": 7.41,
+      "Voix humaine 8": 12.0,
+      "Chamade 4-8": 6.54,
+      "Clairon 4": 8.34,
+      "Cromorne 8": 6.49
+    },
+    "29 French Romantic - Poligny - Cavaille Coll 1859": {
+      "Trompette 8": 6.12,
+      "Clairon 4": 3.48,
+      "Basson-Hautbois 8": 7.4,
+      "Voix humaine 8": 11.67,
+      "Bombarde 16": 8.29
+    },
+    "30 French Neoclassical - La Clusaz - Xavier Silbermann": {
+      "Trompette 8": 7.65,
+      "Cromorne 8": 4.01
+    },
+    "37 English Chamber - Massloh - Goetze and Gwynn": {
+      "Regal bass 8": 11.24,
+      "Regal treble 8": 7.03
+    },
+    "38 French Neoclassical - Caen - Saint Michel": {
+      "Trompette 8": 7.39,
+      "Basson-Hautbois 8": 8.82
+    },
+    "39 French Romantic - Rouen - Sainte Madeleine choir": {
+      "Trompette 8": 3.53,
+      "Basson 16": 10.94,
+      "Basson-Hautbois 8": 7.4,
+      "Clairon 4": 3.04
+    },
+    "40 French Romantic - Trouville - Notre Dame des Victoires": {
+      "Trompette 8": 6.49,
+      "Clairon 4": 3.88,
+      "Basson 16": 12.0,
+      "Basson-Hautbois 8": 7.78,
+      "Voix humaine 8": 12.0,
+      "Trompette harmonique 8": 1.9
+    },
+    "41 German Baroque - Freiberg - Dom Silbermann 1714": {
+      "Clarin 4": 4.53,
+      "Krummhorn 8": 5.47,
+      "Vox humana 8": 11.57,
+      "Posaunenbass 16": 8.43,
+      "Trompetenbass 8": 5.45,
+      "Clarinbass 4": 8.69,
+      "Trompete 8": 3.35
+    },
+    "42 German Baroque - Glauchau - St Georgen Silbermann 1730": {
+      "Vox humana 8": 12.0,
+      "Posaunenbass 16": 8.78,
+      "Trompete 8": 7.36
+    },
+    "43 German Baroque - Crostau - Silbermann 1732": {
+      "Posaunenbass 16": 8.77
+    },
+    "44 German Baroque - Rotha - St Georgen Silbermann 1721": {
+      "Posaune 16": 8.77,
+      "Trompete 8": 7.37
+    },
+    "45 French Classical - Marmoutier - Andreas Silbermann 1710": {
+      "Trompette 8 (B+D)": 6.91,
+      "Voix humaine 8": 12.0,
+      "Clairon 4 (B+D)": 7.54,
+      "Cromorne 8": 4.45,
+      "Bombarde 16": 12.0,
+      "Trompette 8": 9.66
+    },
+    "46 French Classical - Ebersmunster - Andreas Silbermann 1732": {
+      "Trompette 8 (B+D)": 6.73,
+      "Clairon 4 (B+D)": 7.17,
+      "Voix humaine 8": 12.0,
+      "Cromorne 8": 4.57,
+      "Trompette 8": 9.34,
+      "Bombarde 16": 11.93,
+      "Clairon 4": 11.89
+    },
+    "47 French Romantic - Paris - Saint Antoine des Quinze Vingts": {
+      "Bombarde 16": 8.81,
+      "Trompette 8": 8.12,
+      "Clairon 4": 8.17,
+      "Cor anglais 8": 5.86,
+      "Basson 16": 12.0,
+      "Trompette harmonique 8": 3.27,
+      "Basson-Hautbois 8": 9.17,
+      "Clarinette 8": 10.86,
+      "Voix humaine 8": 12.0
+    },
+    "48 French Romantic - Decazeville - Cavaille Coll 1874": {
+      "Basson-Hautbois 8": 9.17,
+      "Trompette 8": 5.34
+    },
+    "49 French Romantic - Bayeux - Cathedral choir Cavaille Coll 1861": {
+      "Trompette 8": 4.01,
+      "Basson-Hautbois 8": 7.9
+    },
+    "50 French Romantic - Les Andelys - Notre Dame": {
+      "Basson 16": 10.95,
+      "Trompette 8": 4.16,
+      "Clairon 4": 3.49,
+      "Basson-Hautbois 8": 8.02,
+      "Voix humaine 8": 12.0,
+      "Bombarde 16": 8.31
+    }
+  },
+  "slope_db": {
+    "02 French Romantic - Le Havre - Sacre Coeur": {
+      "Basson-Hautbois 8": 1.66,
+      "Trompette 8": 2.08,
+      "Clairon 4": 0.38
+    },
+    "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {
+      "Trompette 8": 0.91,
+      "Clairon 4": 1.13
+    },
+    "05 French Romantic - Lyon - Sacre Coeur": {
+      "Trompette harmonique 8": 1.85,
+      "Basson-Hautbois 8": 1.7
+    },
+    "06 French Neoclassical - Paris - Notre Dame choir": {
+      "Trompette 8": 1.73,
+      "Clairon 4": -0.61,
+      "Trompette en chamade 8 (D)": 3.95,
+      "Cromorne 8": 2.37,
+      "Bombarde 16": 4.0
+    },
+    "07 French Eclectic - Sezanne - Saint Denis": {
+      "Trompette 8": 0.89,
+      "Clairon 4": 1.69,
+      "Cromorne 8": 2.17,
+      "Bombarde 16": 4.0,
+      "Voix humaine 8": 3.55
+    },
+    "08 English Romantic - Chester - St Werburgh": {
+      "Tromba (from 25) 8": 1.64,
+      "Contra Faggotto 16": 4.0,
+      "Oboe 8": 1.5,
+      "Horn 8": 1.92,
+      "Clarionet 8": 2.05,
+      "Tromba (in main case) 8": 2.09,
+      "Trombone 16": 3.45
+    },
+    "09 French Classical - Lyon - Ahrend classical choir": {
+      "Trompette 8": 1.77,
+      "Voix humaine 8": 4.0,
+      "Clairon 4": 1.97,
+      "Cromorne 8": 2.58
+    },
+    "10 French Romantic - Caen - Abbaye aux Dames romantic": {
+      "Basson 16": 2.96,
+      "Trompette 8": 0.56,
+      "Basson-Hautbois 8": 1.93,
+      "Clairon 4": 1.03
+    },
+    "11 German Baroque - Reinhardtsgrimma - Silbermann 1731": {
+      "Posaunenbass 16": 4.0
+    },
+    "12 German Baroque - Grosshartmannsdorf - Silbermann 1741": {
+      "Posaunenbass 16": 4.0
+    },
+    "13 German Baroque - Fraureuth - Silbermann 1742": {
+      "Posaunenbass 16": 4.0
+    },
+    "14 German Baroque - Forchheim - Silbermann": {
+      "Posaunenbass 16": 4.0
+    },
+    "15 German Baroque - Ponitz - Silbermann 1737": {
+      "Vox humana 8": 3.75,
+      "Posaunenbass 16": 4.0
+    },
+    "16 German Baroque - Nassau - Silbermann 1748": {
+      "Posaunenbass 16": 4.0
+    },
+    "17 German Baroque - Zoblitz - Silbermann": {
+      "Posaunenbass 16": 4.0
+    },
+    "18 German Baroque - Oederan - Silbermann 1727": {
+      "Vox humana 8": 3.67,
+      "Posaunenbass 16": 4.0,
+      "Trompete 8": 0.95
+    },
+    "19 French Classical - Houdan - Saint Jacques": {
+      "Trompette 8": 4.0,
+      "Voix humaine 8": 4.0,
+      "Clairon 4": 1.61,
+      "Cromorne 8": 2.56
+    },
+    "20 Alsatian Romantic - Niedernai - Rinckenbach 1898": {
+      "Trompette 8": 1.65,
+      "Basson-Hautbois 8": 1.66,
+      "Posaunbass 16": 3.46
+    },
+    "21 French Romantic - Livarot - Saint Ouen": {
+      "Basson 16": 2.77,
+      "Trompette 8": 2.09,
+      "Basson-Hautbois 8": 1.66
+    },
+    "22 French Romantic - Le Havre - Notre Dame de Bonsecours": {
+      "Trompette 8": 2.09,
+      "Basson-Hautbois 8": 1.67
+    },
+    "23 French Romantic - Villefranche - Mongre 1869": {
+      "Basson 16": 2.77,
+      "Trompette 8": -0.49,
+      "Clairon 4": 0.16,
+      "Basson-Hautbois 8": 1.65,
+      "Trompette harmonique 8": 1.69,
+      "Voix humaine 8": 2.36
+    },
+    "24 French Romantic - Rouen - Saint Godard": {
+      "Bombarde 16": 3.62,
+      "Trompette 8": 0.32,
+      "Clairon 4": -2.4,
+      "Cromorne 8": 1.62,
+      "Tuba magna 16": 4.0,
+      "Basson-Hautbois 8": 1.94
+    },
+    "25 French Romantic - Vimoutiers - Notre Dame 1899": {
+      "Trompette 8": 2.08,
+      "Clairon 4": 0.37,
+      "Clarinette 8": 1.92,
+      "Basson 16": 4.0,
+      "Basson-Hautbois 8": 1.66,
+      "Voix humaine 8": 2.37,
+      "Bombarde 16": 3.46
+    },
+    "26 French Classical - Saint Chinian - Micot 1772": {
+      "Trompette 8": 0.73,
+      "Voix humaine 8": 3.56,
+      "Clairon 4": -3.65,
+      "Cromorne 8": 2.32
+    },
+    "27 French Classical - Roquemaure - Saint Jean Baptiste": {
+      "Trompette 8 (B+D)": 2.47,
+      "Cromorne 8 (B+D)": 1.87,
+      "Voix humaine 8 (B+D)": 3.56
+    },
+    "28 French Classical - Rivesaltes - Grinda 1825": {
+      "Trompette 8": 2.46,
+      "Voix humaine 8": 3.56,
+      "Chamade 4-8": 2.6,
+      "Clairon 4": 1.05,
+      "Cromorne 8": 3.4
+    },
+    "29 French Romantic - Poligny - Cavaille Coll 1859": {
+      "Trompette 8": 0.34,
+      "Clairon 4": 0.77,
+      "Basson-Hautbois 8": 1.94,
+      "Voix humaine 8": 2.72,
+      "Bombarde 16": 3.64
+    },
+    "30 French Neoclassical - La Clusaz - Xavier Silbermann": {
+      "Trompette 8": 2.56,
+      "Cromorne 8": 2.21
+    },
+    "37 English Chamber - Massloh - Goetze and Gwynn": {
+      "Regal bass 8": -1.73,
+      "Regal treble 8": 1.86
+    },
+    "38 French Neoclassical - Caen - Saint Michel": {
+      "Trompette 8": 3.29,
+      "Basson-Hautbois 8": 3.11
+    },
+    "39 French Romantic - Rouen - Sainte Madeleine choir": {
+      "Trompette 8": 2.52,
+      "Basson 16": 4.0,
+      "Basson-Hautbois 8": 1.97,
+      "Clairon 4": 1.12
+    },
+    "40 French Romantic - Trouville - Notre Dame des Victoires": {
+      "Trompette 8": 0.4,
+      "Clairon 4": 0.31,
+      "Basson 16": 2.98,
+      "Trompette harmonique 8": 1.54,
+      "Basson-Hautbois 8": 1.5,
+      "Voix humaine 8": 2.22
+    },
+    "41 German Baroque - Freiberg - Dom Silbermann 1714": {
+      "Trompete 8": 3.27,
+      "Clarin 4": 1.73,
+      "Krummhorn 8": 2.47,
+      "Vox humana 8": 4.0,
+      "Posaunenbass 16": 4.0,
+      "Trompetenbass 8": 1.82,
+      "Clarinbass 4": -0.74
+    },
+    "42 German Baroque - Glauchau - St Georgen Silbermann 1730": {
+      "Vox humana 8": 3.75,
+      "Posaunenbass 16": 4.0,
+      "Trompete 8": 0.91
+    },
+    "43 German Baroque - Crostau - Silbermann 1732": {
+      "Posaunenbass 16": 4.0
+    },
+    "44 German Baroque - Rotha - St Georgen Silbermann 1721": {
+      "Posaune 16": 4.0,
+      "Trompete 8": 0.91
+    },
+    "45 French Classical - Marmoutier - Andreas Silbermann 1710": {
+      "Trompette 8 (B+D)": 2.75,
+      "Voix humaine 8": 3.75,
+      "Clairon 4 (B+D)": 1.26,
+      "Cromorne 8": 2.47,
+      "Bombarde 16": 4.0,
+      "Trompette 8": 1.24
+    },
+    "46 French Classical - Ebersmunster - Andreas Silbermann 1732": {
+      "Trompette 8 (B+D)": 2.91,
+      "Clairon 4 (B+D)": 1.43,
+      "Voix humaine 8": 4.0,
+      "Cromorne 8": 2.52,
+      "Trompette 8": 1.37,
+      "Bombarde 16": 4.0,
+      "Clairon 4": -1.26
+    },
+    "47 French Romantic - Paris - Saint Antoine des Quinze Vingts": {
+      "Bombarde 16": 3.83,
+      "Trompette 8": -0.24,
+      "Clairon 4": -1.04,
+      "Cor anglais 8": 1.7,
+      "Basson 16": 4.0,
+      "Trompette harmonique 8": 1.68,
+      "Basson-Hautbois 8": 1.65,
+      "Clarinette 8": 2.05,
+      "Voix humaine 8": 2.36
+    },
+    "48 French Romantic - Decazeville - Cavaille Coll 1874": {
+      "Basson-Hautbois 8": 1.66,
+      "Trompette 8": 2.08
+    },
+    "49 French Romantic - Bayeux - Cathedral choir Cavaille Coll 1861": {
+      "Trompette 8": 2.56,
+      "Basson-Hautbois 8": 2.0
+    },
+    "50 French Romantic - Les Andelys - Notre Dame": {
+      "Basson 16": 4.0,
+      "Trompette 8": 2.51,
+      "Clairon 4": 0.77,
+      "Basson-Hautbois 8": 1.96,
+      "Voix humaine 8": 2.74,
+      "Bombarde 16": 3.63
+    }
+  },
+  "measured": {
+    "02 French Romantic - Le Havre - Sacre Coeur": {
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.17,
+        "target_db": 0.0,
+        "gain_db": 9.17,
+        "before_slope_db": -0.66,
+        "slope_db": 1.66
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.33,
+        "target_db": 4.0,
+        "gain_db": 5.33,
+        "before_slope_db": -0.08,
+        "slope_db": 2.08
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -3.63,
+        "target_db": 2.0,
+        "gain_db": 5.63,
+        "before_slope_db": 1.62,
+        "slope_db": 0.38
+      }
+    },
+    "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -4.6,
+        "target_db": 3.0,
+        "gain_db": 7.6,
+        "before_slope_db": 1.09,
+        "slope_db": 0.91
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -6.35,
+        "target_db": 0.0,
+        "gain_db": 6.35,
+        "before_slope_db": 0.87,
+        "slope_db": 1.13
+      }
+    },
+    "05 French Romantic - Lyon - Sacre Coeur": {
+      "Trompette harmonique 8": {
+        "reference": "Montre 8",
+        "before_db": 1.63,
+        "target_db": 4.0,
+        "gain_db": 2.37,
+        "before_slope_db": 0.15,
+        "slope_db": 1.85
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -8.31,
+        "target_db": 0.0,
+        "gain_db": 8.31,
+        "before_slope_db": -0.7,
+        "slope_db": 1.7
+      }
+    },
+    "06 French Neoclassical - Paris - Notre Dame choir": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -2.88,
+        "target_db": 6.0,
+        "gain_db": 8.88,
+        "before_slope_db": 0.27,
+        "slope_db": 1.73
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -6.7,
+        "target_db": 4.0,
+        "gain_db": 10.7,
+        "before_slope_db": 2.61,
+        "slope_db": -0.61
+      },
+      "Trompette en chamade 8 (D)": {
+        "reference": "Montre 8",
+        "before_db": -4.25,
+        "target_db": 4.0,
+        "gain_db": 8.25,
+        "before_slope_db": -1.95,
+        "slope_db": 3.95
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -6.96,
+        "target_db": -1.0,
+        "gain_db": 5.96,
+        "before_slope_db": -1.37,
+        "slope_db": 2.37
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -4.91,
+        "target_db": 7.0,
+        "gain_db": 11.91,
+        "before_slope_db": -3.05,
+        "slope_db": 4.0
+      }
+    },
+    "07 French Eclectic - Sezanne - Saint Denis": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.1,
+        "target_db": 6.0,
+        "gain_db": 9.1,
+        "before_slope_db": 1.11,
+        "slope_db": 0.89
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -4.26,
+        "target_db": 2.0,
+        "gain_db": 6.26,
+        "before_slope_db": 0.31,
+        "slope_db": 1.69
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.71,
+        "target_db": -1.0,
+        "gain_db": 4.71,
+        "before_slope_db": -1.17,
+        "slope_db": 2.17
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -4.81,
+        "target_db": 5.0,
+        "gain_db": 9.81,
+        "before_slope_db": -3.26,
+        "slope_db": 4.0
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -15.68,
+        "target_db": -4.0,
+        "gain_db": 11.68,
+        "before_slope_db": -3.55,
+        "slope_db": 3.55
+      }
+    },
+    "08 English Romantic - Chester - St Werburgh": {
+      "Tromba (from 25) 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": -0.48,
+        "target_db": 4.0,
+        "gain_db": 4.48,
+        "before_slope_db": 0.36,
+        "slope_db": 1.64
+      },
+      "Contra Faggotto 16": {
+        "reference": "Open Diapason 8",
+        "before_db": -11.96,
+        "target_db": -1.0,
+        "gain_db": 10.96,
+        "before_slope_db": -3.45,
+        "slope_db": 4.0
+      },
+      "Oboe 8": {
+        "reference": "Open Diapason 8",
+        "before_db": -7.79,
+        "target_db": 0.0,
+        "gain_db": 7.79,
+        "before_slope_db": -0.5,
+        "slope_db": 1.5
+      },
+      "Horn 8": {
+        "reference": "Open Diapason 8",
+        "before_db": 0.04,
+        "target_db": 4.0,
+        "gain_db": 3.96,
+        "before_slope_db": 0.08,
+        "slope_db": 1.92
+      },
+      "Clarionet 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": -15.05,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -1.05,
+        "slope_db": 2.05
+      },
+      "Tromba (in main case) 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": -4.54,
+        "target_db": 4.0,
+        "gain_db": 8.54,
+        "before_slope_db": -0.09,
+        "slope_db": 2.09
+      },
+      "Trombone 16": {
+        "reference": "Open Diapason I 8",
+        "before_db": -1.74,
+        "target_db": 7.0,
+        "gain_db": 8.74,
+        "before_slope_db": -1.45,
+        "slope_db": 3.45
+      }
+    },
+    "09 French Classical - Lyon - Ahrend classical choir": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -2.49,
+        "target_db": 6.0,
+        "gain_db": 8.49,
+        "before_slope_db": 0.23,
+        "slope_db": 1.77
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -15.5,
+        "target_db": -4.0,
+        "gain_db": 11.5,
+        "before_slope_db": -4.77,
+        "slope_db": 4.0
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -4.09,
+        "target_db": 2.0,
+        "gain_db": 6.09,
+        "before_slope_db": 0.03,
+        "slope_db": 1.97
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.88,
+        "target_db": -1.0,
+        "gain_db": 4.88,
+        "before_slope_db": -1.58,
+        "slope_db": 2.58
+      }
+    },
+    "10 French Romantic - Caen - Abbaye aux Dames romantic": {
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -12.8,
+        "target_db": -1.0,
+        "gain_db": 11.8,
+        "before_slope_db": -1.96,
+        "slope_db": 2.96
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": 0.32,
+        "target_db": 6.0,
+        "gain_db": 5.68,
+        "before_slope_db": 1.44,
+        "slope_db": 0.56
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -7.85,
+        "target_db": 0.0,
+        "gain_db": 7.85,
+        "before_slope_db": -0.93,
+        "slope_db": 1.93
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -1.59,
+        "target_db": 2.0,
+        "gain_db": 3.59,
+        "before_slope_db": 0.97,
+        "slope_db": 1.03
+      }
+    },
+    "11 German Baroque - Reinhardtsgrimma - Silbermann 1731": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.03,
+        "slope_db": 4.0
+      }
+    },
+    "12 German Baroque - Grosshartmannsdorf - Silbermann 1741": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.03,
+        "slope_db": 4.0
+      }
+    },
+    "13 German Baroque - Fraureuth - Silbermann 1742": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.78,
+        "target_db": 4.0,
+        "gain_db": 8.78,
+        "before_slope_db": -3.02,
+        "slope_db": 4.0
+      }
+    },
+    "14 German Baroque - Forchheim - Silbermann": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.03,
+        "slope_db": 4.0
+      }
+    },
+    "15 German Baroque - Ponitz - Silbermann 1737": {
+      "Vox humana 8": {
+        "reference": "Principal 8",
+        "before_db": -16.54,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.75,
+        "slope_db": 3.75
+      },
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.76,
+        "target_db": 4.0,
+        "gain_db": 8.76,
+        "before_slope_db": -3.03,
+        "slope_db": 4.0
+      }
+    },
+    "16 German Baroque - Nassau - Silbermann 1748": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.76,
+        "target_db": 4.0,
+        "gain_db": 8.76,
+        "before_slope_db": -3.02,
+        "slope_db": 4.0
+      }
+    },
+    "17 German Baroque - Zoblitz - Silbermann": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.03,
+        "slope_db": 4.0
+      }
+    },
+    "18 German Baroque - Oederan - Silbermann 1727": {
+      "Vox humana 8": {
+        "reference": "Principal 8",
+        "before_db": -17.5,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.67,
+        "slope_db": 3.67
+      },
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.02,
+        "slope_db": 4.0
+      },
+      "Trompete 8": {
+        "reference": "Principal 8",
+        "before_db": -4.33,
+        "target_db": 3.0,
+        "gain_db": 7.33,
+        "before_slope_db": 1.05,
+        "slope_db": 0.95
+      }
+    },
+    "19 French Classical - Houdan - Saint Jacques": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -4.39,
+        "target_db": 4.0,
+        "gain_db": 8.39,
+        "before_slope_db": -2.71,
+        "slope_db": 4.0
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -15.97,
+        "target_db": -4.0,
+        "gain_db": 11.97,
+        "before_slope_db": -4.27,
+        "slope_db": 4.0
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -4.81,
+        "target_db": 2.0,
+        "gain_db": 6.81,
+        "before_slope_db": 0.39,
+        "slope_db": 1.61
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.69,
+        "target_db": -1.0,
+        "gain_db": 4.69,
+        "before_slope_db": -1.56,
+        "slope_db": 2.56
+      }
+    },
+    "20 Alsatian Romantic - Niedernai - Rinckenbach 1898": {
+      "Trompette 8": {
+        "reference": "Principal 8",
+        "before_db": -0.47,
+        "target_db": 4.0,
+        "gain_db": 4.47,
+        "before_slope_db": 0.35,
+        "slope_db": 1.65
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Principal 8",
+        "before_db": -9.16,
+        "target_db": 0.0,
+        "gain_db": 9.16,
+        "before_slope_db": -0.66,
+        "slope_db": 1.66
+      },
+      "Posaunbass 16": {
+        "reference": "Principal 8",
+        "before_db": -1.72,
+        "target_db": 7.0,
+        "gain_db": 8.72,
+        "before_slope_db": -1.46,
+        "slope_db": 3.46
+      }
+    },
+    "21 French Romantic - Livarot - Saint Ouen": {
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.26,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -1.77,
+        "slope_db": 2.77
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.33,
+        "target_db": 4.0,
+        "gain_db": 5.33,
+        "before_slope_db": -0.09,
+        "slope_db": 2.09
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.14,
+        "target_db": 0.0,
+        "gain_db": 9.14,
+        "before_slope_db": -0.66,
+        "slope_db": 1.66
+      }
+    },
+    "22 French Romantic - Le Havre - Notre Dame de Bonsecours": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.34,
+        "target_db": 4.0,
+        "gain_db": 5.34,
+        "before_slope_db": -0.09,
+        "slope_db": 2.09
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.18,
+        "target_db": 0.0,
+        "gain_db": 9.18,
+        "before_slope_db": -0.67,
+        "slope_db": 1.67
+      }
+    },
+    "23 French Romantic - Villefranche - Mongre 1869": {
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.3,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -1.77,
+        "slope_db": 2.77
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.89,
+        "target_db": 6.0,
+        "gain_db": 7.89,
+        "before_slope_db": 2.49,
+        "slope_db": -0.49
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -3.17,
+        "target_db": 2.0,
+        "gain_db": 5.17,
+        "before_slope_db": 1.84,
+        "slope_db": 0.16
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.17,
+        "target_db": 0.0,
+        "gain_db": 9.17,
+        "before_slope_db": -0.65,
+        "slope_db": 1.65
+      },
+      "Trompette harmonique 8": {
+        "reference": "Montre 8",
+        "before_db": 0.71,
+        "target_db": 4.0,
+        "gain_db": 3.29,
+        "before_slope_db": 0.31,
+        "slope_db": 1.69
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -17.65,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.36,
+        "slope_db": 2.36
+      }
+    },
+    "24 French Romantic - Rouen - Saint Godard": {
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -1.32,
+        "target_db": 7.0,
+        "gain_db": 8.32,
+        "before_slope_db": -1.62,
+        "slope_db": 3.62
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -0.15,
+        "target_db": 6.0,
+        "gain_db": 6.15,
+        "before_slope_db": 1.68,
+        "slope_db": 0.32
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -3.77,
+        "target_db": 4.0,
+        "gain_db": 7.77,
+        "before_slope_db": 4.4,
+        "slope_db": -2.4
+      },
+      "Cromorne 8": {
+        "reference": "Principal 8",
+        "before_db": -6.23,
+        "target_db": -1.0,
+        "gain_db": 5.23,
+        "before_slope_db": -0.62,
+        "slope_db": 1.62
+      },
+      "Tuba magna 16": {
+        "reference": "Diapason 8",
+        "before_db": -0.94,
+        "target_db": 5.0,
+        "gain_db": 5.94,
+        "before_slope_db": -2.84,
+        "slope_db": 4.0
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Diapason 8",
+        "before_db": -7.4,
+        "target_db": 0.0,
+        "gain_db": 7.4,
+        "before_slope_db": -0.94,
+        "slope_db": 1.94
+      }
+    },
+    "25 French Romantic - Vimoutiers - Notre Dame 1899": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.33,
+        "target_db": 4.0,
+        "gain_db": 5.33,
+        "before_slope_db": -0.08,
+        "slope_db": 2.08
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -3.64,
+        "target_db": 2.0,
+        "gain_db": 5.64,
+        "before_slope_db": 1.63,
+        "slope_db": 0.37
+      },
+      "Clarinette 8": {
+        "reference": "Principal 8",
+        "before_db": -10.45,
+        "target_db": -1.0,
+        "gain_db": 9.45,
+        "before_slope_db": -0.92,
+        "slope_db": 1.92
+      },
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.33,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.61,
+        "slope_db": 4.0
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.16,
+        "target_db": 0.0,
+        "gain_db": 9.16,
+        "before_slope_db": -0.66,
+        "slope_db": 1.66
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -17.64,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.37,
+        "slope_db": 2.37
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -1.74,
+        "target_db": 7.0,
+        "gain_db": 8.74,
+        "before_slope_db": -1.46,
+        "slope_db": 3.46
+      }
+    },
+    "26 French Classical - Saint Chinian - Micot 1772": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.67,
+        "target_db": 6.0,
+        "gain_db": 9.67,
+        "before_slope_db": 1.27,
+        "slope_db": 0.73
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -17.35,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.56,
+        "slope_db": 3.56
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -11.36,
+        "target_db": 4.0,
+        "gain_db": 12.0,
+        "before_slope_db": 5.65,
+        "slope_db": -3.65
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.17,
+        "target_db": -1.0,
+        "gain_db": 4.17,
+        "before_slope_db": -1.32,
+        "slope_db": 2.32
+      }
+    },
+    "27 French Classical - Roquemaure - Saint Jean Baptiste": {
+      "Trompette 8 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -3.41,
+        "target_db": 4.0,
+        "gain_db": 7.41,
+        "before_slope_db": -0.47,
+        "slope_db": 2.47
+      },
+      "Cromorne 8 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -7.34,
+        "target_db": -1.0,
+        "gain_db": 6.34,
+        "before_slope_db": -0.87,
+        "slope_db": 1.87
+      },
+      "Voix humaine 8 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -17.33,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.56,
+        "slope_db": 3.56
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -10.02,
+        "target_db": 7.0,
+        "gain_db": 12.0,
+        "before_slope_db": null,
+        "slope_db": 0.0
+      }
+    },
+    "28 French Classical - Rivesaltes - Grinda 1825": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.41,
+        "target_db": 4.0,
+        "gain_db": 7.41,
+        "before_slope_db": -0.46,
+        "slope_db": 2.46
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -17.34,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.56,
+        "slope_db": 3.56
+      },
+      "Chamade 4-8": {
+        "reference": "Montre 8",
+        "before_db": -4.54,
+        "target_db": 2.0,
+        "gain_db": 6.54,
+        "before_slope_db": -0.6,
+        "slope_db": 2.6
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -6.34,
+        "target_db": 2.0,
+        "gain_db": 8.34,
+        "before_slope_db": 0.95,
+        "slope_db": 1.05
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -7.49,
+        "target_db": -1.0,
+        "gain_db": 6.49,
+        "before_slope_db": -2.4,
+        "slope_db": 3.4
+      }
+    },
+    "29 French Romantic - Poligny - Cavaille Coll 1859": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -0.12,
+        "target_db": 6.0,
+        "gain_db": 6.12,
+        "before_slope_db": 1.66,
+        "slope_db": 0.34
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -1.48,
+        "target_db": 2.0,
+        "gain_db": 3.48,
+        "before_slope_db": 1.23,
+        "slope_db": 0.77
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -7.4,
+        "target_db": 0.0,
+        "gain_db": 7.4,
+        "before_slope_db": -0.94,
+        "slope_db": 1.94
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -15.67,
+        "target_db": -4.0,
+        "gain_db": 11.67,
+        "before_slope_db": -2.72,
+        "slope_db": 2.72
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -1.29,
+        "target_db": 7.0,
+        "gain_db": 8.29,
+        "before_slope_db": -1.64,
+        "slope_db": 3.64
+      }
+    },
+    "30 French Neoclassical - La Clusaz - Xavier Silbermann": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.65,
+        "target_db": 4.0,
+        "gain_db": 7.65,
+        "before_slope_db": -0.56,
+        "slope_db": 2.56
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.01,
+        "target_db": -1.0,
+        "gain_db": 4.01,
+        "before_slope_db": -1.21,
+        "slope_db": 2.21
+      }
+    },
+    "37 English Chamber - Massloh - Goetze and Gwynn": {
+      "Regal bass 8": {
+        "reference": "Open Diapason 8",
+        "before_db": -15.24,
+        "target_db": -4.0,
+        "gain_db": 11.24,
+        "before_slope_db": 1.73,
+        "slope_db": -1.73
+      },
+      "Regal treble 8": {
+        "reference": "Open Diapason 8",
+        "before_db": -11.03,
+        "target_db": -4.0,
+        "gain_db": 7.03,
+        "before_slope_db": -1.86,
+        "slope_db": 1.86
+      }
+    },
+    "38 French Neoclassical - Caen - Saint Michel": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.39,
+        "target_db": 4.0,
+        "gain_db": 7.39,
+        "before_slope_db": -1.29,
+        "slope_db": 3.29
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -8.82,
+        "target_db": 0.0,
+        "gain_db": 8.82,
+        "before_slope_db": -2.11,
+        "slope_db": 3.11
+      }
+    },
+    "39 French Romantic - Rouen - Sainte Madeleine choir": {
+      "Trompette 8": {
+        "reference": "Diapason 8",
+        "before_db": 0.47,
+        "target_db": 4.0,
+        "gain_db": 3.53,
+        "before_slope_db": -0.52,
+        "slope_db": 2.52
+      },
+      "Basson 16": {
+        "reference": "Diapason 8",
+        "before_db": -11.94,
+        "target_db": -1.0,
+        "gain_db": 10.94,
+        "before_slope_db": -3.43,
+        "slope_db": 4.0
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Diapason 8",
+        "before_db": -7.4,
+        "target_db": 0.0,
+        "gain_db": 7.4,
+        "before_slope_db": -0.97,
+        "slope_db": 1.97
+      },
+      "Clairon 4": {
+        "reference": "Diapason 8",
+        "before_db": -1.04,
+        "target_db": 2.0,
+        "gain_db": 3.04,
+        "before_slope_db": 0.88,
+        "slope_db": 1.12
+      }
+    },
+    "40 French Romantic - Trouville - Notre Dame des Victoires": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -0.49,
+        "target_db": 6.0,
+        "gain_db": 6.49,
+        "before_slope_db": 1.6,
+        "slope_db": 0.4
+      },
+      "Clairon 4": {
+        "reference": "Diapason 8",
+        "before_db": -1.88,
+        "target_db": 2.0,
+        "gain_db": 3.88,
+        "before_slope_db": 1.69,
+        "slope_db": 0.31
+      },
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.28,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -1.98,
+        "slope_db": 2.98
+      },
+      "Trompette harmonique 8": {
+        "reference": "Diapason 8",
+        "before_db": 2.1,
+        "target_db": 4.0,
+        "gain_db": 1.9,
+        "before_slope_db": 0.46,
+        "slope_db": 1.54
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Diapason 8",
+        "before_db": -7.78,
+        "target_db": 0.0,
+        "gain_db": 7.78,
+        "before_slope_db": -0.5,
+        "slope_db": 1.5
+      },
+      "Voix humaine 8": {
+        "reference": "Diapason 8",
+        "before_db": -16.27,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.22,
+        "slope_db": 2.22
+      }
+    },
+    "41 German Baroque - Freiberg - Dom Silbermann 1714": {
+      "Trompete 8": {
+        "reference": "Principal 8",
+        "before_db": -2.35,
+        "target_db": 1.0,
+        "gain_db": 3.35,
+        "before_slope_db": -1.27,
+        "slope_db": 3.27
+      },
+      "Clarin 4": {
+        "reference": "Principal 8",
+        "before_db": -4.53,
+        "target_db": 0.0,
+        "gain_db": 4.53,
+        "before_slope_db": 0.27,
+        "slope_db": 1.73
+      },
+      "Krummhorn 8": {
+        "reference": "Principal 8",
+        "before_db": -6.47,
+        "target_db": -1.0,
+        "gain_db": 5.47,
+        "before_slope_db": -1.47,
+        "slope_db": 2.47
+      },
+      "Vox humana 8": {
+        "reference": "Principal 8",
+        "before_db": -15.57,
+        "target_db": -4.0,
+        "gain_db": 11.57,
+        "before_slope_db": -4.69,
+        "slope_db": 4.0
+      },
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.43,
+        "target_db": 4.0,
+        "gain_db": 8.43,
+        "before_slope_db": -3.19,
+        "slope_db": 4.0
+      },
+      "Trompetenbass 8": {
+        "reference": "Principal 8",
+        "before_db": -2.45,
+        "target_db": 3.0,
+        "gain_db": 5.45,
+        "before_slope_db": 0.18,
+        "slope_db": 1.82
+      },
+      "Clarinbass 4": {
+        "reference": "Principal 8",
+        "before_db": -6.69,
+        "target_db": 2.0,
+        "gain_db": 8.69,
+        "before_slope_db": 2.74,
+        "slope_db": -0.74
+      }
+    },
+    "42 German Baroque - Glauchau - St Georgen Silbermann 1730": {
+      "Vox humana 8": {
+        "reference": "Principal 8",
+        "before_db": -16.53,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.75,
+        "slope_db": 3.75
+      },
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.78,
+        "target_db": 4.0,
+        "gain_db": 8.78,
+        "before_slope_db": -3.0,
+        "slope_db": 4.0
+      },
+      "Trompete 8": {
+        "reference": "Principal 8",
+        "before_db": -4.36,
+        "target_db": 3.0,
+        "gain_db": 7.36,
+        "before_slope_db": 1.09,
+        "slope_db": 0.91
+      }
+    },
+    "43 German Baroque - Crostau - Silbermann 1732": {
+      "Posaunenbass 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.02,
+        "slope_db": 4.0
+      }
+    },
+    "44 German Baroque - Rotha - St Georgen Silbermann 1721": {
+      "Posaune 16": {
+        "reference": "Principal 8",
+        "before_db": -4.77,
+        "target_db": 4.0,
+        "gain_db": 8.77,
+        "before_slope_db": -3.0,
+        "slope_db": 4.0
+      },
+      "Trompete 8": {
+        "reference": "Principal 8",
+        "before_db": -4.37,
+        "target_db": 3.0,
+        "gain_db": 7.37,
+        "before_slope_db": 1.09,
+        "slope_db": 0.91
+      }
+    },
+    "45 French Classical - Marmoutier - Andreas Silbermann 1710": {
+      "Trompette 8 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -2.91,
+        "target_db": 4.0,
+        "gain_db": 6.91,
+        "before_slope_db": -0.75,
+        "slope_db": 2.75
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -16.53,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.75,
+        "slope_db": 3.75
+      },
+      "Clairon 4 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -5.54,
+        "target_db": 2.0,
+        "gain_db": 7.54,
+        "before_slope_db": 0.74,
+        "slope_db": 1.26
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.45,
+        "target_db": -1.0,
+        "gain_db": 4.45,
+        "before_slope_db": -1.47,
+        "slope_db": 2.47
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -5.0,
+        "target_db": 7.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.83,
+        "slope_db": 4.0
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.66,
+        "target_db": 6.0,
+        "gain_db": 9.66,
+        "before_slope_db": 0.76,
+        "slope_db": 1.24
+      }
+    },
+    "46 French Classical - Ebersmunster - Andreas Silbermann 1732": {
+      "Trompette 8 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -2.73,
+        "target_db": 4.0,
+        "gain_db": 6.73,
+        "before_slope_db": -0.91,
+        "slope_db": 2.91
+      },
+      "Clairon 4 (B+D)": {
+        "reference": "Montre 8",
+        "before_db": -5.17,
+        "target_db": 2.0,
+        "gain_db": 7.17,
+        "before_slope_db": 0.57,
+        "slope_db": 1.43
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -16.23,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -4.0,
+        "slope_db": 4.0
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.57,
+        "target_db": -1.0,
+        "gain_db": 4.57,
+        "before_slope_db": -1.52,
+        "slope_db": 2.52
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -3.34,
+        "target_db": 6.0,
+        "gain_db": 9.34,
+        "before_slope_db": 0.63,
+        "slope_db": 1.37
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -4.93,
+        "target_db": 7.0,
+        "gain_db": 11.93,
+        "before_slope_db": -2.86,
+        "slope_db": 4.0
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -7.89,
+        "target_db": 4.0,
+        "gain_db": 11.89,
+        "before_slope_db": 3.26,
+        "slope_db": -1.26
+      }
+    },
+    "47 French Romantic - Paris - Saint Antoine des Quinze Vingts": {
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -1.81,
+        "target_db": 7.0,
+        "gain_db": 8.81,
+        "before_slope_db": -1.83,
+        "slope_db": 3.83
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -2.12,
+        "target_db": 6.0,
+        "gain_db": 8.12,
+        "before_slope_db": 2.24,
+        "slope_db": -0.24
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -4.17,
+        "target_db": 4.0,
+        "gain_db": 8.17,
+        "before_slope_db": 3.04,
+        "slope_db": -1.04
+      },
+      "Cor anglais 8": {
+        "reference": "Montre 8",
+        "before_db": -5.86,
+        "target_db": 0.0,
+        "gain_db": 5.86,
+        "before_slope_db": -0.7,
+        "slope_db": 1.7
+      },
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.33,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -3.61,
+        "slope_db": 4.0
+      },
+      "Trompette harmonique 8": {
+        "reference": "Montre 8",
+        "before_db": 0.73,
+        "target_db": 4.0,
+        "gain_db": 3.27,
+        "before_slope_db": 0.32,
+        "slope_db": 1.68
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.17,
+        "target_db": 0.0,
+        "gain_db": 9.17,
+        "before_slope_db": -0.65,
+        "slope_db": 1.65
+      },
+      "Clarinette 8": {
+        "reference": "Montre 8",
+        "before_db": -11.86,
+        "target_db": -1.0,
+        "gain_db": 10.86,
+        "before_slope_db": -1.05,
+        "slope_db": 2.05
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -17.62,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.36,
+        "slope_db": 2.36
+      }
+    },
+    "48 French Romantic - Decazeville - Cavaille Coll 1874": {
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -9.17,
+        "target_db": 0.0,
+        "gain_db": 9.17,
+        "before_slope_db": -0.66,
+        "slope_db": 1.66
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -1.34,
+        "target_db": 4.0,
+        "gain_db": 5.34,
+        "before_slope_db": -0.08,
+        "slope_db": 2.08
+      }
+    },
+    "49 French Romantic - Bayeux - Cathedral choir Cavaille Coll 1861": {
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -0.01,
+        "target_db": 4.0,
+        "gain_db": 4.01,
+        "before_slope_db": -0.56,
+        "slope_db": 2.56
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -7.9,
+        "target_db": 0.0,
+        "gain_db": 7.9,
+        "before_slope_db": -1.0,
+        "slope_db": 2.0
+      }
+    },
+    "50 French Romantic - Les Andelys - Notre Dame": {
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -11.95,
+        "target_db": -1.0,
+        "gain_db": 10.95,
+        "before_slope_db": -3.45,
+        "slope_db": 4.0
+      },
+      "Trompette 8": {
+        "reference": "Montre 8",
+        "before_db": -0.16,
+        "target_db": 4.0,
+        "gain_db": 4.16,
+        "before_slope_db": -0.51,
+        "slope_db": 2.51
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -1.49,
+        "target_db": 2.0,
+        "gain_db": 3.49,
+        "before_slope_db": 1.23,
+        "slope_db": 0.77
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -8.02,
+        "target_db": 0.0,
+        "gain_db": 8.02,
+        "before_slope_db": -0.96,
+        "slope_db": 1.96
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -16.27,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.74,
+        "slope_db": 2.74
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -1.31,
+        "target_db": 7.0,
+        "gain_db": 8.31,
+        "before_slope_db": -1.63,
+        "slope_db": 3.63
+      }
+    }
+  }
+}

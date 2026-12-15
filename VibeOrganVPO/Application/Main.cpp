@@ -64,7 +64,10 @@ void help() {
                  "  --wet-db DB       Wet/dry (-80 to +24 dB, default: instrument)\n"
                  "  --midi ID         MIDI input endpoint (default: all inputs)\n"
                  "  --a4 HZ           Optional reference pitch override (392 to 470 Hz)\n"
-                 "  --temperament ID  0 Equal, 1 Meantone, 2 Werckmeister III, 3 Vallotti\n"
+                 "  --temperament ID  0 Equal, 1 Quarter-comma meantone, 2 Werckmeister III,\n"
+                 "                    3 Vallotti, 4 Pythagorean, 5 Fifth-comma meantone,\n"
+                 "                    6 Sixth-comma meantone, 7 Kirnberger III, 8 Kellner,\n"
+                 "                    9 Young II, 10 Lehman Bach\n"
                  "Playback: P for panic, Q or Ctrl+C to quit.\n";
 }
 

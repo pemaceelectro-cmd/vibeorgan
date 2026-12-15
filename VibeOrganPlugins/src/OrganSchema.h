@@ -35,6 +35,10 @@ inline constexpr CharacterBound character[] = {
     // cut_up_slope: the cut-up falls in the treble, cut_up * (f / C4)^-slope above C4.
     {"mouth_width", .1, .4, .25, true},      {"speaking_mode", 1, 3, 1, true},
     {"cut_up_slope", -.5, .5, 0, true},
+    // node_hole: a small hole bored at mid-length (harmonic flutes). It drains the modes
+    // that have a pressure maximum there (the odd ones, the fundamental included) and
+    // leaves the even ones, which have a node there: 0.5 suppresses the odd modes.
+    {"node_hole", 0, .5, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 10},

@@ -190,6 +190,7 @@ array set ::voiceCharacterLabels {
     mouth_width {Mouth width (of circumference)}
     cut_up {Cut-up (x voiced jet length)}
     cut_up_slope {Treble cut-up fall (per octave)}
+    node_hole {Mid-length hole (0 to 0.5)}
     jet_height {Jet thickness (h / cut-up)}
     speaking_mode {Speaking mode (1 = fundamental)}
     labium_offset {Labium offset (y0 / h)}
@@ -204,7 +205,7 @@ set ::voiceCharacterSections {
         wander_depth wander_rate_hz wind_sensitivity wind_pitch_cents chiff_db chiff_periods
         chiff_spread_db fundamental_lock}
     {Air jet (jet drive, whole voice)} {jet_drive mouth_width cut_up cut_up_slope jet_height
-        speaking_mode}
+        speaking_mode node_hole}
     {Air jet, advanced} {labium_offset jet_convection jet_growth foot_pressure_rise mouth_loss
         turbulence}
 }
@@ -218,6 +219,7 @@ array set ::voiceCharacterTips [list \
     cut_up "Mouth height (flue to upper lip) relative to the jet length voiced note by note (Jet ratio). A higher cut-up lengthens the jet's travel: rounder, more fundamental, slower speech (flutes 0.85). A low cut-up gives a keener tone that overblows more easily (strings 0.5).$jetOnly" \
     cut_up_slope "Voicers cut the treble lower, so that the jet keeps up with the losses of small pipes. Above C4 the cut-up is multiplied by (f / 261.6 Hz) to the power -slope: 0.1 lowers it by 7 % per octave. Below C4 the cut-up is unchanged.$jetOnly" \
     jet_height "Flue (windway) thickness relative to the cut-up, typically 0.15 to 0.5. A relatively thick jet follows only slow deflections, which steadies narrow pipes (strings 0.7); a thin jet amplifies more and speaks faster.$jetOnly" \
+    node_hole "A small hole bored half way up a double-length pipe (harmonic flutes). It drains the resonances with a pressure maximum there (the fundamental and the odd ones) and leaves the even ones: 0.5 suppresses the odd resonances, so the pipe speaks its octave. Use it with speaking mode 2.$jetOnly" \
     speaking_mode "Resonance the pipe is voiced to speak on. 2 is the overblown treble of a harmonic flute: a double-length pipe sounding its octave, tuned on that regime (the note frequency is that of the long pipe). 1 for every other pipe.$jetOnly" \
     labium_offset "Offset of the upper lip from the jet axis, in jet thicknesses. 0 centres the jet (odd partials, the steadiest speech); 0.1 to 0.3 adds even partials but slows the attack.$jetOnly" \
     jet_convection "Speed of the disturbances along the jet relative to the jet speed: 0.3 to 0.6 in measurements. It sets the delay of the jet across the mouth, and so which resonance the jet favours: lower values push the pipe towards higher regimes.$jetOnly" \

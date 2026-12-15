@@ -137,7 +137,7 @@ class OrganReed:
         for name, _, _, _, _, default in PARAMS:
             setattr(self, name, default)
         self.geometry = BoreRadiation()
-        self.voicing = HarmonicVoicing()
+        self.voicing = HarmonicVoicing(tail=True)
         self.rng = np.random.default_rng(seed)
         self.workspace = DSPWorkspace()
         self._mechanical_key = None

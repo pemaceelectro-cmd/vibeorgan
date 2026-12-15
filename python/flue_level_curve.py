@@ -1,7 +1,7 @@
 """Keyboard level curve of flue stops, shared by the revoicing tool and the example generators.
 
-Perceived level is constant up to the middle of the C4 octave (MIDI 66), then falls 1.5 dB per
-octave. Voices are revoiced towards it once (``revoice_flues.py``). The generators then correct
+Perceived level is constant up to C4 (MIDI 60), then falls 3 dB per octave (docs/FLUE_COMPASS_VOICING.md:
+the treble was heard too loud against the bass with the former 1.5 dB per octave above F#4). Voices are revoiced towards it once (``revoice_flues.py``). The generators then correct
 what remains for each stop as a whole (several ranks, mixture breaks, tonal styles) through the
 pipes' ``note_gains``, using the perceived level of every flue voice stored in
 ``flue_loudness.json`` (measured by ``revoice_flues.py table``).
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-KNEE_KEY = 66              # Middle of the C4 octave (MIDI 60-71).
-FALL_DB_PER_OCTAVE = 1.5
+KNEE_KEY = 60              # C4.
+FALL_DB_PER_OCTAVE = 3.
 ANCHOR_KEYS = range(60, 72)  # The C4 octave keeps its level.
 USED_KEYS = range(24, 109)   # C1-C8: every compass and rank of the examples lies inside.
 TABLE = Path(__file__).with_name('flue_loudness.json')

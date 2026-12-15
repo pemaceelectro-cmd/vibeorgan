@@ -229,7 +229,7 @@ namespace studio {
         double speed=num("speed", 1), start=useStartSetting?num("start", 0):0, gainDb=num("gain_db", 0), a4=num("a4", 440), workers=num("workers", 1), transpose=num("transpose", 0), tail=num("tail", -1);
         check(speed>=.1&&speed<=4&&start>=0&&start<86400&&gainDb>=-80&&gainDb<=24&&workers>=1&&workers<=32&&floor(workers)==workers&&transpose>=-48&&transpose<=48&&floor(transpose)==transpose, "Invalid render settings");
         auto e=engine(p.at("organ"), int(workers));
-        std::array<std::string, 4> names{"Equal", "Quarter-comma meantone", "Werckmeister III", "Vallotti"};
+        std::array<std::string, 11> names{"Equal", "Quarter-comma meantone", "Werckmeister III", "Vallotti", "Pythagorean", "Fifth-comma meantone", "Sixth-comma meantone", "Kirnberger III", "Kellner", "Young II", "Lehman Bach"};
         auto name=s.value("temperament", std::string("Equal"));
         auto it=std::find(names.begin(), names.end(), name);
         check(it!=names.end()&&e->setTuning(a4, int(it-names.begin())), "Invalid tuning");

@@ -68,7 +68,7 @@ ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double 
 struct JetDrive {
     bool on = false;
     double crossing = 0, amp = 0, offset = 0, source = 0, z = 0, mass = 0, loss = 0, band = 0,
-           foot = 0, turbulence = 0, output = 0, attenuation = 1, bore = 0;
+           foot = 0, turbulence = 0, output = 0, attenuation = 1, bore = 0, hole = 0;
     int size = 16;
 };
 namespace jet {
@@ -281,6 +281,9 @@ JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed, 
     // the mouth width (the radiated flow), 1 for a quarter of the circumference.
     j.output = j.amp * p0 / outputPa * 4 * width;
     j.attenuation = attenuation;
+    // A hole at mid-length leaves the even modes (node there) and the speaking regime of a
+    // harmonic flute untouched, so the tuning below does not depend on it.
+    j.hole = c.nodeHole;
     // Tuning: the round trip that gives a loop phase of zero at f, for the held
     // regime (u = 1) in the describing-function approximation. The loop is the bore
     // (delay, losses, end reflection) and the mouth reflection
@@ -514,8 +517,16 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
     sos(out, radiation);
     array(out, weights);
     Sos voicing;
-    for (int h = 2; h <= 8; ++h) {
-        double center = h * f, db = p(("harmonic" + std::to_string(h) + "Gain").c_str());
+    // Reeds: the beating reed of this model is nearly sinusoidal and its voicing rests on the
+    // H2-H8 trims, so without more the spectrum fell by 20-30 dB at H9. Real reed stops keep
+    // a rich upper spectrum (Pykett, "The tonal structure of organ reeds"): H9-H16 receive
+    // the mean of the H7 and H8 trims (docs/REED_LEVELS.md). Not with a formant (Vox
+    // humana): there the H7-H8 trims shape the formant, which covers the upper partials.
+    const bool tailed = reed && !(v.character.formantHz > 0 && v.character.formantGainDb != 0);
+    const double tail = tailed ? .5 * (p("harmonic7Gain") + p("harmonic8Gain")) : 0.;
+    for (int h = 2; h <= (tailed ? 16 : 8); ++h) {
+        double center = h * f,
+               db = h <= 8 ? p(("harmonic" + std::to_string(h) + "Gain").c_str()) : tail;
         double x = std::clamp(std::log(.45 * sr / center) / std::log(.45 / .14), 0., 1.);
         db *= x * x * (3 - 2 * x);
         if (std::abs(db) < 1e-10)
@@ -553,7 +564,7 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
             out << "1 " << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
                 << ' ' << jd.z << ' ' << jd.mass << ' ' << jd.loss << ' ' << jd.band << ' '
                 << jd.foot << ' ' << jd.turbulence << ' ' << jd.output << ' ' << jd.attenuation
-                << ' ' << jd.size << '\n';
+                << ' ' << jd.hole << ' ' << jd.size << '\n';
         else
             out << "0\n";
     }
@@ -569,10 +580,11 @@ std::string compilePipe(const std::string &kind, const double *values, int count
                         const double *character, int characterCount) {
     // Callers built before chiff_db pass the first eight fields, before
     // chiff_periods the first nine, before fundamental_lock the first eleven,
-    // before the jet drive the first twelve, before mouth_width the first 21.
+    // before the jet drive the first twelve, before mouth_width the first 21, before
+    // node_hole the first 24.
     if (characterCount != 0 &&
         (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
-                        characterCount != 12 && characterCount != 21 &&
+                        characterCount != 12 && characterCount != 21 && characterCount != 24 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

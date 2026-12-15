@@ -5,6 +5,7 @@ their own target pitch, and only validated offset corrections are applied.
 """
 from concurrent.futures import ProcessPoolExecutor
 import hashlib
+import math
 import json
 from pathlib import Path
 
@@ -120,6 +121,40 @@ def run_job(job):
     return native_job(job) if overblowing(job[6]) else test_job(job[:6])
 
 
+def harmonic_lock(cents):
+    """True when an estimate is a ratio p/q of the target (p, q <= 8, not 1) within 10 cents:
+    the period estimator locked on a partial, or on the spacing of two, rather than the
+    fundamental."""
+    if cents is None or abs(cents) < 50:
+        return False
+    from fractions import Fraction
+    ratio = Fraction(2 ** (cents / 1200)).limit_denominator(8)
+    return (ratio != 1 and ratio.numerator <= 8
+            and abs(cents - 1200 * math.log2(ratio)) < 10)
+
+
+def spectral_cents(engine, model, row, frequency):
+    """Pitch error (cents) of the fundamental partial, from the interpolated spectral peak."""
+    from continuity import apply_parameters
+    sr = 48000
+    engine.reset_state()
+    engine.formant = ()
+    engine.rng = np.random.default_rng(MEASUREMENT_SEED)
+    apply_parameters(engine, model.PARAMS, row)
+    engine.freq = frequency
+    engine.gate = True
+    engine.process(sr)
+    x = engine.process(sr)
+    n = 8 * len(x)
+    spectrum = np.abs(np.fft.rfft((x - x.mean()) * np.hanning(len(x)), n))
+    bins = np.fft.rfftfreq(n, 1 / sr)
+    window = (bins > frequency * .98) & (bins < frequency * 1.02)
+    i = int(np.argmax(np.where(window, spectrum, 0)))
+    a, b, c = np.log(spectrum[i - 1:i + 2] + 1e-20)
+    peak = bins[i] + .5 * (a - c) / (a - 2 * b + c) * sr / n
+    return 1200 * math.log2(peak / frequency)
+
+
 def test_job(job):
     key, kind, row, frequency, label, midi = job
     model = MODELS[kind]
@@ -128,6 +163,10 @@ def test_job(job):
     engine = ENGINES[kind]
     row = np.asarray(row)
     before, level, _ = measure(engine, model, row, frequency, MEASUREMENT_SEED, True)
+    if harmonic_lock(before):
+        # Vox humana and regals: the formant partial can be 13-18 dB above a weak
+        # fundamental and the period estimator then locks on it (docs/REED_LEVELS.md).
+        before = spectral_cents(engine, model, row, frequency)
     after = before
     changed = False
     if needs_correction(before):
@@ -200,7 +239,9 @@ def main(update=False):
     results = {}
     if update:
         previous = json.loads(REPORT.read_text())['results']
-        results = {key: previous[key] for key in jobs if key in previous}
+        # Failed entries are measured again.
+        results = {key: previous[key] for key in jobs
+                   if key in previous and not needs_correction(previous[key]['after'])}
     pending = [job for key, job in jobs.items() if key not in results]
     print('measuring', len(pending), flush=True)
     for kind, model in MODELS.items():

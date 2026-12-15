@@ -27,7 +27,7 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 // and fundamental_lock (counts 9, 11 and 12), then the jet drive: jet_drive,
 // jet_height, cut_up, labium_offset, jet_convection, jet_growth, foot_pressure_rise,
 // mouth_loss and turbulence (count 21), then mouth_width, speaking_mode and
-// cut_up_slope (count 24), or none (characterCount 0).
+// cut_up_slope (count 24), then node_hole (count 25), or none (characterCount 0).
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount);
 std::string compileDocument(const std::filesystem::path &path, int rate);

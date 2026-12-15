@@ -130,7 +130,7 @@ Flûte 4|Flute 4
 Flûte 2|Piccolo
 Bombarde 16|Bombarde
 Trompette 8|Trompette
-Clairon 4|Clairon''')), 'Choir organ, not the cathedral Grand Organ. Inventory disposition; D indicates treble, start C4 assumed. Exact mixture pitches/breaks not published. Acoustic preset is generic, not measured.', 7),
+Clairon 4|Clairon''')), 'Choir organ, not the cathedral Grand Organ. Inventory disposition; D indicates treble, start C4 assumed. Exact mixture pitches/breaks not published. Acoustic preset is generic, not measured.', 3.5),  # was 7 dB: reed levels (reed_levels.py) took the full organ peak to 1.33
     InstrumentSpec('07 Sezanne - Saint Denis', BASE+'orgue-sezanne-eglise-saint-denis-fr-51535-sezan-stdeni1-x/', '04 Romanesque Abbey', (
         div('great', '''Montre 16|Principal Bass
 Bourdon 16|Subbass

@@ -531,9 +531,9 @@ class OrganPanel final : public IControl {
                 std::abs(pitch - presets[i]) < .05, kTab);
         }
         for (int i = 0; i < organ::temperamentCount; ++i) {
-            const float x = 18.f + 352.f * (i % 2), y = 240.f + 55.f * (i / 2);
+            const float x = 18.f + 176.f * (i % 4), y = 240.f + 38.f * (i / 4);
             Add(
-                {x, y, x + 344, y + 48}, organ::temperamentNames[i],
+                {x, y, x + 170, y + 34}, organ::temperamentNames[i],
                 [this, i] { SetParameterFromUI(VibeOrgan::Temperament, i); }, temperament == i,
                 kTab);
         }

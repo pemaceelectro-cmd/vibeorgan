@@ -52,6 +52,11 @@ FIELDS = (
      'Voicers cut the treble lower, so that the jet keeps up with the losses of small pipes. '
      'Above C4 the cut-up is multiplied by (f / 261.6 Hz) to the power -slope: 0.1 lowers it '
      'by 7 % per octave. Below C4 the cut-up is unchanged.' + _JET_NOTE),
+    ('node_hole', 'Mid-length hole (0 to 0.5)', 0., .5, 0., True, JET, 0.,
+     'A small hole bored half way up a double-length pipe (harmonic flutes). It drains the '
+     'resonances with a pressure maximum there, the fundamental and the odd ones, and leaves '
+     'the even ones: 0.5 suppresses the odd resonances, so the pipe speaks its octave. '
+     'Use it with speaking mode 2.' + _JET_NOTE),
     ('jet_height', 'Jet thickness (h / cut-up)', .05, 1., .35, True, JET, 0.,
      'Flue (windway) thickness relative to the cut-up, typically 0.15 to 0.5. A relatively '
      'thick jet follows only slow deflections, which steadies narrow pipes (strings 0.7); a '

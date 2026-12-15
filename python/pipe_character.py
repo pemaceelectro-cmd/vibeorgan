@@ -104,10 +104,13 @@ _JET = dict(jet_drive=1.)
 # Principals: the physical defaults (step 3). A larger labium offset (y0 = 0.2 h) raises
 # H2 by about 5 dB but slows the speech by 1.7 times (C2: 0.7 s); the residual trims
 # (jet_drive_trims.py) give the rest of the even partials instead.
-_JET_PRINCIPAL = dict(_JET)
-# Large pedal principals and their quints speak slowly on the default jet; a faster
-# growing jet (alpha_i h = 0.4, within the measured 0.3-0.5) brings C1 under 0.7 s.
-_JET_PRINCIPAL_BASS = dict(_JET_PRINCIPAL, jet_growth=.4)
+# Jet growth alpha_i h = 0.5 (the top of the measured 0.3-0.5): the default 0.3 needed 13 to
+# 30 periods to come within 1 dB of the held level (C4 127 ms, C2 0.61 s), at the slow end of
+# the 10-50 periods of real flue pipes; 0.5 halves it (C4 53 ms, C2 0.32 s) without octave
+# regimes from C1 to F#7 (docs/FLUE_COMPASS_VOICING.md). The residual trims keep the tone.
+_JET_PRINCIPAL = dict(_JET, jet_growth=.5)
+# Large pedal principals and their quints: the same faster jet (C1 about 0.6 s).
+_JET_PRINCIPAL_BASS = dict(_JET_PRINCIPAL)
 # Flutes: wide mouth (2/9 of the circumference) and high cut-up; the treble is cut lower
 # (cut_up_slope), as voicers do, so that the jet keeps up with the losses of small pipes.
 # A faster growing jet (alpha_i h = 0.45, within the measured 0.3-0.5) keeps the smallest
@@ -116,12 +119,14 @@ _JET_OPEN_FLUTE = dict(_JET, mouth_width=.22, cut_up=.85, cut_up_slope=.1, jet_g
 # Wide-scaled cornet ranks (Nazard, Larigot, Tierce): their treble reaches 10 kHz and is
 # cut lower still.
 _JET_CORNET = dict(_JET_OPEN_FLUTE, cut_up_slope=.15)
-# Overblown treble of the harmonic flutes: the pipe speaks its octave (speaking_mode 2).
-# The generator gives these pipes the jet of the ordinary pipe of the same sounding pitch
-# (harmonic_flute.overblown_voice); the shorter cut-up stands for the higher wind of the
-# harmonic trebles: it selects the octave with the jet alone, without the mid-length hole.
-# The default jet growth (0.3): a faster jet lets these pipes fall to their fundamental.
-_JET_HARMONIC_FLUTE = dict(_JET_OPEN_FLUTE, cut_up=.7, speaking_mode=2., jet_growth=.3)
+# Treble of the harmonic flutes: double-length pipes with a small hole bored half way up
+# (Pykett, "The tonal structure of organ flutes"). The hole drains the resonances with a
+# pressure maximum there, the fundamental and the odd ones, so the pipe speaks its octave
+# (speaking_mode 2, node_hole 0.5: odd resonances suppressed). The generator gives these
+# pipes the jet of the ordinary pipe of the same sounding pitch
+# (harmonic_flute.overblown_voice); the mouth is that of the open flutes: the hole, not a
+# shortened jet, selects the octave (fundamental of the long pipe 80-94 dB down, C4-F#7).
+_JET_HARMONIC_FLUTE = dict(_JET_OPEN_FLUTE, speaking_mode=2., node_hole=.5)
 _JET_STOPPED = dict(_JET, mouth_width=.28, cut_up=.85)
 _JET_QUINTADENA = dict(_JET, mouth_width=.2, cut_up=.55)
 _JET_BASS_WOOD = dict(_JET, mouth_width=.28, cut_up=.85)
@@ -130,7 +135,7 @@ _JET_BASS_WOOD = dict(_JET, mouth_width=.28, cut_up=.85)
 # taking over (the role of the beards of real strings). Below 0.85 the bass may lock on
 # its sixth mode (Salicional C1#), and a 16' string bass speaks in about a second.
 _JET_STRING = dict(_JET, mouth_width=.2, cut_up=.5, jet_height=.85, jet_growth=.5)
-_JET_WOOD_PRINCIPAL = dict(_JET, mouth_width=.25, cut_up=.75)
+_JET_WOOD_PRINCIPAL = dict(_JET, mouth_width=.25, cut_up=.75, jet_growth=.5)
 JET_FAMILIES = {
     'Principal': _JET_PRINCIPAL, 'Octave': _JET_PRINCIPAL, 'Super Octave': _JET_PRINCIPAL,
     'Principal Bass': _JET_PRINCIPAL_BASS, 'Dutch Chamber Octaaf': _JET_PRINCIPAL,

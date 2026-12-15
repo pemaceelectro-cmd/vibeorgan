@@ -339,7 +339,7 @@ proc currentWorkspace {} {return [lindex [split [.tabs select] .] end]}
 proc prepare {} {
     set k [currentWorkspace]
     if {$k eq "midi" && [midiKeyboardBusy]} {return}
-    halt; set t [lsearch -exact {Equal {Quarter-comma meantone} {Werckmeister III} Vallotti} $::temperament]
+    halt; set t [lsearch -exact {Equal {Quarter-comma meantone} {Werckmeister III} Vallotti Pythagorean {Fifth-comma meantone} {Sixth-comma meantone} {Kirnberger III} Kellner {Young II} {Lehman Bach}} $::temperament]
     set ::audioDivisions [safe prepare $k $::workers $::wet $::volumeDb($k) $::a4 $t $::dryPreview]
     .audio.division configure -values $::audioDivisions
     set division [lindex $::audioDivisions 0]
@@ -632,7 +632,7 @@ button $audio prepare {Prepare audio} prepare; button $audio stop Stop halt
 ttk::label $audio.divisionLabel -text Division; pack $audio.divisionLabel -side left -padx {8 4}
 ttk::combobox $audio.division -textvariable audioDivision -state readonly -width 9; pack $audio.division -side left
 field $audio Threads workers 3; field $audio {A4 (Hz)} a4 5
-ttk::combobox $audio.temperament -textvariable temperament -values {Equal {Quarter-comma meantone} {Werckmeister III} Vallotti} -state readonly -width 13; pack $audio.temperament -side left -padx 2
+ttk::combobox $audio.temperament -textvariable temperament -values {Equal {Quarter-comma meantone} {Werckmeister III} Vallotti Pythagorean {Fifth-comma meantone} {Sixth-comma meantone} {Kirnberger III} Kellner {Young II} {Lehman Bach}} -state readonly -width 13; pack $audio.temperament -side left -padx 2
 ttk::frame .transport -style Transport.TFrame -padding {6 4}; pack .transport -fill x -padx 12
 button .transport play {Play / release} playSelected
 .transport.play configure -style TransportPrimary.TButton

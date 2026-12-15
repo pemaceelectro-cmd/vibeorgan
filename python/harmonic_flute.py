@@ -1,7 +1,9 @@
-"""Overblowing harmonic flutes (Flûte harmonique, Flûte octaviante) for the examples.
+"""Harmonic flutes (Flûte harmonique, Flûte octaviante) for the examples.
 
-The treble pipes of a harmonic flute have double length and are overblown so
-that they sound their octave; the bass keeps ordinary pipes. The examples follow
+The treble pipes of a harmonic flute have double length and a small hole bored half way
+up, so that they sound their octave; the bass keeps ordinary pipes. With the jet drive the
+hole is modelled (character ``node_hole``, pipe_character.py): it drains the odd resonances
+of the long pipe. The original loop, which has no hole, overblows instead (below). The examples follow
 this: each harmonic flute stop gets a break at the sounding note BREAK, the bass
 keeps the original voice and the treble uses an overblown voice registered as
 '<register> Overblown'. Its pipes run at half the sounding frequency

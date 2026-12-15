@@ -117,8 +117,15 @@ struct Pipe {
         // of the next step. speed: the jet speed used by the current sample.
         int footStep = 1, footLeft = 0, footNext = 1;
         double speed = 0, speedStep = 0, speedTarget = 0;
+        // Mid-length hole (node_hole): share drained, delay line of half a round trip.
+        double hole = 0, holeFrac = 0, releaseDamp = 1;
+        std::vector<double> holeBuf;
+        std::size_t holeMask = 0, holePos = 0;
+        int holeK = 0;
         void reset() noexcept {
             std::fill(slots.begin(), slots.end(), Slot{});
+            std::fill(holeBuf.begin(), holeBuf.end(), 0.);
+            holePos = 0;
             count = emitted = 0;
             pressure = crossed = lowpass = entering = velocity = delay = deflection = 0;
             footLeft = 0;
@@ -275,7 +282,9 @@ struct Pipe {
                 fs, bound(period * 2, 3, 30) * .001 * parameters[FlueParam::WindAttack],
                 bound(period * 3, 5, 60) * .001 * parameters[FlueParam::WindDecay],
                 parameters[FlueParam::WindSustain],
-                bound(period * 8, 30, 200) * .001 * parameters[FlueParam::WindRelease]);
+                // The groove empties in tens of milliseconds after the pallet closes
+                // (Pykett, "Touch sensitivity"): four periods, 12 to 80 ms.
+                bound(period * 4, 12, 80) * .001 * parameters[FlueParam::WindRelease]);
             chiffRates = EnvelopeRates::prepare(
                 fs, bound(period * 1.5, 2, 20) * .001 * parameters[FlueParam::ChiffAttack],
                 parameters[FlueParam::ChiffDecay], parameters[FlueParam::NoiseSustain],
@@ -310,7 +319,7 @@ struct Pipe {
         tailScale = 1 / std::max(1., .008 * sr);
         reedAttackStep = 1 / std::max(1., .003 * fs);
         // H2-H8 trims plus the optional fixed-frequency formant.
-        voicing = readFilters(r, 8);
+        voicing = readFilters(r, 16);
         if (character) {
             wanderDepth = r.real(0, .05);
             wanderStep = r.real(.05, 20) / sr;
@@ -337,6 +346,7 @@ struct Pipe {
             jd.turbulence = r.real(0, 1);
             jd.output = r.real(0, 2e9);
             jd.attenuation = r.real(0, 1);
+            jd.hole = r.real(0, .5);
             const int n = r.integer(16, 1 << 22);
             if ((n & (n - 1)) || bore.k < 1)
                 r.fail();
@@ -344,6 +354,27 @@ struct Pipe {
             jd.slots.assign(n, JetDrive::Slot{});
             jd.mask = std::size_t(n) - 1;
             jd.chest = 1 / std::max(.05, windRates.sustain);
+            if (jd.hole > 0) {
+                // Mid-length hole: the drained wave is the incoming one half a round
+                // trip earlier (a node for the even modes, an antinode for the odd ones).
+                // Half a period of the pipe's fundamental exactly, so the response is 1 at
+                // the even harmonics of f (no pitch shift) and 1 - 2 g at the odd ones.
+                const double half = .5 * fs / freq;
+                std::size_t m = 8;
+                while (m < std::size_t(half) + 4)
+                    m <<= 1;
+                r.allocate(m * sizeof(double));
+                jd.holeBuf.assign(m, 0.);
+                jd.holeMask = m - 1;
+                jd.holeK = int(half);
+                jd.holeFrac = half - jd.holeK;
+            }
+            // After the pallet closes, the mouth without its jet radiates and damps the
+            // resonator: the remaining ring is held to a few periods (6 periods, 12 to
+            // 60 ms time constant), so the free resonance, slightly sharp of the speaking
+            // pitch, does not linger.
+            const double tauRelease = std::clamp(6 / freq, .012, .06) * fs;
+            jd.releaseDamp = std::exp(-bore.baseDelay / tauRelease);
             // Foot time constant in internal samples: foot = 2 toe / ((1 + toe) rise).
             const double rise = 2 * JetToe / ((1 + JetToe) * jd.foot);
             jd.footStep = std::clamp(int(rise / 16), 1, 8);
@@ -514,8 +545,21 @@ struct Pipe {
         jd.entering = entering;
         // Mouth junction: p+ + p- = p_mouth, v = (p+ - p-) / z, with the mouth
         // inertance and the vena contracta loss solved in closed form.
-        const double incoming = (Closed ? 1. : -1.) * jd.attenuation *
-                                filters[FlueFilter::BoreLoss].tick(bore.tap());
+        double returning = jd.attenuation * filters[FlueFilter::BoreLoss].tick(bore.tap());
+        if (jd.hole > 0) {
+            // (1 - g) + g z^-D/2: 1 on the even modes, 1 - 2 g on the odd ones.
+            jd.holeBuf[jd.holePos] = returning;
+            const double a = jd.holeBuf[(jd.holePos - jd.holeK) & jd.holeMask],
+                         b = jd.holeBuf[(jd.holePos - jd.holeK - 1) & jd.holeMask];
+            jd.holePos = (jd.holePos + 1) & jd.holeMask;
+            returning = (1 - jd.hole) * returning + jd.hole * (a + jd.holeFrac * (b - a));
+        }
+        if (!gate && jd.releaseDamp < 1) {
+            // Damping grows as the foot empties (full below 20 % of the held pressure).
+            const double w = std::clamp(1 - jd.pressure * 5, 0., 1.);
+            returning *= 1 - w * (1 - jd.releaseDamp);
+        }
+        const double incoming = (Closed ? 1. : -1.) * returning;
         const double zt = jd.z + jd.mass;
         const double drive = source - 2 * incoming + jd.mass * jd.velocity;
         const double mouth = 2 * drive / (zt + std::sqrt(zt * zt + 4 * jd.loss * std::abs(drive)));

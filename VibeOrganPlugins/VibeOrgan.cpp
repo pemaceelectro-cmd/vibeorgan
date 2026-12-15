@@ -37,7 +37,9 @@ VibeOrgan::VibeOrgan(const InstanceInfo &info) : iplug::Plugin(info, MakeConfig(
     GetParam(StereoWidth)->InitDouble("Stereo Width", 0., 0., 100., .1, "%");
     GetParam(Temperament)
         ->InitEnum("Temperament", 0,
-                   {"Equal", "Quarter-comma meantone", "Werckmeister III", "Vallotti"},
+                   {"Equal", "Quarter-comma meantone", "Werckmeister III", "Vallotti",
+                    "Pythagorean", "Fifth-comma meantone", "Sixth-comma meantone",
+                    "Kirnberger III", "Kellner", "Young II", "Lehman Bach"},
                    IParam::kFlagCannotAutomate);
     // The SDN is the only late engine. The parameter keeps its index and two
     // values so that saved sessions keep their layout; both select the SDN.

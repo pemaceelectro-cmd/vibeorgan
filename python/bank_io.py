@@ -43,6 +43,7 @@ CHARACTER_BOUNDS = {
     'mouth_width': (.1, .4),         # mouth width / pipe circumference
     'speaking_mode': (1., 3.),       # resonance the pipe speaks on (2: harmonic flute octave)
     'cut_up_slope': (-.5, .5),       # cut-up x (f / C4)^-slope above C4 (treble cut lower)
+    'node_hole': (0., .5),           # share drained by a hole at mid-length (harmonic flutes)
 }
 
 

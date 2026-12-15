@@ -10,6 +10,7 @@ import numpy as np
 from scipy.signal import sosfilt, sosfreqz
 
 HARMONICS = tuple(range(2, 9))
+TAIL_HARMONICS = tuple(range(9, 17))   # reeds: continued at the mean of the H7 and H8 trims
 # Editable bound of the H2-H8 trims (schema, editors).
 MAX_GAIN_DB = 48.
 # Range used by the factory voicing tools (tonal styles, character fits); kept at
@@ -38,11 +39,15 @@ def formant_of(character):
 
 
 @lru_cache(maxsize=16384)
-def sections(sr, frequency, gains, formant=()):
+def sections(sr, frequency, gains, formant=(), tail=False):
     """RBJ peaking biquads, unity at DC and Nyquist; the optional fixed-frequency
-    formant follows the H2-H8 trims, as in PipeCompiler.cpp."""
+    formant follows the H2-H8 trims, as in PipeCompiler.cpp. With tail (reeds without a
+    formant), H9-H16 receive the mean of the H7 and H8 trims."""
     rows = []
-    for h, db in zip(HARMONICS, gains):
+    pairs = list(zip(HARMONICS, gains))
+    if tail and not formant:
+        pairs += [(h, .5 * (gains[5] + gains[6])) for h in TAIL_HARMONICS]
+    for h, db in pairs:
         center = h*frequency
         db *= band_weight(center, sr)
         if abs(db) < 1e-10:
@@ -77,7 +82,8 @@ def response_db(sr, frequency, gains, harmonics):
 
 
 class HarmonicVoicing:
-    def __init__(self):
+    def __init__(self, tail=False):
+        self.tail = tail
         self.key = None
         self.sos = np.empty((0, 6))
         self.state = np.empty((0, 2))
@@ -91,7 +97,7 @@ class HarmonicVoicing:
                tuple(float(getattr(engine, name)) for name in VOICING_NAMES),
                tuple(getattr(engine, 'formant', ())))
         if key != self.key:
-            self.sos = sections(*key)
+            self.sos = sections(*key, tail=self.tail)
             self.state = np.zeros((len(self.sos), 2))
             self.key = key
         if len(out) and len(self.sos):
