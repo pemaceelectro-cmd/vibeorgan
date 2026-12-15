@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # CMP0091 must be NEW before enabling C/C++ (also implied by minimum 3.22).
 cmake_policy(SET CMP0091 NEW)
-project(VibeOrgan VERSION 0.5.0 LANGUAGES C CXX)
+project(VibeOrgan VERSION 0.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -152,6 +152,8 @@ organ_tool(organ_stereo_benchmark benchmark_pipe_stereo.cpp LINK organ_core)
 organ_tool(organ_compile_test compile_document.cpp LINK organ_core)
 organ_tool(organ_pipe_profile profile_pipe.cpp LINK organ_core nlohmann_json::nlohmann_json)
 organ_tool(organ_jet_benchmark benchmark_jet_drive.cpp LINK organ_core nlohmann_json::nlohmann_json)
+# A/B measurement of the jet-drive mouth couplings (docs/jet_drive/06_IMPEDANCE_COUPLING.md).
+organ_tool(jet_coupling_ab jet_coupling_ab.cpp LINK organ_core)
 # Shared FDN versus SDN late field on a real instrument (cost and finite output).
 organ_tool(organ_late_reverb_benchmark benchmark_late_reverb.cpp LINK organ_core)
 organ_tool(sdn_audit sdn_audit.cpp LINK organ_core nlohmann_json::nlohmann_json)
@@ -180,6 +182,8 @@ if(BUILD_TESTING)
     organ_tool(character_test character_test.cpp
                LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(jet_drive_test jet_drive_test.cpp LINK organ_core TEST)
+    organ_tool(resonator_impedance_test resonator_impedance_test.cpp LINK organ_core TEST)
+    organ_tool(jet_coupling_test jet_coupling_test.cpp LINK organ_core TEST)
 
     add_test(NAME console_layout_regression COMMAND console_layout_test)
     add_test(NAME realtime_exchange_regression COMMAND realtime_exchange_test)
@@ -187,6 +191,10 @@ if(BUILD_TESTING)
     add_test(NAME fast_tanh_regression COMMAND fast_tanh_test)
     add_test(NAME sdn_regression COMMAND sdn_test)
     add_test(NAME jet_drive_regression COMMAND jet_drive_test)
+    # With the test instrument, also checks that it still compiles and loads.
+    add_test(NAME resonator_impedance_regression
+             COMMAND resonator_impedance_test "${ORGAN_TEST_BANK}")
+    add_test(NAME jet_coupling_regression COMMAND jet_coupling_test)
     # The calibration tool on one family: renders, measures and checks the
     # Clear / Neutral / Warm orderings (the full run is documented, not a test).
     add_test(NAME sdn_calibration_studio

@@ -91,6 +91,12 @@ struct Pipe {
         // output gain and resonator attenuation.
         double crossing = 0, amp = 0, offset = 0, source = 0, z = 0, mass = 0, loss = 0,
                band = 0, foot = 0, turbulence = 0, output = 0, attenuation = 1;
+        // Impedance coupling only (record flag 2, docs/jet_drive/06_IMPEDANCE_COUPLING.md):
+        // radiation impedance of the mouth opening, a resistance in parallel with the
+        // radiation inertance, discretised by the bilinear transform in mouth-velocity units:
+        // p_rad[n] = radiation * (v[n] - v[n - 1]) + radiationPole * p_rad[n - 1].
+        // Zero for the legacy coupling, which keeps the mouth radiation in BoreLoss.
+        double radiation = 0, radiationPole = 0;
         // Chest pressure scale: the wind envelope divided by its held level.
         double chest = 1;
         // Per internal sample: accumulated convection phase (mouth crossings) and
@@ -105,6 +111,8 @@ struct Pipe {
         std::uint64_t count = 0, emitted = 0;
         // entering: last flow into the pipe u (1 + profile), normalised.
         double pressure = 0, crossed = 0, lowpass = 0, entering = 0, velocity = 0;
+        // Radiation pressure of the mouth opening (impedance coupling), normalised by P0.
+        double radiated = 0;
         // Last convection delay (internal samples) and labium deflection ((eta - y0) / b),
         // kept for the analysis probe (vo_pipe_render_probe).
         double delay = 0, deflection = 0;
@@ -128,6 +136,7 @@ struct Pipe {
             holePos = 0;
             count = emitted = 0;
             pressure = crossed = lowpass = entering = velocity = delay = deflection = 0;
+            radiated = 0;
             footLeft = 0;
             footNext = 1;
             speed = speedStep = speedTarget = 0;
@@ -330,7 +339,9 @@ struct Pipe {
             const double cents = r.real(-5, 5);
             windPitch = reed ? 0. : .5 * cents / 2.1;
         }
-        if (jetDriveRecord && r.integer(0, 1)) {
+        // Jet record: 0 none, 1 jet drive, 2 jet drive with the impedance coupling.
+        const int jetRecord = jetDriveRecord ? r.integer(0, 2) : 0;
+        if (jetRecord) {
             if (reed)
                 r.fail();
             jd.on = true;
@@ -350,6 +361,11 @@ struct Pipe {
             const int n = r.integer(16, 1 << 22);
             if ((n & (n - 1)) || bore.k < 1)
                 r.fail();
+            if (jetRecord == 2) {
+                // Passive by construction: a positive gain and a stable pole.
+                jd.radiation = r.real(1e-12, 1e9);
+                jd.radiationPole = r.real(-.999999, .999999);
+            }
             r.allocate(std::size_t(n) * sizeof(JetDrive::Slot));
             jd.slots.assign(n, JetDrive::Slot{});
             jd.mask = std::size_t(n) - 1;
@@ -401,7 +417,9 @@ struct Pipe {
             const std::complex<double> e = std::polar(1., -om);
             const auto &c = filters[FlueFilter::BoreLoss].c;
             const auto loss = (c[0] + c[1] * e + c[2] * e * e) / (1. + c[4] * e + c[5] * e * e);
-            const auto y = jd.mass * (1. - e);
+            auto y = jd.mass * (1. - e);
+            if (jd.radiation > 0)
+                y += jd.radiation * (1. - e) / (1. - jd.radiationPole * e);
             const double g = jd.attenuation * std::abs(loss) * std::abs((jd.z - y) / (jd.z + y));
             if (g > 0 && g < 1 && bore.baseDelay > 0) {
                 const double dbPerSample = -20 * std::log10(g) / bore.baseDelay;
@@ -560,9 +578,17 @@ struct Pipe {
             returning *= 1 - w * (1 - jd.releaseDamp);
         }
         const double incoming = (Closed ? 1. : -1.) * returning;
-        const double zt = jd.z + jd.mass;
-        const double drive = source - 2 * incoming + jd.mass * jd.velocity;
+        double zt = jd.z + jd.mass;
+        double drive = source - 2 * incoming + jd.mass * jd.velocity;
+        if (jd.radiation > 0) {
+            // Impedance coupling: the radiation impedance of the mouth in series with the
+            // window inertance, implicit in v like it (no algebraic loop).
+            zt += jd.radiation;
+            drive += jd.radiation * jd.velocity - jd.radiationPole * jd.radiated;
+        }
         const double mouth = 2 * drive / (zt + std::sqrt(zt * zt + 4 * jd.loss * std::abs(drive)));
+        if (jd.radiation > 0)
+            jd.radiated = jd.radiation * (mouth - jd.velocity) + jd.radiationPole * jd.radiated;
         jd.velocity = mouth;
         bore.write(jd.z * mouth + incoming);
         // Deflection at the flue exit for the next crossings, with jet turbulence.

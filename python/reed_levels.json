@@ -1,12 +1,12 @@
 {
   "gain_db": {
     "01 Central German Baroque - 1740 - Three manuals": {
-      "Trompete 8 [great]": 2.31,
-      "Krummhorn 8": 2.08,
-      "Vox humana 8": 11.74,
-      "Posaune 16": 6.92,
-      "Trompete 8 [pedal]": 5.34,
-      "Clarin 4": 7.58
+      "Trompete 8 [great]": 2.12,
+      "Krummhorn 8": 1.89,
+      "Vox humana 8": 11.55,
+      "Posaune 16": 6.66,
+      "Trompete 8 [pedal]": 5.09,
+      "Clarin 4": 7.33
     },
     "02 French Romantic - Le Havre - Sacre Coeur": {
       "Basson-Hautbois 8": 9.17,
@@ -14,31 +14,31 @@
       "Clairon 4": 5.63
     },
     "02 French Symphonic - 1880 - Three manuals": {
-      "Bombarde 16 [great]": 4.59,
-      "Trompette 8 [great]": 2.13,
-      "Clairon 4 [great]": 1.83,
-      "Trompette 8 [positive]": 2.01,
-      "Clarinette 8": 4.74,
-      "Basson 16 [swell]": 9.45,
-      "Basson-Hautbois 8": 5.91,
-      "Voix humaine 8": 10.14,
-      "Clairon 4 [swell]": 1.56,
-      "Bombarde 16 [pedal]": 6.83,
-      "Basson 16 [pedal]": 10.39,
-      "Trompette 8 [pedal]": 4.54,
-      "Clairon 4 [pedal]": 6.02
+      "Bombarde 16 [great]": 4.5,
+      "Trompette 8 [great]": 2.04,
+      "Clairon 4 [great]": 1.74,
+      "Trompette 8 [positive]": 1.92,
+      "Clarinette 8": 4.68,
+      "Basson 16 [swell]": 9.36,
+      "Basson-Hautbois 8": 5.82,
+      "Voix humaine 8": 10.05,
+      "Clairon 4 [swell]": 1.47,
+      "Bombarde 16 [pedal]": 6.7,
+      "Basson 16 [pedal]": 10.26,
+      "Trompette 8 [pedal]": 4.41,
+      "Clairon 4 [pedal]": 5.89
     },
     "03 French Classical - 1750 - Four manuals": {
-      "Cromorne 8": 3.49,
-      "Trompette 8 [great]": 4.74,
-      "Clairon 4 [great]": 5.19,
-      "Voix humaine 8": 10.25,
-      "Trompette 8 [swell]": 6.17,
-      "Hautbois 8": 7.45,
-      "Bombarde 16": 10.14,
-      "Trompette 8 [pedal]": 7.24,
-      "Clairon 4 [pedal]": 9.68,
-      "Trompette 8 [echo]": 2.68
+      "Cromorne 8": 3.29,
+      "Trompette 8 [great]": 4.55,
+      "Clairon 4 [great]": 5.0,
+      "Voix humaine 8": 10.06,
+      "Trompette 8 [swell]": 6.04,
+      "Hautbois 8": 7.32,
+      "Bombarde 16": 9.89,
+      "Trompette 8 [pedal]": 6.99,
+      "Clairon 4 [pedal]": 9.43,
+      "Trompette 8 [echo]": 2.49
     },
     "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {
       "Trompette 8": 7.6,
@@ -275,12 +275,12 @@
   },
   "slope_db": {
     "01 Central German Baroque - 1740 - Three manuals": {
-      "Trompete 8 [great]": 2.44,
-      "Krummhorn 8": 2.26,
-      "Vox humana 8": 3.87,
+      "Trompete 8 [great]": 2.31,
+      "Krummhorn 8": 2.13,
+      "Vox humana 8": 3.74,
       "Posaune 16": 4.0,
-      "Trompete 8 [pedal]": 0.95,
-      "Clarin 4": -0.24
+      "Trompete 8 [pedal]": 0.79,
+      "Clarin 4": -0.4
     },
     "02 French Romantic - Le Havre - Sacre Coeur": {
       "Basson-Hautbois 8": 1.66,
@@ -289,31 +289,31 @@
     },
     "02 French Symphonic - 1880 - Three manuals": {
       "Bombarde 16 [great]": 4.0,
-      "Trompette 8 [great]": 2.38,
-      "Clairon 4 [great]": 0.89,
-      "Trompette 8 [positive]": 2.54,
-      "Clarinette 8": 3.29,
+      "Trompette 8 [great]": 2.3,
+      "Clairon 4 [great]": 0.81,
+      "Trompette 8 [positive]": 2.46,
+      "Clarinette 8": 3.22,
       "Basson 16 [swell]": 4.0,
-      "Trompette harmonique 8": 2.26,
-      "Basson-Hautbois 8": 1.96,
-      "Voix humaine 8": 2.74,
-      "Clairon 4 [swell]": 1.1,
-      "Bombarde 16 [pedal]": 3.69,
-      "Basson 16 [pedal]": 2.92,
-      "Trompette 8 [pedal]": 0.37,
-      "Clairon 4 [pedal]": -2.29
+      "Trompette harmonique 8": 2.19,
+      "Basson-Hautbois 8": 1.88,
+      "Voix humaine 8": 2.67,
+      "Clairon 4 [swell]": 1.02,
+      "Bombarde 16 [pedal]": 3.61,
+      "Basson 16 [pedal]": 2.84,
+      "Trompette 8 [pedal]": 0.29,
+      "Clairon 4 [pedal]": -2.37
     },
     "03 French Classical - 1750 - Four manuals": {
-      "Cromorne 8": 2.43,
-      "Trompette 8 [great]": 2.91,
-      "Clairon 4 [great]": 1.44,
-      "Voix humaine 8": 4.0,
+      "Cromorne 8": 2.31,
+      "Trompette 8 [great]": 2.79,
+      "Clairon 4 [great]": 1.31,
+      "Voix humaine 8": 3.87,
       "Trompette 8 [swell]": 4.0,
       "Hautbois 8": 4.0,
       "Trompette 8 [echo]": 4.0,
       "Bombarde 16": 4.0,
-      "Trompette 8 [pedal]": 1.46,
-      "Clairon 4 [pedal]": -1.16
+      "Trompette 8 [pedal]": 1.3,
+      "Clairon 4 [pedal]": -1.33
     },
     "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {
       "Trompette 8": 0.91,
@@ -551,51 +551,51 @@
     "01 Central German Baroque - 1740 - Three manuals": {
       "Trompete 8 [great]": {
         "reference": "Principal 8",
-        "before_db": -1.31,
+        "before_db": -1.12,
         "target_db": 1.0,
-        "gain_db": 2.31,
-        "before_slope_db": -0.44,
-        "slope_db": 2.44
+        "gain_db": 2.12,
+        "before_slope_db": -0.31,
+        "slope_db": 2.31
       },
       "Krummhorn 8": {
         "reference": "Principal 8",
-        "before_db": -3.08,
+        "before_db": -2.89,
         "target_db": -1.0,
-        "gain_db": 2.08,
-        "before_slope_db": -1.26,
-        "slope_db": 2.26
+        "gain_db": 1.89,
+        "before_slope_db": -1.13,
+        "slope_db": 2.13
       },
       "Vox humana 8": {
         "reference": "Principal 8",
-        "before_db": -15.74,
+        "before_db": -15.55,
         "target_db": -4.0,
-        "gain_db": 11.74,
-        "before_slope_db": -3.87,
-        "slope_db": 3.87
+        "gain_db": 11.55,
+        "before_slope_db": -3.74,
+        "slope_db": 3.74
       },
       "Posaune 16": {
         "reference": "Principal 8",
-        "before_db": -2.92,
+        "before_db": -2.66,
         "target_db": 4.0,
-        "gain_db": 6.92,
-        "before_slope_db": -3.05,
+        "gain_db": 6.66,
+        "before_slope_db": -2.89,
         "slope_db": 4.0
       },
       "Trompete 8 [pedal]": {
         "reference": "Principal 8",
-        "before_db": -2.34,
+        "before_db": -2.09,
         "target_db": 3.0,
-        "gain_db": 5.34,
-        "before_slope_db": 1.05,
-        "slope_db": 0.95
+        "gain_db": 5.09,
+        "before_slope_db": 1.21,
+        "slope_db": 0.79
       },
       "Clarin 4": {
         "reference": "Principal 8",
-        "before_db": -5.58,
+        "before_db": -5.33,
         "target_db": 2.0,
-        "gain_db": 7.58,
-        "before_slope_db": 2.24,
-        "slope_db": -0.24
+        "gain_db": 7.33,
+        "before_slope_db": 2.4,
+        "slope_db": -0.4
       }
     },
     "02 French Romantic - Le Havre - Sacre Coeur": {
@@ -627,197 +627,197 @@
     "02 French Symphonic - 1880 - Three manuals": {
       "Bombarde 16 [great]": {
         "reference": "Montre 8",
-        "before_db": 0.41,
+        "before_db": 0.5,
         "target_db": 5.0,
-        "gain_db": 4.59,
-        "before_slope_db": -2.78,
+        "gain_db": 4.5,
+        "before_slope_db": -2.71,
         "slope_db": 4.0
       },
       "Trompette 8 [great]": {
         "reference": "Montre 8",
-        "before_db": 1.87,
+        "before_db": 1.96,
         "target_db": 4.0,
-        "gain_db": 2.13,
-        "before_slope_db": -0.38,
-        "slope_db": 2.38
+        "gain_db": 2.04,
+        "before_slope_db": -0.3,
+        "slope_db": 2.3
       },
       "Clairon 4 [great]": {
         "reference": "Montre 8",
-        "before_db": 0.17,
+        "before_db": 0.26,
         "target_db": 2.0,
-        "gain_db": 1.83,
-        "before_slope_db": 1.11,
-        "slope_db": 0.89
+        "gain_db": 1.74,
+        "before_slope_db": 1.19,
+        "slope_db": 0.81
       },
       "Trompette 8 [positive]": {
         "reference": "Principal 8",
-        "before_db": 1.99,
+        "before_db": 2.08,
         "target_db": 4.0,
-        "gain_db": 2.01,
-        "before_slope_db": -0.54,
-        "slope_db": 2.54
+        "gain_db": 1.92,
+        "before_slope_db": -0.46,
+        "slope_db": 2.46
       },
       "Clarinette 8": {
         "reference": "Principal 8",
-        "before_db": -5.74,
+        "before_db": -5.68,
         "target_db": -1.0,
-        "gain_db": 4.74,
-        "before_slope_db": -2.29,
-        "slope_db": 3.29
+        "gain_db": 4.68,
+        "before_slope_db": -2.22,
+        "slope_db": 3.22
       },
       "Basson 16 [swell]": {
         "reference": "Diapason 8",
-        "before_db": -10.45,
+        "before_db": -10.36,
         "target_db": -1.0,
-        "gain_db": 9.45,
-        "before_slope_db": -3.44,
+        "gain_db": 9.36,
+        "before_slope_db": -3.37,
         "slope_db": 4.0
       },
       "Trompette harmonique 8": {
         "reference": "Diapason 8",
-        "before_db": 4.08,
+        "before_db": 4.17,
         "target_db": 4.0,
         "gain_db": 0.0,
-        "before_slope_db": -0.26,
-        "slope_db": 2.26
+        "before_slope_db": -0.19,
+        "slope_db": 2.19
       },
       "Basson-Hautbois 8": {
         "reference": "Diapason 8",
-        "before_db": -5.91,
+        "before_db": -5.82,
         "target_db": 0.0,
-        "gain_db": 5.91,
-        "before_slope_db": -0.96,
-        "slope_db": 1.96
+        "gain_db": 5.82,
+        "before_slope_db": -0.88,
+        "slope_db": 1.88
       },
       "Voix humaine 8": {
         "reference": "Diapason 8",
-        "before_db": -14.14,
+        "before_db": -14.05,
         "target_db": -4.0,
-        "gain_db": 10.14,
-        "before_slope_db": -2.74,
-        "slope_db": 2.74
+        "gain_db": 10.05,
+        "before_slope_db": -2.67,
+        "slope_db": 2.67
       },
       "Clairon 4 [swell]": {
         "reference": "Diapason 8",
-        "before_db": 0.44,
+        "before_db": 0.53,
         "target_db": 2.0,
-        "gain_db": 1.56,
-        "before_slope_db": 0.9,
-        "slope_db": 1.1
+        "gain_db": 1.47,
+        "before_slope_db": 0.98,
+        "slope_db": 1.02
       },
       "Bombarde 16 [pedal]": {
         "reference": "Montre 8",
-        "before_db": 0.17,
+        "before_db": 0.3,
         "target_db": 7.0,
-        "gain_db": 6.83,
-        "before_slope_db": -1.69,
-        "slope_db": 3.69
+        "gain_db": 6.7,
+        "before_slope_db": -1.61,
+        "slope_db": 3.61
       },
       "Basson 16 [pedal]": {
         "reference": "Montre 8",
-        "before_db": -11.39,
+        "before_db": -11.26,
         "target_db": -1.0,
-        "gain_db": 10.39,
-        "before_slope_db": -1.92,
-        "slope_db": 2.92
+        "gain_db": 10.26,
+        "before_slope_db": -1.84,
+        "slope_db": 2.84
       },
       "Trompette 8 [pedal]": {
         "reference": "Montre 8",
-        "before_db": 1.46,
+        "before_db": 1.59,
         "target_db": 6.0,
-        "gain_db": 4.54,
-        "before_slope_db": 1.63,
-        "slope_db": 0.37
+        "gain_db": 4.41,
+        "before_slope_db": 1.71,
+        "slope_db": 0.29
       },
       "Clairon 4 [pedal]": {
         "reference": "Montre 8",
-        "before_db": -2.02,
+        "before_db": -1.89,
         "target_db": 4.0,
-        "gain_db": 6.02,
-        "before_slope_db": 4.29,
-        "slope_db": -2.29
+        "gain_db": 5.89,
+        "before_slope_db": 4.37,
+        "slope_db": -2.37
       }
     },
     "03 French Classical - 1750 - Four manuals": {
       "Cromorne 8": {
         "reference": "Montre 8",
-        "before_db": -4.49,
+        "before_db": -4.29,
         "target_db": -1.0,
-        "gain_db": 3.49,
-        "before_slope_db": -1.43,
-        "slope_db": 2.43
+        "gain_db": 3.29,
+        "before_slope_db": -1.31,
+        "slope_db": 2.31
       },
       "Trompette 8 [great]": {
         "reference": "Montre 8",
-        "before_db": -0.74,
+        "before_db": -0.55,
         "target_db": 4.0,
-        "gain_db": 4.74,
-        "before_slope_db": -0.91,
-        "slope_db": 2.91
+        "gain_db": 4.55,
+        "before_slope_db": -0.79,
+        "slope_db": 2.79
       },
       "Clairon 4 [great]": {
         "reference": "Montre 8",
-        "before_db": -3.19,
+        "before_db": -3.0,
         "target_db": 2.0,
-        "gain_db": 5.19,
-        "before_slope_db": 0.56,
-        "slope_db": 1.44
+        "gain_db": 5.0,
+        "before_slope_db": 0.69,
+        "slope_db": 1.31
       },
       "Voix humaine 8": {
         "reference": "Montre 8",
-        "before_db": -14.25,
+        "before_db": -14.06,
         "target_db": -4.0,
-        "gain_db": 10.25,
-        "before_slope_db": -4.0,
-        "slope_db": 4.0
+        "gain_db": 10.06,
+        "before_slope_db": -3.87,
+        "slope_db": 3.87
       },
       "Trompette 8 [swell]": {
         "reference": "Montre 8",
-        "before_db": -2.17,
+        "before_db": -2.04,
         "target_db": 4.0,
-        "gain_db": 6.17,
-        "before_slope_db": -2.83,
+        "gain_db": 6.04,
+        "before_slope_db": -2.76,
         "slope_db": 4.0
       },
       "Hautbois 8": {
         "reference": "Montre 8",
-        "before_db": -7.45,
+        "before_db": -7.32,
         "target_db": 0.0,
-        "gain_db": 7.45,
-        "before_slope_db": -3.51,
+        "gain_db": 7.32,
+        "before_slope_db": -3.44,
         "slope_db": 4.0
       },
       "Trompette 8 [echo]": {
         "reference": "Montre 8",
-        "before_db": -4.68,
+        "before_db": -4.49,
         "target_db": -2.0,
-        "gain_db": 2.68,
-        "before_slope_db": -2.16,
+        "gain_db": 2.49,
+        "before_slope_db": -2.05,
         "slope_db": 4.0
       },
       "Bombarde 16": {
         "reference": "Montre 8",
-        "before_db": -3.14,
+        "before_db": -2.89,
         "target_db": 7.0,
-        "gain_db": 10.14,
-        "before_slope_db": -2.93,
+        "gain_db": 9.89,
+        "before_slope_db": -2.77,
         "slope_db": 4.0
       },
       "Trompette 8 [pedal]": {
         "reference": "Montre 8",
-        "before_db": -1.24,
+        "before_db": -0.99,
         "target_db": 6.0,
-        "gain_db": 7.24,
-        "before_slope_db": 0.54,
-        "slope_db": 1.46
+        "gain_db": 6.99,
+        "before_slope_db": 0.7,
+        "slope_db": 1.3
       },
       "Clairon 4 [pedal]": {
         "reference": "Montre 8",
-        "before_db": -5.68,
+        "before_db": -5.43,
         "target_db": 4.0,
-        "gain_db": 9.68,
-        "before_slope_db": 3.16,
-        "slope_db": -1.16
+        "gain_db": 9.43,
+        "before_slope_db": 3.33,
+        "slope_db": -1.33
       }
     },
     "04 Neo-Baroque - Porto Vecchio - Saint Jean Baptiste": {

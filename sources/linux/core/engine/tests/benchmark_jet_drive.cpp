@@ -1,6 +1,7 @@
-// Jet-drive benchmark (docs/jet_drive/BENCHMARK_RESULTS.md): the original flue loop
-// (jet_drive = 0) and the jet drive (jet_drive = 1) in the same Release binary, so the
-// hardware, compiler and engine around the pipes are identical.
+// Jet-drive benchmark (docs/jet_drive/BENCHMARK_RESULTS.md, 07_GEOMETRY.md): the original
+// flue loop (jet_drive = 0) and the jet drive (jet_drive = 1) with its legacy ("jet") and
+// impedance ("impedance") mouth coupling in the same Release binary, so the hardware,
+// compiler and engine around the pipes are identical.
 //
 //   organ_jet_benchmark engine organ.json out.csv [rates] [buffers] [pipes] [repeats]
 //       Full engine, flue stops only, room reverberation bypassed, one render thread.
@@ -27,6 +28,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <sstream>
 #include <stdexcept>
@@ -191,6 +193,30 @@ Layout layout(organ::Engine &engine, const Json &organ, int target) {
     return l;
 }
 
+// Full registration: every stop drawn, a six-note chord on each manual (C3 E3 G3 C4 E4 G4)
+// and two notes on the pedal (the last division), within the compasses.
+Layout fullLayout(organ::Engine &engine) {
+    Layout l;
+    engine.reset();
+    for (int i = 0; i < int(engine.stops().size()); ++i) {
+        engine.setStop(i, true);
+        l.stops.push_back(i);
+    }
+    const int divisions = int(engine.divisions().size());
+    for (int d = 0; d < divisions; ++d) {
+        const auto chord = d + 1 == divisions ? std::vector<int>{36, 43}
+                                              : std::vector<int>{48, 52, 55, 60, 64, 67};
+        for (int n : chord)
+            if (n >= engine.divisions()[d].low && n <= engine.divisions()[d].high) {
+                engine.noteOnDivision(d, n);
+                l.keys.emplace_back(d, n);
+            }
+    }
+    l.pipes = engine.activePipes();
+    engine.reset();
+    return l;
+}
+
 struct Recorder {
     std::map<std::string, std::vector<double>> times;
     double windMin = 1e9, windMax = -1e9;
@@ -272,11 +298,23 @@ std::vector<int> listArg(const char *text, std::vector<int> fallback) {
     return out;
 }
 
+// Models: the original loop, and the jet drive with the legacy and the impedance mouth
+// coupling (docs/jet_drive/06_IMPEDANCE_COUPLING.md), compiled by the same binary.
+struct Model {
+    const char *name;
+    int jet;
+    organ::JetCoupling coupling;
+};
+constexpr Model models[] = {{"loop", 0, organ::JetCoupling::Impedance},
+                            {"jet", 1, organ::JetCoupling::Legacy},
+                            {"impedance", 1, organ::JetCoupling::Impedance}};
+
 int engineMode(int argc, char **argv) {
     const fs::path organPath = fs::u8path(argv[2]);
     std::ofstream out(fs::u8path(argv[3]));
     const auto rates = listArg(argc > 4 ? argv[4] : nullptr, {44100, 48000, 96000});
     const auto buffers = listArg(argc > 5 ? argv[5] : nullptr, {64, 128, 256, 512});
+    // A target of 0 is the full registration (fullLayout).
     const auto targets = listArg(argc > 6 ? argv[6] : nullptr, {1, 16, 64, 128, 256, 512});
     const int repeats = argc > 7 ? std::stoi(argv[7]) : 2;
     const Json organ = readJson(organPath);
@@ -285,9 +323,18 @@ int engineMode(int argc, char **argv) {
            "wind_min,wind_max,finite,compile_ms,load_ms,working_set_mb\n"
         << std::setprecision(6);
     raisePriority();
-    for (int rate : rates)
-        for (int jet : {0, 1}) {
-            const auto path = withModel(organ, jet, std::to_string(jet));
+    for (int rate : rates) {
+        // Every model is loaded first, then measured in turn for each case, so that clock and
+        // thermal drift affect them alike.
+        struct Loaded {
+            const Model *model;
+            std::unique_ptr<organ::Engine> engine;
+            double compileMs, loadMs, mb;
+        };
+        std::vector<Loaded> loaded;
+        for (const auto &model : models) {
+            const auto path = withModel(organ, model.jet, model.name);
+            organ::setJetCoupling(model.coupling);
             const auto t0 = Clock::now();
             const auto bank = organ::compileDocument(path, rate);
             const double compileMs =
@@ -300,31 +347,35 @@ int engineMode(int argc, char **argv) {
             const double mb = (double(workingSet()) - double(ws0)) / 1048576.;
             engine->prepareWorkers(1);
             engine->setReverbBypass(true);
-            for (int target : targets) {
-                const auto lay = layout(*engine, organ, target);
-                for (int frames : buffers) {
+            loaded.push_back({&model, std::move(engine), compileMs, loadMs, mb});
+            fs::remove(path);
+        }
+        organ::setJetCoupling(organ::JetCoupling::Impedance);
+        for (int target : targets)
+            for (int frames : buffers)
+                for (auto &l : loaded) {
+                    auto &engine = *l.engine;
+                    const auto lay = target ? layout(engine, organ, target) : fullLayout(engine);
                     Recorder rec;
                     for (int k = 0; k < repeats; ++k)
-                        timeline(*engine, lay, rec, frames);
+                        timeline(engine, lay, rec, frames);
                     const double budget = 1e6 * frames / rate;
                     for (const auto &[scenario, t] : rec.times) {
                         const auto s = stats(t, budget);
-                        out << (jet ? "jet" : "loop") << ',' << rate << ',' << target << ','
-                            << lay.pipes << ',' << frames << ',' << scenario << ',' << s.blocks
-                            << ',' << s.mean << ',' << s.p95 << ',' << s.p99 << ',' << s.p999
-                            << ',' << s.max << ',' << budget << ',' << 100 * s.mean / budget
-                            << ',' << 100 * s.p99 / budget << ',' << 100 * s.max / budget << ','
+                        out << l.model->name << ',' << rate << ',' << target << ',' << lay.pipes
+                            << ',' << frames << ',' << scenario << ',' << s.blocks << ','
+                            << s.mean << ',' << s.p95 << ',' << s.p99 << ',' << s.p999 << ','
+                            << s.max << ',' << budget << ',' << 100 * s.mean / budget << ','
+                            << 100 * s.p99 / budget << ',' << 100 * s.max / budget << ','
                             << s.overruns << ',' << rec.maxActive << ',' << rec.maxReleasing
                             << ',' << rec.windMin << ',' << rec.windMax << ',' << rec.finite
-                            << ',' << compileMs << ',' << loadMs << ',' << mb << '\n';
+                            << ',' << l.compileMs << ',' << l.loadMs << ',' << l.mb << '\n';
                     }
                     out.flush();
-                    std::cerr << (jet ? "jet " : "loop ") << rate << ' ' << lay.pipes << " pipes "
+                    std::cerr << l.model->name << ' ' << rate << ' ' << lay.pipes << " pipes "
                               << frames << " frames\n";
                 }
-            }
-            fs::remove(path);
-        }
+    }
     return 0;
 }
 
@@ -352,7 +403,9 @@ int pipeMode(int argc, char **argv) {
             const double f = 440 * std::exp2((midi - 69) / 12.) * j.at("frequency_multiplier").get<double>();
             if (f < 20 || f > 21600)
                 continue;
-            for (int jet : {0, 1}) {
+            for (const auto &model : models) {
+                const int jet = model.jet;
+                organ::setJetCoupling(model.coupling);
                 auto c = character;
                 for (std::size_t i = 0; i < c.size(); ++i)
                     if (std::string(organ::schema::character[i].name) == "jet_drive")
@@ -402,7 +455,7 @@ int pipeMode(int argc, char **argv) {
                         best = std::min(best, std::chrono::duration<double, std::nano>(Clock::now() - start).count() / n);
                     }
                     std::cout << label << ',' << midi << ',' << f << ',' << p0.factor << ','
-                              << (jet ? "jet" : "loop") << ',' << (stage ? "physical_core" : "full")
+                              << model.name << ',' << (stage ? "physical_core" : "full")
                               << ',' << best << ',' << compileUs << ',' << delayBytes << ','
                               << sizeof(organ::detail::Pipe) << ',' << sum << '\n';
                 }
@@ -479,13 +532,14 @@ int releaseMode(int argc, char **argv) {
 
 int memoryMode(int, char **argv) {
     const Json organ = readJson(fs::u8path(argv[2]));
-    for (int jet : {0, 1}) {
-        const auto path = withModel(organ, jet, "m" + std::to_string(jet));
+    for (const auto &model : models) {
+        const auto path = withModel(organ, model.jet, std::string("m") + model.name);
+        organ::setJetCoupling(model.coupling);
         const auto bank = organ::compileDocument(path, 48000);
         const auto ws0 = workingSet();
         std::istringstream input(bank);
         auto engine = organ::Engine::load(input);
-        std::cout << (jet ? "jet" : "loop") << ",bank_bytes," << bank.size()
+        std::cout << model.name << ",bank_bytes," << bank.size()
                   << ",working_set_delta_mb," << (double(workingSet()) - double(ws0)) / 1048576. << '\n';
         fs::remove(path);
     }

@@ -93,6 +93,11 @@ organ were lowered (-2, -1.5 and -2 dB) and the master raised by the same amount
 are stored in `python/generic_levels.json`, and the reed gains in `python/reed_levels.json`
 under each organ's stop names.
 
+The organs were regenerated with the impedance mouth coupling of the jet-drive flues
+([jet_drive/07_GEOMETRY.md](jet_drive/07_GEOMETRY.md)). The coupling alone moved some flue stops
+by up to +0.7 dB, and the Quintaton 16 of the symphonic Positif by +2.9 dB. After the new fit,
+every stop is within 0.9 dB of its level before the change, measured the same way.
+
 Measured result, dB relative to the division's principal 8:
 
 | Family | German | Symphonic | Classical |
@@ -126,14 +131,20 @@ Voicing literature agrees on the tendencies:
   Silbermann](https://thediapason.com/content/sound-gottfried-silbermann-part-1)).
 
 `tonal_styles.py` already applies these profiles: foot-pressure overshoot and a chiff of -6 dB
-in the classical style, -12 dB in the romantic style. The engine measurements (dry, C3, C4 and
-C5; attack is the time from onset to 90 % of the held level) confirm them:
+in the classical style, -12 dB in the romantic style. The engine measurements confirm them.
+They are made by `python/tests/generic_speech_report.py`: each stop alone, dry, at C3, C4 and
+C5. Attack is the time from onset to 1 dB below the held level, and release the time from
+note-off to 40 dB below it.
 
 | Organ | Flue attack (periods, median and range) | Flue overshoot | Release |
 | --- | --- | --- | --- |
-| German | 6 (1–49) | median +0.5, max +3.5 dB | 54–338 ms |
-| Symphonic | 18 (3–43) | median +0.3, max +3.7 dB | 112–382 ms |
-| Classical | 5 (2–22) | median +0.4, max +3.5 dB | 80–364 ms |
+| German | 8.5 (2–59) | median +0.4, max +2.2 dB | 55–358 ms |
+| Symphonic | 21.6 (3–60) | median +0.5, max +3.7 dB | 110–415 ms |
+| Classical | 7.8 (3–25) | median +0.3, max +2.1 dB | 80–382 ms |
+
+With the legacy mouth coupling, the same measurement gave medians of 7.5, 19.0 and 6.5 periods.
+The impedance coupling slows the flue attacks by 1 to 3 periods, and leaves the overshoot and the
+release unchanged. Reed speech is identical with both couplings.
 
 The 16′ basses take 270–370 ms at C3, as large stopped pipes do. Some reeds spoke badly in the
 factory voices. The corrections below apply only to the voices embedded in these organs; the
@@ -164,7 +175,8 @@ From `python/`:
 
 ```
 python generic_organs.py                # examples/organs
-python reed_levels.py fit               # only after a change of voices, stops or recipes
+python reed_levels.py fit --organs ../examples/organs   # after a change of voices, recipes or engine
+python generic_organs.py
 python generic_organs.py fit-levels     # likewise, flue levels
 python generic_organs.py
 python generic_organs.py tune

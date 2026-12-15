@@ -90,7 +90,7 @@ Chaque échantillon interne, au suréchantillonnage existant (×1, 4, 8 ou 16) :
    - Le terme (1 + tanh)·du/dt est l'impulsion du jet qui arrive (ou disparaît). Il a été ajouté à l'étape 3 : c'est lui qui amorce l'oscillation sans bruit.
    - La dérivée est une différence première.
    - Le bruit d'attaque existant (chiff) est ∝ u et dévie le jet. Depuis l'étape 3, il n'est plus ajouté au son rayonné : on l'entend par le jet et le résonateur, sans double comptage.
-6. **Jonction de bouche et résonateur.**
+6. **Jonction de bouche et résonateur.** (Couplage legacy, par défaut. Le couplage expérimental par impédance de l'étape 6 ajoute le rayonnement de la bouche dans cette jonction : voir `06_IMPEDANCE_COUPLING.md`.)
    - Avec p⁻ l'onde de retour (−1 pour une extrémité ouverte, +1 pour une calotte) × atténuation × `BoreLoss`. Le guide d'ondes est celui de l'ancien résonateur. Depuis l'étape 3, `BoreLoss` d'un tuyau jet-drive n'est plus le Butterworth écrit dans la banque mais des pertes physiques (paroi ∝ √f, rayonnement ∝ (kr)²) : voir 03, § 2 :
 
      ```

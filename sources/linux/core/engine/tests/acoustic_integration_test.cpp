@@ -203,34 +203,47 @@ void testSpaces(const Fixture &f) {
     }
 }
 
-// Switching while a chord sounds: no step larger than the signal's own steps.
+// Switching while a chord sounds: no step larger than the signal's own steps. The signal's
+// steps are those of the first half second and of the same span rendered without switching:
+// slow bass pipes are still growing after half a second.
 void testLiveSwitch(const Fixture &f) {
     auto engine = load(compileWith(f, f.room));
+    auto steady = load(compileWith(f, f.room));
     std::string error;
     check(engine->prepareLateReverb(&error), "prepare while loaded: " + error);
-    engine->setWetDb(0);
-    for (int s = 0; s < int(engine->stops().size()); ++s)
-        engine->setStop(s, true);
-    engine->noteOnDivision(0, 48);
-    engine->noteOnDivision(0, 55);
-    std::vector<float> l(48000), r(48000);
+    check(steady->prepareLateReverb(&error), "prepare the reference: " + error);
+    std::vector<float> l(48000), r(48000), sl(48000), sr(48000);
+    for (auto *e : {engine.get(), steady.get()}) {
+        e->setWetDb(0);
+        for (int s = 0; s < int(e->stops().size()); ++s)
+            e->setStop(s, true);
+        e->noteOnDivision(0, 48);
+        e->noteOnDivision(0, 55);
+    }
     engine->render(l.data(), r.data(), 24000);
+    steady->render(sl.data(), sr.data(), 24000);
     float largest = 0;
     for (int i = 1; i < 24000; ++i)
         largest = std::max(largest, std::abs(l[i] - l[i - 1]));
-    float atSwitch = 0;
+    float atSwitch = 0, continued = 0;
+    float previous = l[23999], steadyPrevious = sl[23999];
     for (int round = 0; round < 4; ++round) {
         engine->setLateReverbModel(round % 2 == 0 ? organ::LateReverbModel::ScatteringDelayNetwork
                                                   : organ::LateReverbModel::SharedFdn);
-        float previous = l[23999];
         engine->render(l.data(), r.data(), 4800);
+        steady->render(sl.data(), sr.data(), 4800);
         for (int i = 0; i < 4800; ++i) {
             atSwitch = std::max(atSwitch, std::abs(l[i] - previous));
+            continued = std::max(continued, std::abs(sl[i] - steadyPrevious));
             previous = l[i];
+            steadyPrevious = sl[i];
         }
-        l[23999] = previous;
     }
-    check(atSwitch <= 1.5f * largest, "switching engines does not click");
+    check(atSwitch <= 1.5f * std::max(largest, continued),
+          "switching engines does not click (step " + std::to_string(atSwitch) + ", signal " +
+              std::to_string(largest) + " then " + std::to_string(continued) + ")");
+    std::cout << "live switch: largest step " << atSwitch << ", signal " << largest << " then "
+              << continued << "\n";
     engine->allOff();
     engine->setLateReverbModel(organ::LateReverbModel::SharedFdn);
     engine->render(l.data(), r.data(), 48000);
