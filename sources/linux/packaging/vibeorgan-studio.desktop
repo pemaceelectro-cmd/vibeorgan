@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VibeOrgan Studio
+GenericName=Pipe Organ Editor
+Comment=Voice, stop and organ editor with MIDI Offline rendering
+Exec=vibeorgan_studio
+Icon=vibeorgan-studio
+Terminal=false
+Categories=AudioVideo;Audio;Music;Midi;
+Keywords=organ;pipe;voicing;MIDI;
+StartupWMClass=vibeorgan_studio

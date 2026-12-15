@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VibeOrgan VPO
+GenericName=Virtual Pipe Organ
+Comment=Play a virtual pipe organ from a MIDI console
+Exec=VibeOrganVPOApp %f
+Icon=vibeorgan-vpo
+Terminal=false
+Categories=AudioVideo;Audio;Music;Midi;
+Keywords=organ;pipe;MIDI;synthesizer;
+StartupWMClass=VibeOrganVPOApp

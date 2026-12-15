@@ -1,18 +1,19 @@
 # VibeOrgan 0.5.0
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.5.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.5.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** (plug-ins and standalone 0.5.0, Studio 0.5.0, VPO 0.5.0, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** (plug-ins and standalone 0.5.0, Studio 0.5.0, VPO 0.5.0, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.5.0_amd64.deb` and `vibeorgan-studio_0.5.0_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
 - `sources/windows/VibeOrganPlugins/`: shared native engine and iPlug2 adapter for all three formats. `sources/windows/VibeOrganPlugins/installer/` contains the Windows installers.
 - `sources/windows/VibeOrganVPO/`: standalone virtual pipe organ with its own Windows console and portable command-line target. See the [VPO build and user guide](sources/windows/VibeOrganVPO/README.md).
 - `sources/windows/VibeOrganStudio/`: VibeOrgan Studio Native, a C++17/Tcl-Tk desktop application linked to the same `organ_core`. See [sources/windows/VibeOrganStudio/README.md](sources/windows/VibeOrganStudio/README.md).
+- `sources/linux/`: Linux port of VibeOrgan VPO and VibeOrgan Studio with Qt 6 interfaces, ALSA MIDI and PortAudio; `sources/linux/core/` holds the libraries both share. See [sources/linux/README.md](sources/linux/README.md).
 - `examples/`: editable organs, voices, stops and acoustic presets.
 - `docs/`: documentation and historical audits (old names in historical reports are intentional).
 - `dependencies/`: install iPlug2 here, or specify its location to CMake. `dependencies/local/` holds the local PortAudio and Tcl/Tk binaries (not versioned).
@@ -28,6 +29,7 @@ Every build tree lives under `build/` (ignored by Git), one folder per product:
 | `build/studio` | `sources/windows/VibeOrganStudio`, Release, with `-DSTUDIO_TCL` and `-DSTUDIO_TK` on Windows (see [its README](sources/windows/VibeOrganStudio/README.md#build)) | `sources/windows/VibeOrganPlugins/installer/studio/VibeOrganStudio.iss` |
 | `build/vpo` | `sources/windows/VibeOrganPlugins`, `-DORGAN_BUILD_VPO=ON -DORGAN_BUILD_APPS=OFF` | VPO tests, staged with `cmake --install` to `build/stage/vpo` |
 | `build/stage/vpo` | VPO staging folder | `sources/windows/VibeOrganPlugins/installer/vpo/VibeOrganVPO.iss` |
+| `build/linux-release` | `sources/linux` on Linux (see [its README](sources/linux/README.md)) | Linux VPO and Studio, Linux CTest; `cpack` makes the `vibeorgan-vpo` and `vibeorgan-studio` Debian packages |
 | `build/hosts` | `sources/windows/VibeOrganPlugins/tools/plugin_hosts` | CLAP/VST3 test hosts |
 | `build/installer` | ISCC output | `*-Setup-<version>-Windows-x64.exe` |
 | `build/archive` | previous release packages | kept by hand |

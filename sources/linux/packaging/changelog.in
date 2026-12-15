@@ -1,0 +1,5 @@
+@PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
+
+  * First Linux release, with the Qt 6 interface, ALSA MIDI and PortAudio.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Tue, 15 Dec 2026 12:00:00 +0000

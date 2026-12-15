@@ -1,0 +1,26 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Drawstops using Control Change",
+  "ports": {
+    "drawstops": {
+      "input": "replace-with-drawstop-input-id"
+    }
+  },
+  "controls": {
+    "drawstop1": {
+      "device": "drawstops",
+      "type": "control_change",
+      "channel": 7,
+      "number": 20,
+      "mode": "explicit_on_off"
+    },
+    "drawstop2": {
+      "device": "drawstops",
+      "type": "control_change",
+      "channel": 7,
+      "number": 21,
+      "mode": "explicit_on_off"
+    }
+  }
+}

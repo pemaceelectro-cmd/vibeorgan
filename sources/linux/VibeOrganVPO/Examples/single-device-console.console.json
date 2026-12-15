@@ -1,0 +1,26 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Two manuals and pedal on one MIDI input",
+  "ports": {
+    "console": {
+      "input": "replace-with-console-input-id"
+    }
+  },
+  "keyboards": {
+    "manual1": {
+      "port": "console",
+      "channel": 0
+    },
+    "manual2": {
+      "port": "console",
+      "channel": 1
+    },
+    "pedal": {
+      "port": "console",
+      "channel": 2,
+      "low": 36,
+      "high": 65
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format": "vpo-console",
+  "version": 1,
+  "name": "Two manuals and pedal on separate MIDI inputs",
+  "ports": {
+    "lower": {
+      "input": "replace-with-lower-input-id"
+    },
+    "upper": {
+      "input": "replace-with-upper-input-id"
+    },
+    "pedals": {
+      "input": "replace-with-pedal-input-id"
+    }
+  },
+  "keyboards": {
+    "manual1": {
+      "port": "lower",
+      "channel": 0
+    },
+    "manual2": {
+      "port": "upper",
+      "channel": 0
+    },
+    "pedal": {
+      "port": "pedals",
+      "channel": 0,
+      "low": 36,
+      "high": 65
+    }
+  }
+}

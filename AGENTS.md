@@ -5,6 +5,7 @@
 - `python/` contains VibeOrgan Studio, MIDI Offline, editors, and DSP. Regression scripts sit alongside the modules, with additional tests and the reference coefficient compiler in `python/tests/`.
 - `sources/windows/VibeOrganPlugins/src/` contains the shared C++17 engine and instrument loader. `sources/windows/VibeOrganPlugins/ui/` contains the native UI, and `sources/windows/VibeOrganPlugins/tests/` contains CTest regressions. `sources/windows/VibeOrganPlugins/VibeOrgan.cpp` integrates the engine with iPlug2. `sources/windows/VibeOrganPlugins/installer/` contains the Inno Setup installers described in `README.md`.
 - `sources/windows/VibeOrganStudio/` contains VibeOrgan Studio Native, a C++17 desktop application (Tcl/Tk interface, PortAudio) that links the same `organ_core`. See `sources/windows/VibeOrganStudio/README.md` for its build and tests.
+- `sources/linux/` contains the Linux port of VibeOrgan VPO and VibeOrgan Studio (Qt 6 Widgets, ALSA MIDI, PortAudio), with the shared libraries in `sources/linux/core/`. Build it in `build/linux-*` and never change `sources/windows` for it. See `sources/linux/README.md`; engine changes must be made in both trees.
 - `examples/` contains editable organs, voices, stops, and acoustic presets. See `docs/` for maintenance notes and validation reports.
 
 ## Work in Progress
