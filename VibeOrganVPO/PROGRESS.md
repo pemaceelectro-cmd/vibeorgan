@@ -943,3 +943,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Remaining: 22 reed stops reach the +12 dB cap; 19 of them are within 1.6 dB of their target,
   three are further below (organ 27 Bombarde 16 by 5 dB, organ 26 Clairon 4 by 3.4 dB, organ 08
   Clarionet 8 by 2.1 dB). Vox humana formant; listening.
+
+## Release 0.4.3 (2026-12-15)
+
+- Release 0.4.3 (user request) with the reed levels, flue compass voicing, harmonic flute hole
+  (Studio and the Python voice editor show **Mid-length hole** in the Air jet section) and the
+  temperaments. Version 0.4.3 in the same files as 0.4.2. Results in `TEST_REPORT.md`.
+  Installers not test-installed. Published as the GitHub release `v0.4.3`; the 0.4.2 release
+  points to 0.4.3.

@@ -276,3 +276,16 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
 | Studio Native | `ctest` in `build/studio` | 18/18 passed. |
 | Installers | Plug-ins, Studio and VPO 0.4.2, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Reeds, flue compass voicing, temperaments and release 0.4.3 (2026-12-15)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Tuning | `tune_catalogue.py --update` after the regeneration | 0 corrections, 0 failures. |
+| Python | 27 suites of `run_regression.py`, its 6 GUI suites and the `--gui` variants, at commit `cc684f7` | All passed (not rerun after the version change). |
+| Core tree | `ctest` in `build/core` | 14/14 passed. |
+| Release tree | `build/release` reconfigured and rebuilt at 0.4.3 (the clean step left two test files held by a stopped run); `ctest` | 25/25 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, Chester bank | 24 passed checks each, 0 failures; the plug-in reports 0.4.3. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
+| Studio Native | `ctest` in `build/studio` | 18/18 passed. |
+| Installers | Plug-ins, Studio and VPO 0.4.3, from the current `examples` | Built with ISCC; not test-installed. |
