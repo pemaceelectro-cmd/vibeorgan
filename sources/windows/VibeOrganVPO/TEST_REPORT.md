@@ -302,3 +302,18 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 24/24 passed. |
 | Studio Native | `build/studio` rebuilt from clean; `ctest` | 18/18 passed. |
 | Installers | Plug-ins, Studio and VPO 0.5.0, three example organs | Built with ISCC; not test-installed. |
+
+## Jet-drive impedance coupling, regenerated example organs and release 0.6.0 (2026-12-15)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | 26 suites of `run_regression.py` | All passed (before the version change). |
+| Example organs | `generic_organs.py tune`, `test_generic_organs.py` | 2,993 pipe cases, 73 corrections, 0 failures, 0 out of range; PASS. |
+| Core tree | `build/core` rebuilt from clean; `ctest` | 16/16 passed after the `acoustic_integration` fix. |
+| Release tree | `build/release` rebuilt from clean at 0.6.0; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.6.0. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.6.0; `ctest -R vibeorgan_vpo` | 10/10 passed, including `vibeorgan_vpo_ui`. Full suite before the version change: 25/26, then `acoustic_integration` passed after the fix. |
+| Studio Native | `build/studio`; `ctest` | 19/20, then `acoustic_integration` passed after the fix. |
+| Linux | `build/linux-release` (WSL Debian 13); `ctest` | 35/35 passed; `vibeorgan_vpo_ui` failed twice under load from a parallel Windows build and passed alone. |
+| Debian packages | `cpack`, `lintian` | `vibeorgan-vpo_0.6.0_amd64.deb` and `vibeorgan-studio_0.6.0_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.6.0 | Built with ISCC; not test-installed. |

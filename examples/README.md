@@ -1,4 +1,4 @@
-# VibeOrgan 0.5.0 — examples
+# VibeOrgan 0.6.0 — examples
 
 English filenames and interface labels are used throughout the current examples. Historical stop names retain their original terminology. See [the current voicing review](../docs/VOICING_REVIEW.md).
 
@@ -18,7 +18,7 @@ The organs include deterministic stereo positions for individual pipes: C and C-
 
 ## Download
 
-The Windows x64 installers of the **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** release install the three example organs and the composition templates: the plug-in and VPO installers in their `Organs` folder, and the Studio installer with the voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+The Windows x64 installers of the **[VibeOrgan 0.6.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.0)** release install the three example organs and the composition templates: the plug-in and VPO installers in their `Organs` folder, and the Studio installer with the voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 The [SDN church collections for France, Germany, and Spain](../docs/SDN_EUROPEAN_CHURCHES.md) add seventeen room presets with published acoustic references.
 

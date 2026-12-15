@@ -1,12 +1,12 @@
-# VibeOrgan 0.5.0
+# VibeOrgan 0.6.0
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.5.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** (plug-ins and standalone 0.5.0, Studio 0.5.0, VPO 0.5.0, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.5.0_amd64.deb` and `vibeorgan-studio_0.5.0_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.6.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.0)** (plug-ins and standalone 0.6.0, Studio 0.6.0, VPO 0.6.0, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.0_amd64.deb` and `vibeorgan-studio_0.6.0_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -149,6 +149,12 @@ A voice can carry an optional, voice-wide `character` object. It holds a fixed-f
 Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray et al. 2016): foot pressure, jet velocity, convected jet deflection at the labium and nonlinear mouth losses, coupled to the resonator. Attack transients, mode competition (the octave or twelfth that may lead the fundamental) and the speech of each tonal style come from the jet itself. The model is chosen per voice (`character.jet_drive`); the original loop model remains available and unchanged. Rendering costs 13 to 34 % more CPU than the original loop and about 45 % more memory. The late reverberation is a scattering delay network (SDN) with coupled volumes, the only late engine offered. See [docs/jet_drive/JET_DRIVE_REPORT.md](docs/jet_drive/JET_DRIVE_REPORT.md) (French) and [docs/SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md). Voices and banks saved by 0.4.0 cannot be opened by earlier releases.
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
+
+## What's new in 0.6.0
+
+- **Mouth radiation of the flue pipes.** The jet-drive flue model includes the radiation impedance of the mouth opening (an unflanged piston of the mouth's area) in the mouth junction, and the bore losses no longer count that radiation twice. The compiler retunes every pipe with it, and the pitch of the measured factory voices is within 0.51 cent below 9 kHz. Narrow and wide scales speak more steadily: the Octave 4 basses and three Bourdon basses that were unstable or mute now speak ([docs/jet_drive/06_IMPEDANCE_COUPLING.md](docs/jet_drive/06_IMPEDANCE_COUPLING.md), [docs/jet_drive/07_GEOMETRY.md](docs/jet_drive/07_GEOMETRY.md)). Engine cost is about +0.4 % on average (target 5 %). The previous coupling stays available for A/B comparisons with `VIBEORGAN_JET_COUPLING=legacy`.
+- **Example organs.** The three generic organs are regenerated with the new model: levels and tuning refitted (2,993 pipes, no failure). Flue attacks are 1 to 3 periods slower; the reeds and rooms are unchanged ([GENERIC_ORGANS.md](docs/GENERIC_ORGANS.md)).
+- **Banks.** Banks compiled by 0.6.0 (jet record 2) cannot be read by earlier releases; documents are unchanged.
 
 ## What's new in 0.5.0
 

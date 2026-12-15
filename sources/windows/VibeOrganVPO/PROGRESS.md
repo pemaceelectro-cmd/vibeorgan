@@ -1098,3 +1098,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Plugin host README uses the French Symphonic bank (the Chester organ is no longer in
   `examples`).
 - Checks in `TEST_REPORT.md`. Installers built in `build/installer`, not test-installed.
+
+## Release 0.6.0 (2026-12-15)
+
+- User request: study the jet-drive geometry with the impedance coupling (prompt3), regenerate
+  the three example organs with it, build and test on Windows and Linux, then commit, push and
+  release with the Windows installers and the Linux Debian packages.
+- The impedance mouth coupling becomes the jet-drive default; the legacy coupling stays
+  selectable for A/B tests (`VIBEORGAN_JET_COUPLING=legacy`). Report:
+  `docs/jet_drive/07_GEOMETRY.md`.
+- Fixed a dangling pointer in `compilePipe` and `compileResonator`, and the click criterion of
+  `acoustic_integration` (compared with the same span rendered without switching).
+- Every product moved to 0.6.0 (minor version: the flue model and the example organs change,
+  and banks with jet record 2 cannot be read by 0.5.0). Checks in `TEST_REPORT.md`.
