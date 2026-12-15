@@ -1089,3 +1089,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   - VPO `README.md` and `ARCHITECTURE.md`: five divisions, `SleepInhibitor`.
 - Research and dated measurement documents still describe the catalogue organs they measured;
   unchanged.
+
+## Release 0.5.0 (2026-12-15)
+
+- User request: commit, push and release. Work committed as `6cbbe86`; every product moved
+  to 0.5.0 (minor version: the example catalogue is replaced, the format accepts five
+  divisions and the sources moved).
+- Plugin host README uses the French Symphonic bank (the Chester organ is no longer in
+  `examples`).
+- Checks in `TEST_REPORT.md`. Installers built in `build/installer`, not test-installed.

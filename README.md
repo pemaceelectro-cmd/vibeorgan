@@ -1,12 +1,12 @@
-# VibeOrgan 0.4.3
+# VibeOrgan 0.5.0
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.4.3 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.5.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.4.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.4.3)** (plug-ins and standalone 0.4.3, Studio 0.4.3, VPO 0.4.3, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** (plug-ins and standalone 0.5.0, Studio 0.5.0, VPO 0.5.0, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -148,7 +148,7 @@ Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
 
-## Changes since 0.4.3 (not released)
+## What's new in 0.5.0
 
 - **Example organs.** `examples/organs` holds three generic organs written from style research instead of the 50-organ catalogue ([GENERIC_ORGANS.md](docs/GENERIC_ORGANS.md)). The reeds sit above the foundations as measured in historical organs, every flue stop has a measured level relative to the principal of its division, and the speech follows the style (fast with a light chiff for the baroque and classical organs, slower without chiff for the symphonic organ).
 - **Five divisions.** The engine, the instrument format, Studio and the Python editors accept up to five divisions (ten zones), for example four manuals and pedal. The VPO console wraps the divisional pistons of narrow jambs onto a second row.

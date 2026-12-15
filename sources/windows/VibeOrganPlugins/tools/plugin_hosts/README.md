@@ -18,9 +18,9 @@ The VST3 SDK and CLAP headers come from `dependencies/iPlug2/Dependencies/IPlug`
 The plug-in state stores a compiled bank, not the `.organ.json` file. Compile the organ first:
 
 ```
-build/release/organ_compile_test.exe 48000 "examples/organs/08 English Romantic - Chester - St Werburgh.organ.json" > chester.bank
-build/hosts/clap_test_host.exe build/release/out/VibeOrgan.clap chester.bank out_dir
-build/hosts/vst3_test_host.exe build/release/out/VibeOrgan.vst3 chester.bank out_dir
+build/release/organ_compile_test.exe 48000 "examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json" > symphonic.bank
+build/hosts/clap_test_host.exe build/release/out/VibeOrgan.clap symphonic.bank out_dir
+build/hosts/vst3_test_host.exe build/release/out/VibeOrgan.vst3 symphonic.bank out_dir
 ```
 
 The exit code is 0 when every check passes. Reference renders are written as `out_dir/<FORMAT>_chord_48k.wav`.

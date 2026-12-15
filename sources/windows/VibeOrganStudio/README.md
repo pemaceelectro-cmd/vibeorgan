@@ -17,7 +17,7 @@ couplers. **Audition this division** assigns the shared keyboard to the selected
 
 ## Download
 
-The Windows x64 installer `VibeOrgan-Studio-Setup-0.4.3-Windows-x64.exe` is in the **[VibeOrgan 0.4.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.4.3)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+The Windows x64 installer `VibeOrgan-Studio-Setup-0.5.0-Windows-x64.exe` is in the **[VibeOrgan 0.5.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.5.0)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Build
 

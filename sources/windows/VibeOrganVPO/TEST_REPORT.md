@@ -289,3 +289,16 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 25/25 passed. |
 | Studio Native | `ctest` in `build/studio` | 18/18 passed. |
 | Installers | Plug-ins, Studio and VPO 0.4.3, from the current `examples` | Built with ISCC; not test-installed. |
+
+## Generic example organs, five divisions, sources/windows and release 0.5.0 (2026-12-15)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | 26 suites of `run_regression.py`, at commit `6cbbe86` | All passed (not rerun after the version change). |
+| pytest | `python -m pytest -q` from `python/` | 69 passed, 1 skipped; `test_couplers.py` and `test_organ_playback.py` need `VIBEORGAN_NATIVE=0`, as `run_regression.py` sets, and pass with it. |
+| Core tree | `build/core` rebuilt from clean at 0.5.0; `ctest` | 14/14 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.5.0; `ctest` | 24/24 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.5.0. |
+| VPO tree | `build/vpo` rebuilt from clean; `ctest`, including `vibeorgan_vpo_ui` | 24/24 passed. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 18/18 passed. |
+| Installers | Plug-ins, Studio and VPO 0.5.0, three example organs | Built with ISCC; not test-installed. |
