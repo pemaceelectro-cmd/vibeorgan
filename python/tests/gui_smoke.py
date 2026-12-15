@@ -1,6 +1,6 @@
 """MIDI Offline GUI smoke test; on Linux run it with xvfb-run -a -s '-screen 0 800x600x24'.
 
-ORGAN_TEST_FILE selects the organ; the default is the Le Havre example.
+ORGAN_TEST_FILE selects the organ; the default is the French Symphonic example.
 """
 import os, sys, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -10,7 +10,7 @@ import mido
 import vibeorgan_midi_offline as m
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 organ = os.environ.get('ORGAN_TEST_FILE') or str(
-    ROOT / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    ROOT / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
 with tempfile.TemporaryDirectory() as td:
     path = str(pathlib.Path(td)/'test.mid')
     mid = mido.MidiFile()

@@ -16,7 +16,7 @@ from organ_layout import Layout, load_preset
 from organ_model import Organ
 from shared_fdn_calibration import calibrate
 
-ROOT = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
+ROOT = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 
 
 def acoustics(recipe):

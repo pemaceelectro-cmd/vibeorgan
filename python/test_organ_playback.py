@@ -7,15 +7,14 @@ from organ_model import Organ
 from organ_layout import ORGAN_VERSION
 from stop_audio import StopAudio
 from registration_editor import ORGAN_BLOCK
-from export_organs import RECIPES
 
 ROOT = Path(__file__).resolve().parent
 
 
 def test_manuals():
     ncases = 0
-    for recipe in RECIPES:
-        organ = Organ.load(ROOT.parent / 'examples'/'organs'/(recipe.name+'.organ.json'))
+    for path in sorted((ROOT.parent / 'examples' / 'organs').glob('*.organ.json')):
+        organ = Organ.load(path)
         audio = StopAudio(layout=organ.layout)
         peak = 0.
         for division in organ.layout.divisions:
@@ -24,7 +23,7 @@ def test_manuals():
             assert len(list(organ.stops_for_key(high+1, division))) == 0
             for note in (max(low, min(60, high)), max(low, min(61, high))):
                 count = audio.publish_registration(organ, note, seed=13, division=division)
-                assert count > 0, (recipe.name, division, note)
+                assert count > 0, (path.name, division, note)
                 allowed_zones = {organ.layout.zone_for(d, note).id
                                  for d in organ.sounding_divisions(note, division)}
                 assert all(z in allowed_zones for _, _, z in audio.command.voices)
@@ -35,7 +34,7 @@ def test_manuals():
                     assert not audio.last_error, audio.last_error
                     assert np.isfinite(out).all()
                     maximum = max(maximum, audio.peak)
-                assert 1e-6 < maximum < 1., (recipe.name, division, note, maximum)
+                assert 1e-6 < maximum < 1., (path.name, division, note, maximum)
                 peak = max(peak, maximum)
                 ncases += 1
         data = organ.encode()
@@ -47,7 +46,7 @@ def test_manuals():
             pass
         else:
             raise AssertionError('Previous schema accepted')
-        print(f'{recipe.name}: {len(organ.registration)} stops / {len(organ.layout.zones)} zones, initial registration peak {peak:.5f}', flush=True)
+        print(f'{path.stem}: {len(organ.registration)} stops / {len(organ.layout.zones)} zones, initial registration peak {peak:.5f}', flush=True)
     print(f'PASS: {ncases} manual/pedal and C/C-sharp audio previews', flush=True)
 
 
@@ -67,7 +66,7 @@ class FailingVoice:
 
 
 def test_faults():
-    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
     audio = StopAudio(layout=organ.layout)
     output = np.empty((256, 2), np.float32)
     reed = BrokenReed()
@@ -99,7 +98,7 @@ def test_faults():
 
 
 def benchmark():
-    organ = Organ.load(ROOT.parent / 'examples/organs/07 French Eclectic - Sezanne - Saint Denis.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
     for e in organ.registration:
         e.enabled = True
     audio = StopAudio(layout=organ.layout)
@@ -129,7 +128,7 @@ def gui():
     root.update()
     try:
         g = app.organ
-        g.adopt(Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json'))
+        g.adopt(Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'))
         g.manual.set('pedal')
         g.change_manual()
         root.update()

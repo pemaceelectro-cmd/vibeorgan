@@ -28,7 +28,7 @@ def run(path, workers):
         e.close()
 
 if __name__ == '__main__':
-    path = pathlib.Path(__file__).resolve().parents[2]/'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json'
+    path = pathlib.Path(__file__).resolve().parents[2]/'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'
     a, t1, n = run(path, 1)
     b, t2, _ = run(path, 4)
     np.testing.assert_array_equal(a, b)

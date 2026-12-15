@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SR = jt.SR
 
 
-def used_voices(pattern='examples/organs/*.organ.json'):
+def used_voices(pattern='bonus/organs/*.organ.json'):
     """Unique flue voices of the example organs (by acoustic content) and their keys."""
     uses, voices = collections.defaultdict(set), {}
     for path in sorted(glob.glob(str(ROOT / pattern))):

@@ -45,10 +45,11 @@ PLACEMENTS = {
 }
 
 
-def instrument_zones(recipe, room):
+def instrument_zones(recipe, room, placement=None):
     # Catalogue names now contain a style prefix.
-    placement = next((v for name, v in PLACEMENTS.items()
-                      if recipe.name[:2] == name[:2]), None)
+    if placement is None:
+        placement = next((v for name, v in PLACEMENTS.items()
+                          if recipe.name[:2] == name[:2]), None)
     if placement is None:
         tradition = recipe.name.split(' - ', 1)[0]
         # Compact chamber cases, including Hogwood's documented 1.37 m case.

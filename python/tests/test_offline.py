@@ -95,9 +95,9 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.validate_routing(s, o, r)
     def test_coupled_reed(self):
-        path = os.environ.get('ORGAN_TEST_FILE')
-        if not path:
-            self.skipTest('Set ORGAN_TEST_FILE to Le Havre V31 organ')
+        path = os.environ.get('ORGAN_TEST_FILE') or str(
+            pathlib.Path(__file__).resolve().parents[2] / 'examples' / 'organs' /
+            '02 French Symphonic - 1880 - Three manuals.organ.json')
         o = m.Organ.load(path)
         for e in o.registration:
             e.enabled = e.stop.name in ('Montre 8', 'Basson-Hautbois 8')

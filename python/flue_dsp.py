@@ -109,7 +109,7 @@ def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
         breath = filter_tick(noise[n], b, a, z, 0)*noise_attack*exc*excitation_scale
         x = breath + feedback
         j = delay_tick_prepared(buffers[0], positions, 0, x, jk, jc)
-        # Jet instability (VibeOrganPlugins/src/dsp/PipeModel.h): while the wind
+        # Jet instability (sources/windows/VibeOrganPlugins/src/dsp/PipeModel.h): while the wind
         # is above its held level the faster jet favours the next mode.
         tilt = filter_tick(j, b, a, z, 6)
         if gate and env[0, 1] < 3 and wind > wind_sustain and wind_sustain > 0:

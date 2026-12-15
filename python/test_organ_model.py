@@ -10,7 +10,6 @@ from organ_layout import Layout, PRESET_DIR, default_layout, preset_names
 from section_stop import Stop
 from stop_audio import StopAudio
 from json_io import read_json
-from export_organs import RECIPES
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,7 +23,7 @@ def rejected(fn):
 
 
 def test_ownership():
-    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
     data = organ.encode()
     room = data['acoustics']['room']
     assert not {'sx', 'sy', 'sz'} & room.keys()
@@ -64,8 +63,8 @@ def test_ownership():
 
 
 def test_examples():
-    for recipe in RECIPES:
-        organ = Organ.load(ROOT.parent / 'examples/organs'/(recipe.name+'.organ.json'))
+    for path in sorted((ROOT.parent / 'examples' / 'organs').glob('*.organ.json')):
+        organ = Organ.load(path)
         audio = StopAudio(48000, organ.layout)
         peak = 0.
         for midi in (60, 61, 69, 84):
@@ -77,8 +76,8 @@ def test_examples():
                 audio.callback(out, 256)
                 assert np.isfinite(out).all()
                 peak = max(peak, audio.peak)
-        assert 0 < peak < 1., (recipe.name, peak)
-        print(f'{recipe.name}: {len(organ.registration)} stops, {len(organ.layout.zones)} zones, peak {peak:.6f}')
+        assert 0 < peak < 1., (path.name, peak)
+        print(f'{path.stem}: {len(organ.registration)} stops, {len(organ.layout.zones)} zones, peak {peak:.6f}')
     print('PASS: example-registration previews, finite audio, no clipping')
 
 

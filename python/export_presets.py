@@ -181,9 +181,11 @@ def export(root=ROOT.parent / 'examples'):
 if __name__ == '__main__':
     voices, stops = export()
     from export_organs import export as export_organs
+    from generic_organs import export as export_generic
     from tonal_styles import export_styles
     from stop_io import load_voice
     base = ROOT.parent / 'examples'
     library = {v.name: v for v in map(load_voice, (base/'voices').glob('*.voice.organ'))}
     export_styles(base/'tonal', library, sorted((base/'stops').glob('*.stop.json')))
-    print(f'Exported {voices} base voices, {stops} base stops, two tonal libraries and {export_organs()} organ layouts.')
+    print(f'Exported {voices} base voices, {stops} base stops, two tonal libraries, '
+          f'{export_generic()} example organs and {export_organs()} catalogue organs (bonus/).')

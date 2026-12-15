@@ -9,7 +9,7 @@ from pitch import sounding_freq, frequency_status
 
 def cases():
     seen={}
-    for path in sorted((ROOT/'examples/organs').rglob('*.organ.json')):
+    for path in sorted((ROOT/'bonus/organs').rglob('*.organ.json')):
         d=json.loads(path.read_text(encoding='utf-8-sig'))
         for entry in d['stops']:
             stop=entry['stop']; voices={v['id']:v['voice'] for v in stop['voices']}

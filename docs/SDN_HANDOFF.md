@@ -32,7 +32,7 @@ then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4") and
 
 ### Fichiers de l’étape 6
 
-- **Nouveaux** : `VibeOrganPlugins/src/sdn/SdnCoupling.h` et `SdnCoupling.cpp`.
+- **Nouveaux** : `sources/windows/VibeOrganPlugins/src/sdn/SdnCoupling.h` et `SdnCoupling.cpp`.
 - **Moteur** :
   - `SdnGeometry.*` : `connectionOpening`, `volumeSurface`, `openingArea` ;
   - `SdnNetwork.*` : diffusion pondérée, ajustement par groupe, `volumeRatio` ;
@@ -53,7 +53,7 @@ then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4") and
   - `tests/console_layout_test.cpp`, `tests/sdn_audit.cpp` ;
   - `python/test_instrument_placement.py`.
 - **Documents d’exemple** : 40 presets de salle, 50 orgues, 8 compositions.
-- **Documentation** : `SDN_IMPLEMENTATION.md` (« Step 6 »), `SDN_ACOUSTIC_RESEARCH.md`, `MAINTAINER_GUIDE.md`, `examples/README.md`, `VibeOrganVPO/PROGRESS.md`, ce fichier.
+- **Documentation** : `SDN_IMPLEMENTATION.md` (« Step 6 »), `SDN_ACOUSTIC_RESEARCH.md`, `MAINTAINER_GUIDE.md`, `examples/README.md`, `sources/windows/VibeOrganVPO/PROGRESS.md`, ce fichier.
 
 ### Traces et reproduction
 
@@ -79,7 +79,7 @@ La branche de travail est toujours basée sur `f2b7e30` (0.3.7). Les modificatio
 
 - Après l’activation du SDN dans les exemples, `ctest --test-dir build/core -C Release --output-on-failure -j 2` a réussi **13/13**. Les trois suites Python ciblées (`test_native_migration.py`, `test_offline.py`, `test_maintenance_refactor.py`) ont réussi **13 tests et 4 sous-tests**, et `python/test_compositions.py` a réussi. Le chargement, le rendu et le relâchement des **58** exemples ont été vérifiés avec la DLL native.
 - Les **27 nouveaux presets de salle** ont été validés par Studio Native et essayés avec le moteur SDN sur l’orgue du Havre. Cette validation ne mesure pas l’écart entre les cibles RT60 et la réponse effectivement synthétisée pour chaque église. L’écoute comparative reste à faire.
-- Une compilation incrémentale MSVC/Ninja avait conservé des objets antérieurs à une modification de la disposition mémoire de `SdnNetwork`. Symptômes observés lors de l’activation par défaut du SDN : violation mémoire à la fermeture de l’export MIDI et échecs de `sdn_calibration_studio` et `acoustic_integration`. Une compilation neuve puis la reconstruction du build habituel ont rétabli ces tests. `VibeOrganPlugins/CMakeLists.txt` déclare maintenant les dépendances explicites de ces objets au type SDN et celles de `SdnPresets.cpp` à la table générée. En cas de retour du symptôme, comparer l’âge des objets et refaire un build propre.
+- Une compilation incrémentale MSVC/Ninja avait conservé des objets antérieurs à une modification de la disposition mémoire de `SdnNetwork`. Symptômes observés lors de l’activation par défaut du SDN : violation mémoire à la fermeture de l’export MIDI et échecs de `sdn_calibration_studio` et `acoustic_integration`. Une compilation neuve puis la reconstruction du build habituel ont rétabli ces tests. `sources/windows/VibeOrganPlugins/CMakeLists.txt` déclare maintenant les dépendances explicites de ces objets au type SDN et celles de `SdnPresets.cpp` à la table générée. En cas de retour du symptôme, comparer l’âge des objets et refaire un build propre.
 - `acoustic_integration_test.cpp` impose une room FDN pour ses mesures de référence, car son orgue de test sélectionne maintenant SDN. Il teste séparément le repli FDN quand la clé manque et impose les modes room et space dans leurs comparaisons respectives.
 - Pour les mesures de l’audit initial, voir [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) et [les CSV](sdn_audit/). Les 22 WAV d’écoute restent dans `build/listening/sdn_audit/` si le dossier build est transmis. L’audit initial contient des mesures faites avant le changement de moteur par défaut des exemples.
 
@@ -100,13 +100,13 @@ root.
 tree:
 
 - new, untracked:
-  - `VibeOrganPlugins/src/sdn/`, `VibeOrganPlugins/tools/sdn_calibration/`;
+  - `sources/windows/VibeOrganPlugins/src/sdn/`, `sources/windows/VibeOrganPlugins/tools/sdn_calibration/`;
   - the tests `sdn_test.cpp`, `acoustic_integration_test.cpp`,
     `benchmark_late_reverb.cpp`;
   - the docs `SDN_*.md` and `sdn_calibration_report.json`;
 - modified: engine, schema, RoomCompiler, plugin UI, Studio Native, VPO, Python and
   the example organs and room documents;
-- step 6 adds `VibeOrganPlugins/src/sdn/SdnCoupling.*` (untracked, like the rest of
+- step 6 adds `sources/windows/VibeOrganPlugins/src/sdn/SdnCoupling.*` (untracked, like the rest of
   `src/sdn/`).
 
 Rules:
@@ -141,7 +141,7 @@ The final audit results, including the full rerun of calibration, are in [SDN_FI
 - **Calibration tool:**
   - The full run takes about 17 minutes. Its output is buffered until the end.
   - In this environment, a backgrounded Git Bash run returned 127. PowerShell worked:
-    `.\build\core\sdn_calibrate.exe --report docs\sdn_calibration_report.json --table VibeOrganPlugins\src\sdn\SdnPresetCalibration.inc`.
+    `.\build\core\sdn_calibrate.exe --report docs\sdn_calibration_report.json --table sources\windows\VibeOrganPlugins\src\sdn\SdnPresetCalibration.inc`.
   - PowerShell `*>` writes the log in UTF-16.
   - `--only key,...` writes the table from the entries compiled into the tool, plus
     the presets measured. Rebuild `sdn_calibrate` between two partial runs, or
@@ -168,18 +168,18 @@ The final audit results, including the full rerun of calibration, are in [SDN_FI
 
 | What | Where |
 | --- | --- |
-| Preset keys, names, legacy keys | `VibeOrganPlugins/src/sdn/SdnPresetId.h` |
-| Family layouts, treatments, Eyring targets | `VibeOrganPlugins/src/sdn/SdnPresets.cpp` |
-| Generated calibration table | `VibeOrganPlugins/src/sdn/SdnPresetCalibration.inc` |
-| Offline analysis (ISO 3382, NED, Barron) | `VibeOrganPlugins/src/sdn/SdnRoomMetrics.*` |
-| Decay fit, refinement guards | `VibeOrganPlugins/src/sdn/SdnNetwork.cpp` (`prepare`) |
-| Calibration tool | `VibeOrganPlugins/tools/sdn_calibration/sdn_calibrate.cpp` |
-| Engine use (`sdn_decay` space / room) | `VibeOrganPlugins/src/OrganEngineControls.cpp` (`sdnSettings`, `buildSdn`) |
+| Preset keys, names, legacy keys | `sources/windows/VibeOrganPlugins/src/sdn/SdnPresetId.h` |
+| Family layouts, treatments, Eyring targets | `sources/windows/VibeOrganPlugins/src/sdn/SdnPresets.cpp` |
+| Generated calibration table | `sources/windows/VibeOrganPlugins/src/sdn/SdnPresetCalibration.inc` |
+| Offline analysis (ISO 3382, NED, Barron) | `sources/windows/VibeOrganPlugins/src/sdn/SdnRoomMetrics.*` |
+| Decay fit, refinement guards | `sources/windows/VibeOrganPlugins/src/sdn/SdnNetwork.cpp` (`prepare`) |
+| Calibration tool | `sources/windows/VibeOrganPlugins/tools/sdn_calibration/sdn_calibrate.cpp` |
+| Engine use (`sdn_decay` space / room) | `sources/windows/VibeOrganPlugins/src/OrganEngineControls.cpp` (`sdnSettings`, `buildSdn`) |
 | Document keys and validation | `src/OrganSchema.h`, `src/RoomCompiler.cpp` (bank trailer `ACOUSTICS engine space decay predelay ...`) |
 | Python mirror | `python/vibeverb_dsp.py` (`SDN_SPACES`, `SDN_DECAY`, `sdn_space_diffusion`, `default_sdn_space`), `python/organ_layout.py`, `python/organ_editor.py` |
 | Example room / SDN assignment | `python/room_assignments.py`, `python/export_organs.py` (`example_sdn_layout`), `python/reassign_rooms.py`, and `python/export_compositions.py` |
-| Studio Native | `VibeOrganStudio/src/Main.cpp` (`room_options`, `sdn_spaces`), `VibeOrganStudio/ui/editors.tcl` (`lateEngineDialog`) |
-| VPO | `VibeOrganVPO/UI/JsonForm.cpp` (`choicesFor`); log in `VibeOrganVPO/PROGRESS.md` |
+| Studio Native | `sources/windows/VibeOrganStudio/src/Main.cpp` (`room_options`, `sdn_spaces`), `sources/windows/VibeOrganStudio/ui/editors.tcl` (`lateEngineDialog`) |
+| VPO | `sources/windows/VibeOrganVPO/UI/JsonForm.cpp` (`choicesFor`); log in `sources/windows/VibeOrganVPO/PROGRESS.md` |
 
 ## Open points (not done, documented as limits)
 

@@ -32,13 +32,11 @@ def test():
         organ.set_layout(Layout(base.room, composition_zones(base.room, ('great',), zones)))
         assert not organ.couplers and tuple(organ.compasses) == ('great',)
     print('PASS: 8 compositions, zones, compass, couplers and persistence', flush=True)
-    source = Organ.load(EXAMPLES.parent / '07 French Eclectic - Sezanne - Saint Denis.organ.json')
     count = 0
     for path in sorted(EXAMPLES.glob('*.organ.json')):
         organ = Organ.load(path)
         assert organ.layout.divisions in STANDARD_COMPOSITIONS.values()
-        assert organ.layout.stereo_width == source.layout.stereo_width > 0
-        assert all(z == source.layout.get(z.id) for z in organ.layout.zones)
+        assert organ.layout.stereo_width > 0
         assert Organ.decode(organ.encode()).encode() == organ.encode()
         audio = StopAudio(48000, organ.layout)
         for d in organ.layout.divisions:

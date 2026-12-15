@@ -9,7 +9,7 @@ from bank_io import MODELS
 from pipe_character import character_for
 
 ROOT = Path(__file__).resolve().parent
-EXAMPLE = ROOT.parent / 'examples/organs/05 French Romantic - Lyon - Sacre Coeur.organ.json'
+EXAMPLE = ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'
 
 
 def test_table():
@@ -59,7 +59,7 @@ def test_examples():
         assert 'fundamental_lock' not in low.get('character', {})
         # Pipe controls are copied across the break.
         assert bass['pipes'][0]['note_gains'] == treble['pipes'][0]['note_gains']
-    assert found == 2
+    assert found == 4  # Flûte harmonique 8 and Flûte octaviante 4 on the Great, Flûte traversière 8 and octaviante 4 on the Swell
 
 
 if __name__ == '__main__':

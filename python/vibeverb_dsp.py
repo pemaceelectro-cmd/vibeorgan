@@ -41,7 +41,7 @@ PARAM_LIMITS = dict(width=(2, 80), depth=(2, 80), height=(2, 35), sx=(0, 1), sy=
               modulation=(0, 1), spin=(.05, 3), wander=(0, 2))
 DSP_LIMITS = {**PARAM_LIMITS, "sz": (0, 35), "mz": (0, 35)}
 # Optional late-engine fields of acoustics.room (mirror of schema::roomOptional
-# in VibeOrganPlugins/src/OrganSchema.h): (low, high, default, integer). For the
+# in sources/windows/VibeOrganPlugins/src/OrganSchema.h): (low, high, default, integer). For the
 # four SDN diffusion fields, -1 means "default of the selected space". The
 # Python reference DSP ignores them; the native engine renders them.
 ROOM_OPTIONAL = dict(direct_gain=(0, 4, 1., False),
@@ -52,7 +52,7 @@ ROOM_OPTIONAL = dict(direct_gain=(0, 4, 1., False),
                      air_temperature=(-10, 40, 20., False),
                      air_humidity=(10, 100, 50., False))
 # The 24 SDN spaces: eight families in three characters, in the order of
-# organ::sdn::SdnPreset (VibeOrganPlugins/src/sdn/SdnPresetId.h).
+# organ::sdn::SdnPreset (sources/windows/VibeOrganPlugins/src/sdn/SdnPresetId.h).
 SDN_FAMILIES = (('studio', 'Studio'), ('small_room', 'Small Room'), ('chamber', 'Chamber'),
                 ('concert_hall', 'Concert Hall'), ('large_hall', 'Large Hall'),
                 ('chapel', 'Chapel'), ('church', 'Church'), ('cathedral', 'Cathedral'))

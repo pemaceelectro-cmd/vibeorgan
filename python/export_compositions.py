@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def export():
-    directory = ROOT / 'examples' / 'organs'
-    source = Organ.load(directory / '07 French Eclectic - Sezanne - Saint Denis.organ.json')
-    output = directory / 'compositions'
+    # The compositions reuse stops of a catalogue organ (bonus/, export_organs.py).
+    source = Organ.load(ROOT / 'bonus' / 'organs' / '07 French Eclectic - Sezanne - Saint Denis.organ.json')
+    output = ROOT / 'examples' / 'organs' / 'compositions'
     output.mkdir(exist_ok=True)
     selected = {'great': ('Montre 8', 'Prestant 4'),
                 'swell': ('Flûte harmonique 8', 'Viole de gambe 8'),

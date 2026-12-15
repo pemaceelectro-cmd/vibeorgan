@@ -75,7 +75,7 @@ source-to-microphone distance. Targets are never adjusted to the measurements.
 
 ## Calibration tool
 
-`VibeOrganPlugins/tools/sdn_calibration/sdn_calibrate.cpp` (target `sdn_calibrate`):
+`sources/windows/VibeOrganPlugins/tools/sdn_calibration/sdn_calibrate.cpp` (target `sdn_calibrate`):
 
 ```text
 sdn_calibrate [--report file.json] [--table SdnPresetCalibration.inc] [--only key,...] [--strict]

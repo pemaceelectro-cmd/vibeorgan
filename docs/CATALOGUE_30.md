@@ -88,4 +88,4 @@ Ces tests utilisent le moteur Python/Numba à 48 kHz. Ils ne constituent pas une
 
 ## Régénération
 
-Depuis `python/`, lancer `python export_organs.py`, puis `python tune_catalogue.py` pour mesurer et corriger si nécessaire. Enfin, lancer `python test_catalogue.py` pour vérifier la couverture complète du rapport. Les instruments sont autonomes, sans dépendance aux fichiers de voix à l’exécution. Les huit démonstrations de compositions dans `examples/organs/compositions/` sont conservées et ne font pas partie des trente instruments étudiés.
+Depuis `python/`, lancer `python export_organs.py`, puis `python tune_catalogue.py` pour mesurer et corriger si nécessaire. Les orgues du catalogue sont écrits dans `bonus/organs` et ne font plus partie de VibeOrgan ; aucun test ne les vérifie. Les instruments sont autonomes, sans dépendance aux fichiers de voix à l’exécution. Les huit démonstrations de compositions dans `examples/organs/compositions/` sont conservées et ne font pas partie des trente instruments étudiés.

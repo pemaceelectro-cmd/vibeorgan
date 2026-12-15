@@ -1,4 +1,4 @@
-"""Optional full-division peak check for all organ examples; no device required."""
+"""Full-division peak check for the example organs; no device required."""
 from pathlib import Path
 import numpy as np
 from organ_model import Organ
@@ -6,8 +6,10 @@ from stop_audio import StopAudio
 
 
 def test_full_registrations():
-    examples = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
-    for path in sorted(examples.glob('*.organ.json')):
+    root = Path(__file__).resolve().parent.parent
+    paths = sorted((root / 'examples' / 'organs').glob('*.organ.json'))
+    assert len(paths) == 3
+    for path in paths:
         organ = Organ.load(path)
         for entry in organ.registration:
             entry.enabled = True

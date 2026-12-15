@@ -25,6 +25,8 @@ from tonal_styles import style_library, styled_stop
 from harmonic_flute import overblow_stop
 
 ROOT = Path(__file__).resolve().parent.parent / 'examples'
+# Catalogue organs are written outside the repository; the examples are the generic organs.
+OUTPUT = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 # Unpublished breaks are illustrative, not transcribed. English bass intervals
 # are documented; 19=1 1/3', 22=1', 26=2/3', 15=2'.
 SPECIAL = {
@@ -93,12 +95,21 @@ def example_sdn_layout(name, layout):
     return replace(layout, room=room)
 
 
-def build_organ(recipe, files, voices):
+def build_organ(recipe, files, voices, placement=None, finish_layout=None, absent_keys=None,
+                flue_trim_db=0.):
+    """Catalogue organ by default. The generic examples (generic_organs.py) pass their own
+    placement, layout finishing (SDN graph and pipe stereo), absent keys and flue trim, since
+    the catalogue tables are keyed by the two-digit organ number."""
     room = load_preset(recipe.church)
-    zones = instrument_zones(recipe, room)
+    zones = instrument_zones(recipe, room, placement)
     layout, _ = calibrate(Layout(room, zones, recipe.church))
-    layout = example_sdn_layout(recipe.name, layout)
-    organ = Organ(recipe.name, catalogue_stereo(layout, recipe.name))
+    if finish_layout is None:
+        layout = catalogue_stereo(example_sdn_layout(recipe.name, layout), recipe.name)
+    else:
+        layout = finish_layout(layout)
+    if absent_keys is None:
+        absent_keys = ABSENT_KEYS.get(recipe.name[:2], ())
+    organ = Organ(recipe.name, layout)
     organ.master = db_to_gain(recipe.master_db)
     styled = style_library(voices, recipe.style)
     for d in recipe.divisions:
@@ -114,11 +125,14 @@ def build_organ(recipe, files, voices):
             enabled = (i == 0 or model in DEFAULT_TREBLE_STOPS
                        or (d.id == 'great' and i == 1 and model == 'Principal'))
             for pipe in (p for region in stop.sections.values() for p in region.pipes):
-                for note in ABSENT_KEYS.get(recipe.name[:2], ()):
+                for note in absent_keys:
                     pipe.curve[note] = 0.
             follow_level_curve(stop, *organ.compasses[d.id])
             # Reed stops: level above the principals and slope along the compass (reed_levels.py).
             reed_levels.apply(stop, recipe.name, label)
+            # Generic examples: flues lowered when a reed cannot reach its target (+12 dB cap).
+            if flue_trim_db and reed_levels.reed_family(stop) is None:
+                stop.master *= db_to_gain(flue_trim_db)
             overblow_stop(stop, organ.compasses[d.id][1])  # harmonic flutes: overblown treble
             organ.add_stop(stop, enabled)
     # Pedalboards without their own ranks are playable through a coupler.
@@ -127,8 +141,9 @@ def build_organ(recipe, files, voices):
     return organ
 
 
-def export(root=ROOT, recipes=RECIPES):
-    output = root/'organs'
+def export(root=ROOT, recipes=RECIPES, output=OUTPUT):
+    """Stops and voices are read from root; the organs are written to output."""
+    output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     files = {read_json(p)['name'].replace('/', '-'): p for p in (root/'stops').glob('*.stop.json')}
     voices = {v.name: v for v in map(load_voice, (root/'voices').glob('*.voice.organ'))}

@@ -10,8 +10,6 @@ from stop_io import load_voice
 from section_stop import Stop
 from tonal_styles import PROFILES, style_library, export_styles, styled_voice, uses_jet
 from style_levels import LIMIT_DB, correction_db
-from catalogue_30 import RECIPES
-from organ_model import Organ
 from continuity import measure
 from pitch import sounding_freq
 from retune_factory import tune_row
@@ -100,13 +98,6 @@ def test():
             for a, b in pairs:
                 np.testing.assert_allclose(a.pop('values'), b.pop('values'), rtol=0., atol=1e-14)
             assert generated == delivered_doc
-    for recipe in RECIPES[:10]:
-        organ = Organ.load(EXAMPLES/'organs'/(recipe.name+'.organ.json'))
-        names = [voice.name for entry in organ.registration for voice in entry.stop.library.values()]
-        if recipe.style == 'neutral':
-            assert all('[' not in name for name in names)
-        else:
-            assert all(name.endswith(f'[{recipe.style.title()}]') for name in names)
     # Measured spectral contrast at matched native pitch. No FFT target substitution.
     for name, harmonic, direction, threshold in [('Principal', 5, 1, 8), ('Bourdon', 3, 1, 3), ('Open Flute', 3, 1, 4), ('Gambe', 4, -1, 3), ('Trompette', 2, -1, 1)]:
         model = MODELS[base[name].kind]

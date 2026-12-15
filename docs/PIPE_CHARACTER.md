@@ -244,7 +244,7 @@ Listening: `build/listening/attaque-jet/` (not versioned), with A before and B a
 ## Format
 
 - The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
-- The fields, bounds and defaults are defined once for C++ in `VibeOrganPlugins/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
+- The fields, bounds and defaults are defined once for C++ in `sources/windows/VibeOrganPlugins/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
 - The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load. `chiff_db` adds nothing to the bank: it changes the compiled `noiseAttack` and `noiseSustain`.
 - `vo_pipe_open_character` takes the twenty-four character values in the order of `schema::character`, or the first eight, nine, eleven, twelve or twenty-one (missing fields take their bypass default). A preview pipe has no register, so it has no per-pipe chiff spread.
 - `chiff_periods` and `chiff_spread_db` add nothing to the bank either: they change the compiled `noiseAttack`, `noiseSustain` and `chiffDecay` of each pipe.

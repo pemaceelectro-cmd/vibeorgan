@@ -30,7 +30,7 @@ and 6); they have not been tuned by ear.
 
 ## What existed before (do not re-analyse)
 
-- `src/dsp/RoomAcoustics.h`, `struct Room`: each zone (up to `maxZones = 8`) owns its
+- `src/dsp/RoomAcoustics.h`, `struct Room`: each zone (up to `maxZones = 10`, two per division) owns its
   direct and early image-source paths (`earlyTick`). `earlyTick` returns the zone's late
   excitation: the predelayed signal times zone gain, output gain and late gain.
 - `OrganEngineRender.cpp`: the excitations of all zones are **summed into one mono
@@ -47,7 +47,7 @@ and 6); they have not been tuned by ear.
 
 ## Files
 
-All in `VibeOrganPlugins/src/sdn/`, namespace `organ::sdn`, built into `organ_core`.
+All in `sources/windows/VibeOrganPlugins/src/sdn/`, namespace `organ::sdn`, built into `organ_core`.
 
 | File | Layer | Content |
 | --- | --- | --- |
@@ -351,7 +351,7 @@ ACOUSTICS <engine 0/1> <space 0..23> <decay 0 space / 1 room> <extra predelay, s
   - The full run takes about 17 minutes on this machine (Cathedral Warm 150 s).
   - Rerun it after any change to a preset, a material or the network:
     `sdn_calibrate --report docs/sdn_calibration_report.json --table
-    VibeOrganPlugins/src/sdn/SdnPresetCalibration.inc`, then rebuild.
+    sources/windows/VibeOrganPlugins/src/sdn/SdnPresetCalibration.inc`, then rebuild.
   - With `--only`, the other entries are copied from the table compiled into the tool.
     Rebuild the tool between two partial runs.
 - **Network.** `SdnSettings::firstOrderGain` is the weight of the first-order paths;

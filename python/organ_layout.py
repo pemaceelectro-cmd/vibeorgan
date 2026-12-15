@@ -14,7 +14,7 @@ from vibeverb_dsp import (Params, BANDS, PARAM_LIMITS, ROOM_OPTIONAL, SDN_SPACES
 ROOT = Path(__file__).resolve().parent
 PRESET_DIR = ROOT.parent / 'examples/presets' / 'reverb'
 ORGAN_EXTENSION = '.organ.json'
-MAX_ZONES = 8
+MAX_ZONES = 10  # organ::maxZones: five divisions, C and C-sharp sides
 ORGAN_FORMAT = "organ-studio-organ"
 ORGAN_VERSION = 6
 SOURCE_FIELDS = {"sx", "sy", "sz"}
@@ -264,7 +264,7 @@ class Layout:
         label(self.preset)
         number(self.stereo_width, 0., 100., 'Stereo width (%)')
         if not 2 <= len(self.zones) <= MAX_ZONES or len({z.id for z in self.zones}) != len(self.zones):
-            raise ValueError('Provide 2–8 zones in C/C-sharp pairs with unique IDs')
+            raise ValueError('Provide 2–10 zones in C/C-sharp pairs with unique IDs')
         for z in self.zones:
             z.validate(self.room)
         for division in self.divisions:

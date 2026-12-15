@@ -20,7 +20,7 @@ def descendants(w):
 def button(w, label):
     return next(c for c in descendants(w) if isinstance(c, ttk.Button) and c.cget('text') == label)
 
-organ = Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+organ = Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
 root = tk.Tk()
 app = StudioApp(root)
 root.geometry('640x480')

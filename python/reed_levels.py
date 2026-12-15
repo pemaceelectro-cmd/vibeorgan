@@ -36,7 +36,7 @@ from json_io import write_json_atomic
 
 ROOT = Path(__file__).resolve().parent
 STORE = ROOT / 'reed_levels.json'
-ORGANS = ROOT.parent / 'examples' / 'organs'
+ORGANS = ROOT.parent / 'bonus' / 'organs'
 SR = 48000
 NOTES = (36, 43, 48, 55, 60, 67, 72, 79, 84)
 MID = (48, 55, 60, 67, 72)          # C3-C5
@@ -51,6 +51,9 @@ TARGETS = {
                 'bassoon': -1., 'vox': -4.},
 }
 PEDAL_EXTRA_DB = 2.   # pedal chorus reeds carry the bass line of the full organ
+# The French classical Echo stands in a closed box low in the case: its reeds answer the
+# Grand-Orgue as a distant echo (docs/GENERIC_ORGANS.md).
+DIVISION_OFFSET_DB = {'echo': -6.}
 # Wanted level change relative to the principal, dB per octave downwards (C4 = 0).
 SLOPES = {'trumpet': 2., 'bombarde': 2., 'clairon': 2., 'oboe': 1., 'clarinet': 1.,
           'bassoon': 1., 'vox': 0.}
@@ -77,21 +80,33 @@ def _load():
     return _store
 
 
-def correction_db(organ_name, stop_name):
+def stop_key(name, division):
+    """Table key of a stop whose name occurs in several divisions of its organ."""
+    return f'{name} [{division}]'
+
+
+def _entry(table, organ_name, stop_name, division):
+    stops = _load().get(table, {}).get(organ_name, {})
+    if division is not None and stop_key(stop_name, division) in stops:
+        return float(stops[stop_key(stop_name, division)])
+    return float(stops.get(stop_name, 0.))
+
+
+def correction_db(organ_name, stop_name, division=None):
     """Gain (dB) added to a reed stop of an example organ, 0 when none."""
-    return float(_load().get('gain_db', {}).get(organ_name, {}).get(stop_name, 0.))
+    return _entry('gain_db', organ_name, stop_name, division)
 
 
-def slope_db(organ_name, stop_name):
+def slope_db(organ_name, stop_name, division=None):
     """Level change in dB per octave downwards (C4 unchanged) of a reed stop, 0 when none."""
-    return float(_load().get('slope_db', {}).get(organ_name, {}).get(stop_name, 0.))
+    return _entry('slope_db', organ_name, stop_name, division)
 
 
 def apply(stop, organ_name, stop_name):
     """Master gain and compass slope of a reed stop of an example organ (in place)."""
     from gain_ui import db_to_gain
-    stop.master *= db_to_gain(correction_db(organ_name, stop_name))
-    slope = slope_db(organ_name, stop_name)
+    stop.master *= db_to_gain(correction_db(organ_name, stop_name, stop.division_id))
+    slope = slope_db(organ_name, stop_name, stop.division_id)
     if slope:
         for section in stop.sections.values():
             for pipe in section.pipes:
@@ -122,7 +137,7 @@ def target_db(organ_name, stop):
     target = TARGETS[school][family]
     if stop.division_id == 'pedal' and family in ('trumpet', 'bombarde', 'clairon'):
         target += PEDAL_EXTRA_DB
-    return target
+    return target + DIVISION_OFFSET_DB.get(stop.division_id, 0.)
 
 
 _weights = {}
@@ -176,8 +191,10 @@ def measure(path):
     finally:
         engine.close()
     result = {}
+    names = [e.stop.name for e in organ.registration]
     for i in reeds:
         stop = organ.registration[i].stop
+        key = stop_key(stop.name, stop.division_id) if names.count(stop.name) > 1 else stop.name
         ref = refs.get(stop.division_id, refs.get('great'))
         if ref is None:
             continue
@@ -189,20 +206,22 @@ def measure(path):
             # Present slope of the gap, dB per octave downwards.
             slope = (float(-np.polyfit(np.array(common) / 12, [a[k] - b[k] for k in common], 1)[0])
                      if len(common) >= 3 else None)
-            result[stop.name] = {'gap_db': gap, 'target_db': target_db(organ.name, stop),
+            result[key] = {'gap_db': gap, 'target_db': target_db(organ.name, stop),
                                  'slope_db': slope, 'target_slope_db': SLOPES[reed_family(stop)],
                                  'reference': organ.registration[ref].stop.name}
     return organ.name, result
 
 
-def fit(workers):
+def fit(workers, organs=ORGANS):
+    """Fit the organs of one folder; entries of other organs are kept."""
     store = _load()
     gains = store.get('gain_db', {})
     slopes = store.get('slope_db', {})
-    report = {}
-    paths = sorted(str(p) for p in ORGANS.glob('*.organ.json'))
+    report = store.get('measured', {})
+    paths = sorted(str(p) for p in Path(organs).glob('*.organ.json'))
     with ProcessPoolExecutor(workers) as pool:
         for organ_name, stops in pool.map(measure, paths):
+            report[organ_name] = {}
             for name, m in stops.items():
                 applied = gains.get(organ_name, {}).get(name, 0.)
                 base = m['gap_db'] - applied
@@ -219,21 +238,25 @@ def fit(workers):
                     'target_db': m['target_db'], 'gain_db': round(gain, 2),
                     'before_slope_db': None if base_slope is None else round(base_slope, 2),
                     'slope_db': round(slope, 2)}
+                # Shortfall at the gain cap: lower the flues of the organ by this much.
+                short = m['target_db'] - base - gain
                 print(f'{organ_name[:40]:40s} {name:28s} {base:+6.1f} -> {m["target_db"]:+5.1f}'
-                      f'  gain {gain:+5.1f} dB', flush=True)
+                      f'  gain {gain:+5.1f} dB' + (f'  SHORT {short:.1f} dB' if short > .05 else ''),
+                      flush=True)
     gains = {o: {s: g for s, g in v.items() if g > 0} for o, v in gains.items()}
     slopes = {o: {s: g for s, g in v.items() if g} for o, v in slopes.items()}
     write_json_atomic(STORE, {'gain_db': {o: v for o, v in sorted(gains.items()) if v},
                               'slope_db': {o: v for o, v in sorted(slopes.items()) if v},
-                              'measured': report})
+                              'measured': dict(sorted(report.items()))})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('command', choices=('fit',))
     parser.add_argument('--workers', type=int, default=6)
+    parser.add_argument('--organs', default=str(ORGANS), help='folder of .organ.json files')
     args = parser.parse_args()
-    fit(args.workers)
+    fit(args.workers, args.organs)
 
 
 if __name__ == '__main__':

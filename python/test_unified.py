@@ -64,7 +64,7 @@ def test_gui():
     root.update()
     try:
         with patch('tkinter.messagebox.askyesno', return_value=True), patch('tkinter.messagebox.showerror', side_effect=AssertionError('Unexpected GUI error')):
-            path = ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json'
+            path = ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'
             with patch('tkinter.filedialog.askopenfilename', return_value=str(path)):
                 app.organ.open()
             app.organ.tree.selection_set('0')

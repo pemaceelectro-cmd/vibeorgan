@@ -51,7 +51,8 @@ class NativeMigration(unittest.TestCase):
         self.assertEqual(sum(e.enabled for e in organ.registration),1)
         audio=StopAudio(layout=organ.layout);audio.set_tuning(415,'Equal');audio.set_preview_wet(0)
         self.assertEqual(audio.publish_registration(organ,60,division='great'),1)
-        self.assertIsInstance(audio.native_command[0],NativeEngine);x=np.empty((4096,2));audio.callback(x,len(x));self.assertFalse(audio.last_error);self.assertGreater(np.max(abs(x)),0)
+        # 16384 frames: the direct sound travels about 30 m in the example cathedral (88 ms).
+        self.assertIsInstance(audio.native_command[0],NativeEngine);x=np.empty((16384,2));audio.callback(x,len(x));self.assertFalse(audio.last_error);self.assertGreater(np.max(abs(x)),0)
         audio.release();audio.callback(x,len(x));self.assertFalse(audio.last_error)
         a=NativeOfflineEngine(organ,-80,1,415,'Equal')
         try:

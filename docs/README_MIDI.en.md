@@ -21,7 +21,7 @@ All DSP modules remain external. The organ version 6 format and the MIDI project
 ## Tests
 `python -m unittest discover -s tests -p test_offline.py -v`
 
-To include the audio tests, set the ORGAN_TEST_FILE environment variable to the path of Organ Studio V31's `02 Le Havre - Sacre Coeur.organ.json` file. Without this file, the audio tests are skipped. The GUI test is a separate script (see its header). Actual results are in TEST_RESULTS.txt.
+The audio tests use `examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json`; set the ORGAN_TEST_FILE environment variable to test another organ that has a Montre 8 on the Great and a Basson-Hautbois 8 on the Swell. The GUI test is a separate script (see its header). Actual results are in TEST_RESULTS.txt.
 
 ## Limitations
 Sequential pipe rendering. The overall V4/V5 performance gain has not been measured. Late previews recompute the history to preserve the states of the pipes and of VibeVerb. The Float64 spool uses 768,000 bytes/s. The first launch compiles the kernels. MIDI controllers other than CC64, CC120, CC121 and CC123 are kept but not interpreted; CC120/123 release the pipes without an instant cut-off, and their MIDI semantics are not fully reproduced. Velocity does not modulate the wind. The 20 Hz frequency limit is unchanged (low 32-foot pipes excluded). No exhaustive validation of the interface or of Windows audio output. Piano keys do not stay fixed while scrolling. Couplers remain direct, without cascading.

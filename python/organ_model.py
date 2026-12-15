@@ -13,6 +13,8 @@ from wind_supply import validate_wind
 MAX_STOPS = 64
 ORGAN_FILETYPES = [('Organ', '*' + ORGAN_EXTENSION)]
 ORGAN_EXAMPLES = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
+# The 50 documented catalogue organs (export_organs.py), outside the repository (.gitignore).
+CATALOGUE_ORGANS = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 
 
 @dataclass

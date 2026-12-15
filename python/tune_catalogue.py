@@ -17,7 +17,7 @@ from json_io import write_json_atomic
 from pitch import frequency_status, midi_freq
 from retune_factory import tune_row
 
-ROOT = Path(__file__).resolve().parent.parent / 'examples' / 'organs'
+ROOT = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 REPORT = ROOT.parent.parent / 'docs' / 'CATALOGUE_TUNING.json'
 MEASUREMENT_SEED = 20261130
 TOLERANCE_CENTS = 2
@@ -195,7 +195,7 @@ def collect_jobs(paths):
     assignment_count = 0
     out_of_range = []
     for path in paths:
-        document = json.loads(path.read_text())
+        document = json.loads(path.read_text(encoding='utf-8'))
         for stop, voice, midi, frequency in assignments(document):
             assignment_count += 1
             if frequency_status(frequency):
@@ -211,7 +211,7 @@ def collect_jobs(paths):
 
 
 def apply_fixes(path, fixes):
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding='utf-8'))
     updates = {}
     # Defer writes until every lookup has used the original tuning parameters.
     for _, voice, midi, frequency in assignments(document):
@@ -233,12 +233,16 @@ def main(update=False):
     from the current report (stale entries are dropped)."""
     from export_organs import RECIPES
 
-    paths = [ROOT / (recipe.name + '.organ.json') for recipe in RECIPES]
+    tune([ROOT / (recipe.name + '.organ.json') for recipe in RECIPES], REPORT, update)
+
+
+def tune(paths, report, update=False):
+    """Measure the organs at paths, apply the validated corrections and write the report."""
     jobs, assignment_count, out_of_range = collect_jobs(paths)
     print(len(paths), assignment_count, len(jobs), len(out_of_range), flush=True)
     results = {}
     if update:
-        previous = json.loads(REPORT.read_text())['results']
+        previous = json.loads(Path(report).read_text(encoding='utf-8'))['results']
         # Failed entries are measured again.
         results = {key: previous[key] for key in jobs
                    if key in previous and not needs_correction(previous[key]['after'])}
@@ -260,7 +264,7 @@ def main(update=False):
     for path in paths:
         apply_fixes(path, fixes)
 
-    write_json_atomic(REPORT, dict(
+    write_json_atomic(report, dict(
         sample_rate=48000,
         reference='A440 equal temperament; harmonic ratios and intentional detuning preserved',
         organs=len(paths),

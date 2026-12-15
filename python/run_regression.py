@@ -12,11 +12,11 @@ SUITES = (
     ('test_preview_transition.py', False), ('test_refactor.py', False),
     ('test_zones.py', True), ('test_organ_model.py', False), ('test_unified.py', True),
     ('test_organ_playback.py', True), ('test_couplers.py', True), ('test_mutations.py', False),
-    ('test_documented_organs.py', False), ('test_catalogue.py', False),
     ('test_tonal_styles.py', False), ('test_full_registrations.py', False),
     ('test_audit_fixes.py', True),
     ('test_vox_humana.py', False), ('test_pipe_character.py', False), ('test_harmonic_flute.py', False), ('test_jet_instability.py', False), ('test_jet_drive.py', False), ('test_jet_drive_voicing.py', False), ('test_preview_wet.py', True), ('test_instrument_placement.py', True),
     ('test_compositions.py', False), ('test_shared_fdn.py', False),
+    ('test_generic_organs.py', False),
 )
 GUI_SUITES = ('test_keyboard.py', 'test_break_controls.py', 'test_ui_audit.py', 'test_character_panel.py',
               'tests/gui_smoke.py', 'tests/test_bridge.py')

@@ -1,9 +1,11 @@
 /build/
+# Catalogue organs (python/export_organs.py), kept out of the repository.
+/bonus/
 # Legacy build trees from before build/ held every tree.
 /build-*/
 /stage-vpo/
-/VibeOrganPlugins/resources/*
-!/VibeOrganPlugins/resources/VibeOrgan.ico
+/sources/windows/VibeOrganPlugins/resources/*
+!/sources/windows/VibeOrganPlugins/resources/VibeOrgan.ico
 /dependencies/iPlug2/
 /dependencies/local/*
 !/dependencies/local/README.md

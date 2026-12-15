@@ -13,8 +13,6 @@ from stop_audio import StopAudio
 from zone_audio import ZoneBus
 from vibeverb_dsp import Engine, make_targets
 from json_io import read_json
-from export_organs import export as export_organs, RECIPES
-from export_presets import export as export_stops
 
 ROOT = Path(__file__).resolve().parent
 SR = 48000
@@ -29,8 +27,8 @@ def fail(fn):
 
 
 def check_model():
-    paths = sorted((ROOT.parent / 'examples'/'organs').glob('*.organ.json'))
-    assert len(paths) == len(RECIPES)
+    paths = sorted((ROOT.parent / 'examples' / 'organs').glob('*.organ.json'))
+    assert len(paths) == 3
     for p in paths:
         o = Organ.load(p)
         assert o.encode() == read_json(p) or __import__('json').loads(__import__('json').dumps(o.encode())) == read_json(p)
@@ -51,21 +49,7 @@ def check_model():
     fail(lambda:o.add_stop(bad_stop))
     fail(lambda:Stop.decode(dict(o.registration[0].stop.encode(), version=9)))
     fail(lambda:Organ.decode(dict(d, version=1)))
-    with tempfile.TemporaryDirectory() as d:
-        p = Path(d)
-        export_stops(p)
-        assert export_organs(p) == len(RECIPES)
-        for x in paths:
-            generated = read_json(p/'organs'/x.name)
-            delivered = read_json(x)
-            # Platform math libraries may round a generated voicing coefficient
-            # differently in its last few bits. All other fields compare exactly.
-            for a, b in zip(generated['stops'], delivered['stops'], strict=True):
-                for va, vb in zip(a['stop']['voices'], b['stop']['voices'], strict=True):
-                    np.testing.assert_allclose(va['voice'].pop('values'), vb['voice'].pop('values'),
-                                               rtol=0., atol=1e-14)
-            assert generated == delivered
-    print(f'PASS: {len(RECIPES)} portable organ examples, reproducible layout and voicing, strict schema checks', flush=True)
+    print(f'PASS: {len(paths)} portable organ examples, strict schema checks', flush=True)
 
 
 def check_routing():
@@ -122,7 +106,7 @@ def check_diatonic_sides():
     fail(lambda:layout.zone_for('great', 128))
     # Footage, mutations, section changes and fine tuning do not move a pipe
     # to the other side: the bank is planted according to its keyboard note.
-    organ = Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Symphonic - 1880 - Three manuals.organ.json')
     for entry in organ.registration:
         entry.enabled = True
     audio = StopAudio(SR, organ.layout)
@@ -176,13 +160,14 @@ def measure_presets():
 
 
 def check_registration():
-    organ = Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Symphonic - 1880 - Three manuals.organ.json')
     for entry in organ.registration:
         entry.enabled = True
     audio = StopAudio(SR, organ.layout)
     count = audio.publish_registration(organ, 60, seed=12)
     assert count > len(organ.registration)
-    assert len(audio.bus.engines) == 6 and len(audio.bus.engines) < len(organ.registration)
+    # One shared engine per zone, far fewer than the stops.
+    assert len(audio.bus.engines) == len(organ.layout.zones) < len(organ.registration)
     out = np.empty((256, 2), np.float32)
     peak = 0.
     times = []
@@ -252,7 +237,7 @@ def gui():
     g = OrganBuilder(root)
     root.update()
     try:
-        g.adopt(Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Romantic - Le Havre - Sacre Coeur.organ.json'))
+        g.adopt(Organ.load(ROOT.parent / 'examples'/'organs'/'02 French Symphonic - 1880 - Three manuals.organ.json'))
         root.update()
         g.tree.selection_set('0')
         root.update()

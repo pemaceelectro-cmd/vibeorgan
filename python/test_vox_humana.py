@@ -5,7 +5,6 @@ import numpy as np
 from bank_io import MODELS, load_factory_catalog
 from continuity import validate_audio_bank
 from stop_io import load_voice
-from organ_model import Organ
 from json_io import read_json, write_json_atomic
 from pitch import sounding_freq
 from vox_humana_profile import formant_frequency
@@ -36,23 +35,14 @@ def main(save_report=False):
         assert not stats['pitch_failures'] and stats['level_max_db'] < .5 and stats['harmonic_max_db'] < 8 and stats['min_level_dbfs'] > -90, (name, stats)
         hs = {r['midi']: r['harmonics'] for r in rows}
         assert hs[57][7] > hs[57][3]+8 and hs[69][7] > hs[69][2]+8 and hs[81][5] > hs[81][1]+4
-    count = 0
-    for path in sorted((ROOT.parent / 'examples'/'organs').glob('*.organ.json')):
-        for entry in Organ.load(path).registration:
-            for v in entry.stop.library.values():
-                if v.name in by_name:
-                    # As in test_zones: platform math may round the last bit of a generated value.
-                    np.testing.assert_allclose(v.bank, by_name[v.name].bank, rtol=0., atol=1e-14)
-                    count += 1
-    assert count == 18  # The 50-instrument catalogue embeds 18 copies of these banks.
     if save_report:
-        write_json_atomic(ROOT/'vox_humana_validation.json', {'seed': 20261213, 'presets': report, 'embedded_rank_count': count})
+        write_json_atomic(ROOT/'vox_humana_validation.json', {'seed': 20261213, 'presets': report})
         tonal = read_json(ROOT/'tonal_validation.json')
         for name, stats in report.items():
             if '[' in name:
                 tonal['presets'][name] = stats
         write_json_atomic(ROOT/'tonal_validation.json', tonal)
-    print(f'PASS: {sum(s["tested"] for _,s,_ in result)} independently measured notes, {count} embedded ranks, formant contrast')
+    print(f'PASS: {sum(s["tested"] for _,s,_ in result)} independently measured notes, formant contrast')
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', action='store_true')

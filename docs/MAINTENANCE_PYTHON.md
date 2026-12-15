@@ -34,7 +34,7 @@ Cette passe complète le guide `MAINTENANCE.md`. Les sources C++ et tous les 159
 Commandes depuis `python/` (Linux) :
 
 ```sh
-export ORGAN_TEST_FILE='../examples/organs/02 Le Havre - Sacre Coeur.organ.json'
+export ORGAN_TEST_FILE='../examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'
 python -m pytest -q tests/test_preview_start.py tests/test_offline.py tests/test_calibration_worker.py
 xvfb-run -a -s '-screen 0 800x600x24' python tests/gui_smoke.py
 xvfb-run -a -s '-screen 0 800x600x24' python tests/test_bridge.py

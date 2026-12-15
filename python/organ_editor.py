@@ -385,7 +385,7 @@ class LayoutEditor:
 
     def add_zone(self):
         if len(self.zones)+2 > MAX_ZONES:
-            self.error('Maximum four divisions (eight zones)')
+            self.error('Maximum five divisions (ten zones)')
             return
         if not self.commit_zone(False):
             return

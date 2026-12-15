@@ -21,7 +21,7 @@ Tous les modules DSP restent externes. Le format organ version 6 et le format MI
 ## Tests
 `python -m unittest discover -s tests -p test_offline.py -v`
 
-Pour inclure les tests audio, définir la variable d'environnement ORGAN_TEST_FILE sur le chemin du fichier `02 Le Havre - Sacre Coeur.organ.json` d'Organ Studio V31. Sans ce fichier, les tests audio sont ignorés. Le test GUI est un script séparé (voir son en-tête). Résultats réels dans TEST_RESULTS.txt.
+Les tests audio utilisent `examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json` ; définir la variable d'environnement ORGAN_TEST_FILE pour tester un autre orgue qui a une Montre 8 au Grand-Orgue et un Basson-Hautbois 8 au Récit. Le test GUI est un script séparé (voir son en-tête). Résultats réels dans TEST_RESULTS.txt.
 
 ## Limites
 Rendu séquentiel des tuyaux. Le gain de performance global V4/V5 n'a pas été mesuré. Les préécoutes tardives recalculent l'historique pour préserver les états des tuyaux et de VibeVerb. Le spool Float64 consomme 768 000 octets/s. Le premier lancement compile les kernels. Les contrôleurs MIDI autres que CC64, CC120, CC121, CC123 sont conservés mais non interprétés ; CC120/123 relâchent les tuyaux sans coupure instantanée, et leur sémantique MIDI n'est pas intégralement reproduite. La vélocité ne module pas le vent. La limite de fréquence à 20 Hz est inchangée (32 pieds graves exclus). Pas de validation exhaustive de l'interface ou de la sortie audio Windows. Les touches de piano ne sont pas fixes pendant le défilement. Les accouplements restent directs, sans cascade.

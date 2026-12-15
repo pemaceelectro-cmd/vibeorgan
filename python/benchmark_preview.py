@@ -13,7 +13,7 @@ SR = 48000
 
 
 def run(block, blocks=60):
-    organ = Organ.load(ROOT.parent / 'examples/organs/07 French Eclectic - Sezanne - Saint Denis.organ.json')
+    organ = Organ.load(ROOT.parent / 'bonus/organs/07 French Eclectic - Sezanne - Saint Denis.organ.json')
     for entry in organ.registration:
         entry.enabled = True
     out = np.empty((block, 2), np.float32)

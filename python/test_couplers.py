@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def load():
-    return Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json')
+    return Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
 
 
 def test():

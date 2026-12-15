@@ -125,7 +125,7 @@ def run():
             audio.pool.retire(e)
             checks += 1
     print(f'PASS: {checks} exact compact/full ring comparisons, including reused engines; compact bytes {sum(a for a,b in reduction)}, full bytes {sum(b for a,b in reduction)}')
-    organ = Organ.load(ROOT.parent / 'examples/organs/07 French Eclectic - Sezanne - Saint Denis.organ.json')
+    organ = Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json')
     for entry in organ.registration:
         entry.enabled = True
     audio = StopAudio(layout=organ.layout)
@@ -187,7 +187,7 @@ def gui():
     driver = SimpleNamespace(OutputStream=Stream)
     try:
         g = app.organ
-        g.adopt(Organ.load(ROOT.parent / 'examples/organs/02 French Romantic - Le Havre - Sacre Coeur.organ.json'))
+        g.adopt(Organ.load(ROOT.parent / 'examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json'))
         g.device = 3
         g.blocksize = 2048
         assert app.stop.transport is app.voice.transport is g.transport

@@ -86,7 +86,7 @@ Gain entries are committed transactionally before changing the selected pipe, ke
 
 ## Workflow — no intermediate files required
 
-1. Open a complete `.organ.json` from the Organ tab, for example `examples/organs/02 Le Havre - Sacre Coeur.organ.json`. Its stops and all required voice banks are embedded.
+1. Open a complete `.organ.json` from the Organ tab, for example `examples/organs/02 French Symphonic - 1880 - Three manuals.organ.json`. Its stops and all required voice banks are embedded.
 2. Select a stop and choose **Edit selected stop**. A detached working copy opens in Stops. The voice library is on the left; the pipes sounding in the current section are on the right. Import or transfer voices, add/remove breaks at octave or half-octave boundaries, adjust section/pipe/key gain and fine detuning. **New break…** expands the creation tools; new sections start empty.
 3. Select a library voice and choose **Edit library voice**. Edit any playable row in Voices, adjust geometry or harmonic radiation and tune the pipe or bank. **Update edited voice** replaces the library definition throughout that stop, preserving pipe assignments and gains.
 4. **Update edited stop** replaces the original stop in the current instrument, preserving its activation flag. **Add stop to organ** instead creates an independent new registration entry. **Add to stop library** copies a voice without automatically making it sound.
