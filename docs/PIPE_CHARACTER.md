@@ -153,6 +153,8 @@ An open flue's feedback loop runs through a peak filter tuned to the fundamental
   - the H2–H4 trims moved to H4, H6 and H8, because the pipe's harmonic 2k is the sounding partial k.
 
   `python/harmonic_flute.py table` measures these values on native pipes and stores them in `harmonic_flute_overblow.json`; the example generator only applies the stored values. From the break up, the pitch is within 0.5 cent and settles within 0.2 s. Below MIDI 50 the octave regime glides for 0.35 to 1.15 s before it settles, so the break sits where the 0.25 s limit is met throughout the treble. On Cavaillé-Coll's harmonic flutes, too, only the treble is harmonic. Steady levels match the former flute note by note, within about 0.7 dB at the break, so the stops keep their level curve.
+
+  These settings belong to the original loop. With the jet drive (the examples since 0.4.0), the treble voices use the open flute mouth with `speaking_mode` 2 and `node_hole` 0.5 since 0.4.3: the fundamental of the long pipe is 78 to 94 dB below the octave from C4 to F#7, with no pitch error (`docs/FLUE_COMPASS_VOICING.md`).
 - Compatibility: values inside the former ranges compile and sound exactly as before. A voice that uses a widened value or `fundamental_lock` does not load in an earlier VibeOrgan release.
 
 ## Attack transient: what the references say and what the model can do
@@ -250,7 +252,7 @@ Listening: `build/listening/attaque-jet/` (not versioned), with A before and B a
 
 ## Air jet fields (jet drive)
 
-Twelve flue-only fields select and shape the physical jet-drive model: `jet_drive` (0 = original loop), `mouth_width`, `cut_up`, `cut_up_slope`, `jet_height`, `speaking_mode`, then `labium_offset`, `jet_convection`, `jet_growth`, `foot_pressure_rise`, `mouth_loss` and `turbulence`. They act only when `jet_drive` is 1, and their defaults are physical values rather than bypasses. The model is described in `docs/jet_drive/02_JET_MODEL.md`. The family values used by the examples (`pipe_character.JET_FAMILIES`), the units and ranges, and the residual H2–H8 trims (`jet_drive_trims.py`) are described in `docs/jet_drive/04_VOICING.md`, with the way back to the original loop.
+Thirteen flue-only fields select and shape the physical jet-drive model: `jet_drive` (0 = original loop), `mouth_width`, `cut_up`, `cut_up_slope`, `jet_height`, `speaking_mode`, `node_hole` (0.4.3), then `labium_offset`, `jet_convection`, `jet_growth`, `foot_pressure_rise`, `mouth_loss` and `turbulence`. They act only when `jet_drive` is 1, and their defaults are physical values rather than bypasses. The model is described in `docs/jet_drive/02_JET_MODEL.md`. The family values used by the examples (`pipe_character.JET_FAMILIES`), the units and ranges, and the residual H2–H8 trims (`jet_drive_trims.py`) are described in `docs/jet_drive/04_VOICING.md`, with the way back to the original loop. `node_hole` (0 to 0.5) is a small hole at mid-length, as in harmonic flutes: it drains the odd resonances of the pipe, so that with `speaking_mode` 2 the pipe speaks its octave with a sparse spectrum; it is the last field of the schema (count 25). The 0.4.3 changes to the family values (principals `jet_growth` 0.5, harmonic flutes with the hole) and the compass voicing are in `docs/FLUE_COMPASS_VOICING.md`.
 
 ## Limitations
 

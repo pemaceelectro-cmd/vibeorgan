@@ -98,18 +98,18 @@ Liste complète, avec le statut de lecture de chaque source, dans `ACOUSTIC_REFE
 
 ## 5. Paramètres d'harmonisation
 
-Douze champs de voix pilotent le jet (tableau complet, plages et sources dans `04_VOICING.md` § 1.2) : `jet_drive`, `jet_height`, `cut_up`, `cut_up_slope`, `mouth_width`, `labium_offset`, `jet_convection`, `jet_growth`, `foot_pressure_rise`, `mouth_loss`, `turbulence`, `speaking_mode`.
+Treize champs de voix pilotent le jet (tableau complet, plages et sources dans `04_VOICING.md` § 1.2) : `jet_drive`, `jet_height`, `cut_up`, `cut_up_slope`, `mouth_width`, `labium_offset`, `jet_convection`, `jet_growth`, `foot_pressure_rise`, `mouth_loss`, `turbulence`, `speaking_mode`, et depuis 0.4.3 `node_hole` (trou à mi-longueur des flûtes harmoniques, 0 à 0,5 ; `../FLUE_COMPASS_VOICING.md`).
 
-Valeurs par famille (`04_VOICING.md` § 3.1) :
+Valeurs par famille (`04_VOICING.md` § 3.1, mises à jour en 0.4.3 : `../FLUE_COMPASS_VOICING.md`) :
 
 | Famille | Valeurs différentes des défauts |
 |---|---|
-| Principal | défauts : largeur 1/4, cut-up 0,7, h/W 0,35, y0/h 0,1, `jet_growth` 0,3 |
-| Principal de basse | `jet_growth` 0,4 |
-| Principal en bois | cut-up 0,75 |
+| Principal | défauts : largeur 1/4, cut-up 0,7, h/W 0,35, y0/h 0,1 ; `jet_growth` 0,5 (0,3 avant 0.4.3) |
+| Principal de basse | `jet_growth` 0,5 (0,4 avant 0.4.3) |
+| Principal en bois | cut-up 0,75 ; `jet_growth` 0,5 |
 | Flûte ouverte | largeur 0,22 ; cut-up 0,85 ; pente 0,1 ; `jet_growth` 0,45 |
 | Rangs de cornet | comme la flûte, pente 0,15 |
-| Flûte harmonique octaviante | largeur 0,22 ; cut-up 0,7 ; pente 0,1 ; `jet_growth` 0,3 ; `speaking_mode` 2 |
+| Flûte harmonique octaviante | comme la flûte ouverte, `speaking_mode` 2, `node_hole` 0,5 (avant 0.4.3 : cut-up 0,7, `jet_growth` 0,3, sans trou) |
 | Bourdon, Soubasse | largeur 0,28 ; cut-up 0,85 |
 | Quintadena | largeur 0,2 ; cut-up 0,55 |
 | Cordes | largeur 0,2 ; cut-up 0,5 ; h/W 0,85 ; `jet_growth` 0,5 |
