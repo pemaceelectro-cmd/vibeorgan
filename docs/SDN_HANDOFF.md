@@ -1,10 +1,31 @@
-# SDN work: handoff notes (2026-12-12)
+# SDN work: handoff notes (updated 2026-12-16)
 
 This page is for an agent (Codex or Claude) taking over the SDN work. Read it first,
-then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4") and
+then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4" and "Step 6") and
 `docs/SDN_ACOUSTIC_RESEARCH.md` (sources, conventions, calibration results).
 
+## État actuel (2026-12-16, version 0.6.0)
+
+- **Tout est commité et publié.** Le SDN est entré dans le dépôt avec `a7e41a9` et a été publié en 0.4.0 (`cb38837`). Les versions suivantes (0.4.1 à 0.6.0) n'ont pas modifié le SDN lui-même. Il n'y a plus de travail SDN en attente dans le working tree.
+- **Le SDN est le seul moteur tardif proposé.** Le FDN reste dans le code, mais seulement comme référence interne pour les tests, `sdn_audit` et le chemin Python. La clé `late_engine` est lue mais plus écrite (étape 6, ci-dessous).
+- **Deux copies du moteur.** Depuis le portage Linux (`60c3d57`), `sources/linux/core/engine` contient une copie de `sources/windows/VibeOrganPlugins/src`, de ses tests et de ses outils. Toute modification du SDN doit être faite dans les deux arbres et testée sur les deux plateformes. Au 2026-12-16, les deux `src/` sont identiques, sauf `NativeApi.h` (macro d'export).
+- **Exemples.** Depuis 0.5.0, `examples/organs` ne contient que des orgues génériques : trois en 0.5.0, dix depuis le 2026-12-16 (non publié). Chacun utilise un preset de salle et un espace SDN en `sdn_decay: "room"`. La liste complète est dans [GENERIC_ORGANS.md](GENERIC_ORGANS.md) ; voici les trois premiers :
+  - 01 Baroque allemand : `09 Lutheran Gallery Church`, `church_clear` ;
+  - 02 Symphonique français : `05 Gothic Cathedral Occupied`, `cathedral_warm` ;
+  - 03 Classique français : `12 Baroque Abbey Church`, `church_clear`.
+
+  Les 50 orgues de l'ancien catalogue sont générés dans `bonus/organs`, ignoré par git et hors produit. Les 40 presets de salle de `examples/presets/reverb` sont inchangés.
+- **Derniers résultats** (release 0.6.0, 2026-12-15, détail dans `sources/windows/VibeOrganVPO/TEST_REPORT.md`) :
+  - `build/core` 16/16, `build/release` 26/26 ;
+  - Studio Native et VPO réussis ;
+  - hôtes CLAP et VST3 (banque French Symphonic) : 24 contrôles chacun, 0 échec ;
+  - Linux (WSL Debian 13) 35/35 ;
+  - `run_regression.py` : 26 suites.
+- **Prochaine action.** Aucune tâche SDN n'est en cours. Les points ouverts sont listés à la fin de cette page. Le plus important est l'écoute comparative des salles.
+
 ## Étape 6 : volumes couplés, SDN seul (2026-12-12)
+
+Cette section et les trois suivantes sont l'historique de l'étape 6. Les comptes d'exemples (58 orgues, Chester) datent d'avant 0.5.0.
 
 - **Volumes couplés.** `src/sdn/SdnCoupling.*` attribue à chaque ouverture un poids de port tiré de sa surface (Atalay et al. 2022). Chaque volume a sa cible Eyring, ouvertures fermées (`SdnPresetDefinition::volumeRt60`, `SdnDecayFit::volumeRatio`), et son absorption est ajustée sur son propre réseau. `rt60` est la cible du volume 0, où se trouve l’auditeur. Le détail et les mesures sont dans `SDN_IMPLEMENTATION.md`, « Step 6 ».
 - **Coût.** Aucun écart mesurable : il reste dans la dispersion de la machine, en réseau isolé comme dans le moteur complet. La préparation prend environ 0,4 s de plus, hors temps réel.
@@ -63,30 +84,37 @@ then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4") and
 - **Régression Python** : `build/listening/python_regression.log`.
 - **Prototype antérieur** (copie de travail dans le dossier temporaire de session) : non conservé, il est remplacé par l’intégration.
 
-## Reprise après l’audit
+## Salles, exemples et pièges connus
 
-La branche de travail est toujours basée sur `f2b7e30` (0.3.7). Les modifications et nouveaux fichiers sont dans le working tree. Préserver ce travail déjà présent. Les prompts et le SVG sont les références de la demande.
-
-### Catalogue de salles et orgues d’exemple
+### Catalogue de salles
 
 - `examples/presets/reverb/` contient 40 fichiers. Les 13 premiers sont les références historiques. Les fichiers 14 à 23 couvrent dix églises portugaises, 24 à 30 sept françaises, 31 à 37 sept allemandes, et 38 à 40 les trois espagnoles (Murcie, Tolède et Cadix). Le dépôt ne contenait aucun preset espagnol identifié avant cette sélection, donc aucun ancien preset n’a été supprimé.
 - Ces fichiers sont des presets de **salle** chargeables dans l’éditeur d’acoustique de Studio. Le sélecteur **Architectural SDN** conserve ses 24 espaces intégrés. Les nouveaux fichiers sélectionnent un graphe existant et utilisent `sdn_decay: "room"` pour les dimensions et les cibles RT60 du document. Les mesures, approximations et octaves estimées sont détaillées dans [SDN_PORTUGUESE_CHURCHES.md](SDN_PORTUGUESE_CHURCHES.md) et [SDN_EUROPEAN_CHURCHES.md](SDN_EUROPEAN_CHURCHES.md).
-- Les 50 orgues de catalogue et les huit démos de composition démarrent en SDN. Le moteur conserve Classic FDN comme valeur de repli quand le document omet `late_engine`. Pour les exemples, Chamber sert aux instruments en petite salle, Chapel aux églises compactes à tribune, à charpente ou à nef unique, Church aux paroisses et abbatiales plus grandes, et Cathedral aux cathédrales. La variante Clear, Neutral ou Warm suit le style. La géométrie et les RT60 déjà associés aux édifices sont conservés, sauf pour l’orgue de chœur de Notre-Dame de Paris, qui utilise la salle documentée d’après les mesures de 1987. Les démos utilisent la salle de Sézanne et gardent leurs gains tardifs propres.
-- Pour régénérer les données, `python/export_organs.py` et `python/reassign_rooms.py` appellent tous deux `example_sdn_layout`. `python/export_compositions.py` lit la salle de l’orgue 07 de Sézanne. Les fichiers actuels ont été mis à jour en limitant les modifications à l’acoustique. Les zones Do et Do♯ conservent leurs positions relatives, y compris à Paris, où elles ont été redimensionnées avec la boîte.
-- Le schéma `prompt_image/schéma sdn.svg` illustre une église à 12 nœuds. Le graphe Church du moteur est le plus proche, avec 13 nœuds. Les notes MIDI paires vont dans la zone `_c`, les impaires dans `_cs`, et les positions de l’orgue fixent la latéralité. Une zone alimente les deux microphones par le réseau. Le champ précoce est calculé par sources images.
+- Les 27 presets 14 à 40 ont été validés par Studio Native et essayés avec le SDN sur l’orgue du Havre, qui est maintenant dans `bonus/`. Cette validation ne mesure pas l’écart entre les cibles RT60 et la réponse effectivement synthétisée pour chaque église. L’écoute comparative reste à faire.
 
-### Dernières vérifications et piège de build
+### Orgues d’exemple et outils
 
-- Après l’activation du SDN dans les exemples, `ctest --test-dir build/core -C Release --output-on-failure -j 2` a réussi **13/13**. Les trois suites Python ciblées (`test_native_migration.py`, `test_offline.py`, `test_maintenance_refactor.py`) ont réussi **13 tests et 4 sous-tests**, et `python/test_compositions.py` a réussi. Le chargement, le rendu et le relâchement des **58** exemples ont été vérifiés avec la DLL native.
-- Les **27 nouveaux presets de salle** ont été validés par Studio Native et essayés avec le moteur SDN sur l’orgue du Havre. Cette validation ne mesure pas l’écart entre les cibles RT60 et la réponse effectivement synthétisée pour chaque église. L’écoute comparative reste à faire.
+- **Orgues génériques (produit).** `python/generic_organs.py` écrit les dix orgues de `examples/organs` avec leur salle et leur espace SDN (voir « État actuel »). Pour changer leur acoustique, modifier ce script et le relancer, puis lancer `test_generic_organs.py`.
+- **Catalogue (bonus, hors produit).** Règle d’affectation : Chamber pour les instruments en petite salle ; Chapel pour les églises compactes à tribune, à charpente ou à nef unique ; Church pour les paroisses et abbatiales plus grandes ; Cathedral pour les cathédrales. La variante Clear, Neutral ou Warm suit le style. L’orgue de chœur de Notre-Dame de Paris utilise la salle mesurée en 1987.
+  - `python/export_organs.py` et `python/reassign_rooms.py` appliquent cette règle par `example_sdn_layout` et écrivent dans `bonus/organs`.
+  - `python/export_compositions.py` lit encore la salle de l’orgue 07 de Sézanne dans `bonus/organs`. Ce dossier doit donc exister pour régénérer les huit compositions de `examples/organs/compositions`.
+- **Tests liés au catalogue.** Ils ont été retirés en 0.5.0 : les dispositions documentées de `test_instrument_placement.py`, et la borne « à 5 dB du FDN » d’`acoustic_integration`, qui ne valait que dans la salle du Havre. Les écarts de niveau tardif sont toujours affichés.
+- **Schéma SDN.** `prompt_image/schéma sdn.svg` (non suivi) illustre une église à 12 nœuds. Le graphe Church du moteur est le plus proche, avec 13 nœuds. Les notes MIDI paires vont dans la zone `_c`, les impaires dans `_cs`, et les positions de l’orgue fixent la latéralité. Une zone alimente les deux microphones par le réseau. Le champ précoce est calculé par sources images.
+
+### Pièges de build et de test
+
 - Une compilation incrémentale MSVC/Ninja avait conservé des objets antérieurs à une modification de la disposition mémoire de `SdnNetwork`. Symptômes observés lors de l’activation par défaut du SDN : violation mémoire à la fermeture de l’export MIDI et échecs de `sdn_calibration_studio` et `acoustic_integration`. Une compilation neuve puis la reconstruction du build habituel ont rétabli ces tests. `sources/windows/VibeOrganPlugins/CMakeLists.txt` déclare maintenant les dépendances explicites de ces objets au type SDN et celles de `SdnPresets.cpp` à la table générée. En cas de retour du symptôme, comparer l’âge des objets et refaire un build propre.
-- `acoustic_integration_test.cpp` impose une room FDN pour ses mesures de référence, car son orgue de test sélectionne maintenant SDN. Il teste séparément le repli FDN quand la clé manque et impose les modes room et space dans leurs comparaisons respectives.
-- Pour les mesures de l’audit initial, voir [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) et [les CSV](sdn_audit/). Les 22 WAV d’écoute restent dans `build/listening/sdn_audit/` si le dossier build est transmis. L’audit initial contient des mesures faites avant le changement de moteur par défaut des exemples.
+  Le même problème vient de tout fichier `.h` modifié : après une modification d’en-tête, compiler avec `--clean-first`.
+- `acoustic_integration_test.cpp` (banque `ORGAN_TEST_BANK`, par défaut French Symphonic) choisit le FDN interne comme référence. Il vérifie la migration d’un document FDN vers le SDN en `room`, impose les modes room et space dans leurs comparaisons respectives, et affiche le niveau tardif de chaque espace par rapport au FDN sans le borner.
+  - Depuis 0.6.0, son critère de clic compare la bascule SDN/FDN au même passage rendu sans bascule. L’ancien critère échouait à tort, parce que les basses 16′ s’établissent plus lentement avec le couplage par impédance.
+- Pour les mesures de l’audit initial, voir [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) et [les CSV](sdn_audit/). Les 22 WAV d’écoute restent dans `build/listening/sdn_audit/`, qui n’est pas versionné. L’audit initial a été fait avec l’ancien catalogue, avant que le SDN devienne le moteur par défaut des exemples.
 
 ## Historique des prompts
 
-The user's requests are the files `prompt1.txt` to `prompt5.txt` at the repository
-root.
+The SDN requests were the files `prompt1.txt` to `prompt5.txt` at the repository root.
+They are no longer there. The `prompt1.txt` to `prompt3.txt` now at the root are the
+later jet-drive impedance requests (release 0.6.0, `docs/jet_drive/05` to `07`), not SDN
+work.
 
 | Prompt | Subject | State |
 | --- | --- | --- |
@@ -96,18 +124,7 @@ root.
 | 4 | Research, 24 presets, calibration tool | done |
 | 5 | DSP audit, benchmarks and regression checks | done; see [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) |
 
-**Nothing is committed.** All work since `f2b7e30` (release 0.3.7) is in the working
-tree:
-
-- new, untracked:
-  - `sources/windows/VibeOrganPlugins/src/sdn/`, `sources/windows/VibeOrganPlugins/tools/sdn_calibration/`;
-  - the tests `sdn_test.cpp`, `acoustic_integration_test.cpp`,
-    `benchmark_late_reverb.cpp`;
-  - the docs `SDN_*.md` and `sdn_calibration_report.json`;
-- modified: engine, schema, RoomCompiler, plugin UI, Studio Native, VPO, Python and
-  the example organs and room documents;
-- step 6 adds `sources/windows/VibeOrganPlugins/src/sdn/SdnCoupling.*` (untracked, like the rest of
-  `src/sdn/`).
+All of this work was committed in `a7e41a9` and released in 0.4.0 (`cb38837`).
 
 Rules:
 
@@ -115,7 +132,9 @@ Rules:
 - Do not delete or revert uncommitted work.
 - Do not commit `prompt*.txt` or `prompt_image/` unless asked.
 
-## Step 4 baseline (Release, Windows, MSVC)
+## Step 4 baseline (Release, Windows, MSVC, historical)
+
+The current results are in "État actuel" above.
 
 The final audit results, including the full rerun of calibration, are in [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md).
 
@@ -163,6 +182,11 @@ The final audit results, including the full rerun of calibration, are in [SDN_FI
   `build/listening/sdn_calibration/`), never committed.
 - Silent installer test installs uninstall the user's real VibeOrgan installs: check
   with the user first.
+- **Linux.** Any SDN change also goes into `sources/linux/core/engine` (same file
+  layout as `sources/windows/VibeOrganPlugins`). Build and test it in WSL Debian in
+  `build/linux-release` (see `sources/linux/README.md`). If the calibration table
+  changes, copy the regenerated `SdnPresetCalibration.inc` into the Linux tree too.
+  Never edit `sources/windows` for the port.
 
 ## Where things are
 
@@ -177,7 +201,9 @@ The final audit results, including the full rerun of calibration, are in [SDN_FI
 | Engine use (`sdn_decay` space / room) | `sources/windows/VibeOrganPlugins/src/OrganEngineControls.cpp` (`sdnSettings`, `buildSdn`) |
 | Document keys and validation | `src/OrganSchema.h`, `src/RoomCompiler.cpp` (bank trailer `ACOUSTICS engine space decay predelay ...`) |
 | Python mirror | `python/vibeverb_dsp.py` (`SDN_SPACES`, `SDN_DECAY`, `sdn_space_diffusion`, `default_sdn_space`), `python/organ_layout.py`, `python/organ_editor.py` |
-| Example room / SDN assignment | `python/room_assignments.py`, `python/export_organs.py` (`example_sdn_layout`), `python/reassign_rooms.py`, and `python/export_compositions.py` |
+| Example organs' rooms (product) | `python/generic_organs.py`; documented in `docs/GENERIC_ORGANS.md` |
+| Catalogue room / SDN assignment (`bonus/`) | `python/room_assignments.py`, `python/export_organs.py` (`example_sdn_layout`), `python/reassign_rooms.py`, and `python/export_compositions.py` |
+| Linux copy of the engine | `sources/linux/core/engine/src/sdn/`, tests and tools alongside |
 | Studio Native | `sources/windows/VibeOrganStudio/src/Main.cpp` (`room_options`, `sdn_spaces`), `sources/windows/VibeOrganStudio/ui/editors.tcl` (`lateEngineDialog`) |
 | VPO | `sources/windows/VibeOrganVPO/UI/JsonForm.cpp` (`choicesFor`); log in `sources/windows/VibeOrganVPO/PROGRESS.md` |
 
@@ -191,8 +217,11 @@ The final audit results, including the full rerun of calibration, are in [SDN_FI
    steep contrast.
 3. **`space` mode.** Early reflections still come from the document's room, not the
    space.
-4. **`room` mode.** One SDN level for every space; the halls are 4.0–4.6 dB below the
-   FDN (test bound 5 dB).
+4. **`room` mode.** One SDN level for every space. In the Le Havre room the halls were
+   4.0–4.6 dB below the FDN. That 5 dB test bound was removed in 0.5.0: the level is
+   now only printed by `acoustic_integration`.
 5. **Not checked yet.**
-   - Nothing has been tuned by ear.
+   - Nothing has been tuned by ear, including the rooms of the ten generic organs.
+   - The RT60 actually synthesized for each of presets 14 to 40 has not been measured
+     against its target.
    - The Studio Native and VPO dialogs have not been checked by eye at 800 × 600.

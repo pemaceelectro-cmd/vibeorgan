@@ -10,7 +10,7 @@
 
 ## Work in Progress
 
-- Architectural SDN (late reverberation): read `docs/SDN_HANDOFF.md` first. It covers the state of `prompt1.txt`–`prompt5.txt`, the uncommitted work, the last test results, the build pitfalls and the open points.
+- Architectural SDN (late reverberation): read `docs/SDN_HANDOFF.md` first. It covers the current state (released since 0.4.0, mirrored in `sources/linux/core`), the history of the SDN steps, the last test results, the build pitfalls and the open points.
 
 ## Current Architecture
 
