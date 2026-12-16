@@ -8,6 +8,8 @@ Brevet americain
   brevet. Aucun conseil en brevets n'a verifie si VibeOrgan entre dans
   le champ des revendications. Details (en anglais) :
   https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn
+  Autres brevets (en anglais) :
+  https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/PATENTS.md
 
 Emplacement installe
   Installation pour tous les utilisateurs :
