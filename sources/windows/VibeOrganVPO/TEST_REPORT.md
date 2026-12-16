@@ -317,3 +317,17 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Linux | `build/linux-release` (WSL Debian 13); `ctest` | 35/35 passed; `vibeorgan_vpo_ui` failed twice under load from a parallel Windows build and passed alone. |
 | Debian packages | `cpack`, `lintian` | `vibeorgan-vpo_0.6.0_amd64.deb` and `vibeorgan-studio_0.6.0_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
 | Installers | Plug-ins, Studio and VPO 0.6.0 | Built with ISCC; not test-installed. |
+
+## Seven new generic example organs (2026-12-16, not released)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Example organs | `generic_organs.py tune` (update mode), `test_generic_organs.py` | 10 organs, 3,966 pipe cases, 124 corrections, 0 failures, 0 out of range; PASS, reproducible export. Organs 01-03 byte-identical to before. |
+| Levels | `measure_levels`, `reed_levels.measure` on organs 04-10 | Every reed at its target within 0.1 dB; flues within 1 dB except four high ranks capped at +9 dB (-1.9 to -6.1 dB). |
+| Speech | `tests/generic_speech_report.py` | Flue attack medians 5.4-8.3 periods (classical style), 19.9-23.2 (romantic); releases 53-393 ms. |
+| Python | `run_regression.py` | 26/26 suites passed (final run, after the last export). |
+| pytest | `python -m pytest -q tests/` from `python/` | 26 passed, 1 skipped. |
+| Native compile | `organ_compile_test.exe 48000` on organs 04-10 | All seven compile. |
+| Core tree | `build/core` reconfigured; `ctest -R organ_documents_48k` | Passed (ten organs and the compositions). |
+| VPO tree | `build/vpo` reconfigured; `ctest -R vibeorgan_vpo_ui` | Passed (every example organ loaded in the console). |
+| Not run | Linux tree, plug-in hosts, installers | The engine and C++ sources are unchanged; only `examples/organs` and Python tools changed. |

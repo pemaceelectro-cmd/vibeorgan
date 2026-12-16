@@ -1111,3 +1111,32 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   `acoustic_integration` (compared with the same span rendered without switching).
 - Every product moved to 0.6.0 (minor version: the flue model and the example organs change,
   and banks with jet record 2 cannot be read by 0.5.0). Checks in `TEST_REPORT.md`.
+
+## Seven new generic example organs (2026-12-16, not released)
+
+- User request: create every organ of `orgues.txt` following `consignes.txt` (web research on
+  styles, relative stop levels with reeds above the foundations, attack and release by style,
+  timbres, richer bass). Organs 01-03 existed; 04-10 are new. Nothing is committed.
+- New organs (`python/generic_organs.py`): 04 North German Baroque 1690 (42 stops), 05 French
+  Romantic 1850 (25), 06 German Romantic 1890 (45), 07 Italian Renaissance 1600 (12), 08 Iberian
+  Baroque 1750 (28), 09 English Romantic 1900 (45), 10 French Neoclassical 1960 (40). Organs 01-03
+  are byte-identical to before.
+- Engine and C++ unchanged. Python changes:
+  - `generic_organs.py`: the seven specs, their level targets, Iberian split ranks (bajos to c1,
+    tiples from c-sharp1), a drawn pull-down coupler for the Italian pedal, organ selection by
+    number for export and `fit-levels`, a C1/G1 fallback for short pedals.
+  - `reed_levels.py`: Iberian and German romantic schools, division offsets per organ type,
+    name offsets (Tuba +7, reeds en chamade +3, Cornopean -1.5), `Principale`/`Flautado` as
+    reference principals.
+  - `shared_fdn_calibration.py`: C80 target from the T30 fit for presets outside 01-13.
+  - Tests: ten organs in `test_generic_organs`, `test_zones`, `test_full_registrations`;
+    `test_organ_model` plays the top note within the compass (Italian manual ends at a2).
+- Decisions taken without the user: the romantic Gambe16 bass is up to 2.1 cents flat at
+  C1-E1 (jet drive, not correctable by `tune`), so the 16' pedal string became a Zartbass 16
+  (06) and an Echo Bourdon 16 (09); organ 05 master -5 dB (full Great peaked 1.25 in its room);
+  06 Schwellwerk -4 dB so its Trompete reaches its target.
+- Docs: `GENERIC_ORGANS.md` (dispositions, rooms, levels, speech, limits, sources),
+  `REED_LEVELS.md`, `examples/README.md` (stop lists), README ("Changes since 0.6.0"), docs
+  READMEs, VPO README, `SDN_HANDOFF.md`.
+- Listening demos and speech report: `build/listening/generic_organs/`.
+- Next action: user listening and review; commit when asked.

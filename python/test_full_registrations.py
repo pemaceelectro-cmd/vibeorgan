@@ -8,7 +8,7 @@ from stop_audio import StopAudio
 def test_full_registrations():
     root = Path(__file__).resolve().parent.parent
     paths = sorted((root / 'examples' / 'organs').glob('*.organ.json'))
-    assert len(paths) == 3
+    assert len(paths) == 10
     for path in paths:
         organ = Organ.load(path)
         for entry in organ.registration:

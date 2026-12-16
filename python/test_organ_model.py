@@ -67,7 +67,9 @@ def test_examples():
         organ = Organ.load(path)
         audio = StopAudio(48000, organ.layout)
         peak = 0.
-        for midi in (60, 61, 69, 84):
+        # The Italian manual ends at a2 (MIDI 81): play the top note within the compass.
+        top = max(high for _, high in organ.compasses.values())
+        for midi in (60, 61, 69, min(84, top)):
             count = audio.publish_registration(organ, midi, seed=22)
             assert count > 0
             assert all(zone.endswith('_cs' if midi%2 else '_c') for _, _, zone in audio.command[1])

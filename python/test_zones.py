@@ -28,7 +28,7 @@ def fail(fn):
 
 def check_model():
     paths = sorted((ROOT.parent / 'examples' / 'organs').glob('*.organ.json'))
-    assert len(paths) == 3
+    assert len(paths) == 10
     for p in paths:
         o = Organ.load(p)
         assert o.encode() == read_json(p) or __import__('json').loads(__import__('json').dumps(o.encode())) == read_json(p)

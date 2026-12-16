@@ -63,8 +63,15 @@ def clarity(terms, gain):
     return float(np.mean([10*math.log10(max(float(a@v), 1e-30)/max(float(b@v), 1e-30))
                           for a, b in terms]))
 
+def target_c80(layout):
+    """Table value of presets 01-13; for the other rooms the same fit on their mid T30."""
+    if layout.preset[:2] in TARGET_C80:
+        return TARGET_C80[layout.preset[:2]]
+    t30 = float(np.mean([layout.room.rt60_bands[3], layout.room.rt60_bands[4]]))
+    return round(2 * (3.38 - 6.20 * math.log(t30))) / 2
+
 def calibrate(layout):
-    target = TARGET_C80[layout.preset[:2]]
+    target = target_c80(layout)
     terms = energy_terms(layout)
     grid = np.geomspace(.001, 4., 161)
     idx = min(range(len(grid)), key=lambda i:abs(clarity(terms, grid[i])-target))

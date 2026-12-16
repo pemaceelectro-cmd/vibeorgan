@@ -101,11 +101,11 @@ La comparaison des coefficients couvre la préparation des paramètres et la ré
 
 ## Exemples et validation
 
-`examples/organs/` contient trois orgues d’exemple génériques (baroque d’Allemagne centrale, symphonique français, classique français ; [GENERIC_ORGANS.md](GENERIC_ORGANS.md)) et, dans le sous-dossier `compositions`, 8 modèles de composition. L’ancien catalogue de 50 orgues ne fait plus partie de VibeOrgan. L’harmonisation, les reprises de mixtures et les salles peuvent comporter des choix de simulation. Le réglage de référence des exemples est A440 en tempérament égal. Le diapason et le tempérament sont réglables dans les applications et ne sont pas des champs du document instrument.
+`examples/organs/` contient dix orgues d’exemple génériques (baroque d’Allemagne centrale et du Nord, classique, romantique, symphonique et néoclassique français, romantique allemand, italien, ibérique, romantique anglais ; [GENERIC_ORGANS.md](GENERIC_ORGANS.md)) et, dans le sous-dossier `compositions`, 8 modèles de composition. L’ancien catalogue de 50 orgues ne fait plus partie de VibeOrgan. L’harmonisation, les reprises de mixtures et les salles peuvent comporter des choix de simulation. Le réglage de référence des exemples est A440 en tempérament égal. Le diapason et le tempérament sont réglables dans les applications et ne sont pas des champs du document instrument.
 
 Orgues d’exemple : [recherches, niveaux et attaques](GENERIC_ORGANS.md) · [compositions](../examples/README.md) · [génération](../python/generic_organs.py)
 
-Depuis la racine, `python python/run_regression.py` lance les régressions Python et `python python/test_generic_organs.py` vérifie les trois orgues d’exemple. Pour le C++, le README principal décrit la configuration du cœur sans iPlug2 et la commande CTest. Une modification du format ou des modèles physiques concerne les deux implémentations. Le guide de maintenance détaille les unités, les contraintes du thread audio et les contrôles par couche.
+Depuis la racine, `python python/run_regression.py` lance les régressions Python et `python python/test_generic_organs.py` vérifie les dix orgues d’exemple. Pour le C++, le README principal décrit la configuration du cœur sans iPlug2 et la commande CTest. Une modification du format ou des modèles physiques concerne les deux implémentations. Le guide de maintenance détaille les unités, les contraintes du thread audio et les contrôles par couche.
 
 [Guide de maintenance](MAINTENANCE.md) · [Configuration des tests natifs](../README.md#core-regression-without-iplug2)
 

@@ -49,11 +49,29 @@ TARGETS = {
                'bassoon': -1., 'vox': -4.},
     'baroque': {'trumpet': 1., 'bombarde': 2., 'clairon': 0., 'oboe': 0., 'clarinet': -1.,
                 'bassoon': -1., 'vox': -4.},
+    # Spanish chorus reeds stand above the French ones (docs/GENERIC_ORGANS.md, Iberian organ).
+    'iberian': {'trumpet': 5., 'bombarde': 6., 'clairon': 3., 'oboe': 0., 'clarinet': -1.,
+                'bassoon': -1., 'vox': -4.},
+    # German romantic reeds colour the foundations rather than dominate them (Sauer, Walcker).
+    'german_romantic': {'trumpet': 2., 'bombarde': 3., 'clairon': 1., 'oboe': -1.,
+                        'clarinet': -2., 'bassoon': -2., 'vox': -5.},
 }
+# School of an organ by a part of its name; the others are French.
+SCHOOLS = (('Iberian', 'iberian'), ('German Romantic', 'german_romantic'))
 PEDAL_EXTRA_DB = 2.   # pedal chorus reeds carry the bass line of the full organ
 # The French classical Echo stands in a closed box low in the case: its reeds answer the
 # Grand-Orgue as a distant echo (docs/GENERIC_ORGANS.md).
 DIVISION_OFFSET_DB = {'echo': -6.}
+# Divisions of one organ type placed further back or played as accompaniment (dB).
+ORGAN_DIVISION_OFFSET_DB = {
+    'German Romantic': {'positive': -3., 'swell': -4.},
+    'Iberian': {'positive': -2.},
+    'English Romantic': {'positive': -3.},
+}
+# Stops voiced louder or softer than their family, by a pattern of their name (dB): the
+# high-pressure English Tuba, the horizontal Spanish reeds en chamade, and the Cornopean,
+# softer than a Trumpet.
+NAME_OFFSET_DB = ((r'\btuba\b', 7.), (r'batalla|bajoncillo', 3.), (r'cornopean', -1.5))
 # Wanted level change relative to the principal, dB per octave downwards (C4 = 0).
 SLOPES = {'trumpet': 2., 'bombarde': 2., 'clairon': 2., 'oboe': 1., 'clarinet': 1.,
           'bassoon': 1., 'vox': 0.}
@@ -68,7 +86,8 @@ FAMILIES = (
     (r'trompette|trumpet', 'trumpet'),
 )
 BAROQUE_ORGANS = ('German Baroque', 'Dutch', 'English Chamber', 'Neo-Baroque')
-REFERENCE = re.compile(r'^(montre|principal|prestant|open diapason|diapason|praestant|prinzipal)\b'
+REFERENCE = re.compile(r'^(montre|principale?|prestant|open diapason|diapason|praestant|prinzipal'
+                       r'|flautado)\b'
                        r'(?!.*\b(4|2|16|32|bass)\b).*\b8\b', re.I)
 _store = None
 
@@ -133,10 +152,18 @@ def target_db(organ_name, stop):
     family = reed_family(stop)
     if family is None:
         return None
-    school = 'baroque' if any(s in organ_name for s in BAROQUE_ORGANS) else 'french'
+    school = next((school for part, school in SCHOOLS if part in organ_name), None)
+    if school is None:
+        school = 'baroque' if any(s in organ_name for s in BAROQUE_ORGANS) else 'french'
     target = TARGETS[school][family]
     if stop.division_id == 'pedal' and family in ('trumpet', 'bombarde', 'clairon'):
         target += PEDAL_EXTRA_DB
+    for part, offsets in ORGAN_DIVISION_OFFSET_DB.items():
+        if part in organ_name:
+            target += offsets.get(stop.division_id, 0.)
+    for pattern, offset in NAME_OFFSET_DB:
+        if re.search(pattern, stop.name, re.I):
+            target += offset
     return target + DIVISION_OFFSET_DB.get(stop.division_id, 0.)
 
 

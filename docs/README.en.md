@@ -101,11 +101,11 @@ The coefficient comparison covers parameter preparation and filter response. To 
 
 ## Examples and validation
 
-`examples/organs/` contains three generic example organs (Central German Baroque, French Symphonic, French Classical; [GENERIC_ORGANS.md](GENERIC_ORGANS.md)) and, in the `compositions` subfolder, 8 composition templates. The former 50-organ catalogue is no longer part of VibeOrgan. Voicing, mixture breaks and rooms may involve simulation choices. The examples' reference tuning is A440 in equal temperament. Pitch and temperament can be set in the applications and are not fields of the instrument document.
+`examples/organs/` contains ten generic example organs (Central German, North German, French Classical, French Romantic, French Symphonic, German Romantic, Italian, Iberian, English Romantic and French Neoclassical; [GENERIC_ORGANS.md](GENERIC_ORGANS.md)) and, in the `compositions` subfolder, 8 composition templates. The former 50-organ catalogue is no longer part of VibeOrgan. Voicing, mixture breaks and rooms may involve simulation choices. The examples' reference tuning is A440 in equal temperament. Pitch and temperament can be set in the applications and are not fields of the instrument document.
 
 Example organs: [research, levels and speech](GENERIC_ORGANS.md) · [stop lists](../examples/README.md) · [generation](../python/generic_organs.py)
 
-From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_generic_organs.py` checks the three example organs. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
+From the root, `python python/run_regression.py` runs the Python regressions and `python python/test_generic_organs.py` checks the ten example organs. For C++, the main README describes the core configuration without iPlug2 and the CTest command. A change to the format or the physical models affects both implementations. The maintenance guide details the units, the audio thread constraints and the checks per layer.
 
 [Maintenance guide](MAINTENANCE.md) · [Native test configuration](../README.md#core-regression-without-iplug2)
 

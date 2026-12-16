@@ -44,6 +44,26 @@
       "Trompette 8": 7.6,
       "Clairon 4": 6.35
     },
+    "04 North German Baroque - 1690 - Three manuals": {
+      "Trompete 16": 6.06,
+      "Trompete 8 [great]": 3.27,
+      "Dulcian 16": 11.88,
+      "Trechterregal 8": 10.05,
+      "Krummhorn 8": 5.37,
+      "Regal 8": 11.54,
+      "Posaune 16": 8.34,
+      "Trompete 8 [pedal]": 6.3,
+      "Cornet 4": 8.92
+    },
+    "05 French Romantic - 1850 - Two manuals": {
+      "Trompette 8 [great]": 4.2,
+      "Clairon 4": 4.92,
+      "Basson-Hautbois 8": 8.71,
+      "Voix humaine 8": 12.0,
+      "Bombarde 16": 10.3,
+      "Trompette 8 [pedal]": 7.31,
+      "Trompette harmonique 8": 2.68
+    },
     "05 French Romantic - Lyon - Sacre Coeur": {
       "Trompette harmonique 8": 2.37,
       "Basson-Hautbois 8": 8.31
@@ -54,6 +74,14 @@
       "Trompette en chamade 8 (D)": 8.25,
       "Cromorne 8": 5.96,
       "Bombarde 16": 11.91
+    },
+    "06 German Romantic - 1890 - Three manuals": {
+      "Trompete 8 [great]": 1.39,
+      "Clarinette 8": 2.5,
+      "Oboe 8": 7.01,
+      "Posaune 16": 5.6,
+      "Trompete 8 [pedal]": 3.69,
+      "Trompete 8 [swell]": 0.04
     },
     "07 French Eclectic - Sezanne - Saint Denis": {
       "Trompette 8": 9.1,
@@ -71,11 +99,44 @@
       "Tromba (in main case) 8": 8.54,
       "Trombone 16": 8.74
     },
+    "08 Iberian Baroque - 1750 - Two manuals": {
+      "Trompeta real 8": 4.16,
+      "Trompeta magna 16 (tiples)": 8.54,
+      "Clarín de batalla 8 (tiples)": 11.24,
+      "Bajoncillo 4 (bajos)": 8.6,
+      "Voz humana 8": 5.7
+    },
+    "09 English Romantic - 1900 - Three manuals": {
+      "Trumpet 8 [great]": 3.6,
+      "Clarion 4": 3.66,
+      "Contra Fagotto 16": 10.86,
+      "Cornopean 8": 1.99,
+      "Oboe 8": 7.33,
+      "Vox Humana 8": 11.66,
+      "Clarinet 8": 2.68,
+      "Orchestral Oboe 8": 3.81,
+      "Tuba 8": 4.86,
+      "Ophicleide 16": 8.54,
+      "Trumpet 8 [pedal]": 6.38
+    },
     "09 French Classical - Lyon - Ahrend classical choir": {
       "Trompette 8": 8.49,
       "Clairon 4": 6.09,
       "Cromorne 8": 4.88,
       "Voix humaine 8": 11.5
+    },
+    "10 French Neoclassical - 1960 - Three manuals": {
+      "Trompette 8 [great]": 6.62,
+      "Clairon 4 [great]": 7.3,
+      "Cromorne 8": 4.25,
+      "Trompette 8 [positive]": 5.15,
+      "Basson 16": 12.0,
+      "Trompette 8 [swell]": 6.99,
+      "Hautbois 8": 8.5,
+      "Voix humaine 8": 12.0,
+      "Bombarde 16": 12.0,
+      "Trompette 8 [pedal]": 10.15,
+      "Clairon 4 [pedal]": 11.04
     },
     "10 French Romantic - Caen - Abbaye aux Dames romantic": {
       "Basson 16": 11.8,
@@ -319,6 +380,26 @@
       "Trompette 8": 0.91,
       "Clairon 4": 1.13
     },
+    "04 North German Baroque - 1690 - Three manuals": {
+      "Trompete 16": 4.0,
+      "Trompete 8 [great]": 2.96,
+      "Dulcian 16": 4.0,
+      "Trechterregal 8": 4.0,
+      "Krummhorn 8": 2.39,
+      "Regal 8": 4.0,
+      "Posaune 16": 4.0,
+      "Trompete 8 [pedal]": 1.49,
+      "Cornet 4": -1.41
+    },
+    "05 French Romantic - 1850 - Two manuals": {
+      "Trompette 8 [great]": 1.58,
+      "Clairon 4": -0.03,
+      "Trompette harmonique 8": 1.7,
+      "Basson-Hautbois 8": 1.62,
+      "Voix humaine 8": 2.32,
+      "Bombarde 16": 3.44,
+      "Trompette 8 [pedal]": -0.38
+    },
     "05 French Romantic - Lyon - Sacre Coeur": {
       "Trompette harmonique 8": 1.85,
       "Basson-Hautbois 8": 1.7
@@ -329,6 +410,14 @@
       "Trompette en chamade 8 (D)": 3.95,
       "Cromorne 8": 2.37,
       "Bombarde 16": 4.0
+    },
+    "06 German Romantic - 1890 - Three manuals": {
+      "Trompete 8 [great]": 2.06,
+      "Clarinette 8": 3.22,
+      "Oboe 8": 1.83,
+      "Trompete 8 [swell]": 2.11,
+      "Posaune 16": 3.65,
+      "Trompete 8 [pedal]": 0.22
     },
     "07 French Eclectic - Sezanne - Saint Denis": {
       "Trompette 8": 0.89,
@@ -346,11 +435,45 @@
       "Tromba (in main case) 8": 2.09,
       "Trombone 16": 3.45
     },
+    "08 Iberian Baroque - 1750 - Two manuals": {
+      "Trompeta real 8": 3.17,
+      "Trompeta magna 16 (tiples)": 4.0,
+      "Clarín de batalla 8 (tiples)": 4.0,
+      "Bajoncillo 4 (bajos)": 0.01,
+      "Cromorno 8": 2.49,
+      "Voz humana 8": 4.0
+    },
+    "09 English Romantic - 1900 - Three manuals": {
+      "Trumpet 8 [great]": 2.09,
+      "Clarion 4": 0.47,
+      "Contra Fagotto 16": 4.0,
+      "Cornopean 8": 2.27,
+      "Oboe 8": 1.73,
+      "Vox Humana 8": 2.49,
+      "Clarinet 8": 3.2,
+      "Orchestral Oboe 8": 1.8,
+      "Tuba 8": 2.06,
+      "Ophicleide 16": 3.55,
+      "Trumpet 8 [pedal]": 0.11
+    },
     "09 French Classical - Lyon - Ahrend classical choir": {
       "Trompette 8": 1.77,
       "Voix humaine 8": 4.0,
       "Clairon 4": 1.97,
       "Cromorne 8": 2.58
+    },
+    "10 French Neoclassical - 1960 - Three manuals": {
+      "Trompette 8 [great]": 2.63,
+      "Clairon 4 [great]": 1.13,
+      "Cromorne 8": 2.26,
+      "Trompette 8 [positive]": 3.08,
+      "Basson 16": 4.0,
+      "Trompette 8 [swell]": 3.08,
+      "Hautbois 8": 2.89,
+      "Voix humaine 8": 4.0,
+      "Bombarde 16": 4.0,
+      "Trompette 8 [pedal]": 1.14,
+      "Clairon 4 [pedal]": -0.09
     },
     "10 French Romantic - Caen - Abbaye aux Dames romantic": {
       "Basson 16": 2.96,
@@ -838,6 +961,138 @@
         "slope_db": 1.13
       }
     },
+    "04 North German Baroque - 1690 - Three manuals": {
+      "Trompete 16": {
+        "reference": "Principal 8",
+        "before_db": -4.06,
+        "target_db": 2.0,
+        "gain_db": 6.06,
+        "before_slope_db": -3.41,
+        "slope_db": 4.0
+      },
+      "Trompete 8 [great]": {
+        "reference": "Principal 8",
+        "before_db": -2.27,
+        "target_db": 1.0,
+        "gain_db": 3.27,
+        "before_slope_db": -0.96,
+        "slope_db": 2.96
+      },
+      "Dulcian 16": {
+        "reference": "Principal 8",
+        "before_db": -12.88,
+        "target_db": -1.0,
+        "gain_db": 11.88,
+        "before_slope_db": -4.41,
+        "slope_db": 4.0
+      },
+      "Trechterregal 8": {
+        "reference": "Principal 8",
+        "before_db": -14.05,
+        "target_db": -4.0,
+        "gain_db": 10.05,
+        "before_slope_db": -4.48,
+        "slope_db": 4.0
+      },
+      "Krummhorn 8": {
+        "reference": "Principal 8",
+        "before_db": -6.37,
+        "target_db": -1.0,
+        "gain_db": 5.37,
+        "before_slope_db": -1.39,
+        "slope_db": 2.39
+      },
+      "Regal 8": {
+        "reference": "Principal 8",
+        "before_db": -15.54,
+        "target_db": -4.0,
+        "gain_db": 11.54,
+        "before_slope_db": -4.63,
+        "slope_db": 4.0
+      },
+      "Posaune 16": {
+        "reference": "Principal 8",
+        "before_db": -4.34,
+        "target_db": 4.0,
+        "gain_db": 8.34,
+        "before_slope_db": -3.05,
+        "slope_db": 4.0
+      },
+      "Trompete 8 [pedal]": {
+        "reference": "Principal 8",
+        "before_db": -3.3,
+        "target_db": 3.0,
+        "gain_db": 6.3,
+        "before_slope_db": 0.51,
+        "slope_db": 1.49
+      },
+      "Cornet 4": {
+        "reference": "Principal 8",
+        "before_db": -6.92,
+        "target_db": 2.0,
+        "gain_db": 8.92,
+        "before_slope_db": 3.41,
+        "slope_db": -1.41
+      }
+    },
+    "05 French Romantic - 1850 - Two manuals": {
+      "Trompette 8 [great]": {
+        "reference": "Montre 8",
+        "before_db": -0.2,
+        "target_db": 4.0,
+        "gain_db": 4.2,
+        "before_slope_db": 0.42,
+        "slope_db": 1.58
+      },
+      "Clairon 4": {
+        "reference": "Montre 8",
+        "before_db": -2.92,
+        "target_db": 2.0,
+        "gain_db": 4.92,
+        "before_slope_db": 2.03,
+        "slope_db": -0.03
+      },
+      "Trompette harmonique 8": {
+        "reference": "Montre 8",
+        "before_db": 1.32,
+        "target_db": 4.0,
+        "gain_db": 2.68,
+        "before_slope_db": 0.3,
+        "slope_db": 1.7
+      },
+      "Basson-Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -8.71,
+        "target_db": 0.0,
+        "gain_db": 8.71,
+        "before_slope_db": -0.62,
+        "slope_db": 1.62
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -16.0,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.32,
+        "slope_db": 2.32
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -3.3,
+        "target_db": 7.0,
+        "gain_db": 10.3,
+        "before_slope_db": -1.44,
+        "slope_db": 3.44
+      },
+      "Trompette 8 [pedal]": {
+        "reference": "Montre 8",
+        "before_db": -1.31,
+        "target_db": 6.0,
+        "gain_db": 7.31,
+        "before_slope_db": 2.38,
+        "slope_db": -0.38
+      }
+    },
     "05 French Romantic - Lyon - Sacre Coeur": {
       "Trompette harmonique 8": {
         "reference": "Montre 8",
@@ -898,6 +1153,56 @@
         "slope_db": 4.0
       }
     },
+    "06 German Romantic - 1890 - Three manuals": {
+      "Trompete 8 [great]": {
+        "reference": "Principal 8",
+        "before_db": 0.61,
+        "target_db": 2.0,
+        "gain_db": 1.39,
+        "before_slope_db": -0.06,
+        "slope_db": 2.06
+      },
+      "Clarinette 8": {
+        "reference": "Principal 8",
+        "before_db": -7.5,
+        "target_db": -5.0,
+        "gain_db": 2.5,
+        "before_slope_db": -2.22,
+        "slope_db": 3.22
+      },
+      "Oboe 8": {
+        "reference": "Principal 8",
+        "before_db": -12.01,
+        "target_db": -5.0,
+        "gain_db": 7.01,
+        "before_slope_db": -0.83,
+        "slope_db": 1.83
+      },
+      "Trompete 8 [swell]": {
+        "reference": "Principal 8",
+        "before_db": -2.04,
+        "target_db": -2.0,
+        "gain_db": 0.04,
+        "before_slope_db": -0.11,
+        "slope_db": 2.11
+      },
+      "Posaune 16": {
+        "reference": "Principal 8",
+        "before_db": -0.6,
+        "target_db": 5.0,
+        "gain_db": 5.6,
+        "before_slope_db": -1.65,
+        "slope_db": 3.65
+      },
+      "Trompete 8 [pedal]": {
+        "reference": "Principal 8",
+        "before_db": 0.31,
+        "target_db": 4.0,
+        "gain_db": 3.69,
+        "before_slope_db": 1.78,
+        "slope_db": 0.22
+      }
+    },
     "07 French Eclectic - Sezanne - Saint Denis": {
       "Trompette 8": {
         "reference": "Montre 8",
@@ -940,6 +1245,7 @@
         "slope_db": 3.55
       }
     },
+    "07 Italian Renaissance - 1600 - One manual": {},
     "08 English Romantic - Chester - St Werburgh": {
       "Tromba (from 25) 8": {
         "reference": "Open Diapason I 8",
@@ -998,6 +1304,146 @@
         "slope_db": 3.45
       }
     },
+    "08 Iberian Baroque - 1750 - Two manuals": {
+      "Trompeta real 8": {
+        "reference": "Flautado 8",
+        "before_db": 0.84,
+        "target_db": 5.0,
+        "gain_db": 4.16,
+        "before_slope_db": -1.17,
+        "slope_db": 3.17
+      },
+      "Trompeta magna 16 (tiples)": {
+        "reference": "Flautado 8",
+        "before_db": -2.54,
+        "target_db": 6.0,
+        "gain_db": 8.54,
+        "before_slope_db": -3.23,
+        "slope_db": 4.0
+      },
+      "Clarín de batalla 8 (tiples)": {
+        "reference": "Flautado 8",
+        "before_db": -3.24,
+        "target_db": 8.0,
+        "gain_db": 11.24,
+        "before_slope_db": -2.72,
+        "slope_db": 4.0
+      },
+      "Bajoncillo 4 (bajos)": {
+        "reference": "Flautado 8",
+        "before_db": -2.6,
+        "target_db": 6.0,
+        "gain_db": 8.6,
+        "before_slope_db": 1.99,
+        "slope_db": 0.01
+      },
+      "Cromorno 8": {
+        "reference": "Flautado 8",
+        "before_db": -2.6,
+        "target_db": -3.0,
+        "gain_db": 0.0,
+        "before_slope_db": -1.49,
+        "slope_db": 2.49
+      },
+      "Voz humana 8": {
+        "reference": "Flautado 8",
+        "before_db": -11.7,
+        "target_db": -6.0,
+        "gain_db": 5.7,
+        "before_slope_db": -4.81,
+        "slope_db": 4.0
+      }
+    },
+    "09 English Romantic - 1900 - Three manuals": {
+      "Trumpet 8 [great]": {
+        "reference": "Open Diapason I 8",
+        "before_db": 0.4,
+        "target_db": 4.0,
+        "gain_db": 3.6,
+        "before_slope_db": -0.09,
+        "slope_db": 2.09
+      },
+      "Clarion 4": {
+        "reference": "Open Diapason I 8",
+        "before_db": -1.66,
+        "target_db": 2.0,
+        "gain_db": 3.66,
+        "before_slope_db": 1.53,
+        "slope_db": 0.47
+      },
+      "Contra Fagotto 16": {
+        "reference": "Open Diapason 8",
+        "before_db": -11.86,
+        "target_db": -1.0,
+        "gain_db": 10.86,
+        "before_slope_db": -3.37,
+        "slope_db": 4.0
+      },
+      "Cornopean 8": {
+        "reference": "Open Diapason 8",
+        "before_db": 0.51,
+        "target_db": 2.5,
+        "gain_db": 1.99,
+        "before_slope_db": -0.27,
+        "slope_db": 2.27
+      },
+      "Oboe 8": {
+        "reference": "Open Diapason 8",
+        "before_db": -7.33,
+        "target_db": 0.0,
+        "gain_db": 7.33,
+        "before_slope_db": -0.73,
+        "slope_db": 1.73
+      },
+      "Vox Humana 8": {
+        "reference": "Open Diapason 8",
+        "before_db": -15.66,
+        "target_db": -4.0,
+        "gain_db": 11.66,
+        "before_slope_db": -2.49,
+        "slope_db": 2.49
+      },
+      "Clarinet 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": -6.68,
+        "target_db": -4.0,
+        "gain_db": 2.68,
+        "before_slope_db": -2.2,
+        "slope_db": 3.2
+      },
+      "Orchestral Oboe 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": -6.81,
+        "target_db": -3.0,
+        "gain_db": 3.81,
+        "before_slope_db": -0.8,
+        "slope_db": 1.8
+      },
+      "Tuba 8": {
+        "reference": "Open Diapason I 8",
+        "before_db": 3.14,
+        "target_db": 8.0,
+        "gain_db": 4.86,
+        "before_slope_db": -0.06,
+        "slope_db": 2.06
+      },
+      "Ophicleide 16": {
+        "reference": "Open Diapason I 8",
+        "before_db": -1.54,
+        "target_db": 7.0,
+        "gain_db": 8.54,
+        "before_slope_db": -1.55,
+        "slope_db": 3.55
+      },
+      "Trumpet 8 [pedal]": {
+        "reference": "Open Diapason I 8",
+        "before_db": -0.38,
+        "target_db": 6.0,
+        "gain_db": 6.38,
+        "before_slope_db": 1.89,
+        "slope_db": 0.11
+      }
+    },
     "09 French Classical - Lyon - Ahrend classical choir": {
       "Trompette 8": {
         "reference": "Montre 8",
@@ -1030,6 +1476,96 @@
         "gain_db": 4.88,
         "before_slope_db": -1.58,
         "slope_db": 2.58
+      }
+    },
+    "10 French Neoclassical - 1960 - Three manuals": {
+      "Trompette 8 [great]": {
+        "reference": "Montre 8",
+        "before_db": -2.62,
+        "target_db": 4.0,
+        "gain_db": 6.62,
+        "before_slope_db": -0.63,
+        "slope_db": 2.63
+      },
+      "Clairon 4 [great]": {
+        "reference": "Montre 8",
+        "before_db": -5.3,
+        "target_db": 2.0,
+        "gain_db": 7.3,
+        "before_slope_db": 0.87,
+        "slope_db": 1.13
+      },
+      "Cromorne 8": {
+        "reference": "Montre 8",
+        "before_db": -5.25,
+        "target_db": -1.0,
+        "gain_db": 4.25,
+        "before_slope_db": -1.26,
+        "slope_db": 2.26
+      },
+      "Trompette 8 [positive]": {
+        "reference": "Montre 8",
+        "before_db": -1.15,
+        "target_db": 4.0,
+        "gain_db": 5.15,
+        "before_slope_db": -1.08,
+        "slope_db": 3.08
+      },
+      "Basson 16": {
+        "reference": "Montre 8",
+        "before_db": -13.0,
+        "target_db": -1.0,
+        "gain_db": 12.0,
+        "before_slope_db": -4.49,
+        "slope_db": 4.0
+      },
+      "Trompette 8 [swell]": {
+        "reference": "Montre 8",
+        "before_db": -2.99,
+        "target_db": 4.0,
+        "gain_db": 6.99,
+        "before_slope_db": -1.08,
+        "slope_db": 3.08
+      },
+      "Hautbois 8": {
+        "reference": "Montre 8",
+        "before_db": -8.5,
+        "target_db": 0.0,
+        "gain_db": 8.5,
+        "before_slope_db": -1.89,
+        "slope_db": 2.89
+      },
+      "Voix humaine 8": {
+        "reference": "Montre 8",
+        "before_db": -16.0,
+        "target_db": -4.0,
+        "gain_db": 12.0,
+        "before_slope_db": -4.31,
+        "slope_db": 4.0
+      },
+      "Bombarde 16": {
+        "reference": "Montre 8",
+        "before_db": -5.0,
+        "target_db": 7.0,
+        "gain_db": 12.0,
+        "before_slope_db": -2.99,
+        "slope_db": 4.0
+      },
+      "Trompette 8 [pedal]": {
+        "reference": "Montre 8",
+        "before_db": -4.15,
+        "target_db": 6.0,
+        "gain_db": 10.15,
+        "before_slope_db": 0.86,
+        "slope_db": 1.14
+      },
+      "Clairon 4 [pedal]": {
+        "reference": "Montre 8",
+        "before_db": -7.04,
+        "target_db": 4.0,
+        "gain_db": 11.04,
+        "before_slope_db": 2.09,
+        "slope_db": -0.09
       }
     },
     "10 French Romantic - Caen - Abbaye aux Dames romantic": {

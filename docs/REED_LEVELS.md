@@ -50,6 +50,31 @@ engine output (ISO 226 weighting at 70 phon, as for the flue level curve).
 | Basson 16 | -1 dB | -1 dB |
 | Vox humana, Voix humaine, Regal | -4 dB | -4 dB |
 
+The generic Iberian and German romantic organs have their own schools (`SCHOOLS` in
+`reed_levels.py`; reasons in [GENERIC_ORGANS.md](GENERIC_ORGANS.md), "Relative levels"):
+
+| Family | Iberian | German Romantic |
+| --- | --- | --- |
+| Trompette, Trumpet | +5 dB | +2 dB |
+| Bombarde, Trombone (16') | +6 dB | +3 dB |
+| Clairon (4') | +3 dB | +1 dB |
+| Hautbois, Oboe | 0 dB | -1 dB |
+| Clarinette, Cromorne | -1 dB | -2 dB |
+| Basson 16 | -1 dB | -2 dB |
+| Vox humana, Regal | -4 dB | -5 dB |
+
+Some corrections apply to a whole division of one organ type (`ORGAN_DIVISION_OFFSET_DB`):
+
+- German romantic Oberwerk -3 dB and Schwellwerk -4 dB.
+- Iberian Cadereta -2 dB.
+- English Choir -3 dB.
+
+Others apply to stop names (`NAME_OFFSET_DB`):
+
+- Tuba +7 dB, a high-pressure stop.
+- Spanish reeds en chamade (batalla, Bajoncillo) +3 dB.
+- Cornopean -1.5 dB.
+
 Pedal chorus reeds (Trompette, Bombarde, Clairon families) get 2 dB more. The French targets
 take the lower end of the Cavaillé-Coll values because the scale of that spreadsheet is
 uncertain.
