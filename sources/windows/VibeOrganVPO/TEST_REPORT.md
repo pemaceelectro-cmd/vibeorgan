@@ -345,3 +345,4 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Linux | `build/linux-release` (WSL Debian 13) at 0.6.1; `ctest` | 35/35 passed (run without a parallel Windows build). |
 | Debian packages | `cpack`, `lintian` | `vibeorgan-vpo_0.6.1_amd64.deb` (ten example organs) and `vibeorgan-studio_0.6.1_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
 | Installers | Plug-ins, Studio and VPO 0.6.1, ten example organs | Built with ISCC; not test-installed. |
+| Reissued assets | ISCC on the unchanged 0.6.1 binaries; `cpack`, `lintian`, `dpkg -f` | Installers and packages rebuilt with the US patent notice (read-me files, Debian copyright and descriptions); `lintian` unchanged; the five assets and `SHA256SUMS.txt` replaced on the release and checked with `sha256sum -c` after download. |

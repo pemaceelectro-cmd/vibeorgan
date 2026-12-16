@@ -1149,3 +1149,6 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - The installer read-me files give ten example organs instead of 50.
 - A WSL failure (service stuck in StopPending) interrupted the release; the Linux checks and
   packages were done after a Windows restart. Checks in `TEST_REPORT.md`.
+- Same day, after the release: the US patent notice on the SDN (US 8,908,875 B2) was added to the
+  READMEs, the release notes, the installer read-me files and the Debian packages. The installers
+  and packages of 0.6.1 were rebuilt from the same binaries and replaced on the GitHub release.
