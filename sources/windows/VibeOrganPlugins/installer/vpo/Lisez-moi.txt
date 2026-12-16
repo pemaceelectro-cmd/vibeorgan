@@ -13,7 +13,7 @@ audio et MIDI, combinaisons) est enregistree dans
 %LOCALAPPDATA%\VibeOrgan\VPO\last.vpo.json.
 
 Orgues d'exemple : le dossier Organs, a cote de l'executable, contient
-50 orgues (.organ.json) et, dans compositions, 8 modeles de composition.
+10 orgues (.organ.json) et, dans compositions, 8 modeles de composition.
 Dans l'onglet Console, Load organ... s'ouvre dans ce dossier. Le menu
 Demarrer propose aussi un raccourci vers ce dossier.
 

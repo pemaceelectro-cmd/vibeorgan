@@ -318,7 +318,7 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Debian packages | `cpack`, `lintian` | `vibeorgan-vpo_0.6.0_amd64.deb` and `vibeorgan-studio_0.6.0_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
 | Installers | Plug-ins, Studio and VPO 0.6.0 | Built with ISCC; not test-installed. |
 
-## Seven new generic example organs (2026-12-16, not released)
+## Seven new generic example organs (2026-12-16, released in 0.6.1)
 
 | Scope | Command or tree | Result |
 | --- | --- | --- |
@@ -331,3 +331,17 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Core tree | `build/core` reconfigured; `ctest -R organ_documents_48k` | Passed (ten organs and the compositions). |
 | VPO tree | `build/vpo` reconfigured; `ctest -R vibeorgan_vpo_ui` | Passed (every example organ loaded in the console). |
 | Not run | Linux tree, plug-in hosts, installers | The engine and C++ sources are unchanged; only `examples/organs` and Python tools changed. |
+
+## Release 0.6.1 (2026-12-16)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` | 32/32 suites passed, including the GUI smoke test. |
+| Core tree | `build/core` rebuilt; `ctest` | 16/16 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.6.1; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.6.1. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.6.1; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt; `ctest` | 20/20 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) at 0.6.1; `ctest` | 35/35 passed (run without a parallel Windows build). |
+| Debian packages | `cpack`, `lintian` | `vibeorgan-vpo_0.6.1_amd64.deb` (ten example organs) and `vibeorgan-studio_0.6.1_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.6.1, ten example organs | Built with ISCC; not test-installed. |

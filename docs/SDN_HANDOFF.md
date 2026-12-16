@@ -4,12 +4,12 @@ This page is for an agent (Codex or Claude) taking over the SDN work. Read it fi
 then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4" and "Step 6") and
 `docs/SDN_ACOUSTIC_RESEARCH.md` (sources, conventions, calibration results).
 
-## État actuel (2026-12-16, version 0.6.0)
+## État actuel (2026-12-16, version 0.6.1)
 
-- **Tout est commité et publié.** Le SDN est entré dans le dépôt avec `a7e41a9` et a été publié en 0.4.0 (`cb38837`). Les versions suivantes (0.4.1 à 0.6.0) n'ont pas modifié le SDN lui-même. Il n'y a plus de travail SDN en attente dans le working tree.
+- **Tout est commité et publié.** Le SDN est entré dans le dépôt avec `a7e41a9` et a été publié en 0.4.0 (`cb38837`). Les versions suivantes (0.4.1 à 0.6.1) n'ont pas modifié le SDN lui-même. Il n'y a plus de travail SDN en attente dans le working tree.
 - **Le SDN est le seul moteur tardif proposé.** Le FDN reste dans le code, mais seulement comme référence interne pour les tests, `sdn_audit` et le chemin Python. La clé `late_engine` est lue mais plus écrite (étape 6, ci-dessous).
 - **Deux copies du moteur.** Depuis le portage Linux (`60c3d57`), `sources/linux/core/engine` contient une copie de `sources/windows/VibeOrganPlugins/src`, de ses tests et de ses outils. Toute modification du SDN doit être faite dans les deux arbres et testée sur les deux plateformes. Au 2026-12-16, les deux `src/` sont identiques, sauf `NativeApi.h` (macro d'export).
-- **Exemples.** Depuis 0.5.0, `examples/organs` ne contient que des orgues génériques : trois en 0.5.0, dix depuis le 2026-12-16 (non publié). Chacun utilise un preset de salle et un espace SDN en `sdn_decay: "room"`. La liste complète est dans [GENERIC_ORGANS.md](GENERIC_ORGANS.md) ; voici les trois premiers :
+- **Exemples.** Depuis 0.5.0, `examples/organs` ne contient que des orgues génériques : trois en 0.5.0, dix depuis 0.6.1. Chacun utilise un preset de salle et un espace SDN en `sdn_decay: "room"`. La liste complète est dans [GENERIC_ORGANS.md](GENERIC_ORGANS.md) ; voici les trois premiers :
   - 01 Baroque allemand : `09 Lutheran Gallery Church`, `church_clear` ;
   - 02 Symphonique français : `05 Gothic Cathedral Occupied`, `cathedral_warm` ;
   - 03 Classique français : `12 Baroque Abbey Church`, `church_clear`.

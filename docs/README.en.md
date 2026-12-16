@@ -8,7 +8,7 @@ VibeOrgan synthesizes a pipe organ from physical models. The same instrument can
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.6.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.0)** (plug-ins and standalone 0.6.0, Studio 0.6.0, VPO 0.6.0, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.6.1](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.1)** (plug-ins and standalone 0.6.1, Studio 0.6.1, VPO 0.6.1, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Applications and start-up
 

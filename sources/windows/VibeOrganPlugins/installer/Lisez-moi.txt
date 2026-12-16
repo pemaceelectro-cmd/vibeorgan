@@ -17,7 +17,7 @@ Apres l'installation, relancez l'analyse des plugins dans votre logiciel hote.
 Utilisation
   Cliquez sur "Open organ" et choisissez un instrument .organ.json.
   La premiere fois, la fenetre s'ouvre sur le dossier Organs, qui contient
-  50 orgues d'exemple et, dans compositions, 8 modeles de composition.
+  10 orgues d'exemple et, dans compositions, 8 modeles de composition.
   Le menu Demarrer propose aussi un raccourci vers ce dossier.
   A l'ouverture, tous les jeux sont desactives : activez-les sur la console.
 

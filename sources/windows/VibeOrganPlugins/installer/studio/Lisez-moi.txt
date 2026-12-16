@@ -12,7 +12,7 @@ de l'executable. Les preferences audio sont enregistrees dans
 %APPDATA%\VibeOrgan\Studio.
 
 Exemples : le dossier examples, a cote de l'executable, contient
-  organs   50 orgues d'exemple (.organ.json) et, dans compositions,
+  organs   10 orgues d'exemple (.organ.json) et, dans compositions,
            8 modeles de composition
   voices   31 tuyaux d'exemple (.voice.organ)
   stops    44 jeux d'exemple (.stop.json)

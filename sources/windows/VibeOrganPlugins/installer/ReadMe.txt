@@ -17,7 +17,7 @@ After installing, rescan the plug-ins in your host.
 Usage
   Click "Open organ" and choose a .organ.json instrument.
   The first time, the dialog opens in the Organs folder, which contains
-  50 example organs and, in compositions, 8 composition templates.
+  10 example organs and, in compositions, 8 composition templates.
   The Start menu also has a shortcut to this folder.
   When an organ is opened, all its stops are off: turn them on at the console.
 

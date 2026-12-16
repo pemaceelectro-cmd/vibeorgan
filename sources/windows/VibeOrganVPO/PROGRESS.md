@@ -1112,7 +1112,7 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Every product moved to 0.6.0 (minor version: the flue model and the example organs change,
   and banks with jet record 2 cannot be read by 0.5.0). Checks in `TEST_REPORT.md`.
 
-## Seven new generic example organs (2026-12-16, not released)
+## Seven new generic example organs (2026-12-16, released in 0.6.1)
 
 - User request: create every organ of `orgues.txt` following `consignes.txt` (web research on
   styles, relative stop levels with reeds above the foundations, attack and release by style,
@@ -1140,3 +1140,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   READMEs, VPO README, `SDN_HANDOFF.md`.
 - Listening demos and speech report: `build/listening/generic_organs/`.
 - Next action: user listening and review; commit when asked.
+
+## Release 0.6.1 (2026-12-16)
+
+- User request: release 0.6.1 with the new example organs.
+- Every product moved to 0.6.1 (patch version: only the example organs and the installer
+  read-me files change; the engine and the bank format are those of 0.6.0).
+- The installer read-me files give ten example organs instead of 50.
+- A WSL failure (service stuck in StopPending) interrupted the release; the Linux checks and
+  packages were done after a Windows restart. Checks in `TEST_REPORT.md`.

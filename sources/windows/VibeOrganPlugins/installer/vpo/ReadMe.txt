@@ -12,7 +12,7 @@ to the executable. VibeOrganVPO.exe is the command-line tool
 settings, combinations) is saved to
 %LOCALAPPDATA%\VibeOrgan\VPO\last.vpo.json.
 
-Example organs: the Organs folder next to the executable holds 50 organs
+Example organs: the Organs folder next to the executable holds 10 organs
 (.organ.json) and, in compositions, 8 composition templates. In the
 Console tab, Load organ... opens in this folder. The Start menu also has
 a shortcut to it.
