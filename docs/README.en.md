@@ -6,6 +6,8 @@ For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md)
 
 VibeOrgan synthesizes a pipe organ from physical models. The same instrument can be edited in Studio, played in real time in a native application, or used to render a MIDI score to WAV.
 
+> **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn).
+
 ## Download
 
 Windows x64 installers: **[VibeOrgan 0.6.1](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.1)** (plug-ins and standalone 0.6.1, Studio 0.6.1, VPO 0.6.1, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.

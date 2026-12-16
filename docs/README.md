@@ -6,6 +6,8 @@ Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE
 
 VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un même instrument peut être édité dans Studio, joué en temps réel dans une application native ou utilisé pour rendre une partition MIDI en WAV.
 
+> **Brevet américain.** La réverbération tardive de VibeOrgan est un réseau de délais à diffusion (SDN), breveté aux États-Unis (US 8,908,875 B2, jusqu’en 2032 environ selon Google Patents). Aux États-Unis, utiliser, diffuser ou développer VibeOrgan peut nécessiter une licence des titulaires du brevet. Aucun conseil en brevets n’a vérifié si VibeOrgan entre dans le champ des revendications. Détails : [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn) (en anglais).
+
 ## Téléchargement
 
 Installeurs Windows x64 : **[VibeOrgan 0.6.1](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.1)** (plugins et application autonome 0.6.1, Studio 0.6.1, VPO 0.6.1, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
