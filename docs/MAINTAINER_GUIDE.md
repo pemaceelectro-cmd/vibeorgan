@@ -138,22 +138,33 @@ This compares all supplied compiled organ banks by SHA-256, then renders reprodu
 
 ## Release checklist
 
-A release moves the plug-ins, standalone, Studio Native and VPO to the same version. The file schema version is independent and does not change.
+A release moves the plug-ins, standalone, Studio Native, VPO and the Linux packages to the same version. The file schema version is independent and does not change.
 
 1. Set the version in:
    - `sources/windows/VibeOrganPlugins/config.h`: `PLUG_VERSION_HEX` and `PLUG_VERSION_STR`;
    - `sources/windows/VibeOrganPlugins/CMakeLists.txt`: `project(... VERSION ...)`;
    - `sources/windows/VibeOrganPlugins/resources/main.rc`: `FILEVERSION`, `PRODUCTVERSION` and their strings. This file is generated locally and ignored by Git; update it by hand on the release machine;
    - the three `.iss` files: `AppVersion`;
+   - `sources/linux/CMakeLists.txt`: `project(... VERSION ...)`;
+   - `sources/linux/packaging/changelog.in`: a new entry at the top. Its header keeps `@PROJECT_VERSION@`, and the header of the previous entry gets that version written out, for example `@PACKAGE_NAME@ (0.6.0)`;
    - the Python window titles in `midi_editor_ui.py`, `vibeorgan_midi_offline.py` and `vibeorgan_studio.py`;
-   - the release links in `README.md`, `docs/README.md`, `docs/README.en.md`, `examples/README.md`, `python/README.md`, `sources/windows/VibeOrganPlugins/README.md`, `sources/windows/VibeOrganStudio/README.md`, `sources/windows/VibeOrganVPO/README.md` and `sources/windows/VibeOrganVPO/docs/README.md`.
+   - the release links in `README.md`, `docs/README.md`, `docs/README.en.md`, `examples/README.md`, `python/README.md`, `sources/windows/VibeOrganPlugins/README.md`, `sources/windows/VibeOrganStudio/README.md`, `sources/windows/VibeOrganVPO/README.md` and `sources/windows/VibeOrganVPO/docs/README.md`, and the package names in `README.md` and `sources/linux/README.md`.
 2. From a Visual Studio x64 developer prompt, delete and configure again `build/release` and `build/vpo` (options in the root `README.md`, section "Build folders"), then build `build/core`, `build/studio` and `build/hosts`.
 3. Run the core, release, VPO and Studio CTest suites, `vibeorgan_vpo_ui`, both plug-in test hosts with a bank compiled by `organ_compile_test.exe`, and `python run_regression.py --gui`. Check that the test hosts report the new version.
-4. Stage VPO with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo`, then run ISCC on the three `.iss` files. The installers go to `build/installer`.
-5. Write `SHA256SUMS.txt` in the two-space text format (`<hash>  <file>`), not the `*<file>` binary format that Git Bash's `sha256sum` writes on Windows.
-6. Record the release in `sources/windows/VibeOrganVPO/PROGRESS.md` and `sources/windows/VibeOrganVPO/TEST_REPORT.md`, commit and push.
-7. Create the GitHub release from `main` with `gh release create v<version> --target main`, the three installers and `SHA256SUMS.txt`, and bilingual English/French notes. Download the assets again and check them with `sha256sum -c SHA256SUMS.txt`.
-8. Put one banner at the top of every older release: `> **Superseded by [VibeOrgan <version>](<url>).** · **Remplacée par [VibeOrgan <version>](<url>).**`, replacing the previous banner.
+4. Build and test Linux in WSL Debian 13, from `/mnt/c/.../VibeOrgan` (see `sources/linux/README.md`):
+   - `cmake -S sources/linux -B build/linux-release -G Ninja`, `cmake --build build/linux-release`, then `ctest --test-dir build/linux-release --output-on-failure`;
+   - run `ctest` while no Windows build is running: `vibeorgan_vpo_ui` fails under load;
+   - keep `VIBEORGAN_DEB_MAINTAINER` in the CMake cache, as in the previous release.
+5. Build the Debian packages in a folder of the Linux file system, not under `/mnt/c`:
+   - `rm -rf ~/vibeorgan-packages`, then `cpack --config build/linux-release/CPackConfig.cmake -B ~/vibeorgan-packages`;
+   - `lintian ~/vibeorgan-packages/*.deb`: only the known maintainer-contact errors (`malformed-contact`, `bogus-mail-host-in-debian-changelog`) and the missing manual pages are expected;
+   - check that `dpkg -c ~/vibeorgan-packages/vibeorgan-vpo_<version>_amd64.deb` lists every example organ of `examples/organs`;
+   - copy `vibeorgan-vpo_<version>_amd64.deb` and `vibeorgan-studio_<version>_amd64.deb` to the release folder (for example `build/release-<version>`).
+6. Stage VPO with `cmake --install build/vpo --config Release --component VibeOrganVPO --prefix build/stage/vpo`, then run ISCC on the three `.iss` files. The installers go to `build/installer`; copy them to the release folder.
+7. Write `SHA256SUMS.txt` for the three installers and the two packages, in the two-space text format (`<hash>  <file>`), not the `*<file>` binary format that Git Bash's `sha256sum` writes on Windows.
+8. Write the bilingual English/French release notes in `docs/releases/<version>.md` (model: the previous file of that folder). Record the release in `sources/windows/VibeOrganVPO/PROGRESS.md` and `sources/windows/VibeOrganVPO/TEST_REPORT.md` (Windows and Linux checks), then commit everything and push.
+9. Create the GitHub release from `main` with `gh release create v<version> --target main --notes-file docs/releases/<version>.md`, the three installers, the two Debian packages and `SHA256SUMS.txt`. Download the assets again into an empty folder and check them with `sha256sum -c SHA256SUMS.txt`. If the notes change later, edit `docs/releases/<version>.md`, commit it, and publish it again with `gh release edit v<version> --notes-file docs/releases/<version>.md`, so the file and the GitHub release stay identical.
+10. Put one banner at the top of every older release: `> **Superseded by [VibeOrgan <version>](<url>).** · **Remplacée par [VibeOrgan <version>](<url>).**`, replacing the previous banner.
 
 Do not test the installers with a silent install on a machine that has VibeOrgan installed: they first uninstall the existing installation of the same product.
 
