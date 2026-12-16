@@ -5,7 +5,8 @@ late engine offered (see [Step 6](#step-6-coupled-volumes-sdn-only)). See
 [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) for the audit, matched late-field comparison,
 benchmark data and validation. Step 4 calibrated 24 presets (8 families × Clear / Neutral /
 Warm) with the offline tool. See [SDN_ACOUSTIC_RESEARCH.md](SDN_ACOUSTIC_RESEARCH.md)
-for sources, conventions and results.
+for sources, conventions and results. The SDN is patented in the United States until
+about 2032: see [US patent on the SDN](#us-patent-on-the-sdn).
 - Step 3: the SDN is integrated into VibeOrgan.
 - Step 2, the DSP engine:
   - eight-band surface absorption per node;
@@ -588,3 +589,65 @@ ordering failures; mid-band T equal to the volume-0 targets.
   `"sdn_decay": "room"`, so their RT60 bands still set the decay
   (`python/church_presets.py` writes the same).
 
+
+## US patent on the SDN
+
+The scattering delay network is patented in the United States. This note records what
+public sources say (checked on 2026-12-16). It is not legal advice, and no lawyer has
+compared VibeOrgan with the claims.
+
+**The patent**
+
+- US 8,908,875 B2, *Electronic device with digital reverberator and method*; application
+  US 13/364,998, published as US 2013/0202125 A1.
+- Inventors: Enzo De Sena, Zoran Cvetković and Hüseyin Hacıhabiboğlu, the authors of the
+  SDN papers listed in [SDN_ACOUSTIC_RESEARCH.md](SDN_ACOUSTIC_RESEARCH.md). The 2015
+  TASLP paper states that its method is protected by this patent.
+- Filed on 2012-02-02 by King's College London; granted on 2014-12-09. In 2018 King's
+  College London assigned it to the three inventors.
+- Status according to Google Patents: active. The 4th-, 8th- and 12th-year maintenance
+  fees are paid (the last one on 2026-06-03), so no fee is left to pay. The adjusted
+  expiration is 2032-11-28. Google marks this status as an assumption, not a legal finding.
+- Territory: Google Patents lists no family member outside the United States (no EP, GB or
+  WO application). A US patent applies to making, using, selling, offering or importing
+  in the United States only.
+
+**What the claims cover** (independent claims 1, 16 and 17: device, stored program, method)
+
+- a virtual room with several surfaces, and junctions (nodes) on these surfaces;
+- each junction connected to every other junction by a bidirectional delay line;
+- a source node feeding the junctions through unidirectional delay lines;
+- a receiver node reading the junctions through unidirectional delay lines;
+- surface absorption filters on the delay lines, applied once per reflection.
+
+The dependent claims add, among others, one junction per surface, junctions at the
+first-order reflection points, IIR or FIR absorption filters and a direct line-of-sight
+path with a 1/r gain. No claim names a scattering matrix or all-pass filters.
+
+**VibeOrgan's SDN compared with the claims**
+
+- Close to the claims: nodes on the surfaces of the room, injection taps from the sources,
+  output taps to the listener with 1/d gains, and absorption filters (broadband gain and
+  shelving sections) on every line.
+- Different: the presets do not connect every node to every other node. Each node has 2 to
+  8 connections (for example, 6 nodes with 10 connections instead of 15). The lines also
+  carry Schroeder all-pass sections, the volumes are coupled through openings, and the
+  direct and early paths are computed outside the network.
+- These differences do not settle the question: the claims of a patent are read by a court,
+  which may also apply the doctrine of equivalents. Only a patent attorney can give an
+  opinion on infringement.
+
+**Consequences for the project**
+
+- VibeOrgan is distributed under the GPL v3. Section 12 of the GPL forbids distributing a
+  program under conditions that contradict the licence. A patent licence that does not
+  cover every recipient would be such a condition.
+- Before any commercial use or distribution in the United States, the options are a
+  freedom-to-operate opinion, a licence from the patent holders, or a late engine that is
+  not an SDN. The shared FDN is still in the engine (see
+  [Step 6](#step-6-coupled-volumes-sdn-only)), but it is no longer offered to users.
+
+Sources: [Google Patents, US 8,908,875 B2](https://patents.google.com/patent/US8908875B2/en);
+[US 2013/0202125 A1](https://patents.google.com/patent/US20130202125A1/en); De Sena et al.,
+*Efficient synthesis of room acoustics via scattering delay networks*, IEEE/ACM TASLP 23 (9),
+2015, <https://arxiv.org/abs/1502.05751>.

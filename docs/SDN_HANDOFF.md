@@ -21,6 +21,7 @@ then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4" and "Step 6") and
   - hôtes CLAP et VST3 (banque French Symphonic) : 24 contrôles chacun, 0 échec ;
   - Linux (WSL Debian 13) 35/35 ;
   - `run_regression.py` : 26 suites.
+- **Brevet américain.** Le SDN est protégé aux États-Unis par le brevet US 8,908,875 B2 (De Sena, Cvetković, Hacıhabiboğlu). Selon Google Patents, il est en vigueur jusqu'au 2032-11-28 environ et n'a pas d'équivalent hors des États-Unis. Avant toute diffusion commerciale aux États-Unis, il faut demander l'avis d'un conseil en brevets. Voir [SDN_IMPLEMENTATION.md](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn).
 - **Prochaine action.** Aucune tâche SDN n'est en cours. Les points ouverts sont listés à la fin de cette page. Le plus important est l'écoute comparative des salles.
 
 ## Étape 6 : volumes couplés, SDN seul (2026-12-12)
