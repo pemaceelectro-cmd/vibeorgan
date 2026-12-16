@@ -10,6 +10,7 @@ checklist in [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md#release-checklist)).
 
 | Release | Date |
 | --- | --- |
+| [0.6.2](0.6.2.md) (Studio only) | 2026-12-16 |
 | [0.6.1](0.6.1.md) | 2026-12-16 |
 | [0.6.0](0.6.0.md) | 2026-12-15 |
 | [0.5.0](0.5.0.md) | 2026-12-15 |

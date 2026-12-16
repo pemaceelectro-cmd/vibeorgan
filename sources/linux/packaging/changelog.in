@@ -1,5 +1,13 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Studio: the Voices, Stops and Organ tabs follow the layout of the Python
+    Studio, with a Flue/Reed model list, volumes in dB, section navigation,
+    fine tuning and a Church acoustics dialog.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Wed, 16 Dec 2026 20:00:00 +0000
+
+@PACKAGE_NAME@ (0.6.1) unstable; urgency=medium
+
   * Seven new example organs: North German Baroque, French Romantic, German
     Romantic, Italian Renaissance, Iberian Baroque, English Romantic and
     French Neoclassical, with rooms, levels and tuning of their styles.
