@@ -19,6 +19,7 @@ if(VIBEORGAN_BUILD_GUI)
         gui/Workspaces.cpp
         gui/Dialogs.cpp
         gui/Monitor.cpp
+        gui/Acoustics.cpp
         gui/PianoRoll.cpp)
     target_include_directories(vibeorgan_studio_qt PUBLIC gui)
     target_compile_definitions(vibeorgan_studio_qt PUBLIC QT_NO_KEYWORDS)
@@ -58,6 +59,7 @@ if(BUILD_TESTING)
     studio_test(studio_calibration studio_calibration_test CalibrationTest.cpp)
     studio_test(studio_editor_operations studio_editor_operations_test EditorOperationsTest.cpp)
     studio_test(studio_scope_preferences studio_scope_preferences_test ScopePreferencesTest.cpp)
+    studio_test(studio_editor_labels studio_editor_labels_test EditorLabelsTest.cpp)
 
     add_executable(studio_session_test tests/SessionTest.cpp)
     target_link_libraries(studio_session_test PRIVATE studio_session)

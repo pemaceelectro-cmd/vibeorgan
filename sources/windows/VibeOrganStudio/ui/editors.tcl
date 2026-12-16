@@ -50,45 +50,63 @@ proc voiceReferences {} {
 proc applyReferences {} {set refs {}; for {set n 0} {$n<128} {incr n} {if {$::ref($n)} {lappend refs $n}}; safe voice_refs_set {*}$refs; destroy .references}
 proc voiceFootage {v} {safe fields_apply voice /frequency_multiplier $v; invalidate; refreshVoice}
 
-# Keep the display order aligned with python/parameter_layout.py. The bank's
-# parameter array remains in schema order and edits are addressed by name.
-proc voiceParameterGroups {kind} {
-    set harmonics {harmonic2Gain harmonic3Gain harmonic4Gain harmonic5Gain
-                   harmonic6Gain harmonic7Gain harmonic8Gain}
-    if {$kind eq "flue"} {
-        return [list \
-            {Main voicing} {outputLevel pressure boreDiameter boreTaper jetRatio
-                            driveAmt loopBoost lossRatio jetBias radiationCutoff closed} \
-            {Radiation harmonic voicing (dB)} $harmonics \
-            {Pitch and acoustic delays} {lengthRatio lengthOffset jetOffset} \
-            {Attack, release and breath} {windAttack windRelease windSustain windDecay
-                                          noiseAttack noiseSustain chiffAttack chiffDecay chiffRelease} \
-            {Advanced filters and coupling} {lossMaxCutoff excCutoff feedbackHighpassRatio
-                                             feedbackScale excitationScale outputHighpass}]
+# Voice parameters in the order and wording of the Python Studio (studio voice_layout):
+# each row has its label and unit, a slider and the exact value. Output level is shown
+# and typed in dB; the bank keeps linear values. A slider applies when released.
+set ::voiceGainFloor -160
+proc voiceValueText {name value} {
+    if {$name eq "outputLevel"} {
+        if {$value <= 0} {return -inf}
+        return [format %.12g [expr {20*log10($value)}]]
     }
-    return [list \
-        {Main voicing} {outputLevel pressure boreDiameter boreTaper reedGap reedCurvature
-                        reedDamping aeroGain coupling radiationCutoff directMix} \
-        {Radiation harmonic voicing (dB)} $harmonics \
-        {Pitch and acoustic delays} {reedRatio reedOffset lengthRatio lengthOffset} \
-        {Attack, release and breath} {windAttack windRelease noiseLevel flowGain} \
-        {Advanced mechanics and losses} {reedStiffness contactStiffness contactDamping
-                                         reflection lossRatio}]
+    return [format %.12g $value]
+}
+proc voiceTextValue {name text} {
+    set text [string map {, .} [string trim $text]]
+    if {$name eq "outputLevel"} {
+        if {$text eq "-inf"} {return 0}
+        if {![string is double -strict $text]} {error "Enter the output level in dB"}
+        if {$text <= $::voiceGainFloor} {return 0}
+        return [expr {pow(10, $text/20.)}]
+    }
+    if {![string is double -strict $text]} {error "Enter a number"}
+    return $text
+}
+proc voiceSliderValue {name value} {
+    if {$name eq "outputLevel"} {
+        return [expr {$value > 0 ? max($::voiceGainFloor, 20*log10($value)) : $::voiceGainFloor}]
+    }
+    return $value
 }
 
 proc buildVoiceParameters {parent} {
-    set ::voiceParameterCanvas $parent.c
-    canvas $parent.c -highlightthickness 0 -background $::paper -height 160 -yscrollincrement 12
-    ttk::scrollbar $parent.scroll -orient vertical -command [list $parent.c yview]
-    $parent.c configure -yscrollcommand [list $parent.scroll set]
-    pack $parent.scroll -side right -fill y
-    pack $parent.c -side left -fill both -expand 1 -padx 4
-    set ::voiceParameterForm [ttk::frame $parent.c.form]
-    grid columnconfigure $::voiceParameterForm 0 -weight 1
-    $parent.c create window 0 0 -anchor nw -window $::voiceParameterForm -tags form
-    bind $parent.c <Configure> [list $parent.c itemconfigure form -width %w]
-    bind $::voiceParameterForm <Configure> [list resizeVoiceParameters $parent.c]
-    bindVoiceParameterScroll $parent.c
+    set box [ttk::labelframe $parent.box -text "Flue pipe parameters" -padding 4]
+    pack $box -fill both -expand 1
+    set ::voiceParameterBox $box
+    ttk::frame $box.type
+    ttk::label $box.type.label -text "Pipe termination"
+    ttk::combobox $box.type.choice -textvariable ::voiceTermination -values {Open Stopped} \
+        -state readonly -width 10
+    ttk::button $box.type.all -text "Apply to all" -command applyVoiceTerminationToAll
+    pack $box.type.label -side left
+    pack $box.type.choice -side left -padx 8
+    pack $box.type.all -side left
+    bind $box.type.choice <<ComboboxSelected>> selectVoiceTermination
+    ttk::label $box.delay -textvariable ::voiceDelayText
+    pack $box.type -fill x -pady {2 4}
+    pack $box.delay -anchor w -pady {0 3}
+    set ::voiceParameterCanvas $box.c
+    canvas $box.c -highlightthickness 0 -background $::paper -height 160 -yscrollincrement 12
+    ttk::scrollbar $box.scroll -orient vertical -command [list $box.c yview]
+    $box.c configure -yscrollcommand [list $box.scroll set]
+    pack $box.scroll -side right -fill y
+    pack $box.c -side left -fill both -expand 1
+    set ::voiceParameterForm [ttk::frame $box.c.form]
+    grid columnconfigure $::voiceParameterForm 1 -weight 1
+    $box.c create window 0 0 -anchor nw -window $::voiceParameterForm -tags form
+    bind $box.c <Configure> [list $box.c itemconfigure form -width %w]
+    bind $::voiceParameterForm <Configure> [list resizeVoiceParameters $box.c]
+    bindVoiceParameterScroll $box.c
     bindVoiceParameterScroll $::voiceParameterForm
 }
 
@@ -102,36 +120,28 @@ proc bindVoiceParameterScroll {widget} {
     bind $widget <Button-5> {$::voiceParameterCanvas yview scroll 3 units; break}
 }
 
-proc addVoiceParameter {name row} {
+proc addVoiceParameter {name label lo hi step row} {
     set form $::voiceParameterForm
-    set label [string totitle [regsub -all {([a-z0-9])([A-Z])} $name {\1 \2}]]
-    if {$name eq "closed"} {set label "Closed pipe (0 or 1)"}
-    ttk::label $form.label$name -text $label
-    ttk::entry $form.entry$name -textvariable ::voiceParameterText($name) -width 18
-    grid $form.label$name -row $row -column 0 -sticky w -padx 6
-    grid $form.entry$name -row $row -column 2 -padx {8 12}
-    bind $form.entry$name <Return> [list commitVoiceParameter $name]
-    bind $form.entry$name <Escape> [list restoreVoiceParameter $name]
-    lassign [studio voice_bounds $name] lo hi
-    set ::voiceParameterBounds($name) [list $lo $hi]
-
-    if {$name eq "closed"} {
-        ttk::checkbutton $form.knob$name -variable ::voiceParameterDial($name) \
-            -command [list commitVoiceDial $name]
-    } else {
-        set knob [canvas $form.knob$name -width 36 -height 36 -background $::paper \
-            -highlightthickness 1 -highlightbackground $::paper -highlightcolor $::focus -takefocus 1]
-        $knob create oval 5 5 31 31 -fill #e4e4e4 -outline #737373
-        $knob create line 18 18 18 8 -width 2 -fill $::ink -tags indicator
-        bind $knob <ButtonPress-1> [list beginVoiceDial $name %W %Y]
-        bind $knob <B1-Motion> [list dragVoiceDial $name %Y]
-        bind $knob <ButtonRelease-1> [list endVoiceDial $name]
-        foreach {key direction} {Left -1 Down -1 Right 1 Up 1} {
-            bind $knob <$key> [list stepVoiceDial $name $direction]
-        }
+    if {$name eq "outputLevel"} {
+        set lo $::voiceGainFloor
+        set hi [expr {20*log10($hi)}]
     }
-    grid $form.knob$name -row $row -column 1
-    foreach widget [list $form.label$name $form.knob$name $form.entry$name] {
+    set ::voiceParameterBounds($name) [list $lo $hi $step]
+    ttk::label $form.label$name -text $label -wraplength 190
+    ttk::scale $form.scale$name -from $lo -to $hi -length 140 \
+        -variable ::voiceParameterScale($name) -command [list previewVoiceScale $name]
+    ttk::entry $form.entry$name -textvariable ::voiceParameterText($name) -width 16
+    grid $form.label$name -row $row -column 0 -sticky w -padx {6 12}
+    grid $form.scale$name -row $row -column 1 -sticky ew -pady 2
+    grid $form.entry$name -row $row -column 2 -padx {8 12}
+    bind $form.scale$name <ButtonRelease-1> [list commitVoiceParameter $name]
+    foreach key {Left Right Up Down} {
+        bind $form.scale$name <KeyRelease-$key> [list commitVoiceParameter $name]
+    }
+    bind $form.entry$name <Return> [list commitVoiceParameter $name]
+    bind $form.entry$name <FocusOut> [list commitVoiceParameter $name]
+    bind $form.entry$name <Escape> [list restoreVoiceParameter $name]
+    foreach widget [list $form.label$name $form.scale$name $form.entry$name] {
         bindVoiceParameterScroll $widget
     }
 }
@@ -144,29 +154,45 @@ proc refreshVoiceParameters {note} {
     }
     set kind [string trim [studio json voice type] \"]
     set ::voiceParameterNote $note
-    set ::voiceDialDrag {}
     if {![info exists ::voiceParameterKind] || $::voiceParameterKind ne $kind} {
         foreach widget [winfo children $::voiceParameterForm] {destroy $widget}
         array unset ::voiceParameterText
-        array unset ::voiceParameterDial
+        array unset ::voiceParameterScale
         array unset ::voiceParameterBounds
         set ::voiceParameterKind $kind
         set row 0
-        foreach {heading names} [voiceParameterGroups $kind] {
+        foreach group [studio voice_layout] {
+            lassign $group heading rows
             set label [ttk::label $::voiceParameterForm.group$row -text $heading -style Section.TLabel]
-            grid $label -row $row -column 0 -columnspan 3 -sticky ew
+            grid $label -row $row -column 0 -columnspan 3 -sticky ew -pady {6 2}
             bindVoiceParameterScroll $label
-            foreach name $names {
+            foreach entry $rows {
                 incr row
-                addVoiceParameter $name $row
+                addVoiceParameter {*}$entry $row
             }
             incr row
         }
         addVoiceCharacterRows $row
         $::voiceParameterCanvas yview moveto 0
+        $::voiceParameterBox configure -text [expr {$kind eq "flue" ? "Flue pipe parameters" : "Reed pipe parameters"}]
+        if {$kind eq "flue"} {
+            pack $::voiceParameterBox.type -fill x -pady {2 4} -before $::voiceParameterBox.delay
+        } else {
+            pack forget $::voiceParameterBox.type
+        }
     }
     set ::voiceParameterValues $values
-    foreach name [dict keys $values] {restoreVoiceParameter $name}
+    foreach name [dict keys $values] {
+        if {[info exists ::voiceParameterBounds($name)]} {restoreVoiceParameter $name}
+    }
+    set target [studio voice_target $note]
+    if {$kind eq "flue"} {
+        set closed [expr {[dict get $values closed] != 0}]
+        set ::voiceTermination [expr {$closed ? "Stopped" : "Open"}]
+        set ::voiceDelayText [format "Internal delay frequency: %.2f Hz" [expr {$target*($closed ? 2 : 1)}]]
+    } else {
+        set ::voiceDelayText [format "Target frequency: %.2f Hz" $target]
+    }
     refreshVoiceCharacter
 }
 
@@ -359,73 +385,136 @@ proc voiceCharacterReset {mode} {
 
 proc restoreVoiceParameter {name} {
     set value [dict get $::voiceParameterValues $name]
-    set ::voiceParameterText($name) $value
-    setVoiceDial $name $value
+    set ::voiceParameterText($name) [voiceValueText $name $value]
+    set ::voiceParameterScale($name) [voiceSliderValue $name $value]
 }
 
-proc setVoiceDial {name value} {
-    if {$name eq "closed"} {
-        set ::voiceParameterDial($name) [expr {int($value)}]
-        return
+proc previewVoiceScale {name value} {
+    lassign $::voiceParameterBounds($name) lo hi step
+    set value [expr {min($hi, max($lo, $lo + round(($value - $lo) / $step) * $step))}]
+    if {$name eq "outputLevel" && $value <= $::voiceGainFloor} {
+        set ::voiceParameterText($name) -inf
+    } else {
+        set ::voiceParameterText($name) [format %.12g $value]
     }
-    set ::voiceParameterDial($name) $value
-    lassign $::voiceParameterBounds($name) lo hi
-    # The indicator sweeps 270 degrees, with the midpoint straight up.
-    set angle [expr {(($value - $lo) / double($hi - $lo) - 0.5) * 1.5 * acos(-1)}]
-    $::voiceParameterForm.knob$name coords indicator 18 18 \
-        [expr {18 + 10 * sin($angle)}] [expr {18 - 10 * cos($angle)}]
 }
 
+# Apply one edit to the displayed note. A sounding note is restarted with the new
+# values, so the change is heard as in the Python Studio.
 proc commitVoiceParameter {name} {
+    if {![info exists ::voiceParameterValues] || ![dict exists $::voiceParameterValues $name]} {return}
     if {$::voiceNote ne $::voiceParameterNote} {
         restoreVoiceParameter $name
-        refreshVoice
         return
     }
     set text [string trim $::voiceParameterText($name)]
-    if {$text eq [dict get $::voiceParameterValues $name]} {return}
-    if {[catch {safe voice_edit $::voiceParameterNote $name $text}]} {
+    if {$text eq [voiceValueText $name [dict get $::voiceParameterValues $name]]} {
         restoreVoiceParameter $name
         return
     }
+    if {[catch {voiceTextValue $name $text} value]} {
+        set ::status $value
+        restoreVoiceParameter $name
+        return
+    }
+    if {[catch {safe voice_edit $::voiceParameterNote $name $value}]} {
+        restoreVoiceParameter $name
+        return
+    }
+    voiceEdited
+}
+
+proc voiceEdited {} {
+    set sounding [expr {[currentWorkspace] eq "voice" && $::voiceNote in $::pressed}]
     invalidate
+    refreshVoice
+    if {$sounding} {note $::voiceNote 1}
+}
+
+proc selectVoiceTermination {} {
+    set closed [expr {$::voiceTermination eq "Stopped" ? 1 : 0}]
+    if {[catch {safe voice_edit $::voiceNote closed $closed}]} {refreshVoice; return}
+    voiceEdited
+}
+
+proc applyVoiceTerminationToAll {} {
+    if {[tk_messageBox -type yesno -icon question -title "Pipe termination" \
+            -message "Apply this termination to all 128 notes? Retuning is recommended."] ne "yes"} {return}
+    safe voice_termination $::voiceNote
+    voiceEdited
+}
+
+proc applyVoiceFootage {args} {
+    set text [string trim $::voiceFootage]
+    set value ""
+    foreach row [studio voice_footages] {
+        if {[lindex $row 0] eq $text} {set value [lindex $row 1]}
+    }
+    if {$value eq ""} {
+        set number [string map {, .} $text]
+        if {[regexp {^([0-9]+)/([0-9]+)$} $number -> a b] && $b != 0} {
+            set value [expr {double($a)/$b}]
+        } elseif {[string is double -strict $number]} {
+            set value $number
+        } else {
+            tk_messageBox -icon error -title "Frequency multiplier" \
+                -message "Enter a footage, fraction or number between 1/4 and 64."
+            refreshVoice
+            return
+        }
+    }
+    if {$value == [fieldLookup voice /frequency_multiplier]} {return}
+    if {[catch {safe fields_apply voice /frequency_multiplier $value}]} {refreshVoice; return}
+    voiceEdited
+    set ::status "Multiplier changed \u2014 retuning recommended"
+}
+
+proc refreshVoiceHeader {} {
+    set ratio [fieldLookup voice /frequency_multiplier]
+    set ::voiceFootage [format %g $ratio]
+    foreach row [studio voice_footages] {
+        if {[lindex $row 1] == $ratio} {set ::voiceFootage [lindex $row 0]}
+    }
+    set ::voiceRange [studio voice_range]
+    set ::voiceTargetText [studio voice_target_text $::voiceNote]
+    set ::voicePipeDetails "[studio voice_name]\n\n[studio voice_diagnostics $::voiceNote]"
+    set ::voiceRoomText [fieldLookup organ /name]
+    if {![catch {fieldLookup organ /acoustics/preset} preset] && $preset ne ""} {append ::voiceRoomText " \u2014 $preset"}
+}
+
+proc toggleVoicePlay {} {
+    if {$::voiceNote in $::pressed} {
+        note $::voiceNote 0
+    } else {
+        set ::audition 1
+        note $::voiceNote 1
+    }
+}
+
+proc syncVoicePlayButton {} {
+    if {![winfo exists .tabs.voice.controls.play]} {return}
+    .tabs.voice.controls.play configure \
+        -text [expr {$::voiceNote in $::pressed ? "\u25A0 Stop" : "\u25B6 Play"}]
+}
+
+proc voiceTuneNote {} {
+    halt
+    safe voice_tune $::voiceNote
     refreshVoice
 }
 
-proc commitVoiceDial {name} {
-    set ::voiceParameterText($name) $::voiceParameterDial($name)
-    commitVoiceParameter $name
+proc voicePropagate {} {
+    set level [voiceValueText outputLevel [dict get $::voiceParameterValues outputLevel]]
+    askValue "Propagate to all notes" \
+        "Copy MIDI $::voiceNote to all 128 notes (bore scaling follows the pitch). Reference output level: $level dB.\nVolume decay in dB/octave, positive toward higher notes:" \
+        0 voicePropagateApply
 }
 
-proc beginVoiceDial {name widget y} {
-    focus $widget
-    set ::voiceDialDrag [list $name $y $::voiceParameterDial($name)]
-}
-
-proc dragVoiceDial {name y} {
-    lassign $::voiceDialDrag active startY value
-    if {$active ne $name} {return}
-    lassign $::voiceParameterBounds($name) lo hi
-    previewVoiceDial $name [expr {$value + ($startY - $y) * ($hi - $lo) / 160.0}]
-}
-
-proc previewVoiceDial {name value} {
-    lassign $::voiceParameterBounds($name) lo hi
-    set value [expr {max($lo, min($hi, $value))}]
-    setVoiceDial $name $value
-    set ::voiceParameterText($name) $value
-}
-
-proc endVoiceDial {name} {
-    if {[lindex $::voiceDialDrag 0] ne $name} {return}
-    set ::voiceDialDrag {}
-    commitVoiceDial $name
-}
-
-proc stepVoiceDial {name direction} {
-    lassign $::voiceParameterBounds($name) lo hi
-    previewVoiceDial $name [expr {$::voiceParameterDial($name) + $direction * ($hi - $lo) / 100.0}]
-    commitVoiceDial $name
+proc voicePropagateApply {decay} {
+    if {[tk_messageBox -type yesno -icon warning -title "Propagate" \
+            -message "Overwrite all 128 notes? Individual tuning offsets will be lost; retune afterwards."] ne "yes"} {return}
+    safe voice_propagate $::voiceNote $decay
+    voiceEdited
 }
 
 proc initializeVoicePresets {combo} {
@@ -472,18 +561,12 @@ proc chooseVoicePreset {combo} {
 }
 
 proc voiceMore {} {
-    dialog .voiceMore "Voice tools" 500x300
+    dialog .voiceMore "Voice tools" 420x150
     foreach {id label cmd} {
-        reset {Restore selected note} {safe voice_reset $::voiceNote; invalidate; refreshVoice}
-        fast {Fast reference calibration} {destroy .voiceMore; tuneBank fast}
-        extremes {Tune lowest and highest notes} {destroy .voiceMore; tuneBank extremes}
-        refs {Choose reference notes} {voiceReferences}
-        metadata {Register name and footage} {fieldsDialog voice /register {Register name}}
-        ratio {Set frequency multiplier} footageDialog
-        termination {Apply open / closed to entire bank} {if {[tk_messageBox -type yesno -message "Apply the selected pipe termination to all notes? Retune afterwards."] eq "yes"} {safe voice_termination $::voiceNote; invalidate; refreshVoice}}
+        metadata {Register name} {fieldsDialog voice /register {Register name}}
+        footage {Frequency multiplier (exact value)} footageDialog
     } {ttk::button .voiceMore.$id -text $label -command $cmd; pack .voiceMore.$id -fill x -padx 5 -pady 2}
 }
-proc stopOp {op args} {safe stop_operation $op {*}$args; invalidate; refreshStop}
 proc quickRankGain {action} {
     stopOp quick_rank_gain [selectedSection] [selected $::ranks] $action
 }
@@ -640,6 +723,14 @@ set ::sdnDiffusionKeys {sdn_line_allpass sdn_output_allpass_stages sdn_output_al
 proc lateEngineDialog {} {
     dialog .late "Late reverberation: Architectural SDN" 600x500
     set f [ttk::frame .late.form -padding 8]; pack $f -fill both -expand 1
+    buildLateEngine $f
+    ttk::frame .late.buttons; pack .late.buttons -fill x -padx 8 -pady 4
+    button .late.buttons apply {Apply} {if {[applyLateEngine]} {destroy .late}}
+    button .late.buttons close Cancel {destroy .late}
+    grab set .late
+}
+proc buildLateEngine {f} {
+    set ::lateForm $f
     set ::sdnSpaceOrder {}
     foreach row [studio sdn_spaces] {
         lassign $row key name line stages gain scale
@@ -682,10 +773,6 @@ proc lateEngineDialog {} {
     lateDefaultsChanged
     ttk::label $f.tip -wraplength 560 -text "Space: the calibrated decay and size of the space, zones and microphones placed proportionally in it. Room: the room's RT60 bands, the space scaled to the room box. Chapels, churches and cathedrals couple their volumes through their arches; the listener's volume follows the decay. Gain bands apply at the output. Wet at 100 % removes the direct sound."
     grid $f.tip -row [incr row] -column 0 -columnspan 3 -sticky w -pady 6
-    ttk::frame .late.buttons; pack .late.buttons -fill x -padx 8 -pady 4
-    button .late.buttons apply {Apply} applyLateEngine
-    button .late.buttons close Cancel {destroy .late}
-    grab set .late
 }
 proc lateSlider {f row name label} {
     lassign $::lateBounds($name) lo hi integer
@@ -720,7 +807,7 @@ proc lateSpaceKey {} {
 proc lateDefaultsChanged {} {
     set state [expr {$::lateDefaults ? "disabled" : "!disabled"}]
     foreach name $::sdnDiffusionKeys value $::sdnSpaceDiffusion([lateSpaceKey]) {
-        .late.form.s$name state $state; .late.form.e$name state $state
+        $::lateForm.s$name state $state; $::lateForm.e$name state $state
         if {$::lateDefaults || $::lateOption($name) < 0} {
             set ::lateScale($name) $value; set ::lateText($name) [lateFormat $name $value]
         }
@@ -733,9 +820,9 @@ proc applyLateEngine {} {
     lappend pairs direct_gain [expr {min(4.0, pow(10, $db / 20.0))}]
     foreach name $::sdnDiffusionKeys {lappend pairs $name [expr {$::lateDefaults ? -1 : $::lateScale($name)}]}
     foreach name {air_temperature air_humidity} {lappend pairs $name $::lateScale($name)}
-    if {[catch {safe room_options_set {*}$pairs}]} {return}
+    if {[catch {safe room_options_set {*}$pairs}]} {return 0}
     invalidate; refreshAll
-    destroy .late
+    return 1
 }
 # Editable piano roll with snapped tick positions, scroll, zoom, note movement and resize.
 proc pianoEditor {} {
@@ -1224,7 +1311,6 @@ proc mappingDialog {} {
     set t [table .mapping data {Register TargetHz dB Status} {190 125 90 125} 10]; fill $t $rows
     ttk::label .mapping.section -text "Section [expr {$sec+1}] — nominal A440 with rank detuning"; pack .mapping.section -fill x
 }
-proc stopKeySelected {n} {set ::selectedNote $n; lassign [studio stop_mapping $n] sec rows; $::sections selection set $sec; $::sections see $sec; refreshRanks; set ::status "MIDI $n | [llength $rows] ranks | section [expr {$sec+1}]"}
 # Live waveform monitor: the dry trigger and all three traces share the same
 # native sample timeline. Normalization affects display coordinates only.
 set ::scopeMode {Wet / Stereo}
@@ -1236,6 +1322,45 @@ set ::scopeDiagnostics {}
 proc refreshScopeDiagnostics {} {
     set ::scopeDiagnostics {}
     if {[currentWorkspace] eq "voice"} {catch {set ::scopeDiagnostics [studio voice_diagnostics $::voiceNote]}}
+}
+# The Voices tab shows the tuner and the waveform beside the parameters, as in the
+# Python Studio; Monitor opens the same view in its own window for the other tabs.
+proc buildVoiceMonitor {parent} {
+    ttk::label $parent.tuner -textvariable ::scopeTuner -style Section.TLabel -wraplength 380
+    pack $parent.tuner -fill x -pady {2 4}
+    set tabs [ttk::notebook $parent.tabs]
+    pack $tabs -fill both -expand 1
+    set wave [ttk::frame $tabs.wave -padding 6]
+    $tabs add $wave -text Waveform
+    # The canvas is packed last and takes the remaining space, so that the waveform stays
+    # visible at the smallest window size.
+    ttk::label $wave.diagnostics -textvariable ::scopeDiagnostics
+    pack $wave.diagnostics -fill x -pady {0 3}
+    ttk::frame $wave.source
+    ttk::label $wave.source.label -text "Waveform source"
+    ttk::combobox $wave.source.mode -textvariable ::scopeMode -state readonly -width 13         -values {Dry {Wet / Left} {Wet / Right} {Wet / Stereo}}
+    ttk::checkbutton $wave.source.normalize -text "Normalize amplitude" -variable ::scopeNormalize -command drawScope
+    pack $wave.source.label $wave.source.mode $wave.source.normalize -side left -padx {0 6}
+    pack $wave.source -fill x
+    bind $wave.source.mode <<ComboboxSelected>> drawScope
+    ttk::label $wave.info -textvariable ::scopeInfo -wraplength 380
+    pack $wave.info -side bottom -anchor w
+    set ::voiceScopeCanvas [canvas $wave.c -height 110 -background #181818 -highlightthickness 0]
+    pack $wave.c -fill both -expand 1 -pady {4 2}
+    bind $wave.c <Configure> drawScope
+    set reverb [ttk::frame $tabs.reverb -padding 6]
+    $tabs add $reverb -text VibeVerb
+    ttk::checkbutton $reverb.dry -text "Dry diagnostic" -variable ::dryPreview -command wetChanged
+    pack $reverb.dry -anchor w -pady 2
+    ttk::label $reverb.room -textvariable ::voiceRoomText -wraplength 360
+    pack $reverb.room -anchor w -pady 2
+    ttk::label $reverb.note -wraplength 360 \
+        -text "Preview wet is local. Save room settings in Organ (.organ.json)."
+    pack $reverb.note -anchor w -pady 2
+    set details [ttk::frame $tabs.details -padding 6]
+    $tabs add $details -text "Pipe details"
+    ttk::label $details.text -textvariable ::voicePipeDetails -wraplength 360 -justify left
+    pack $details.text -fill x -pady 4
 }
 proc scopeDialog {} {
     if {[winfo exists .monitor]} {raise .monitor; return}
@@ -1254,19 +1379,26 @@ proc scopeDialog {} {
     ttk::label .monitor.peak -textvariable ::meterText; pack .monitor.peak -anchor w -padx 6 -pady 2
     drawScope
 }
+proc scopeCanvases {} {
+    set canvases {}
+    if {[winfo exists .monitor.c]} {lappend canvases .monitor.c}
+    if {[info exists ::voiceScopeCanvas] && [winfo exists $::voiceScopeCanvas]} {lappend canvases $::voiceScopeCanvas}
+    return $canvases
+}
 proc clearScope {} {
     set ::scopeData {}; set ::scopeInfo {Start playback}; set ::scopeTuner {Tuner: —}
-    if {[winfo exists .monitor.c]} {.monitor.c delete all}
-    if {[winfo exists .tabs.voice.scope]} {.tabs.voice.scope delete live}
+    foreach c [scopeCanvases] {$c delete all}
 }
 proc scopeNoteName {f} {
     set n [expr {round(69+12*log($f/440.)/log(2.))}]
     return "[lindex {C C# D D# E F F# G G# A A# B} [expr {($n%12+12)%12}]][expr {int(floor($n/12.))-1}]"
 }
 proc drawScope {} {
-    if {![winfo exists .monitor.c]} {return}
-    set c .monitor.c; $c delete all
+    foreach c [scopeCanvases] {drawScopeOn $c}
+}
+proc drawScopeOn {c} {
     if {![llength $::scopeData]} {return}
+    $c delete waveform grid
     lassign $::scopeData peak left right dry positions span locked measured target hasDry settled
     if {$target>0 && $measured>0} {
         set cents [expr {1200*log($measured/$target)/log(2.)}]
@@ -1274,7 +1406,8 @@ proc drawScope {} {
     } elseif {$target>0 && !$settled} {set ::scopeTuner {Tuner: settling…}} elseif {$target>0} {set ::scopeTuner {Tuner: signal unstable, non-periodic or too weak}} else {set ::scopeTuner {Tuner: single-note Voice Editor audition required}}
     if {$::scopeMode eq "Dry" && !$hasDry} {set ::scopeInfo {Dry signal unavailable for rendered MIDI preview}; return}
     if {[llength $positions]<2} {set ::scopeInfo {Collecting waveform…}; return}
-    set w [winfo width $c]; set h [winfo height $c]; if {$w<60||$h<50} {return}
+    $c delete all
+    set w [winfo width $c]; set h [winfo height $c]; if {$w<60||$h<30} {return}
     set l 48; set r [expr {$w-12}]; set t 12; set b [expr {$h-25}]
     switch -- $::scopeMode {
         Dry {set traces [list [list $dry #eeeeee Dry]]}
@@ -1287,19 +1420,20 @@ proc drawScope {} {
     set axis [expr {$::scopeNormalize?1.:$scale}]
     foreach fraction {-1. -.5 0. .5 1.} {
         set py [expr {$t+(1-$fraction)*($b-$t)/2.}]
-        $c create line $l $py $r $py -fill [expr {$fraction==0?"#626262":"#353535"}]
-        $c create text [expr {$l-6}] $py -text [format %.2g [expr {$fraction*$axis}]] -anchor e -fill #c0c0c0
+        $c create line $l $py $r $py -fill [expr {$fraction==0?"#626262":"#353535"}] -tags grid
+        $c create text [expr {$l-6}] $py -text [format %.2g [expr {$fraction*$axis}]] -anchor e -fill #c0c0c0 -tags grid
     }
     for {set i 0} {$i<4} {incr i} {
         set px [expr {$l+$i*($r-$l)/3.}]
-        $c create line $px $t $px $b -fill #414141 -dash {3 4}
-        $c create text $px [expr {$b+3}] -text [format %.3f [expr {$span*$i/3.}]] -anchor n -fill #c0c0c0
+        $c create line $px $t $px $b -fill #414141 -dash {3 4} -tags grid
+        $c create text $px [expr {$b+3}] -text [format %.3f [expr {$span*$i/3.}]] -anchor n -fill #c0c0c0 -tags grid
     }
     foreach trace $traces {
         lassign $trace values color label; set coords {}
+        if {[llength $values] < 2} continue
         foreach x $positions y $values {lappend coords [expr {$l+$x*($r-$l)}] [expr {$t+(1-$y/$scale)*($b-$t)/2.}]}
         set dash {}; if {$label eq "R" && [llength $traces]==2} {set dash {4 3}}
-        $c create line $coords -fill $color -width 1 -dash $dash -tags waveform
+        $c create line $coords -fill $color -width 1 -dash $dash -tags {waveform live}
     }
     set pitch [expr {$locked?[format {%.2f Hz (dry pitch)} $measured]:"Unlocked — display span only"}]
     set db [expr {$actual>0?[format {%.1f} [expr {20*log10($actual)}]]:"-inf"}]
@@ -1308,34 +1442,16 @@ proc drawScope {} {
     if {[llength $traces]==2} {append ::scopeInfo { | L: solid, R: dashed}}
 }
 proc drawVoiceMonitor {frame} {
-    lassign $frame peak left right dry positions span locked measured target hasDry settled
-    if {!$hasDry || [llength $positions] < 2} {return}
-    set c .tabs.voice.scope
-    set w [winfo width $c]; set h [winfo height $c]
-    set peak 0.
-    foreach y $dry {set peak [expr {max($peak,abs($y))}]}
-    set scale [expr {max(1e-12,$peak)}]
-    set xy {}
-    foreach x $positions y $dry {
-        lappend xy [expr {5+$x*($w-10)}] [expr {$h*.55-$h*.36*$y/$scale}]
-    }
-    $c delete all
-    $c create line 0 [expr {$h*.55}] $w [expr {$h*.55}] -fill #575757 -tags live
-    $c create line $xy -fill #ededed -tags live
-    set label "Dry | [format %.2f $span] ms"
-    if {$locked && $target > 0 && $measured > 0} {
-        append label [format " | %.2f Hz | %+.2f cents" $measured [expr {1200*log($measured/$target)/log(2.)}]]
-    }
-    $c create text 5 5 -text $label -fill white -anchor nw -tags live
+    set ::scopeData $frame
+    if {[info exists ::voiceScopeCanvas]} {drawScopeOn $::voiceScopeCanvas}
 }
 proc updateAudioMonitor {} {
     set active [winfo exists .monitor.c]
-    set embedded [expr {$::audioReady && [currentWorkspace] eq "voice" && ([llength $::pressed] || [dict size $::midiHeld])}]
+    set embedded [expr {$::audioReady && [currentWorkspace] eq "voice"}]
     if {[catch {studio audio_monitor [expr {$active || $embedded ? "waveform" : "meter"}]} a] || $a eq ""} {return}
     set peak [lindex $a 0]
     set ::meterText [expr {$peak>0?[format "Peak %.1f dBFS%s" [expr {20*log10($peak)}] [expr {$peak>1?" — clipping":""}]]:"Peak -inf dBFS"}]
-    if {$active} {set ::scopeData $a; drawScope}
-    if {$embedded} {drawVoiceMonitor $a}
+    if {$active || $embedded} {set ::scopeData $a; drawScope}
 }
 proc monitorPoll {} {
     updateAudioMonitor
@@ -1371,4 +1487,686 @@ proc workspaceChanged {} {
     }
     invalidate
     if {[winfo exists .monitor.c]} {refreshScopeDiagnostics}
+}
+
+# Stops workspace, as in the Python Stop Builder: one current keyboard section, its pipes
+# with their volumes in dB, and the voice library. Typed volumes apply on Set or Return,
+# and before another section, pipe or key is chosen.
+set ::stopSection 0
+set ::stopLevelsLoaded {}
+set ::breakGrid {Octave (12)}
+proc midiNoteName {n} {
+    return "[lindex {C C# D D# E F F# G G# A A# B} [expr {$n % 12}]][expr {$n / 12 - 1}]"
+}
+proc selectedSection {} {return $::stopSection}
+proc stopSectionStarts {} {lmap row [studio stop_sections] {lindex $row 0}}
+proc voiceId {} {
+    set row [selected $::voices]
+    return [lindex $::stopLibraryIds $row]
+}
+proc stopSelectedRank {} {
+    set s [$::ranks selection]
+    if {![llength $s]} {return -1}
+    return [lindex $s 0]
+}
+proc refreshStop {} {
+    set library [studio stop_library]
+    set ::stopLibraryIds [lmap row $library {lindex $row 0}]
+    fill $::voices [lmap row $library {lrange $row 1 end}]
+    set starts [stopSectionStarts]
+    if {$::stopSection >= [llength $starts]} {set ::stopSection [expr {[llength $starts]-1}]}
+    if {$::stopSection < 0} {set ::stopSection 0}
+    set labels [studio stop_section_labels]
+    set b .tabs.stop.breaks
+    $b.current.choice configure -values $labels
+    set ::stopSectionText [lindex $labels $::stopSection]
+    $b.nav.previous state [expr {$::stopSection > 0 ? "!disabled" : "disabled"}]
+    $b.nav.next state [expr {$::stopSection < [llength $starts]-1 ? "!disabled" : "disabled"}]
+    $b.nav.remove state [expr {$::stopSection > 0 ? "!disabled" : "disabled"}]
+    $b.nav.undo state [expr {[studio stop_undo_available] ? "!disabled" : "disabled"}]
+    set pipes [lindex [lindex [studio stop_sections] $::stopSection] 2]
+    $b.nav.clear state [expr {$pipes > 0 ? "!disabled" : "disabled"}]
+    refreshBreakChoices
+    drawStopOverview
+    set ::stopName [fieldLookup stop /name]
+    set divisions [studio organ_divisions]
+    .tabs.stop.footer.division configure -values $divisions
+    set ::stopDivision [fieldLookup stop /division_id]
+    refreshRanks
+}
+proc refreshRanks {} {
+    set keep [stopSelectedRank]
+    fill $::ranks [studio stop_rank_rows $::stopSection $::selectedNote]
+    set count [llength [$::ranks children {}]]
+    if {$count} {
+        if {$keep < 0 || $keep >= $count} {set keep 0}
+        $::ranks selection set $keep
+        $::ranks see $keep
+    }
+    loadStopLevels
+    refreshStopMapping
+}
+proc loadStopLevels {} {
+    set rank [stopSelectedRank]
+    set args [list $::stopSection]
+    if {$rank >= 0} {lappend args $rank $::selectedNote}
+    lassign [studio stop_levels {*}$args] ::stopMasterDb ::stopSectionDb ::stopPipeDb ::stopKeyDb
+    if {$rank < 0} {set ::stopPipeDb ""; set ::stopKeyDb ""}
+    set ::stopLevelsLoaded [list $::stopSection $rank $::selectedNote \
+        $::stopMasterDb $::stopSectionDb $::stopPipeDb $::stopKeyDb]
+    .tabs.stop.lists.right.tools.fine state [expr {$rank >= 0 ? "!disabled" : "disabled"}]
+}
+# Apply typed volumes to the section, pipe and key they were loaded for. Returns 0 when
+# a value is refused, so that the caller keeps the current selection.
+proc commitStopLevels {} {
+    if {![llength $::stopLevelsLoaded]} {return 1}
+    lassign $::stopLevelsLoaded section rank note master sectionDb pipe key
+    set values {}
+    foreach now [list $::stopMasterDb $::stopSectionDb $::stopPipeDb $::stopKeyDb] \
+            old [list $master $sectionDb $pipe $key] {
+        lappend values [expr {[string trim $now] eq $old ? "" : [string trim $now]}]
+    }
+    if {[join $values ""] eq ""} {return 1}
+    if {$rank < 0} {lset values 2 ""; lset values 3 ""}
+    if {[catch {safe stop_set_levels $section $rank $note {*}$values}]} {return 0}
+    stopEdited
+    return 1
+}
+proc stopEdited {} {
+    set sounding [expr {[currentWorkspace] eq "stop" && [llength $::pressed]}]
+    invalidate
+    refreshStop
+    if {$sounding} {note $::selectedNote 1}
+}
+proc stopOp {op args} {safe stop_operation $op {*}$args; stopEdited}
+proc refreshStopMapping {} {
+    set n $::selectedNote
+    set text [format "%s · MIDI %d · %.2f Hz" [midiNoteName $n] $n [expr {440*pow(2,($n-69)/12.)}]]
+    set info {}
+    if {![catch {studio stop_mapping $n} mapping]} {
+        foreach row [lindex $mapping 1] {
+            lassign $row name hz db status
+            if {$status eq "Playable"} {
+                lappend info [format "%s: %.2f Hz target / %.1f dB" $name $hz $db]
+            } else {
+                lappend info "$name: $status"
+            }
+        }
+    }
+    if {![llength $info]} {lappend info "Empty section — add voices from the left"}
+    set ::stopMapping "$text  |  [join $info {  |  }]"
+}
+proc switchStopSection {index} {
+    if {$index == $::stopSection} {return}
+    if {![commitStopLevels]} {refreshStop; return}
+    releaseKeys
+    set starts [stopSectionStarts]
+    set ::stopSection $index
+    set start [lindex $starts $index]
+    set end [expr {$index+1 < [llength $starts] ? [lindex $starts $index+1]-1 : 127}]
+    if {$::selectedNote < $start || $::selectedNote > $end} {set ::selectedNote $start}
+    refreshStop
+}
+proc stepStopSection {step} {switchStopSection [expr {$::stopSection + $step}]}
+proc chooseStopSection {} {
+    switchStopSection [lsearch -exact [.tabs.stop.breaks.current.choice cget -values] $::stopSectionText]
+}
+proc stopKeySelected {n} {
+    commitStopLevels
+    set ::selectedNote $n
+    set index 0
+    foreach start [stopSectionStarts] {if {$start <= $n} {set at $index}; incr index}
+    if {$at != $::stopSection} {set ::stopSection $at; refreshStop} else {refreshRanks}
+}
+proc toggleBreakTools {} {
+    set b .tabs.stop.breaks
+    if {[winfo manager $b.tools] ne ""} {
+        pack forget $b.tools $b.overview
+        $b.current.tools configure -text "New break…"
+    } else {
+        pack $b.tools -fill x -pady {4 0}
+        pack $b.overview -fill x -pady {4 0}
+        $b.current.tools configure -text "Hide tools"
+        drawStopOverview
+    }
+}
+proc refreshBreakChoices {} {
+    set step [expr {[string match Chromatic* $::breakGrid] ? 1 : [string match Half* $::breakGrid] ? 6 : 12}]
+    set starts [stopSectionStarts]
+    set choices {}
+    for {set m $step} {$m < 128} {incr m $step} {
+        if {$m ni $starts} {lappend choices "$m — [midiNoteName $m]"}
+    }
+    set combo .tabs.stop.breaks.tools.note
+    $combo configure -values $choices
+    if {[info exists ::breakChoice] && $::breakChoice in $choices} {return}
+    set ::breakChoice [lindex $choices end]
+    foreach choice $choices {if {[lindex $choice 0] >= $::selectedNote} {set ::breakChoice $choice; break}}
+    .tabs.stop.breaks.tools.add state [expr {[llength $choices] ? "!disabled" : "disabled"}]
+}
+proc addStopBreak {} {
+    if {$::breakChoice eq ""} {error "No available break on this grid"}
+    if {![commitStopLevels]} {return}
+    set start [lindex $::breakChoice 0]
+    safe stop_operation empty_break $start
+    set ::stopSection [lsearch -exact [stopSectionStarts] $start]
+    set ::selectedNote $start
+    stopEdited
+    set ::status "Empty section created. Add voices from the left."
+}
+proc removeStopBreak {} {
+    if {$::stopSection == 0} {return}
+    if {[tk_messageBox -type yesno -icon question -title "Remove break" \
+            -message "Remove this section and its pipe assignments? The preceding section will extend over its keys."] ne "yes"} {return}
+    if {![commitStopLevels]} {return}
+    safe remove_section $::stopSection
+    incr ::stopSection -1
+    stopEdited
+    set ::status "Break removed. The preceding section now covers its keys. Undo is available."
+}
+proc undoStopBreak {} {
+    set before [stopSectionStarts]
+    if {[catch {safe stop_operation undo_break 0}]} {return}
+    foreach start [stopSectionStarts] {if {$start ni $before} {set ::stopSection [lsearch -exact [stopSectionStarts] $start]; set ::selectedNote $start}}
+    stopEdited
+    set ::status "Break restored with its pipes, volumes and fine tuning"
+}
+proc clearStopSection {} {
+    if {[tk_messageBox -type yesno -icon question -title "Clear section" \
+            -message "Remove every pipe from this section? Imported voices remain in the library."] ne "yes"} {return}
+    stopOp clear $::stopSection
+    set ::status "Section emptied; library unchanged"
+}
+proc drawStopOverview {} {
+    set c .tabs.stop.breaks.overview
+    if {![winfo exists $c] || [winfo manager $c] eq ""} {return}
+    $c delete all
+    set w [expr {max(1, [winfo width $c])}]
+    set rows [studio stop_sections]
+    set index 0
+    foreach row $rows {
+        lassign $row start gain pipes
+        set end [expr {$index+1 < [llength $rows] ? [lindex $rows $index+1 0] : 128}]
+        set a [expr {$start*$w/128.}]; set b [expr {$end*$w/128.}]
+        set current [expr {$index == $::stopSection}]
+        $c create rectangle $a 0 $b 24 -outline $::paper \
+            -fill [expr {$current ? $::graphite : $pipes ? "#c4c4c4" : "#e2e2e2"}]
+        if {$b-$a > 35} {
+            $c create text [expr {($a+$b)/2}] 12 -text "[midiNoteName $start] · $pipes" \
+                -fill [expr {$current ? "white" : "#303030"}] -font {TkDefaultFont 8}
+        }
+        incr index
+    }
+}
+proc stopOverviewClick {x} {
+    set n [expr {min(127, max(0, int($x*128/max(1, [winfo width .tabs.stop.breaks.overview]))))}]
+    set index 0
+    foreach start [stopSectionStarts] {if {$start <= $n} {set at $index}; incr index}
+    switchStopSection $at
+}
+proc stopAddVoice {} {
+    if {![llength [$::voices selection]]} {error "Select an imported voice on the left"}
+    set id [voiceId]
+    set used [lmap row [studio stop_ranks $::stopSection] {lindex $row 0}]
+    if {$id in $used && [tk_messageBox -type yesno -icon question -title "Duplicate pipe" \
+            -message "Add another independent pipe using this same voice?"] ne "yes"} {return}
+    if {![commitStopLevels]} {return}
+    safe add_rank $::stopSection $id 1 0
+    stopEdited
+    $::ranks selection set [expr {[llength [$::ranks children {}]]-1}]
+}
+proc stopRemoveRank {} {
+    set rank [stopSelectedRank]
+    if {$rank < 0} {error "Select a pipe on the right first"}
+    if {![commitStopLevels]} {return}
+    safe remove_rank $::stopSection $rank
+    stopEdited
+}
+proc stopMoveRank {step} {
+    set rank [stopSelectedRank]
+    if {$rank < 0} {return}
+    set count [llength [$::ranks children {}]]
+    set to [expr {$rank+$step}]
+    if {$to < 0 || $to >= $count || ![commitStopLevels]} {return}
+    stopOp move $::stopSection $rank $step
+    $::ranks selection set $to
+}
+proc stopRankChanged {} {
+    if {[llength $::stopLevelsLoaded] && [lindex $::stopLevelsLoaded 1] != [stopSelectedRank]} {
+        set keep [stopSelectedRank]
+        if {![commitStopLevels]} {return}
+        if {$keep >= 0 && $keep < [llength [$::ranks children {}]]} {$::ranks selection set $keep}
+    }
+    loadStopLevels
+}
+proc stopQuickGain {action} {
+    if {![commitStopLevels]} {return}
+    quickRankGain $action
+}
+proc stopResetKey {} {
+    if {![commitStopLevels]} {return}
+    stopOp key_gain $::stopSection [selected $::ranks] $::selectedNote 0
+}
+proc applyStopDecay {} {
+    if {![commitStopLevels]} {return}
+    set span [expr {[string match Half* $::stopDecaySpan] ? 6 : 12}]
+    stopOp decay $::stopSection [selected $::ranks] $::selectedNote [string map {, .} $::stopDecayDb] $span
+}
+proc applyStopDivision {} {
+    if {[catch {safe stop_set_division $::stopDivision}]} {refreshStop; return}
+    stopEdited
+}
+proc commitStopName {} {
+    if {$::stopName ne [fieldLookup stop /name]} {safe stop_set_name $::stopName}
+}
+proc fineTuningDialog {} {
+    set rank [stopSelectedRank]
+    if {$rank < 0} {error "Select a pipe on the right first"}
+    if {![commitStopLevels]} {return}
+    set row [$::ranks item $rank -values]
+    dialog .fine "Fine tuning / unison" 470x300
+    set f [ttk::frame .fine.f -padding 12]; pack $f -fill both -expand 1
+    ttk::label $f.name -text [lindex $row 0] -font {TkDefaultFont 11 bold}; pack $f.name -anchor w
+    ttk::label $f.help -text "Pitch offset (cents), -50 to +50. Footage and voice bank stay unchanged."
+    pack $f.help -anchor w -pady 6
+    set ::fineCents [string trimleft [lindex $row 2] +]
+    ttk::frame $f.row; pack $f.row -fill x
+    ttk::spinbox $f.row.value -from -50 -to 50 -increment .1 -textvariable ::fineCents -width 12
+    ttk::button $f.row.apply -text Apply -style Primary.TButton -command {applyFineTuning $::fineCents}
+    ttk::button $f.row.reset -text "Reset to 0" -command {applyFineTuning 0}
+    pack $f.row.value $f.row.apply $f.row.reset -side left -padx {0 4}
+    bind $f.row.value <Return> {applyFineTuning $::fineCents}
+    ttk::label $f.target -text "[midiNoteName $::selectedNote]: [lindex $row 5]"
+    pack $f.target -anchor w -pady {4 0}
+    ttk::separator $f.sep; pack $f.sep -fill x -pady 10
+    ttk::label $f.spreadHelp -text "Spread the pipes of the same nominal footage (overwrites their offsets)." -wraplength 440
+    pack $f.spreadHelp -anchor w
+    set ::fineSpacing 4.00
+    ttk::frame $f.spread; pack $f.spread -fill x -pady 4
+    ttk::label $f.spread.label -text "Spacing (cents)"
+    ttk::entry $f.spread.value -textvariable ::fineSpacing -width 8
+    ttk::button $f.spread.apply -text "Spread unisons" -command {
+        stopOp spread $::stopSection [selected $::ranks] [string map {, .} $::fineSpacing]; destroy .fine}
+    pack $f.spread.label $f.spread.value $f.spread.apply -side left -padx {0 5}
+    ttk::label $f.example -text "Example: 4 cents spacing → -2 / +2 for two pipes."; pack $f.example -anchor w
+    ttk::button $f.cancel -text Cancel -command {destroy .fine}; pack $f.cancel -anchor e -pady {8 0}
+    bind .fine <Escape> {destroy .fine}
+    grab set .fine; focus $f.row.value
+}
+proc applyFineTuning {cents} {
+    if {[catch {safe stop_set_detune $::stopSection [selected $::ranks] [string map {, .} $cents]}]} {return}
+    destroy .fine
+    stopEdited
+}
+
+# Organ workspace, as in the Python Organ Builder: name, room summary, registration with
+# the stop levels, and the instrument settings below it.
+proc refreshOrgan {} {
+    fill $::registration [studio organ_rows]
+    set ds [studio organ_divisions]
+    set o .tabs.organ
+    $o.footer.division configure -values $ds
+    $o.registration.actions.assign configure -values $ds
+    if {$::division ni $ds} {set ::division [lindex $ds 0]}
+    set ::organName [fieldLookup organ /name]
+    set ::organMasterDb [studio organ_master]
+    set ::organSummary [studio organ_summary]
+    organStopSelected
+    paintKeyboard
+}
+proc organStopSelected {} {
+    set s [$::registration selection]
+    set ::assignDivision [expr {[llength $s] ? [lindex [$::registration item [lindex $s 0] -values] 2] : ""}]
+}
+proc commitOrganName {} {
+    if {$::organName ne [fieldLookup organ /name]} {
+        if {[catch {safe organ_set_name $::organName}]} {set ::organName [fieldLookup organ /name]; return}
+        set ::organSummary [studio organ_summary]
+    }
+}
+proc commitOrganMaster {} {
+    if {[string trim $::organMasterDb] eq [studio organ_master]} {return}
+    if {[catch {safe organ_set_master $::organMasterDb}]} {set ::organMasterDb [studio organ_master]; return}
+    invalidate
+    refreshOrgan
+}
+proc assignOrganStop {} {
+    if {![llength [$::registration selection]] || $::assignDivision eq ""} {return}
+    set row [selected $::registration]
+    safe assign_stop $row $::assignDivision
+    invalidate
+    refreshOrgan
+    $::registration selection set $row
+}
+proc compassDialog {} {
+    set division $::division
+    lassign [studio organ_compass $division] ::compassLow ::compassHigh
+    dialog .compass "Division compass" 360x160
+    set f [ttk::frame .compass.f -padding 10]; pack $f -fill both -expand 1
+    ttk::label $f.title -text "Compass of $division" -style Section.TLabel
+    grid $f.title -row 0 -column 0 -columnspan 2 -sticky w
+    ttk::label $f.lowLabel -text "Lowest MIDI key (0\u2013127)"
+    ttk::spinbox $f.low -from 0 -to 127 -textvariable ::compassLow -width 6
+    ttk::label $f.highLabel -text "Highest MIDI key (0\u2013127)"
+    ttk::spinbox $f.high -from 0 -to 127 -textvariable ::compassHigh -width 6
+    grid $f.lowLabel $f.low -sticky w -pady 2
+    grid $f.highLabel $f.high -sticky w -pady 2
+    ttk::frame $f.buttons; grid $f.buttons -row 3 -column 0 -columnspan 2 -sticky e -pady {8 0}
+    ttk::button $f.buttons.apply -text Apply -style Primary.TButton -command [list applyCompass $division]
+    ttk::button $f.buttons.cancel -text Cancel -command {destroy .compass}
+    pack $f.buttons.apply $f.buttons.cancel -side left -padx 3
+    grab set .compass
+}
+proc applyCompass {division} {
+    if {[catch {safe fields_apply organ /compasses/$division/0 $::compassLow /compasses/$division/1 $::compassHigh}]} {return}
+    destroy .compass
+    invalidate
+    refreshOrgan
+}
+
+# Church acoustics, as in the Python Studio (organ_editor.py): source zones and listener,
+# decay and room, advanced microphone controls and the late engine. Zone edits apply at
+# once; the room fields and the late engine apply together with "Apply layout".
+proc acousticsFields {path} {
+    set values [dict create]
+    foreach row [studio fields organ $path] {
+        lassign $row field type value
+        dict set values [string range $field [string length $path]+1 end] $value
+    }
+    return $values
+}
+proc acousticsZones {} {
+    set zones [dict create]
+    foreach row [studio fields organ /acoustics/zones] {
+        lassign $row path type value
+        set parts [split $path /]
+        if {[llength $parts] == 5} {dict set zones [lindex $parts 3] [lindex $parts 4] $value}
+    }
+    return $zones
+}
+proc dbText {gain} {
+    if {$gain <= 0} {return -inf}
+    return [format %.12g [expr {20*log10($gain)}]]
+}
+proc dbGain {text} {
+    set text [string map {, .} [string trim $text]]
+    if {$text eq "-inf"} {return 0}
+    if {![string is double -strict $text]} {error "Enter a level in dB"}
+    return [expr {pow(10, $text/20.)}]
+}
+# Room fields: key, label, kind (number, db, wet, pattern).
+set ::acousticsRoomFields {
+    width Width number depth Depth number height Height number
+    wet {Wet amplitude (dB)} wet output_db {Output (dB)} number
+    early_gain {Early level (dB)} db late_gain {Late level (dB)} db
+    wall_absorption {Wall absorption} number floor_absorption {Floor absorption} number
+    ceiling_absorption {Ceiling absorption} number predelay {Extra predelay (ms)} number
+    mx {X (0–1)} number my {Y (0–1)} number mz {Height (m)} number spacing {Mic spacing (m)} number
+    stereo {Late field stereo width} number dry_delay_scale {Dry distance scale} number
+    dry_delay_ms {Extra dry delay (ms)} number pair_angle {Pair rotation (°)} number
+    angle_l {Left direction (°)} number angle_r {Right direction (°)} number
+    mic_l {Left pattern} pattern mic_r {Right pattern} pattern
+}
+proc acousticsText {kind value} {
+    switch -- $kind {
+        db {return [dbText $value]}
+        wet {return [dbText [expr {sin($value*acos(-1)/2)}]]}
+        default {return $value}
+    }
+}
+proc acousticsValue {kind text} {
+    switch -- $kind {
+        db {return [dbGain $text]}
+        wet {
+            set gain [dbGain $text]
+            if {$gain > 1} {error "Wet amplitude: 0 dB at most"}
+            return [expr {2*asin($gain)/acos(-1)}]
+        }
+        pattern {return $text}
+        default {
+            set text [string map {, .} [string trim $text]]
+            if {![string is double -strict $text]} {error "Enter a number"}
+            return $text
+        }
+    }
+}
+proc acousticsDialog {} {
+    dialog .acoustics "VibeVerb — Church and source zones" 950x700
+    wm minsize .acoustics 640 460
+    set base [ttk::frame .acoustics.base -padding 10]; pack $base -fill both -expand 1
+    ttk::frame $base.top; pack $base.top -fill x -pady {0 8}
+    ttk::label $base.top.title -text "Church acoustics" -style Section.TLabel; pack $base.top.title -side left
+    set ::acousticsPresetPaths [dict create]
+    set folder [lindex [initialDirectory presets reverb] 1]
+    if {$folder ne ""} {
+        foreach path [lsort -dictionary [glob -nocomplain -directory $folder *.organ.json]] {
+            dict set ::acousticsPresetPaths [string range [file tail $path] 0 end-11] $path
+        }
+    }
+    set ::acousticsPreset ""
+    catch {set ::acousticsPreset [fieldLookup organ /acoustics/preset]}
+    ttk::button $base.top.load -text "Load preset" -command loadAcousticsPreset; pack $base.top.load -side right
+    ttk::combobox $base.top.preset -textvariable ::acousticsPreset -state readonly -width 30 \
+        -values [dict keys $::acousticsPresetPaths]
+    pack $base.top.preset -side right -fill x -expand 1 -padx 8
+    ttk::frame $base.bottom; pack $base.bottom -side bottom -fill x -pady {8 0}
+    ttk::button $base.bottom.cancel -text Cancel -command {destroy .acoustics}; pack $base.bottom.cancel -side right
+    ttk::button $base.bottom.apply -text "Apply layout" -style Primary.TButton -command applyAcoustics
+    pack $base.bottom.apply -side right -padx 8
+    ttk::label $base.bottom.note -text "Shared room • one common late network" -style Section.TLabel
+    pack $base.bottom.note -side left
+    set tabs [ttk::notebook $base.tabs]; pack $tabs -fill both -expand 1
+    foreach {id title} {space {Source zones & listener} decay {Decay & room} advanced Advanced late {Late engine}} {
+        $tabs add [ttk::frame $tabs.$id -padding 8] -text $title
+    }
+    array unset ::acousticsText
+    array unset ::acousticsLoaded
+    set ::acousticsRoom [acousticsFields /acoustics/room]
+    buildAcousticsSpace $tabs.space
+    buildAcousticsDecay $tabs.decay
+    buildAcousticsAdvanced $tabs.advanced
+    buildLateEngine $tabs.late
+    refreshAcousticsZones
+    grab set .acoustics
+}
+proc acousticsField {parent row column key} {
+    foreach {name label kind} $::acousticsRoomFields {if {$name eq $key} break}
+    set value [acousticsText $kind [dict get $::acousticsRoom $key]]
+    set ::acousticsText($key) $value
+    set ::acousticsLoaded($key) $value
+    ttk::label $parent.l$key -text $label
+    if {$kind eq "pattern"} {
+        ttk::combobox $parent.e$key -textvariable ::acousticsText($key) -state readonly -width 16 \
+            -values {Omni Cardioid {Wide cardioid} Supercardioid Hypercardioid {Figure 8}}
+    } else {
+        ttk::entry $parent.e$key -textvariable ::acousticsText($key) -width 16
+    }
+    grid $parent.l$key -row $row -column $column -sticky w -padx 4 -pady 3
+    grid $parent.e$key -row $row -column [expr {$column+1}] -sticky ew -padx 4 -pady 3
+}
+proc buildAcousticsSpace {f} {
+    set left [ttk::frame $f.left]; pack $left -side left -fill both -expand 1
+    set right [ttk::frame $f.right]; pack $right -side right -fill y -padx {10 0}
+    ttk::frame $left.stereo; pack $left.stereo -side bottom -fill x -pady {0 4}
+    ttk::label $left.stereo.label -text "Global stereo width (%)"; pack $left.stereo.label -side left -padx {4 8}
+    set ::acousticsText(stereo_width) [fieldLookup organ /acoustics/stereo_width]
+    set ::acousticsLoaded(stereo_width) $::acousticsText(stereo_width)
+    ttk::entry $left.stereo.value -textvariable ::acousticsText(stereo_width) -width 8; pack $left.stereo.value -side left
+    set listener [ttk::labelframe $left.listener -text "Common stereo listener" -padding 4]
+    pack $listener -side bottom -fill x -pady 4
+    set i 0
+    foreach key {mx my mz spacing} {acousticsField $listener [expr {$i/2}] [expr {2*($i%2)}] $key; incr i}
+    ttk::label $left.hint -wraplength 420 -text "C and C-sharp alternate by key. Y increases away from the main-case wall. Select a zone, then click the plan to move it."
+    pack $left.hint -side bottom -anchor w -pady 5
+    canvas $left.plan -width 320 -height 290 -background $::surface -highlightthickness 1 -highlightbackground $::rule
+    pack $left.plan -side top -fill both -expand 1
+    bind $left.plan <Configure> drawAcousticsPlan
+    bind $left.plan <Button-1> {moveAcousticsZone %x %y}
+    set ::acousticsPlan $left.plan
+    set ::acousticsZoneTable [table $right zones {name xyz gain} {155 115 50} 5 {Zone {X / Y / Z (m)} dB}]
+    bind $::acousticsZoneTable <<TreeviewSelect>> loadAcousticsZone
+    set edit [ttk::labelframe $right.edit -text "Selected source" -padding 5]; pack $edit -fill x -pady 5
+    set row 0
+    foreach {key label} {id {Zone ID} name Name x {X (m)} y {Y (m)} z {Height (m)} gain_db {Gain (dB)} stereo_width {Zone stereo width (%)}} {
+        ttk::label $edit.l$key -text $label
+        ttk::entry $edit.e$key -textvariable ::acousticsZone($key) -width 23
+        grid $edit.l$key -row $row -column 0 -sticky w
+        grid $edit.e$key -row $row -column 1 -sticky ew -pady 2
+        incr row
+    }
+    $edit.eid state readonly
+    ttk::label $edit.llayout -text "Pipe layout"
+    ttk::combobox $edit.elayout -textvariable ::acousticsZone(pipe_layout) -state readonly -width 21 \
+        -values {Centered Chromatic {Reverse chromatic} {C / C-sharp sides} Symmetrical Custom}
+    grid $edit.llayout -row $row -column 0 -sticky w
+    grid $edit.elayout -row $row -column 1 -sticky ew -pady 2
+    ttk::button $edit.positions -text "Edit pipe positions and ranks" -command {
+        set i [selected $::acousticsZoneTable]; organOp custom_positions $i
+        fieldsDialog organ /acoustics/zones/$i/pipe_positions {Individual pipe positions}}
+    grid $edit.positions -row [incr row] -column 0 -columnspan 2 -sticky w -pady 2
+    ttk::frame $right.buttons; pack $right.buttons -fill x
+    button $right.buttons apply "Apply source" applyAcousticsZone
+    button $right.buttons add "Add pair…" {askValue "Add division" "Division identifier (a C / C-sharp pair of zones)" solo addAcousticsPair}
+    button $right.buttons remove "Remove pair" removeAcousticsPair
+}
+proc buildAcousticsDecay {f} {
+    set room [ttk::labelframe $f.room -text "Rectangular room (metres)" -padding 6]; pack $room -fill x
+    set i 0
+    foreach key {width depth height} {acousticsField $room 0 [expr {2*$i}] $key; incr i}
+    set bands [ttk::labelframe $f.bands -text "Octave-band late field targets" -padding 6]; pack $bands -fill x -pady 8
+    ttk::label $bands.rt -text "RT60 (s)"; grid $bands.rt -row 1 -column 0 -sticky w
+    ttk::label $bands.gain -text "Gain (dB)"; grid $bands.gain -row 2 -column 0 -sticky w
+    set column 1
+    foreach hz {63 125 250 500 1000 2000 4000 8000} band {0 1 2 3 4 5 6 7} {
+        ttk::label $bands.h$band -text "$hz Hz"; grid $bands.h$band -row 0 -column $column -padx 3
+        foreach {key row} {rt60_bands 1 band_gain_db 2} {
+            set name $key/$band
+            set ::acousticsText($name) [dict get $::acousticsRoom $name]
+            set ::acousticsLoaded($name) $::acousticsText($name)
+            ttk::entry $bands.e[string map {/ _} $name] -textvariable ::acousticsText($name) -width 7
+            grid $bands.e[string map {/ _} $name] -row $row -column $column -padx 3 -pady 4
+        }
+        incr column
+    }
+    set mix [ttk::labelframe $f.mix -text "Mix & reflections" -padding 6]; pack $mix -fill x
+    set i 0
+    foreach key {wet output_db early_gain late_gain wall_absorption floor_absorption ceiling_absorption predelay} {
+        acousticsField $mix [expr {$i/2}] [expr {2*($i%2)}] $key; incr i
+    }
+    ttk::label $f.note -wraplength 750 -text "RT60 targets set the SDN decay in the \"room\" decay mode, for the listener's volume; the coupled volumes of the space keep their own ratios."
+    pack $f.note -anchor w -pady 8
+}
+proc buildAcousticsAdvanced {f} {
+    set fr [ttk::labelframe $f.mic -text "Stereo and microphone controls" -padding 8]; pack $fr -fill x
+    set i 0
+    foreach key {stereo dry_delay_scale dry_delay_ms pair_angle angle_l angle_r mic_l mic_r} {
+        acousticsField $fr [expr {$i/2}] [expr {2*($i%2)}] $key; incr i
+    }
+}
+proc refreshAcousticsZones {} {
+    if {![winfo exists .acoustics]} {return}
+    set ::acousticsZones [acousticsZones]
+    set keep [expr {[llength [$::acousticsZoneTable selection]] ? [selected $::acousticsZoneTable] : 0}]
+    set rows {}
+    dict for {index zone} $::acousticsZones {
+        lappend rows [list [dict get $zone name] \
+            [format "%.1f / %.1f / %.1f" [dict get $zone x] [dict get $zone y] [dict get $zone z]] \
+            [format %.1f [dict get $zone gain_db]]]
+    }
+    fill $::acousticsZoneTable $rows
+    if {$keep >= [llength $rows]} {set keep 0}
+    if {[llength $rows]} {$::acousticsZoneTable selection set $keep; $::acousticsZoneTable see $keep}
+    loadAcousticsZone
+    drawAcousticsPlan
+}
+proc loadAcousticsZone {} {
+    if {![llength [$::acousticsZoneTable selection]]} {return}
+    set zone [dict get $::acousticsZones [selected $::acousticsZoneTable]]
+    foreach key {id name x y z gain_db stereo_width} {set ::acousticsZone($key) [dict get $zone $key]}
+    set ::acousticsZone(pipe_layout) [expr {[dict exists $zone pipe_layout] ? [dict get $zone pipe_layout] : "Centered"}]
+    drawAcousticsPlan
+}
+proc applyAcousticsZone {} {
+    set i [selected $::acousticsZoneTable]
+    set pairs {}
+    foreach key {name x y z gain_db stereo_width pipe_layout} {
+        lappend pairs /acoustics/zones/$i/$key [string map {, .} $::acousticsZone($key)]
+    }
+    if {[catch {safe fields_apply organ {*}$pairs}]} {return}
+    invalidate; refreshOrgan; refreshAcousticsZones
+}
+proc addAcousticsPair {division} {
+    organOp add_division $division
+    set ::acousticsRoom [acousticsFields /acoustics/room]
+    refreshAcousticsZones
+}
+proc removeAcousticsPair {} {
+    set division [regsub {_c(s)?$} $::acousticsZone(id) {}]
+    if {[tk_messageBox -type yesno -icon question -title "Remove pair" -message "Remove the division $division and its two zones?"] ne "yes"} {return}
+    organOp remove_division $division
+    refreshAcousticsZones
+}
+proc drawAcousticsPlan {} {
+    if {![info exists ::acousticsPlan] || ![winfo exists $::acousticsPlan]} {return}
+    set c $::acousticsPlan
+    $c delete all
+    set margin 14
+    set width [expr {max(1, [winfo width $c] - 2*$margin)}]
+    set height [expr {max(1, [winfo height $c] - 2*$margin)}]
+    set roomWidth [dict get $::acousticsRoom width]; set roomDepth [dict get $::acousticsRoom depth]
+    set scale [expr {min($width/double($roomWidth), $height/double($roomDepth))}]
+    set ::acousticsPlanGeometry [list $margin $scale $roomWidth $roomDepth]
+    $c create rectangle $margin $margin [expr {$margin+$roomWidth*$scale}] [expr {$margin+$roomDepth*$scale}] -outline $::rule
+    set selected [expr {[llength [$::acousticsZoneTable selection]] ? [selected $::acousticsZoneTable] : -1}]
+    dict for {index zone} $::acousticsZones {
+        set x [expr {$margin + [dict get $zone x]*$scale}]
+        set y [expr {$margin + [dict get $zone y]*$scale}]
+        set on [expr {$index == $selected}]
+        $c create oval [expr {$x-5}] [expr {$y-5}] [expr {$x+5}] [expr {$y+5}] \
+            -fill [expr {$on ? $::graphite : "#a6a6a6"}] -outline {}
+        $c create text $x [expr {$index % 2 ? $y+13 : $y-13}] -text [dict get $zone name] -fill [expr {$on ? $::ink : $::muted}] -font {TkDefaultFont 8}
+    }
+    set mx [expr {$margin + [dict get $::acousticsRoom mx]*$roomWidth*$scale}]
+    set my [expr {$margin + [dict get $::acousticsRoom my]*$roomDepth*$scale}]
+    $c create rectangle [expr {$mx-4}] [expr {$my-4}] [expr {$mx+4}] [expr {$my+4}] -outline $::ink
+    $c create text $mx [expr {$my+12}] -text Listener -fill $::ink -font {TkDefaultFont 8}
+}
+proc moveAcousticsZone {x y} {
+    if {![llength [$::acousticsZoneTable selection]]} {return}
+    lassign $::acousticsPlanGeometry margin scale roomWidth roomDepth
+    set i [selected $::acousticsZoneTable]
+    set x [expr {max(.05, min($roomWidth-.05, ($x-$margin)/$scale))}]
+    set y [expr {max(.05, min($roomDepth-.05, ($y-$margin)/$scale))}]
+    if {[catch {safe fields_apply organ /acoustics/zones/$i/x [format %.2f $x] /acoustics/zones/$i/y [format %.2f $y]}]} {return}
+    invalidate; refreshAcousticsZones
+}
+proc loadAcousticsPreset {} {
+    if {![dict exists $::acousticsPresetPaths $::acousticsPreset]} {return}
+    organOp preset [dict get $::acousticsPresetPaths $::acousticsPreset]
+    destroy .acoustics
+    acousticsDialog
+    set ::status "Room preset loaded: $::acousticsPreset"
+}
+proc applyAcoustics {} {
+    set pairs {}
+    if {[catch {
+        foreach name [array names ::acousticsText] {
+            if {$::acousticsText($name) eq $::acousticsLoaded($name)} continue
+            if {$name eq "stereo_width"} {
+                lappend pairs /acoustics/stereo_width [acousticsValue number $::acousticsText($name)]
+                continue
+            }
+            set kind number
+            foreach {key label k} $::acousticsRoomFields {if {$key eq $name} {set kind $k}}
+            lappend pairs /acoustics/room/$name [acousticsValue $kind $::acousticsText($name)]
+        }
+    } message]} {
+        tk_messageBox -icon error -title "Church acoustics" -message $message -parent .acoustics
+        return
+    }
+    if {[llength $pairs] && [catch {safe fields_apply organ {*}$pairs}]} {return}
+    if {![applyLateEngine]} {return}
+    destroy .acoustics
+    refreshOrgan
+    set ::status "Acoustics updated"
 }

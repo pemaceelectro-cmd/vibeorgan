@@ -41,6 +41,8 @@ void StudioWindow::refreshScopeDiagnostics() {
         } catch (const std::exception&) {
         }
     }
+    if (voiceDiagnostics_)
+        voiceDiagnostics_->setText(q(scopeDiagnostics_));
     if (auto* d = existing("monitor"))
         d->findChild<QLabel*>("diagnostics")->setText(q(scopeDiagnostics_));
 }
@@ -79,12 +81,15 @@ void StudioWindow::scopeDialog() {
     layout->addWidget(plot, 1);
     label("info");
     label("peak")->setText(q(meterText_));
+    // The window and the embedded monitor of the Voices tab share the source and scaling.
     connect(mode, &QComboBox::currentTextChanged, d, [this, plot](const QString& text) {
+        voiceScopeMode_->setCurrentText(text);
         scopeMode_ = s(text);
         updateScopeText();
         plot->update();
     });
     connect(normalize, &QCheckBox::toggled, d, [this, plot](bool on) {
+        voiceScopeNormalize_->setChecked(on);
         scopeNormalize_ = on;
         updateScopeText();
         plot->update();
@@ -98,20 +103,16 @@ void StudioWindow::clearScope() {
     scopeData_.clear();
     scopeInfo_ = "Start playback";
     scopeTuner_ = "Tuner: —";
-    if (auto* d = existing("monitor")) {
-        updateScopeText();
+    updateScopeText();
+    if (auto* d = existing("monitor"))
         d->findChild<Sketch*>("plot")->update();
-    }
-    if (scopeView_ == ScopeView::Live) {
+    if (scopeView_ == ScopeView::Live)
         scopeView_ = ScopeView::None;
+    if (voiceScope_)
         voiceScope_->update();
-    }
 }
 
 void StudioWindow::updateScopeText() {
-    auto* d = existing("monitor");
-    if (!d)
-        return;
     if (scopeData_.size() >= 11) {
         const auto& a = scopeData_;
         const double measured = toNumber(a[7]), target = toNumber(a[8]);
@@ -156,6 +157,13 @@ void StudioWindow::updateScopeText() {
                 scopeInfo_ += " | L: solid, R: dashed";
         }
     }
+    if (voiceTuner_) {
+        voiceTuner_->setText(q(scopeTuner_));
+        voiceScopeInfo_->setText(q(scopeInfo_));
+    }
+    auto* d = existing("monitor");
+    if (!d)
+        return;
     d->findChild<QLabel*>("tuner")->setText(q(scopeTuner_));
     d->findChild<QLabel*>("info")->setText(q(scopeInfo_));
     d->findChild<QLabel*>("peak")->setText(q(meterText_));
@@ -171,7 +179,7 @@ void StudioWindow::drawScope(QPainter& p, QSize size) {
     if (positions.size() < 2)
         return;
     const double w = size.width(), h = size.height();
-    if (w < 60 || h < 50)
+    if (w < 60 || h < 30)
         return;
     const double l = 48, r = w - 12, t = 12, b = h - 25;
     struct Trace {
@@ -231,9 +239,10 @@ void StudioWindow::drawScope(QPainter& p, QSize size) {
 }
 
 void StudioWindow::updateAudioMonitor() {
+    // The Voices tab shows the waveform and tuner beside the parameters, as in the Python
+    // Studio; the Monitor window shows the same view for the other workspaces.
     const bool active = existing("monitor") != nullptr;
-    const bool embedded = audioReady_ && currentWorkspace() == "voice" &&
-                          (!pressed_.empty() || !midiHeld_.empty());
+    const bool embedded = audioReady_ && currentWorkspace() == "voice";
     std::string reply;
     try {
         reply = call({"audio_monitor", active || embedded ? "waveform" : "meter"});
@@ -248,13 +257,13 @@ void StudioWindow::updateAudioMonitor() {
                                 (peak > 1 ? " — clipping" : "")
                           : "Peak -inf dBFS";
     level_->setText(q(meterText_));
-    if (active) {
-        scopeData_ = a;
-        updateScopeText();
+    if (!active && !embedded)
+        return;
+    scopeData_ = a;
+    updateScopeText();
+    if (active)
         existing("monitor")->findChild<Sketch*>("plot")->update();
-    }
-    if (embedded && a.size() >= 11 && a[9] == "1" && items(a[4]).size() >= 2) {
-        liveFrame_ = a;
+    if (embedded && a.size() >= 11 && items(a[4]).size() >= 2) {
         scopeView_ = ScopeView::Live;
         voiceScope_->update();
     }

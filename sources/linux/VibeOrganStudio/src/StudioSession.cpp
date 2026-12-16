@@ -8,6 +8,7 @@
 #include "MidiInput.h"
 #include "VoiceAnalysis.h"
 #include "EditorOperations.h"
+#include "EditorLabels.h"
 #include "OrganSchema.h"
 #include "sdn/SdnPresets.h"
 #include "PitchResampler.h"
@@ -199,7 +200,7 @@ namespace studio {
                 if(calibrationJob && (job.joinable()||calibrationPending) &&
                     c!="poll" && c!="cancel" && c!="calibration_state" && c!="calibration_report" &&
                     c!="calibration_apply" && c!="calibration_discard" && c!="stop_audio" &&
-                    c!="voice_rows" && c!="voice_character" && c!="voice_diagnostics" && c!="voice_name" && c!="json" && c!="render_progress" && c!="audio_monitor" && c!="dirty" && c!="midi_input_poll" &&
+                    c!="voice_rows" && c!="voice_layout" && c!="voice_range" && c!="voice_target_text" && c!="voice_footages" && c!="voice_character" && c!="voice_diagnostics" && c!="voice_name" && c!="json" && c!="render_progress" && c!="audio_monitor" && c!="dirty" && c!="midi_input_poll" &&
                     c!="audio_gain" && c!="midi_paused" &&
                     c!="midi_inputs" && c!="midi_playing" && c!="midi_notes" && c!="organ_compass" && c!="midi_keyboard_divisions" && !(c=="midi_wet" && a.size()==1))
                     throw std::runtime_error("Finish or cancel the bank calibration first");
@@ -483,7 +484,7 @@ namespace studio {
                 if(c=="stop_mapping") {int note=integer(k(1));if(note<0||note>127)throw std::runtime_error("Invalid MIDI note");auto& sections=stop.at("sections");int sec=0;for(int i=0;i<int(sections.size());++i)if(sections[i]["start_midi"].get<int>()<=note)sec=i;std::vector<std::string> rows;for(auto& r:sections[sec]["pipes"])for(auto& entry:stop["voices"])if(entry["id"]==r["voice_id"]){auto& v=entry["voice"];double nominal=frequency(v,note);double f=nominal*std::exp2(r["detune_cents"].get<double>()/1200.);auto& names=v["parameters"];auto idx=std::find(names.begin(),names.end(),"outputLevel")-names.begin();double g=r["gain"].get<double>()*r["note_gains"][note].get<double>()*sections[sec]["gain"].get<double>()*stop["master_gain"].get<double>()*v["values"][note][idx].get<double>();rows.push_back(joinList({str(v["register"]),std::to_string(f),std::to_string(g>0?20*std::log10(g):-160),(f<20||nominal<20)?"Below 20 Hz":(f>=21600||nominal>=21600)?"Nyquist guard":"Playable"}));}return joinList({std::to_string(sec),joinList(rows)});}
                 if(c=="dirty")return doc(k(1))==saved.at(k(1))?"0":"1";
                 if(c=="import_voices") {auto draft=stop;for(size_t i=1;i<a.size();++i){auto path=fs::u8path(k(i));importVoice(draft,read(path),path.filename().u8string());}validateStop(draft);stop=std::move(draft);return "Voices imported";}
-                if(c=="import_stops") {auto draft=organ;for(size_t i=2;i<a.size();++i)addStop(draft,read(fs::u8path(k(i))),k(1),false);engine(draft);organ=std::move(draft);return "Stops imported";}
+                if(c=="import_stops") {auto draft=organ;for(size_t i=2;i<a.size();++i){auto imported=read(fs::u8path(k(i)));std::string division=k(1);if(division.empty()){division=imported.value("division_id",std::string());if(!draft.at("compasses").contains(division))division=draft.at("compasses").begin().key();}addStop(draft,std::move(imported),division,false);}engine(draft);organ=std::move(draft);return "Stops imported";}
                 if(c=="open") {
                     auto j=read(fs::u8path(k(2)));
                     validate(k(1), j);
@@ -566,6 +567,98 @@ namespace studio {
                     return "Voicing propagated; retune before use";
                 }
 
+                // Presentation rows for the editors (EditorLabels.h): Python Studio labels and dB text.
+                if(c=="voice_layout") {
+                    const bool flue=voice.at("type")=="flue";
+                    const auto& names=voice.at("parameters");
+                    std::vector<std::string> groups;
+                    for(const auto& group:voiceParameterGroups(str(voice.at("type")))) {
+                        std::vector<std::string> rows;
+                        for(const auto& p:group.parameters) {
+                            auto i=size_t(std::find(names.begin(),names.end(),p.name)-names.begin());
+                            if(i>=names.size())continue;
+                            const auto bound=flue?organ::schema::flue[i]:organ::schema::reed[i];
+                            rows.push_back(joinList({p.name,p.label,Json(bound.lo).dump(),Json(bound.hi).dump(),sampleText(p.step)}));
+                        }
+                        groups.push_back(joinList({group.heading,joinList(rows)}));
+                    }
+                    return joinList(groups);
+                }
+                if(c=="voice_footages") {std::vector<std::string> rows;for(const auto& [name,ratio]:footages())rows.push_back(joinList({name,sampleText(ratio)}));return joinList(rows);}
+                if(c=="voice_range") {
+                    int first=-1,last=-1;
+                    for(int n=0;n<128;++n){double f=frequency(voice,n);if(f>=20&&f<21600){if(first<0)first=n;last=n;}}
+                    if(first<0)return "No playable note";
+                    const std::string dash="\xE2\x80\x93";
+                    return "MIDI "+std::to_string(first)+dash+std::to_string(last)+" | "+noteName(first)+dash+noteName(last)+" | 20"+dash+"<21600 Hz";
+                }
+                if(c=="voice_target_text") {
+                    int n=integer(k(1));char text[96];
+                    std::snprintf(text,sizeof text,"%s | MIDI %d | %.5f Hz (\xC3\x97%.5g)",noteName(n).c_str(),n,frequency(voice,n),voice.at("frequency_multiplier").get<double>());
+                    return text;
+                }
+                if(c=="stop_library") {
+                    std::vector<std::string> out;
+                    for(auto& v:stop["voices"])out.push_back(joinList({str(v["id"]),libraryVoiceName(v),str(v["voice"]["type"]),footageText(v["voice"]["frequency_multiplier"].get<double>())}));
+                    return joinList(out);
+                }
+                if(c=="stop_section_labels")return joinList(sectionLabels(stop));
+                if(c=="stop_undo_available") {
+                    if(removedSection.is_null())return "0";
+                    for(auto& section:stop.at("sections"))if(section.at("start_midi")==removedSection.at("start_midi"))return "0";
+                    return "1";
+                }
+                if(c=="stop_levels") {
+                    // Master, section, and for a rank its gain and key trim at a note, in dB text.
+                    int sec=integer(k(1));
+                    const auto& section=stop.at("sections").at(sec);
+                    std::vector<std::string> out{dbText(stop.at("master_gain")),dbText(section.at("gain"))};
+                    if(a.size()>3) {const auto& rank=section.at("pipes").at(integer(k(2)));out.push_back(dbText(rank.at("gain")));out.push_back(dbText(rank.at("note_gains").at(integer(k(3)))));}
+                    return joinList(out);
+                }
+                if(c=="stop_set_levels") {
+                    // stop_set_levels section rank note master section rank key: blank values keep the gain.
+                    auto draft=stop;int sec=integer(k(1));
+                    auto set=[&](Json& target,const std::string& text){if(!text.empty())target=gainFromDb(dbValue(text));};
+                    set(draft["master_gain"],k(4));
+                    set(draft.at("sections").at(sec)["gain"],k(5));
+                    if(k(2)!="-1") {auto& rank=draft.at("sections").at(sec).at("pipes").at(integer(k(2)));set(rank["gain"],k(6));set(rank["note_gains"].at(integer(k(3))),k(7));}
+                    validateStop(draft);
+                    if(draft!=stop){stop=std::move(draft);playback.stop();playbackWorkspace.clear();return "Volumes updated";}
+                    return "";
+                }
+                if(c=="stop_rank_rows") {
+                    int sec=integer(k(1)),note=integer(k(2));
+                    if(note<0||note>127)throw std::runtime_error("Invalid MIDI note");
+                    std::vector<std::string> out;
+                    for(auto& r:stop.at("sections").at(sec).at("pipes"))for(auto& entry:stop["voices"])if(entry["id"]==r["voice_id"]) {
+                        const auto& v=entry["voice"];
+                        double cents=r["detune_cents"].get<double>(),nominal=frequency(v,note),f=nominal*std::exp2(cents/1200.);
+                        char hz[32],detune[32];
+                        std::snprintf(hz,sizeof hz,"%.2f",f);std::snprintf(detune,sizeof detune,"%+.2f",cents);
+                        std::string status=(nominal<20||f<20)?"Below 20 Hz":(nominal>=21600||f>=21600)?"Nyquist guard":hz;
+                        auto db=[](double g){if(g<=0)return std::string("-inf");char t[32];std::snprintf(t,sizeof t,"%.1f",20*std::log10(g));return std::string(t);};
+                        out.push_back(joinList({libraryVoiceName(entry),footageText(v["frequency_multiplier"].get<double>()),detune,db(r["gain"].get<double>()),db(r["note_gains"].at(note).get<double>()),status}));
+                    }
+                    return joinList(out);
+                }
+                if(c=="stop_set_detune") {
+                    auto draft=stop;double cents=number(k(3));
+                    if(cents<-50||cents>50)throw std::runtime_error("Pitch offset: -50 to +50 cents");
+                    draft.at("sections").at(integer(k(1))).at("pipes").at(integer(k(2)))["detune_cents"]=cents;
+                    validateStop(draft);stop=std::move(draft);playback.stop();playbackWorkspace.clear();return "Fine tuning updated";
+                }
+                if(c=="stop_set_division") {auto draft=stop;draft["division_id"]=k(1);validateStop(draft);stop=std::move(draft);playback.stop();playbackWorkspace.clear();return "Division updated";}
+                if(c=="stop_set_name") {auto draft=stop;draft["name"]=k(1);validateStop(draft);if(draft!=stop)stop=std::move(draft);return "";}
+                if(c=="organ_summary") {
+                    const auto& ac=organ.at("acoustics");
+                    const std::string dot="  \xE2\x80\xA2  ";
+                    return str(ac.value("preset",Json("Custom room")))+dot+std::to_string(ac.at("zones").size())+" configured zones"+dot+
+                        std::to_string(organ.at("stops").size())+" stops"+dot+std::to_string(organ.value("couplers",Json::array()).size())+" couplers";
+                }
+                if(c=="organ_master")return dbText(organ.at("master_gain"));
+                if(c=="organ_set_master") {auto draft=organ;draft["master_gain"]=gainFromDb(dbValue(k(1)));engine(draft);if(draft!=organ){organ=std::move(draft);playback.stop();playbackWorkspace.clear();return "Organ master updated";}return "";}
+                if(c=="organ_set_name") {auto draft=organ;draft["name"]=k(1);if(draft!=organ){engine(draft);organ=std::move(draft);}return "";}
                 if(c=="stop_voices") {
                     std::vector<std::string> out;
                     for(auto& v:stop["voices"])out.push_back(joinList({str(v["id"]), str(v["voice"]["register"]), str(v["voice"]["frequency_multiplier"])}));
@@ -643,7 +736,7 @@ namespace studio {
                 }
                 if(c=="organ_rows") {
                     std::vector<std::string> out;
-                    for(auto& e:organ["stops"])out.push_back(joinList({e["enabled"].get<bool>()?"On":"Off", str(e["stop"]["name"]), str(e["stop"]["division_id"])}));
+                    for(auto& e:organ["stops"])out.push_back(joinList({e["enabled"].get<bool>()?"Yes":"No", str(e["stop"]["name"]), str(e["stop"]["division_id"]), dbText(e["stop"]["master_gain"])}));
                     return joinList(out);
                 }
                 if(c=="organ_divisions") {

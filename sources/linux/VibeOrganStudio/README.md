@@ -48,7 +48,8 @@ the document behaviour of both versions stays the same:
 | File | Contents |
 | --- | --- |
 | `gui/StudioWindow.cpp` | Window, commands, transport, keyboard, MIDI input, background job polling |
-| `gui/Workspaces.cpp` | The four workspaces and the voice parameter editor |
+| `gui/Workspaces.cpp` | The four workspaces, the voice parameter editor and the fine tuning dialog |
+| `gui/Acoustics.cpp` | The Church acoustics dialog: zones and listener, decay and room, advanced, late engine |
 | `gui/Dialogs.cpp` | JSON, fields, references, voice and rank tools, couplers, acoustics, zones, wind, late reverberation, routes, MIDI registration |
 | `gui/Monitor.cpp` | Waveform monitor and tuner, bank calibration, audio output |
 | `gui/PianoRoll.cpp` | Piano roll and automation |
@@ -60,7 +61,8 @@ the document behaviour of both versions stays the same:
 `studio_scope_preferences`), `studio_session` (the commands and the list notation), and two
 Qt window tests with the offscreen platform. `studio_qt_blank` checks a fresh start;
 `studio_qt_fixtures` runs the workflows of the Windows GUI smoke tests (`--smoke` and
-`tests/EditorSmoke.tcl`) through the Qt widgets: voice presets, dials and character fields,
+`tests/EditorSmoke.tcl`) through the Qt widgets: voice presets, sliders, dB levels and character fields, breaks and fine tuning, organ name
+and master, church acoustics,
 structured fields, rank tools, organ registration, zones, late reverberation, couplers,
 wind, keyboard and MIDI input with sustain, the MIDI transport, the piano roll, automation,
 routes and the MIDI registration. Set `STUDIO_QT_SCREENSHOTS=<folder>` to save the windows.

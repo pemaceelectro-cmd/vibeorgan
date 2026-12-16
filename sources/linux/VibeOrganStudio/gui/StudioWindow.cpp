@@ -168,7 +168,7 @@ StudioWindow::StudioWindow(Session& session, std::string examples, QWidget* pare
     buildHeader(layout);
 
     tabs_ = new QTabWidget;
-    const char* titles[] = {"Voices", "Stops", "Organ", "MIDI Offline"};
+    const char* titles[] = {"1  Voices", "2  Stops", "3  Organ", "4  MIDI Offline"};
     for (int i = 0; i < 4; ++i) {
         auto* page = new QWidget;
         if (i == 0)
@@ -418,6 +418,11 @@ void StudioWindow::buildTransport(QVBoxLayout* layout) {
             });
     });
     dry_ = new QCheckBox("Dry");
+    if (auto* voiceDry = findChild<QCheckBox*>("voiceDry"))
+        connect(dry_, &QCheckBox::toggled, voiceDry, [voiceDry](bool on) {
+            const QSignalBlocker blocker(voiceDry);
+            voiceDry->setChecked(on);
+        });
     connect(dry_, &QCheckBox::clicked, this, [this] { guard([this] { wetChanged(); }); });
     auto* monitor = new QPushButton("Monitor");
     connect(monitor, &QPushButton::clicked, this, [this] { guard([this] { scopeDialog(); }); });
@@ -690,6 +695,7 @@ void StudioWindow::note(int n, bool on) {
         pressed_.erase(std::remove(pressed_.begin(), pressed_.end(), n), pressed_.end());
     }
     keyboard_->update();
+    syncVoicePlayButton();
 }
 
 void StudioWindow::toggleNote(int n) {
@@ -761,6 +767,7 @@ void StudioWindow::releaseKeys() {
             call({"note", std::to_string(pressedDivision_), std::to_string(n), "0"});
     pressed_.clear();
     keyboard_->update();
+    syncVoicePlayButton();
 }
 
 void StudioWindow::playSelected() {

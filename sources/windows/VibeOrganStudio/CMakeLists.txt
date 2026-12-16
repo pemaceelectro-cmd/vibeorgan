@@ -21,6 +21,7 @@ add_library(studio_core STATIC
     src/MidiStream.cpp
     src/VoiceAnalysis.cpp
     src/EditorOperations.cpp
+    src/EditorLabels.cpp
     src/AudioPreferences.cpp
     src/Scope.cpp)
 target_link_libraries(studio_core PUBLIC organ_core nlohmann_json::nlohmann_json)
@@ -103,6 +104,7 @@ if(BUILD_TESTING)
     studio_test(studio_calibration studio_calibration_test CalibrationTest.cpp)
     studio_test(studio_editor_operations studio_editor_operations_test EditorOperationsTest.cpp)
     studio_test(studio_scope_preferences studio_scope_preferences_test ScopePreferencesTest.cpp)
+    studio_test(studio_editor_labels studio_editor_labels_test EditorLabelsTest.cpp)
 
     if(STUDIO_GUI AND STUDIO_PORTAUDIO)
         # Opt-in hardware/virtual-device smoke test. Never open a user's audio

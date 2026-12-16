@@ -101,7 +101,8 @@ struct StudioWindowTest {
         check(w.scopeView_ == StudioWindow::ScopeView::Analysis, "Measure did not draw");
         check(w.voiceRows_.size() >= 20, "Missing voice parameter rows");
         tab("stop");
-        check(w.sections_->topLevelItemCount() >= 1, "Missing sections");
+        check(!w.stopSectionStarts().empty() && w.stopSectionChoice_->count() >= 1,
+              "Missing sections");
         tab("organ");
         const int stops = w.registration_->topLevelItemCount();
         if (blank) {
@@ -164,17 +165,31 @@ struct StudioWindowTest {
         settle();
         check(voiceValue("pressure") == .75, "Text parameter did not apply");
 
-        auto* dial = w.voiceRows_["pressure"].dial;
-        mouse(dial, QEvent::MouseButtonPress, {18, 22}, Qt::LeftButton, Qt::LeftButton);
-        mouse(dial, QEvent::MouseMove, {18, 10}, Qt::NoButton, Qt::LeftButton);
-        check(voiceValue("pressure") == .75, "Dial drag committed before release");
-        mouse(dial, QEvent::MouseButtonRelease, {18, 10}, Qt::LeftButton, Qt::NoButton);
+        // The slider previews while held and applies on release, snapped to its step.
+        auto& row = w.voiceRows_["pressure"];
+        row.slider->setSliderDown(true);
+        row.slider->moved(1.004);
+        check(voiceValue("pressure") == .75, "Slider drag committed before release");
+        row.slider->setSliderDown(false);
+        row.slider->finished(1.004);
         settle();
-        const auto& row = w.voiceRows_["pressure"];
-        const double expected = std::clamp(.75 + 12 * (row.hi - row.lo) / 160, row.lo, row.hi);
-        check(std::abs(voiceValue("pressure") - expected) < 1e-9 &&
-                  std::abs(toNumber(s(row.entry->text())) - expected) < 1e-9,
-              "Dial did not apply or synchronize the text");
+        check(voiceValue("pressure") == 1. && w.voiceRows_["pressure"].entry->text() == "1",
+              "Slider did not snap, apply or synchronize the text");
+        // The output level is edited in dB and stored as a linear gain.
+        auto* level = w.voiceRows_["outputLevel"].entry;
+        level->setText("-6");
+        QTest::keyClick(level, Qt::Key_Return);
+        settle();
+        check(std::abs(voiceValue("outputLevel") - std::pow(10., -6 / 20.)) < 1e-9,
+              "Output level in dB did not apply");
+        check(w.voiceTermination_->isVisibleTo(&w), "Flue termination row hidden");
+        w.voiceFootage_->setCurrentIndex(1);
+        Q_EMIT w.voiceFootage_->activated(1);
+        settle();
+        check(toNumber(w.fieldLookup("voice", "/frequency_multiplier")) == .5,
+              "Footage did not apply");
+        check(w.voiceTarget_->text() == q(run({"voice_target_text", s(w.voiceNote_->text())})),
+              "Target text not refreshed");
 
         // Voice-wide character: typed value, bounds, removal and the loaded character.
         check(w.characterRows_.count("wind_pitch_cents"), "Flue character controls missing");
@@ -212,13 +227,62 @@ struct StudioWindowTest {
               "Structured voice field not applied");
 
         tab("stop");
+        w.stopSection_ = 0;
         w.refreshStop();
-        select(w.sections_, 0);
         select(w.ranks_, 0);
-        w.quickRankGain("mute");
+        w.stopQuickGain("mute");
         check(toNumber(rows(run({"stop_ranks", "0"}))[0].at(1), -1) == 0, "Quick rank mute failed");
-        w.quickRankGain("0");
+        w.stopQuickGain("0");
         check(toNumber(rows(run({"stop_ranks", "0"}))[0].at(1), -1) == 1, "Quick rank reset failed");
+        // Typed volumes in dB: the key trim applies to the selected key and pipe.
+        w.selectedNote_ = 69;
+        w.refreshRanks();
+        w.stopKeyDb_->setText("-6");
+        QTest::keyClick(w.stopKeyDb_, Qt::Key_Return);
+        settle();
+        check(std::abs(toNumber(run({"stop_key_gain", "0", "0", "69"})) + 6) < 1e-4, "Key trim in dB");
+        w.stopPipeDb_->setText("-3");
+        w.commitStopLevels();
+        check(std::abs(toNumber(rows(run({"stop_ranks", "0"}))[0].at(1)) - std::pow(10., -.15)) < 1e-9,
+              "Pipe gain in dB");
+        w.stopQuickGain("0");
+        // Breaks: add an empty section, navigate, remove it and restore it with Undo.
+        const auto sections = w.stopSectionStarts().size();
+        w.toggleBreakTools();
+        check(w.stopOverview_->isVisibleTo(&w), "Break tools hidden");
+        w.stopBreakChoice_->setCurrentIndex(w.stopBreakChoice_->findText(q("72 \xE2\x80\x94 C4")));
+        if (w.stopBreakChoice_->currentIndex() < 0)
+            w.stopBreakChoice_->setCurrentIndex(w.stopBreakChoice_->findText("72", Qt::MatchStartsWith));
+        w.addStopBreak();
+        check(w.stopSectionStarts().size() == sections + 1 && w.stopSection_ == 1,
+              "Empty break not added");
+        check(w.ranks_->topLevelItemCount() == 0, "New section is not empty");
+        w.stopPrevious_->click();
+        check(w.stopSection_ == 0, "Previous section");
+        w.stopNext_->click();
+        w.removeStopBreak();
+        check(w.stopSectionStarts().size() == sections, "Break not removed");
+        check(w.stopUndoBreak_->isEnabled(), "Undo not offered");
+        w.undoStopBreak();
+        check(w.stopSectionStarts().size() == sections + 1, "Break not restored");
+        w.switchStopSection(1);
+        w.removeStopBreak();
+        w.toggleBreakTools();
+        // Library: add a duplicate pipe, fine-tune it, then remove it.
+        select(w.voices_, 0);
+        w.stopAddVoice();
+        const int count = int(rows(run({"stop_ranks", "0"})).size());
+        select(w.ranks_, count - 1);
+        w.fineTuningDialog();
+        settle();
+        auto* cents = w.existing("fine")->findChild<Entry*>("fineCents");
+        cents->setText("3.5");
+        QTest::keyClick(cents, Qt::Key_Return);
+        settle();
+        check(rows(run({"stop_rank_rows", "0", "69"})).back().at(2) == "+3.50", "Fine tuning");
+        select(w.ranks_, count - 1);
+        w.stopRemoveRank();
+        check(int(rows(run({"stop_ranks", "0"})).size()) == count - 1, "Pipe removal");
         w.rankTools();
         settle();
         auto* tools = w.existing("rankTools");
@@ -229,6 +293,7 @@ struct StudioWindowTest {
         check(std::abs(toNumber(run({"stop_key_gain", "0", "0", "69"})) + 6) < 1e-4,
               "Key gain control");
         w.destroyDialog("rankTools");
+        expectNoErrors("stops");
 
         tab("organ");
         const auto compass = items(run({"organ_compass", w.divisionValue()}));
@@ -262,6 +327,47 @@ struct StudioWindowTest {
         w.existing("late")->findChild<QPushButton*>("lateApply")->click();
         settle();
         expectNoErrors("late reverberation");
+
+        // Organ name, master level, compass and the Church acoustics dialog.
+        w.organName_->setText("Smoke organ");
+        w.commitOrganName();
+        check(w.fieldLookup("organ", "/name") == "Smoke organ" &&
+                  w.organSummary_->text().contains("stops"),
+              "Organ name");
+        const auto master = run({"organ_master"});
+        w.organMaster_->setText("-2");
+        w.commitOrganMaster();
+        check(run({"organ_master"}) == "-2", "Organ master in dB");
+        w.organMaster_->setText(q(master));
+        w.commitOrganMaster();
+        w.compassDialog();
+        settle();
+        w.destroyDialog("compass");
+        w.acousticsDialog();
+        settle();
+        auto* acoustics = w.existing("acoustics");
+        auto* acousticsTabs = acoustics->findChild<QTabWidget*>("acousticsTabs");
+        check(acousticsTabs && acousticsTabs->count() == 4, "Acoustics tabs");
+        for (int i : {1, 2, 3, 0}) {
+            acousticsTabs->setCurrentIndex(i);
+            settle();
+        }
+        select(acoustics->findChild<QTreeWidget*>(), 0);
+        acoustics->findChild<Entry*>("zone_gain_db")->setText("-1.5");
+        w.applyAcousticsZone();
+        check(toNumber(w.fieldLookup("organ", "/acoustics/zones/0/gain_db")) == -1.5, "Zone gain");
+        acoustics->findChild<Entry*>("zone_gain_db")->setText("0");
+        w.applyAcousticsZone();
+        acoustics->findChild<Entry*>("room_rt60_bands/3")->setText("4.5");
+        acoustics->findChild<Entry*>("room_early_gain")->setText("-3");
+        acoustics->findChild<QPushButton*>("acousticsApply")->click();
+        settle();
+        check(toNumber(w.fieldLookup("organ", "/acoustics/room/rt60_bands/3")) == 4.5, "RT60 band");
+        check(std::abs(toNumber(w.fieldLookup("organ", "/acoustics/room/early_gain")) -
+                       std::pow(10., -3 / 20.)) < 1e-9,
+              "Early level in dB");
+        check(!w.existing("acoustics"), "Acoustics dialog stayed open");
+        expectNoErrors("acoustics");
 
         run({"organ_operation", "add_division", "solo"});
         w.refreshOrgan();
@@ -390,7 +496,7 @@ struct StudioWindowTest {
 
         tab("voice");
         w.audioReady_ = false;
-        w.liveFrame_ = items("1 {} {} {0 1 0} {0 .5 1} 12 1 440 440 1 1");
+        w.scopeData_ = items("1 {} {} {0 1 0} {0 .5 1} 12 1 440 440 1 1");
         w.scopeView_ = StudioWindow::ScopeView::Live;
         w.voiceScope_->repaint();
         w.clearScope();
@@ -565,7 +671,8 @@ struct StudioWindowTest {
         w.destroyDialog("monitor");
         expectNoErrors("MIDI tools");
         (void)examples;
-        std::cout << "Extended editor GUI test: voice presets and dials, structured fields, "
+        std::cout << "Extended editor GUI test: voice presets and sliders, dB levels, breaks and "
+                     "fine tuning, organ name and master, church acoustics, structured fields, "
                      "reference notes, rank gains, zone placement, late reverberation, couplers, "
                      "wind, keyboard and MIDI input, MIDI registration, note editing, undo, tempo, "
                      "automation and routes passed\n";

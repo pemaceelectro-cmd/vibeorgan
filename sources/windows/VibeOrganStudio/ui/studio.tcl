@@ -183,11 +183,12 @@ proc field {parent label variable width} {
     ttk::entry $parent.e$variable -textvariable ::$variable -width $width
     pack $parent.l$variable $parent.e$variable -side left -padx 3
 }
-proc table {parent id columns widths height} {
+proc table {parent id columns widths height {headings {}}} {
     ttk::frame $parent.$id
     set w $parent.$id.t
+    if {![llength $headings]} {set headings $columns}
     ttk::treeview $w -columns $columns -show headings -height $height -selectmode browse
-    foreach col $columns width $widths {$w heading $col -text $col; $w column $col -width $width -minwidth 45 -stretch 1}
+    foreach col $columns width $widths heading $headings {$w heading $col -text $heading; $w column $col -width $width -minwidth 45 -stretch 1}
     ttk::scrollbar $parent.$id.y -orient vertical -command [list $w yview]
     $w configure -yscrollcommand [list $parent.$id.y set]
     pack $parent.$id.y -side right -fill y
@@ -208,29 +209,15 @@ proc fill {w rows} {
     if {[llength $selected] && [$w exists [lindex $selected 0]]} {$w selection set [lindex $selected 0]}
 }
 proc selected {w} {set s [$w selection]; if {![llength $s]} {error "Select a row first"}; return [lindex $s 0]}
-proc selectedSection {} {if {![llength [$::sections selection]]} {return 0}; return [selected $::sections]}
-proc voiceId {} {return [lindex [$::voices item [selected $::voices] -values] 0]}
 proc halt {} {catch {studio stop_audio}; syncMidiTransport; set ::audioReady 0; set ::pressed {}; set ::midiHeld {}; set ::midiSustain {}; set ::meterText "Peak -inf dBFS"; clearScope; paintKeyboard}
 proc invalidate {} {halt}
 proc refreshVoice {} {
     if {![string is integer -strict $::voiceNote] || $::voiceNote<0 || $::voiceNote>127} {return}
-    .tabs.voice.summary configure -text [studio voice_name]
     refreshVoiceParameters $::voiceNote
+    refreshVoiceHeader
+    syncVoicePlayButton
     refreshVoicePreset .tabs.voice.preset.choice
     if {[winfo exists .monitor.c]} {refreshScopeDiagnostics}
-}
-proc refreshRanks {} {fill $::ranks [studio stop_ranks [selectedSection]]}
-proc refreshStop {} {
-    fill $::voices [studio stop_voices]
-    fill $::sections [studio stop_sections]
-    if {![llength [$::sections selection]]} {$::sections selection set 0}
-    refreshRanks
-}
-proc refreshOrgan {} {
-    fill $::registration [studio organ_rows]
-    set ds [studio organ_divisions]
-    .tabs.organ.actions.division configure -values $ds
-    if {$::division ni $ds} {set ::division [lindex $ds 0]}
 }
 proc refreshMidi {} {
     .tabs.midi.info configure -text [studio midi_info]
@@ -305,7 +292,8 @@ proc loadTemplate {} {set p [tk_getOpenFile {*}[initialDirectory voices] -filety
 proc analyze {} {
     set a [safe voice_analyze $::voiceNote]
     set ::status [format "Target %.4f Hz | measured %.4f Hz | %.3f cents (indicative)" {*}[lrange $a 0 2]]
-    set c .tabs.voice.scope; $c delete all
+    .tabs.voice.body.monitor.tabs select 0
+    set c $::voiceScopeCanvas; $c delete all
     set w [expr {max(300,[winfo width $c])}]; set h [expr {max(80,[winfo height $c])}]
     $c create line 0 [expr {$h/2}] $w [expr {$h/2}] -fill #575757
     set xy {}; set i 0; foreach x [lindex $a 3] {lappend xy [expr {$i*$w*.63/499.0}] [expr {$h/2.0-$x*$h*.42}]; incr i}
@@ -328,13 +316,17 @@ proc newOrganTemplate {} {
 }
 
 proc importVoice {} {set paths [tk_getOpenFile -multiple 1 {*}[initialDirectory voices] -filetypes {{{Voice bank} *.voice.organ}}]; if {[llength $paths]} {safe import_voices {*}$paths; invalidate; refreshStop}}
-proc importStop {} {set paths [tk_getOpenFile -multiple 1 {*}[initialDirectory stops] -filetypes {{{Stop} *.stop.json}}]; if {[llength $paths]} {safe import_stops $::division {*}$paths; invalidate; refreshOrgan}}
+proc importStop {} {set paths [tk_getOpenFile -multiple 1 {*}[initialDirectory stops] -filetypes {{{Stop} *.stop.json}}]; if {[llength $paths]} {safe import_stops "" {*}$paths; invalidate; refreshOrgan}}
 proc sendVoice {} {safe send_voice; invalidate; refreshStop; .tabs select .tabs.stop}
 proc editLibraryVoice {} {if {![confirmReplace voice]} {return}; set ::checkoutVoice [voiceId]; safe edit_library_voice $::checkoutVoice; invalidate; refreshVoice; .tabs select .tabs.voice}
 proc replaceVoice {} {if {$::checkoutVoice eq ""} {error "Open a library voice first"}; safe replace_library_voice $::checkoutVoice; invalidate; refreshStop; .tabs select .tabs.stop}
-proc sendStop {} {safe send_stop $::division; invalidate; refreshOrgan; .tabs select .tabs.organ}
-proc editStop {} {if {![confirmReplace stop]} {return}; set ::checkoutStop [selected $::registration]; safe edit_stop $::checkoutStop; invalidate; refreshStop; .tabs select .tabs.stop}
-proc replaceStop {} {if {$::checkoutStop eq ""} {error "Open an organ stop first"}; safe replace_stop $::checkoutStop; invalidate; refreshOrgan; .tabs select .tabs.organ}
+proc sendStop {} {
+    commitStopName; commitStopLevels
+    set division [expr {$::stopDivision in [studio organ_divisions] ? $::stopDivision : $::division}]
+    safe send_stop $division; invalidate; refreshOrgan; .tabs select .tabs.organ
+}
+proc editStop {} {if {![confirmReplace stop]} {return}; set ::checkoutStop [selected $::registration]; safe edit_stop $::checkoutStop; set ::stopSection 0; invalidate; refreshStop; .tabs select .tabs.stop}
+proc replaceStop {} {if {$::checkoutStop eq ""} {error "Open an organ stop first"}; commitStopName; commitStopLevels; safe replace_stop $::checkoutStop; invalidate; refreshOrgan; .tabs select .tabs.organ}
 proc currentWorkspace {} {return [lindex [split [.tabs select] .] end]}
 proc prepare {} {
     set k [currentWorkspace]
@@ -414,6 +406,7 @@ proc paintKeyboard {} {
     foreach item $whites {lassign $item n i; set x [expr {$i*$kw}]; $c create rectangle $x 0 [expr {$x+$kw}] $h -fill [expr {$n in $sounding?"#9a9a9a":$n<$low||$n>$high?"#d6d6d6":"#ffffff"}] -outline #a8a8a8 -tags [list key$n]; if {$n%12==0} {$c create text [expr {$x+$kw/2}] 58 -text C[expr {$n/12-1}] -font {TkDefaultFont 8} -tags [list key$n]}}
     foreach item $blacks {lassign $item n i; set x [expr {($i-.31)*$kw}]; $c create rectangle $x 0 [expr {$x+.62*$kw}] 41 -fill [expr {$n in $sounding?"#707070":"#252525"}] -outline #141414 -tags [list key$n]}
     foreach item [concat $whites $blacks] {set n [lindex $item 0]; if {$n<$low || $n>$high} {continue}; $c bind key$n <ButtonPress-1> [list toggleNote $n]}
+    syncVoicePlayButton
 }
 proc toggleNote {n} {
     note $n [expr {$n ni $::pressed}]
@@ -523,7 +516,7 @@ proc poll {} {
     after 200 poll
 }
 # Load the specialized presentation modules before constructing widgets.
-source [file join [file dirname [info script]] editors.tcl]
+source -encoding utf-8 [file join [file dirname [info script]] editors.tcl]
 # Main layout
 set head [ttk::frame .head -style Header.TFrame -padding {12 7}]; pack $head -fill x
 ttk::label $head.title -text "VibeOrgan Studio" -style Header.TLabel; pack $head.title -side left
@@ -532,84 +525,199 @@ ttk::button $head.midi -text "MIDI input" -style Header.TButton -command midiInp
 pack configure $head.midi -padx 6
 ttk::notebook .tabs; pack .tabs -fill both -expand 1 -padx 12 -pady {2 6}
 ttk::notebook::enableTraversal .tabs
-foreach {id text} {voice Voices stop Stops organ Organ midi {MIDI Offline}} {ttk::frame .tabs.$id; .tabs add .tabs.$id -text $text}
+foreach {id text} {voice {1  Voices} stop {2  Stops} organ {3  Organ} midi {4  MIDI Offline}} {ttk::frame .tabs.$id; .tabs add .tabs.$id -text $text}
 # Voice
 set v .tabs.voice; ttk::frame $v.bar; pack $v.bar -fill x
 button $v.bar blank New {if {[confirmReplace voice]} {safe new voice; set ::checkoutVoice ""; invalidate; refreshVoice}}; button $v.bar open Open {openDoc voice .voice.organ}; button $v.bar new Catalogue voiceCatalogue; button $v.bar save Save {saveDoc voice .voice.organ}; button $v.bar send {Add to stop} sendVoice; button $v.bar update {Update library} replaceVoice
 button $v.bar json {Edit JSON} {jsonEditor voice all}; pack configure $v.bar.json -side right
 ttk::frame $v.preset
-pack $v.preset -fill x -padx 4
+pack $v.preset -fill x -padx 4 -pady {2 4}
 ttk::label $v.preset.label -text "Pipe preset"
-ttk::combobox $v.preset.choice -state readonly -width 26
+ttk::combobox $v.preset.choice -state readonly -width 24
+ttk::label $v.preset.footageLabel -text "Footage / multiplier"
+ttk::combobox $v.preset.footage -textvariable ::voiceFootage -width 9     -values [lmap row [studio voice_footages] {lindex $row 0}]
+ttk::button $v.preset.apply -text Apply -command applyVoiceFootage
+ttk::label $v.preset.range -textvariable ::voiceRange
 pack $v.preset.label $v.preset.choice -side left -padx {0 6}
-ttk::label $v.preset.help -text "Drag a dial or press Enter in a value field."
-pack $v.preset.help -side right -padx 4
+pack $v.preset.footageLabel -side left -padx {12 6}
+pack $v.preset.footage $v.preset.apply -side left -padx {0 6}
+pack $v.preset.range -side left -padx 6
+bind $v.preset.footage <<ComboboxSelected>> applyVoiceFootage
+bind $v.preset.footage <Return> applyVoiceFootage
 initializeVoicePresets $v.preset.choice
-sectionTitle $v summary ""
-set vbody [ttk::frame $v.body]; pack $vbody -fill both -expand 1
-buildVoiceParameters $vbody
-ttk::frame $v.edit; pack $v.edit -fill x -padx 4
-field $v.edit {MIDI note} voiceNote 5; button $v.edit show Show refreshVoice; bind $v.edit.evoiceNote <Return> {refreshVoice}; button $v.edit analyze {Measure / scope} analyze; button $v.edit tune Tune {safe voice_tune $::voiceNote; invalidate; refreshVoice}
-ttk::frame $v.more; pack $v.more -fill x -padx 4; field $v.more {Decay dB/oct} decay 5; button $v.more propagate {Propagate note} propagate; button $v.more tuneall {Tune bank} tuneBank; button $v.more refs References voiceReferences; button $v.more tools {More tools} voiceMore; button $v.more live Waveform scopeDialog
-canvas $v.scope -height 80 -background #202020 -highlightthickness 0; pack $v.scope -fill x -padx 4 -pady 3
-foreach pane [list $v.scope $v.more $v.edit] {
+set vbody [ttk::panedwindow $v.body -orient horizontal]; pack $vbody -fill both -expand 1
+ttk::frame $vbody.params
+ttk::frame $vbody.monitor -padding {8 0 0 0}
+$vbody add $vbody.params -weight 3
+$vbody add $vbody.monitor -weight 2
+buildVoiceParameters $vbody.params
+buildVoiceMonitor $vbody.monitor
+set ::voiceFullTune 1
+ttk::frame $v.controls; pack $v.controls -fill x -padx 4 -pady {6 2}
+ttk::button $v.controls.play -text "▶ Play" -style Primary.TButton -command toggleVoicePlay -width 9
+button $v.controls reset {Reset note} {safe voice_reset $::voiceNote; voiceEdited}
+button $v.controls tuneall {Tune bank} {tuneBank [expr {$::voiceFullTune ? "full" : "fast"}]}
+button $v.controls tune {Tune note} voiceTuneNote
+ttk::checkbutton $v.controls.full -text "All playable notes (full tuning)" -variable ::voiceFullTune
+pack $v.controls.play -side left -padx {2 10} -before $v.controls.reset
+pack $v.controls.full -side left -padx 8
+ttk::frame $v.more; pack $v.more -fill x -padx 4
+button $v.more propagate {Propagate to all notes…} voicePropagate
+button $v.more extremes {Tune extremes} {tuneBank extremes}
+button $v.more refs {Reference notes…} voiceReferences
+button $v.more analyze {Measure / scope} analyze
+button $v.more tools {More tools…} voiceMore
+ttk::frame $v.target; pack $v.target -fill x -padx 4 -pady {4 0}
+ttk::label $v.target.text -textvariable ::voiceTargetText -style Section.TLabel
+pack $v.target.text -side left
+field $v.target {MIDI note} voiceNote 5
+pack configure $v.target.lvoiceNote $v.target.evoiceNote -side right
+bind $v.target.evoiceNote <Return> {refreshVoice}
+foreach pane [list $v.target $v.more $v.controls] {
     pack configure $pane -side bottom -before $v.body
 }
 # Stop
 set s .tabs.stop; ttk::frame $s.bar; pack $s.bar -fill x
-button $s.bar new New {if {[confirmReplace stop]} {safe new stop; set ::checkoutVoice ""; set ::checkoutStop ""; invalidate; refreshStop}}; button $s.bar open Open {openDoc stop .stop.json}; button $s.bar save Save {saveDoc stop .stop.json}; button $s.bar send {Add to organ} sendStop; button $s.bar update {Update organ stop} replaceStop
+button $s.bar new New {if {[confirmReplace stop]} {safe new stop; set ::checkoutVoice ""; set ::checkoutStop ""; set ::stopSection 0; invalidate; refreshStop}}; button $s.bar open Open {openDoc stop .stop.json}; button $s.bar save Save {commitStopName; commitStopLevels; saveDoc stop .stop.json}; button $s.bar send {Add to organ} sendStop; button $s.bar update {Update organ stop} replaceStop
 button $s.bar json {Edit JSON} {jsonEditor stop all}; pack configure $s.bar.json -side right
-ttk::frame $s.split; pack $s.split -fill both -expand 1
-foreach f {left right} {ttk::frame $s.split.$f; pack $s.split.$f -side left -fill both -expand 1}
-set sl $s.split.left; set sr $s.split.right
-sectionTitle $sl title "Voice library"
-set voices [table $sl voices {ID Register Ratio} {40 180 65} 6]
-ttk::frame $sl.tools; pack $sl.tools -fill x; button $sl.tools import Import importVoice; button $sl.tools edit {Edit voice} editLibraryVoice
-sectionTitle $sl sectionsTitle "Section breaks"
-set sections [table $sl sections {Start Gain Ranks} {70 70 70} 4]
-ttk::frame $sl.break; pack $sl.break -fill x; field $sl.break {Start MIDI} breakNote 5; button $sl.break add {Add empty break} {stopOp empty_break $::breakNote}; button $sl.break remove Remove {safe remove_section [selectedSection]; invalidate; refreshStop}
-sectionTitle $sr title "Ranks in selected section"
-set ranks [table $sr ranks {Voice Gain Cents} {65 100 100} 12]
-ttk::frame $sr.fields; pack $sr.fields -fill x; field $sr.fields Gain rankGain 7; field $sr.fields Cents rankDetune 7
-ttk::frame $sr.tools; pack $sr.tools -fill x; button $sr.tools add {Add rank} {safe add_rank [selectedSection] [voiceId] $::rankGain $::rankDetune; invalidate; refreshStop}; button $sr.tools edit Update {safe rank_edit [selectedSection] [selected $::ranks] $::rankGain $::rankDetune; invalidate; refreshStop}; button $sr.tools remove Remove {safe remove_rank [selectedSection] [selected $::ranks]; invalidate; refreshStop}; button $sr.tools more Tools rankTools
-$sr.tools.add configure -style Primary.TButton
-bind $ranks <<TreeviewSelect>> {if {[llength [$::ranks selection]]} {lassign [$::ranks item [selected $::ranks] -values] id ::rankGain ::rankDetune}}
-bind $sections <<TreeviewSelect>> {refreshRanks}
-ttk::frame $sr.quick; pack $sr.quick -fill x
-foreach {id label action} {down {-3 dB} -3 up {+3 dB} 3 mute Mute mute reset {Reset rank} 0} {
-    button $sr.quick $id $label [list quickRankGain $action]
+ttk::frame $s.name; pack $s.name -fill x -padx 4 -pady {2 3}
+ttk::label $s.name.label -text Name; pack $s.name.label -side left -padx {0 4}
+ttk::entry $s.name.value -textvariable ::stopName; pack $s.name.value -side left -fill x -expand 1
+bind $s.name.value <Return> commitStopName
+bind $s.name.value <FocusOut> commitStopName
+set b [ttk::labelframe $s.breaks -text "Breaks / keyboard sections" -padding 5]; pack $b -fill x -padx 4 -pady 3
+ttk::frame $b.current; pack $b.current -fill x
+ttk::label $b.current.label -text "Current section"; pack $b.current.label -side left
+ttk::combobox $b.current.choice -textvariable ::stopSectionText -state readonly
+pack $b.current.choice -side left -fill x -expand 1 -padx 5
+bind $b.current.choice <<ComboboxSelected>> chooseStopSection
+ttk::button $b.current.tools -text "New break\u2026" -command toggleBreakTools; pack $b.current.tools -side right
+ttk::frame $b.nav; pack $b.nav -fill x -pady {4 0}
+button $b.nav previous "\u2039 Previous" {stepStopSection -1}
+button $b.nav next "Next \u203a" {stepStopSection 1}
+button $b.nav remove "Remove break\u2026" removeStopBreak
+button $b.nav undo Undo undoStopBreak
+button $b.nav clear "Clear pipes\u2026" clearStopSection
+ttk::frame $b.tools
+ttk::label $b.tools.label -text "New break"
+ttk::combobox $b.tools.grid -textvariable ::breakGrid -state readonly -width 16 \
+    -values {{Octave (12)} {Half octave (6)} {Chromatic (1)}}
+ttk::combobox $b.tools.note -textvariable ::breakChoice -state readonly -width 14
+ttk::button $b.tools.add -text "Add empty break" -command addStopBreak
+ttk::label $b.tools.help -text "New sections start empty."
+pack $b.tools.label $b.tools.grid $b.tools.note $b.tools.add $b.tools.help -side left -padx {0 4}
+bind $b.tools.grid <<ComboboxSelected>> {set ::breakChoice ""; refreshBreakChoices}
+canvas $b.overview -height 24 -highlightthickness 0 -background $sunken
+bind $b.overview <Configure> drawStopOverview
+bind $b.overview <Button-1> {stopOverviewClick %x}
+set lists [ttk::panedwindow $s.lists -orient horizontal]; pack $lists -fill both -expand 1 -padx 4
+set sl [ttk::labelframe $lists.left -text "1. Available voices" -padding 4]
+set sr [ttk::labelframe $lists.right -text "2. Pipes in current section" -padding 4]
+$lists add $sl -weight 1; $lists add $sr -weight 1
+ttk::frame $sl.tools; pack $sl.tools -fill x
+button $sl.tools import "Import voices\u2026" importVoice
+button $sl.tools remove "Remove voice" {stopOp remove_voice [voiceId]; set ::checkoutVoice ""}
+button $sl.tools edit "Edit voice" editLibraryVoice
+ttk::button $sl.add -text "Add selected voice  \u2192" -style Primary.TButton -command stopAddVoice
+pack $sl.add -fill x -pady 3
+ttk::label $sl.hint -text "Double-click a voice to add it." -wraplength 250
+pack $sl.hint -side bottom -anchor w
+set voices [table $sl voices {name model footage} {150 55 80} 5 {Voice Model Footage}]
+bind $voices <Double-Button-1> {if {[$::voices identify item %x %y] ne ""} {stopAddVoice}}
+ttk::frame $sr.tools; pack $sr.tools -fill x
+button $sr.tools remove Remove stopRemoveRank
+button $sr.tools up Up {stopMoveRank -1}
+button $sr.tools down Down {stopMoveRank 1}
+button $sr.tools fine "Fine tuning\u2026" fineTuningDialog
+button $sr.tools more "Tools\u2026" rankTools
+set gain [ttk::labelframe $sr.gain -text "Volumes (dB)" -padding 4]
+pack $gain -side bottom -fill x
+grid columnconfigure $gain {0 1 2} -weight 1
+foreach {column label variable} {0 {Section gain} stopSectionDb 1 {Pipe gain} stopPipeDb 2 {Key trim} stopKeyDb} {
+    set fr [ttk::frame $gain.f$column]; grid $fr -row 0 -column $column -sticky ew -padx 2
+    ttk::label $fr.label -text $label; pack $fr.label -anchor w
+    ttk::entry $fr.value -textvariable ::$variable -width 7; pack $fr.value -side left -fill x -expand 1
+    ttk::button $fr.set -text Set -width 4 -command commitStopLevels; pack $fr.set -side left -padx {2 0}
+    bind $fr.value <Return> commitStopLevels
 }
-button $sr.quick key {Reset key} {stopOp key_gain [selectedSection] [selected $::ranks] $::selectedNote 0}
-pack forget {*}[pack slaves $sl]
-set row 0
-foreach pane [list $sl.title $sl.voices $sl.tools $sl.sectionsTitle $sl.sections $sl.break] {
-    grid $pane -row $row -column 0 -sticky nsew
-    incr row
+ttk::frame $gain.quick; grid $gain.quick -row 1 -column 0 -columnspan 3 -sticky w -pady {3 0}
+ttk::label $gain.quick.label -text "Pipe:"; pack $gain.quick.label -side left
+foreach {id label action} [list down "\u22123 dB" -3 up "+3 dB" 3 mute Mute mute reset Reset 0] {
+    ttk::button $gain.quick.$id -text $label -width 6 -command [list stopQuickGain $action]
+    pack $gain.quick.$id -side left -padx 2
 }
-grid columnconfigure $sl 0 -weight 1
-grid rowconfigure $sl 1 -weight 3 -uniform stopLists
-grid rowconfigure $sl 4 -weight 2 -uniform stopLists
-foreach pane [list $sr.quick $sr.tools $sr.fields] {
-    pack configure $pane -side bottom -before $sr.title
-}
+button $gain.quick key {Reset key} stopResetKey
+set ranks [table $sr ranks {name footage cents pipe key status} {115 70 55 60 60 85} 6 \
+    {Pipe Footage Cents {Pipe dB} {Key dB} {Hz / status}}]
+bind $ranks <<TreeviewSelect>> stopRankChanged
+bind $ranks <Delete> {if {[llength [$::ranks selection]]} {stopRemoveRank}}
+bind $ranks <Double-Button-1> {if {[$::ranks identify item %x %y] ne ""} {focus .tabs.stop.lists.right.gain.f1.value}}
+ttk::frame $s.footer; pack $s.footer -fill x -padx 4 -pady 3
+ttk::label $s.footer.masterLabel -text "Master (dB)"
+ttk::entry $s.footer.master -textvariable ::stopMasterDb -width 7
+ttk::button $s.footer.set -text Set -width 4 -command commitStopLevels
+bind $s.footer.master <Return> commitStopLevels
+ttk::label $s.footer.divisionLabel -text Division
+ttk::combobox $s.footer.division -textvariable ::stopDivision -state readonly -width 12
+bind $s.footer.division <<ComboboxSelected>> applyStopDivision
+pack $s.footer.masterLabel $s.footer.master $s.footer.set -side left -padx {0 3}
+pack $s.footer.divisionLabel $s.footer.division -side left -padx {8 3}
+set ::stopDecayDb 0; set ::stopDecaySpan {Octave (12)}
+ttk::button $s.footer.decaySet -text Set -width 4 -command applyStopDecay
+ttk::combobox $s.footer.span -textvariable ::stopDecaySpan -state readonly -width 11 -values {{Octave (12)} {Half octave (6)}}
+ttk::entry $s.footer.decay -textvariable ::stopDecayDb -width 6
+ttk::label $s.footer.decayLabel -text "Decay (dB/oct)"
+pack $s.footer.decaySet $s.footer.span $s.footer.decay $s.footer.decayLabel -side right -padx {3 0}
+ttk::label $s.mapping -textvariable ::stopMapping -wraplength 1000 -justify left
+pack $s.mapping -fill x -padx 6 -pady {0 2}
+foreach pane [list $s.mapping $s.footer] {pack configure $pane -side bottom -before $s.lists}
 # Organ
 set o .tabs.organ; ttk::frame $o.bar; pack $o.bar -fill x
-button $o.bar blank New {if {[confirmReplace organ]} {safe new organ; set ::checkoutStop ""; invalidate; refreshOrgan}}; button $o.bar new Template newOrganTemplate; button $o.bar open Open {openDoc organ .organ.json}; button $o.bar save Save {saveDoc organ .organ.json}; button $o.bar acoustics Acoustics organTools; button $o.bar couplers Couplers {couplerDialog organ}; button $o.bar compass Compasses {fieldsDialog organ /compasses Compasses}
+button $o.bar blank New {if {[confirmReplace organ]} {safe new organ; set ::checkoutStop ""; invalidate; refreshOrgan}}; button $o.bar new Template newOrganTemplate; button $o.bar open Open {openDoc organ .organ.json}; button $o.bar save Save {commitOrganName; commitOrganMaster; saveDoc organ .organ.json}
 button $o.bar json {Edit JSON} {jsonEditor organ all}; pack configure $o.bar.json -side right
-sectionTitle $o title Registration
-set registration [table $o registration {State Stop Division} {60 330 150} 12]
+ttk::frame $o.name; pack $o.name -fill x -padx 4 -pady {4 2}
+ttk::label $o.name.label -text "Organ name"; pack $o.name.label -side left
+ttk::entry $o.name.value -textvariable ::organName; pack $o.name.value -side left -fill x -expand 1 -padx 4
+bind $o.name.value <Return> commitOrganName
+bind $o.name.value <FocusOut> commitOrganName
+ttk::button $o.name.couplers -text "Couplers\u2026" -command {couplerDialog organ}; pack $o.name.couplers -side right -padx {4 0}
+ttk::button $o.name.tools -text "Raw settings…" -command organTools; pack $o.name.tools -side right -padx {4 0}
+ttk::button $o.name.acoustics -text "Church acoustics…" -command acousticsDialog; pack $o.name.acoustics -side right
+ttk::label $o.summary -textvariable ::organSummary -style Section.TLabel; pack $o.summary -anchor w -padx 4
+set reg [ttk::labelframe $o.registration -text "Registration \u2014 shared C / C-sharp zones" -padding 6]
+pack $reg -fill both -expand 1 -padx 4 -pady 2
+ttk::frame $reg.actions; pack $reg.actions -side bottom -fill x -pady {5 0}
+button $reg.actions import "Import stops\u2026" importStop
+button $reg.actions toggle "Enable / disable" toggleRegistration
+button $reg.actions edit "Edit stop" editStop
+button $reg.actions remove Remove {safe remove_stop [selected $::registration]; set ::checkoutStop ""; invalidate; refreshOrgan}
+$reg.actions.toggle configure -style Primary.TButton
+ttk::label $reg.actions.assignLabel -text "Assign division"; pack $reg.actions.assignLabel -side left -padx {12 3}
+ttk::combobox $reg.actions.assign -textvariable ::assignDivision -state readonly -width 14
+pack $reg.actions.assign -side left
+bind $reg.actions.assign <<ComboboxSelected>> assignOrganStop
+set registration [table $reg list {on name division gain} {80 300 160 80} 12 {Enabled Stop Division {Stop dB}}]
 bind $registration <Double-Button-1> {toggleRegistrationAt %x %y}
-ttk::frame $o.actions; pack $o.actions -fill x
-ttk::label $o.actions.label -text Division; pack $o.actions.label -side left
-ttk::combobox $o.actions.division -textvariable division -state readonly -width 12; pack $o.actions.division -side left
-bind $o.actions.division <<ComboboxSelected>> {
+bind $registration <<TreeviewSelect>> organStopSelected
+ttk::frame $o.footer; pack $o.footer -fill x -padx 4 -pady 4
+ttk::label $o.footer.masterLabel -text "Organ master (dB)"
+ttk::entry $o.footer.master -textvariable ::organMasterDb -width 9
+ttk::button $o.footer.set -text Set -command commitOrganMaster
+bind $o.footer.master <Return> commitOrganMaster
+pack $o.footer.masterLabel $o.footer.master $o.footer.set -side left -padx {0 4}
+ttk::button $o.footer.audio -text "Audio\u2026" -command audioDialog
+ttk::button $o.footer.compass -text "Compass\u2026" -command compassDialog
+ttk::button $o.footer.wind -text "Wind\u2026" -command windDialog
+pack $o.footer.audio $o.footer.compass $o.footer.wind -side left -padx {4 0}
+ttk::combobox $o.footer.division -textvariable division -state readonly -width 12
+ttk::label $o.footer.divisionLabel -text "Play division"
+pack $o.footer.division $o.footer.divisionLabel -side right -padx {4 0}
+bind $o.footer.division <<ComboboxSelected>> {
     releaseMidi; releaseKeys
     if {$::audioReady && $::division in $::audioDivisions} {set ::audioDivision $::division}
     paintKeyboard
 }
-button $o.actions import {Import stop} importStop; button $o.actions toggle {Toggle stop} toggleRegistration; button $o.actions edit {Edit stop} editStop; button $o.actions assign {Assign division} {safe assign_stop [selected $::registration] $::division; invalidate; refreshOrgan}; button $o.actions remove Remove {safe remove_stop [selected $::registration]; set ::checkoutStop ""; invalidate; refreshOrgan}; button $o.actions wind Wind windDialog
-$o.actions.toggle configure -style Primary.TButton
-pack configure $o.actions -side bottom -before $o.registration
+pack configure $o.footer -side bottom -before $o.registration
 # MIDI
 set m .tabs.midi; ttk::frame $m.bar; pack $m.bar -fill x
 button $m.bar load {Load MIDI} midiLoad; button $m.bar open {Open project} {openDoc midi .midi.json}; button $m.bar save {Save project} {saveDoc midi .midi.json}; button $m.bar organ {Use current organ} {if {[tk_messageBox -type yesno -message "Replace MIDI instrument and clear automation and routes?"] eq "yes"} {safe midi_organ; resetMidiKeyboardAudio; refreshMidi; refreshMidiRegistration}}; button $m.bar routes Routes routeDialog; button $m.bar score {Piano roll} pianoEditor
@@ -679,7 +787,7 @@ if {[info exists smoke]} {
         .tabs select .tabs.voice; update; analyze
         if {[array size ::voiceParameterText] < 20} {error "Missing voice parameter rows"}
         .tabs select .tabs.stop; update
-        if {[llength [$::sections children {}]] < 1} {error "Missing sections"}
+        if {[llength [studio stop_sections]] < 1} {error "Missing sections"}
         .tabs select .tabs.organ; update
         set stopCount [llength [$::registration children {}]]
         if {$::smoke eq "blank"} {
@@ -698,7 +806,7 @@ if {[info exists smoke]} {
         }
         if {$stopCount < 1} {error "Missing organ stops"}
         puts "Native Studio GUI workflow smoke passed at 800x600"
-        if {[info exists ::env(VIBEORGAN_EDITOR_SMOKE)]} {source $::env(VIBEORGAN_EDITOR_SMOKE); editorSmoke}
+        if {[info exists ::env(VIBEORGAN_EDITOR_SMOKE)]} {source -encoding utf-8 $::env(VIBEORGAN_EDITOR_SMOKE); editorSmoke}
         if {[info exists ::env(VIBEORGAN_STUDIO_TEST_AUDIO)]} {
             audioDialog; update
             set found 0

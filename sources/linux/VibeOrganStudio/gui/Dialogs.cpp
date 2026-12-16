@@ -183,32 +183,10 @@ void StudioWindow::voiceReferences() {
 }
 
 void StudioWindow::voiceMore() {
-    auto* d = dialog("voiceMore", "Voice tools", 500, 300);
+    auto* d = dialog("voiceMore", "Voice tools", 420, 150);
     auto* layout = new QVBoxLayout(d);
-    button(layout, "Restore selected note", [this] {
-        safe({"voice_reset", s(voiceNote_->text())});
-        invalidate();
-        refreshVoice();
-    });
-    button(layout, "Fast reference calibration", [this] {
-        destroyDialog("voiceMore");
-        tuneBank("fast");
-    });
-    button(layout, "Tune lowest and highest notes", [this] {
-        destroyDialog("voiceMore");
-        tuneBank("extremes");
-    });
-    button(layout, "Choose reference notes", [this] { voiceReferences(); });
-    button(layout, "Register name and footage",
-           [this] { fieldsDialog("voice", "/register", "Register name"); });
-    button(layout, "Set frequency multiplier", [this] { footageDialog(); });
-    button(layout, "Apply open / closed to entire bank", [this] {
-        if (!confirm("Apply the selected pipe termination to all notes? Retune afterwards."))
-            return;
-        safe({"voice_termination", s(voiceNote_->text())});
-        invalidate();
-        refreshVoice();
-    });
+    button(layout, "Register name", [this] { fieldsDialog("voice", "/register", "Register name"); });
+    button(layout, "Frequency multiplier (exact value)", [this] { footageDialog(); });
     layout->addStretch(1);
     d->show();
 }
@@ -628,6 +606,21 @@ void StudioWindow::zoneDialog() {
 // step. Diffusion values of -1 follow the selected space; the spaces and their defaults come
 // from the C++ preset library (sdn_spaces).
 void StudioWindow::lateEngineDialog() {
+    auto* d = dialog("late", "Late reverberation: Architectural SDN", 600, 500, true);
+    auto* outer = new QVBoxLayout(d);
+    const auto apply = buildLateEngine(d, outer);
+    outer->addStretch(1);
+    auto* buttons = row(outer);
+    button(buttons, "Apply", [this, apply] {
+        apply();
+        destroyDialog("late");
+    })->setObjectName("lateApply");
+    button(buttons, "Cancel", [this] { destroyDialog("late"); });
+    buttons->addStretch(1);
+    d->show();
+}
+
+std::function<void()> StudioWindow::buildLateEngine(QWidget* d, QVBoxLayout* outer) {
     struct Late {
         struct Control {
             ValueSlider* slider = nullptr;
@@ -662,8 +655,6 @@ void StudioWindow::lateEngineDialog() {
         late->option[r.at(0)] = r.at(1);
         bounds[r.at(0)] = {toNumber(r.at(2)), toNumber(r.at(3)), r.at(4) == "1"};
     }
-    auto* d = dialog("late", "Late reverberation: Architectural SDN", 600, 500, true);
-    auto* outer = new QVBoxLayout(d);
     auto* grid = new QGridLayout;
     outer->addLayout(grid);
     late->space = new QComboBox;
@@ -774,9 +765,7 @@ void StudioWindow::lateEngineDialog() {
                 "100 % removes the direct sound."),
         ++line, 0, 1, 3);
     grid->setColumnStretch(1, 1);
-    outer->addStretch(1);
-    auto* buttons = row(outer);
-    button(buttons, "Apply", [this, late, entered, spaceKey] {
+    return [this, late, entered, spaceKey] {
         for (auto& [name, control] : late->controls)
             entered(name);
         std::vector<std::string> args = {"room_options_set", "sdn_space", spaceKey(), "sdn_decay",
@@ -792,11 +781,7 @@ void StudioWindow::lateEngineDialog() {
         safe(args);
         invalidate();
         refreshAll();
-        destroyDialog("late");
-    })->setObjectName("lateApply");
-    button(buttons, "Cancel", [this] { destroyDialog("late"); });
-    buttons->addStretch(1);
-    d->show();
+    };
 }
 
 // --- MIDI project tools ---------------------------------------------------------------------

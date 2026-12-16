@@ -13,7 +13,7 @@ proc editorSmoke {} {
         event generate $preset <<ComboboxSelected>>
         update
         if {[string trim [studio json voice register] \"] ne $register ||
-            ![winfo exists $::voiceParameterForm.knob$parameter]} {
+            ![winfo exists $::voiceParameterForm.scale$parameter]} {
             error "Preset $register did not populate its parameter controls"
         }
     }
@@ -29,18 +29,30 @@ proc editorSmoke {} {
     if {[dict get [join [studio voice_rows $::voiceNote]] pressure] != 0.75} {
         error "Text parameter did not apply"
     }
-    set dial $form.knobpressure
-    event generate $dial <ButtonPress-1> -x 18 -y 22 -rooty 100
-    event generate $dial <B1-Motion> -x 18 -y 10 -rooty 80
+    set slider $form.scalepressure
+    set ::voiceParameterScale(pressure) 1.004
+    previewVoiceScale pressure 1.004
     if {[dict get [join [studio voice_rows $::voiceNote]] pressure] != 0.75} {
-        error "Dial drag committed before release"
+        error "Slider drag committed before release"
     }
-    event generate $dial <ButtonRelease-1> -x 18 -y 10 -rooty 80
+    event generate $slider <ButtonRelease-1>
     update
     if {[dict get [join [studio voice_rows $::voiceNote]] pressure] != 1.0 ||
-        $::voiceParameterText(pressure) != 1.0} {
-        error "Dial did not apply or synchronize the text"
+        $::voiceParameterText(pressure) != 1} {
+        error "Slider did not snap, apply or synchronize the text"
     }
+    # Output level is edited in dB and stored as a linear gain.
+    set ::voiceParameterText(outputLevel) -6
+    focus -force $form.entryoutputLevel
+    event generate $form.entryoutputLevel <Return>
+    update
+    if {abs([dict get [join [studio voice_rows $::voiceNote]] outputLevel] - pow(10, -6/20.)) > 1e-9} {
+        error "Output level in dB did not apply"
+    }
+    if {[winfo manager .tabs.voice.body.params.box.type] eq ""} {error "Flue termination row hidden"}
+    set ::voiceFootage [lindex [.tabs.voice.preset.footage cget -values] 1]
+    applyVoiceFootage
+    if {[studio voice_target_text $::voiceNote] ne [set ::voiceTargetText]} {error "Target text not refreshed"}
     # Voice-wide character: typed value, bounds, removal and the loaded character.
     if {![winfo exists $form.entrycharacterwind_pitch_cents]} {error "Flue character controls missing"}
     set ::voiceCharacterText(wander_depth) 0.01
@@ -59,13 +71,39 @@ proc editorSmoke {} {
     $form.characterButtons.factory invoke; update
     fieldsDialog voice /register {Register name}; update; $::fieldTable selection set 0; update; set ::fieldValue "Test Principal"; stageField; applyFields
     if {[fieldLookup voice /register] ne "Test Principal"} {error "Structured voice field not applied"}
-    .tabs select .tabs.stop; update; refreshStop; $::sections selection set 0; refreshRanks; $::ranks selection set 0
-    quickRankGain mute
+    .tabs select .tabs.stop; update; set ::stopSection 0; refreshStop; $::ranks selection set 0; update
+    stopQuickGain mute
     if {[lindex [lindex [studio stop_ranks 0] 0] 1] != 0} {error "Quick rank mute failed"}
-    quickRankGain 0
+    stopQuickGain 0
     if {[lindex [lindex [studio stop_ranks 0] 0] 1] != 1} {error "Quick rank reset failed"}
-    rankTools; update; set ::keyMidi 69; set ::keyDb -6; .rankTools.note.set invoke; update
-    if {abs([studio stop_key_gain 0 0 69]+6)>.0001} {error "Key gain control"}; destroy .rankTools
+    # Typed volumes in dB: the key trim applies to the selected key and pipe.
+    set ::selectedNote 69; refreshRanks
+    set ::stopKeyDb -6; commitStopLevels
+    if {abs([studio stop_key_gain 0 0 69]+6)>.0001} {error "Key trim in dB"}
+    set ::stopPipeDb -3; commitStopLevels
+    if {abs([lindex [studio stop_ranks 0] 0 1]-pow(10,-3/20.))>1e-9} {error "Pipe gain in dB"}
+    stopQuickGain 0
+    # Breaks: add an empty section, navigate, remove it and restore it with Undo.
+    set sections [llength [studio stop_sections]]
+    toggleBreakTools; update
+    set ::breakChoice 72; addStopBreak
+    if {[llength [studio stop_sections]] != $sections+1 || $::stopSection != 1} {error "Empty break not added"}
+    if {[llength [$::ranks children {}]] != 0} {error "New section is not empty"}
+    stepStopSection -1
+    if {$::stopSection != 0} {error "Previous section"}
+    stepStopSection 1; removeStopBreak
+    if {[llength [studio stop_sections]] != $sections} {error "Break not removed"}
+    undoStopBreak
+    if {[llength [studio stop_sections]] != $sections+1} {error "Break not restored"}
+    switchStopSection 1; removeStopBreak; toggleBreakTools
+    # Library: add a duplicate pipe, fine-tune it, then remove it.
+    $::voices selection set 0; stopAddVoice
+    set count [llength [studio stop_ranks 0]]
+    $::ranks selection set [expr {$count-1}]; update
+    fineTuningDialog; update; set ::fineCents 3.5; applyFineTuning $::fineCents
+    if {[string trimleft [lindex [studio stop_rank_rows 0 69] end 2] +] != 3.50} {error "Fine tuning"}
+    $::ranks selection set [expr {$count-1}]; stopRemoveRank
+    if {[llength [studio stop_ranks 0]] != $count-1} {error "Pipe removal"}
     .tabs select .tabs.organ; update
     if {[keyboardCompass] ne [studio organ_compass $::division]} {error "Organ keyboard ignored its compass"}
     set originalRows [studio organ_rows]
@@ -81,6 +119,26 @@ proc editorSmoke {} {
     toggleRegistrationAt $clickX $clickY
     if {[studio organ_rows] ne $originalRows} {error "Second toggle did not restore the registration"}
     organTools; update; destroy .organTools
+    set ::organName "Smoke organ"; commitOrganName
+    if {[fieldLookup organ /name] ne "Smoke organ" || ![string match "*stops*" $::organSummary]} {error "Organ name"}
+    set master [studio organ_master]
+    set ::organMasterDb -2; commitOrganMaster
+    if {[studio organ_master] != -2} {error "Organ master in dB"}
+    set ::organMasterDb $master; commitOrganMaster
+    compassDialog; update; destroy .compass
+    acousticsDialog; update
+    foreach tab {1 2 3 0} {.acoustics.base.tabs select $tab; update}
+    $::acousticsZoneTable selection set 0; update
+    set x $::acousticsZone(x)
+    set ::acousticsZone(gain_db) -1.5; applyAcousticsZone
+    if {[lindex [lsearch -inline -index 0 [studio fields organ /acoustics/zones/0/gain_db] *] 2] != -1.5} {error "Zone gain"}
+    set ::acousticsZone(gain_db) 0; applyAcousticsZone
+    set ::acousticsText(rt60_bands/3) 4.5
+    set ::acousticsText(early_gain) -3
+    applyAcoustics
+    if {[fieldLookup organ /acoustics/room/rt60_bands/3] != 4.5} {error "RT60 band"}
+    if {abs([fieldLookup organ /acoustics/room/early_gain]-pow(10,-3/20.))>1e-9} {error "Early level in dB"}
+    if {[winfo exists .acoustics]} {error "Acoustics dialog stayed open"}
     zoneDialog; update; $::zoneTable selection set 0; update; moveZone 90 60; update; destroy .zones
     safe organ_operation add_division solo; refreshOrgan; couplerDialog; update; set ::coupler(0) 1; applyCouplers; safe organ_operation remove_division solo; refreshOrgan
     windDialog; update; destroy .wind
@@ -169,8 +227,13 @@ proc editorSmoke {} {
     rename studio {}; rename realStudio studio
     .tabs select .tabs.voice
     update
+    set geometry [wm geometry .]; wm geometry . 1080x760
+    .tabs.voice.body.monitor.tabs select 0; update
+    set mode $::scopeMode; set ::scopeMode Dry
     drawVoiceMonitor {1 {} {} {0 1 0} {0 .5 1} 12 1 440 440 1 1}
-    if {![llength [.tabs.voice.scope find withtag live]]} {error "Embedded voice monitor did not draw"}
+    set ::scopeMode $mode
+    if {![llength [$::voiceScopeCanvas find withtag live]]} {error "Embedded voice monitor did not draw"}
+    wm geometry . $geometry; update
     clearScope
     .tabs select .tabs.midi; update
     if {abs([.transport.wet get]+23) > .01} {error "MIDI Wet/Dry slider lost project setting"}
@@ -285,5 +348,5 @@ proc editorSmoke {} {
     destroy .mreg
     midiEvents; update; destroy .events; routeDialog; update; $::routeTable selection set 0; .routes.actions.track invoke; destroy .routes
     rename tk_messageBox {}; rename original_messageBox tk_messageBox
-    puts "Extended editor GUI smoke: voice presets and dials, structured fields, reference notes, rank gains, zone placement, couplers, wind, MIDI registration, note editing, undo, tempo, automation and routes passed"
+    puts "Extended editor GUI smoke: voice presets and sliders, dB levels, breaks and fine tuning, organ name and master, church acoustics, structured fields, reference notes, rank gains, zone placement, couplers, wind, MIDI registration, note editing, undo, tempo, automation and routes passed"
 }

@@ -120,6 +120,7 @@ add_library(studio_core STATIC
     studio/MidiStream.cpp
     studio/VoiceAnalysis.cpp
     studio/EditorOperations.cpp
+    studio/EditorLabels.cpp
     studio/AudioPreferences.cpp
     studio/Scope.cpp)
 target_link_libraries(studio_core PUBLIC organ_core nlohmann_json::nlohmann_json)

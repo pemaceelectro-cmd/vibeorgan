@@ -10,6 +10,7 @@
 #include <QFileDialog>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QGroupBox>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMouseEvent>
@@ -19,6 +20,8 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QShortcut>
+#include <QSpinBox>
 #include <QSplitter>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -51,48 +54,6 @@ Entry* field(QHBoxLayout* row, const QString& label, const QString& value, int w
 
 void primary(QPushButton* button) {
     button->setProperty("primary", true);
-}
-
-// Display order of python/parameter_layout.py. The bank's parameter array stays in schema
-// order and edits are addressed by name.
-std::vector<std::pair<std::string, std::vector<std::string>>> voiceParameterGroups(
-    const std::string& kind) {
-    const std::vector<std::string> harmonics = {"harmonic2Gain", "harmonic3Gain",
-                                                "harmonic4Gain", "harmonic5Gain",
-                                                "harmonic6Gain", "harmonic7Gain",
-                                                "harmonic8Gain"};
-    if (kind == "flue")
-        return {{"Main voicing",
-                 {"outputLevel", "pressure", "boreDiameter", "boreTaper", "jetRatio", "driveAmt",
-                  "loopBoost", "lossRatio", "jetBias", "radiationCutoff", "closed"}},
-                {"Radiation harmonic voicing (dB)", harmonics},
-                {"Pitch and acoustic delays", {"lengthRatio", "lengthOffset", "jetOffset"}},
-                {"Attack, release and breath",
-                 {"windAttack", "windRelease", "windSustain", "windDecay", "noiseAttack",
-                  "noiseSustain", "chiffAttack", "chiffDecay", "chiffRelease"}},
-                {"Advanced filters and coupling",
-                 {"lossMaxCutoff", "excCutoff", "feedbackHighpassRatio", "feedbackScale",
-                  "excitationScale", "outputHighpass"}}};
-    return {{"Main voicing",
-             {"outputLevel", "pressure", "boreDiameter", "boreTaper", "reedGap", "reedCurvature",
-              "reedDamping", "aeroGain", "coupling", "radiationCutoff", "directMix"}},
-            {"Radiation harmonic voicing (dB)", harmonics},
-            {"Pitch and acoustic delays", {"reedRatio", "reedOffset", "lengthRatio", "lengthOffset"}},
-            {"Attack, release and breath", {"windAttack", "windRelease", "noiseLevel", "flowGain"}},
-            {"Advanced mechanics and losses",
-             {"reedStiffness", "contactStiffness", "contactDamping", "reflection", "lossRatio"}}};
-}
-
-// "outputLevel" reads "Output level", as Tcl's string totitle prints it.
-std::string parameterLabel(const std::string& name) {
-    if (name == "closed")
-        return "Closed pipe (0 or 1)";
-    std::string text = std::regex_replace(name, std::regex("([a-z0-9])([A-Z])"), "$1 $2");
-    for (auto& c : text)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    if (!text.empty())
-        text[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(text[0])));
-    return text;
 }
 
 // Voice-wide pipe character (docs/PIPE_CHARACTER.md), the same for every note. Bounds and
@@ -212,6 +173,13 @@ std::string unquote(std::string text) {
 }
 
 // --- Voices ---------------------------------------------------------------------------------
+// As in the Python Studio (voice_editor.py): the pipe preset, footage and playable range;
+// the labelled parameters with sliders beside the tuner, waveform, VibeVerb and pipe details;
+// the audition and tuning controls; the target of the displayed note.
+
+namespace {
+constexpr double voiceGainFloor = -160;
+}
 
 void StudioWindow::buildVoice(QWidget* page) {
     auto* layout = new QVBoxLayout(page);
@@ -236,43 +204,156 @@ void StudioWindow::buildVoice(QWidget* page) {
     auto* preset = bar(layout);
     preset->addWidget(new QLabel("Pipe preset"));
     voicePreset_ = new QComboBox;
-    voicePreset_->setMinimumContentsLength(26);
+    voicePreset_->setMinimumContentsLength(22);
     preset->addWidget(voicePreset_);
+    preset->addSpacing(12);
+    preset->addWidget(new QLabel("Footage / multiplier"));
+    voiceFootage_ = new QComboBox;
+    voiceFootage_->setEditable(true);
+    voiceFootage_->setInsertPolicy(QComboBox::NoInsert);
+    voiceFootage_->setMinimumContentsLength(7);
+    for (const auto& row : rows(call({"voice_footages"})))
+        voiceFootage_->addItem(q(row.at(0)));
+    preset->addWidget(voiceFootage_);
+    connect(voiceFootage_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { applyVoiceFootage(); }); });
+    connect(voiceFootage_->lineEdit(), &QLineEdit::returnPressed, this,
+            [this] { guard([this] { applyVoiceFootage(); }); });
+    button(preset, "Apply", [this] { applyVoiceFootage(); });
+    voiceRange_ = new QLabel;
+    preset->addWidget(voiceRange_);
     preset->addStretch(1);
-    preset->addWidget(new QLabel("Drag a dial or press Enter in a value field."));
     initializeVoicePresets();
 
-    voiceSummary_ = sectionTitle("");
-    layout->addWidget(voiceSummary_);
+    auto* body = new QSplitter(Qt::Horizontal);
+    layout->addWidget(body, 1);
+    voiceBox_ = new QGroupBox("Flue pipe parameters");
+    auto* box = new QVBoxLayout(voiceBox_);
+    voiceTermination_ = new QWidget;
+    auto* termination = new QHBoxLayout(voiceTermination_);
+    termination->setContentsMargins(0, 0, 0, 0);
+    termination->addWidget(new QLabel("Pipe termination"));
+    voiceTerminationChoice_ = new QComboBox;
+    voiceTerminationChoice_->addItems({"Open", "Stopped"});
+    termination->addWidget(voiceTerminationChoice_);
+    connect(voiceTerminationChoice_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { selectVoiceTermination(); }); });
+    button(termination, "Apply to all", [this] { applyVoiceTerminationToAll(); });
+    termination->addStretch(1);
+    box->addWidget(voiceTermination_);
+    voiceDelay_ = new QLabel;
+    box->addWidget(voiceDelay_);
     voiceScroll_ = new QScrollArea;
     voiceScroll_->setWidgetResizable(true);
     voiceScroll_->setFrameShape(QFrame::NoFrame);
-    voiceScroll_->setMinimumHeight(160);
-    layout->addWidget(voiceScroll_, 1);
+    voiceScroll_->setMinimumHeight(120);
+    box->addWidget(voiceScroll_, 1);
+    body->addWidget(voiceBox_);
 
-    auto* edit = bar(layout);
-    voiceNote_ = field(edit, "MIDI note", "69", 5);
-    voiceNote_->enter = [this] { guard([this] { refreshVoice(); }); };
-    button(edit, "Show", [this] { refreshVoice(); });
-    button(edit, "Measure / scope", [this] { analyze(); });
-    button(edit, "Tune", [this] {
-        safe({"voice_tune", s(voiceNote_->text())});
-        invalidate();
-        refreshVoice();
-    });
-    edit->addStretch(1);
-    auto* more = bar(layout);
-    decay_ = field(more, "Decay dB/oct", "0", 5);
-    button(more, "Propagate note", [this] { propagate(); });
-    button(more, "Tune bank", [this] { tuneBank(); });
-    button(more, "References", [this] { voiceReferences(); });
-    button(more, "More tools", [this] { voiceMore(); });
-    button(more, "Waveform", [this] { scopeDialog(); });
-    more->addStretch(1);
+    auto* monitor = new QWidget;
+    auto* side = new QVBoxLayout(monitor);
+    side->setContentsMargins(8, 0, 0, 0);
+    voiceTuner_ = sectionTitle(q(scopeTuner_));
+    voiceTuner_->setWordWrap(true);
+    side->addWidget(voiceTuner_);
+    voiceMonitor_ = new QTabWidget;
+    side->addWidget(voiceMonitor_, 1);
+    auto* wave = new QWidget;
+    auto* waveLayout = new QVBoxLayout(wave);
+    voiceDiagnostics_ = new QLabel;
+    waveLayout->addWidget(voiceDiagnostics_);
+    auto* source = new QHBoxLayout;
+    waveLayout->addLayout(source);
+    source->addWidget(new QLabel("Waveform source"));
+    voiceScopeMode_ = new QComboBox;
+    voiceScopeMode_->addItems({"Dry", "Wet / Left", "Wet / Right", "Wet / Stereo"});
+    voiceScopeMode_->setCurrentText(q(scopeMode_));
+    source->addWidget(voiceScopeMode_);
+    voiceScopeNormalize_ = new QCheckBox("Normalize amplitude");
+    voiceScopeNormalize_->setChecked(scopeNormalize_);
+    source->addWidget(voiceScopeNormalize_);
+    source->addStretch(1);
     voiceScope_ = new Sketch;
-    voiceScope_->setFixedHeight(80);
+    voiceScope_->background = QColor("#181818");
+    voiceScope_->setMinimumHeight(60);
     voiceScope_->paint = [this](QPainter& p) { paintVoiceScope(p); };
-    layout->addWidget(voiceScope_);
+    waveLayout->addWidget(voiceScope_, 1);
+    voiceScopeInfo_ = new QLabel(q(scopeInfo_));
+    voiceScopeInfo_->setWordWrap(true);
+    waveLayout->addWidget(voiceScopeInfo_);
+    connect(voiceScopeMode_, &QComboBox::currentTextChanged, this, [this](const QString& text) {
+        scopeMode_ = s(text);
+        if (scopeView_ == ScopeView::Analysis)
+            scopeView_ = ScopeView::None;
+        updateScopeText();
+        voiceScope_->update();
+    });
+    connect(voiceScopeNormalize_, &QCheckBox::toggled, this, [this](bool on) {
+        scopeNormalize_ = on;
+        updateScopeText();
+        voiceScope_->update();
+    });
+    voiceMonitor_->addTab(wave, "Waveform");
+    auto* reverb = new QWidget;
+    auto* reverbLayout = new QVBoxLayout(reverb);
+    auto* dry = new QCheckBox("Dry diagnostic");
+    dry->setObjectName("voiceDry");
+    reverbLayout->addWidget(dry);
+    // Kept in step with the transport's Dry box, which is built after the workspaces.
+    connect(dry, &QCheckBox::toggled, this, [this](bool on) {
+        if (!dry_ || dry_->isChecked() == on)
+            return;
+        dry_->setChecked(on);
+        guard([this] { wetChanged(); });
+    });
+    voiceRoom_ = new QLabel;
+    voiceRoom_->setWordWrap(true);
+    reverbLayout->addWidget(voiceRoom_);
+    auto* note = new QLabel("Preview wet is local. Save room settings in Organ (.organ.json).");
+    note->setWordWrap(true);
+    reverbLayout->addWidget(note);
+    reverbLayout->addStretch(1);
+    voiceMonitor_->addTab(reverb, "VibeVerb");
+    auto* details = new QWidget;
+    auto* detailsLayout = new QVBoxLayout(details);
+    voicePipeDetails_ = new QLabel;
+    voicePipeDetails_->setWordWrap(true);
+    voicePipeDetails_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    detailsLayout->addWidget(voicePipeDetails_);
+    detailsLayout->addStretch(1);
+    voiceMonitor_->addTab(details, "Pipe details");
+    body->addWidget(monitor);
+    body->setStretchFactor(0, 3);
+    body->setStretchFactor(1, 2);
+
+    auto* controls = bar(layout);
+    voicePlay_ = button(controls, QString::fromUtf8("▶ Play"), [this] { toggleVoicePlay(); });
+    primary(voicePlay_);
+    controls->addSpacing(8);
+    button(controls, "Reset note", [this] {
+        safe({"voice_reset", s(voiceNote_->text())});
+        voiceEdited();
+    });
+    button(controls, "Tune bank",
+           [this] { tuneBank(voiceFullTune_->isChecked() ? "full" : "fast"); });
+    button(controls, "Tune note", [this] { voiceTuneNote(); });
+    voiceFullTune_ = new QCheckBox("All playable notes (full tuning)");
+    voiceFullTune_->setChecked(true);
+    controls->addWidget(voiceFullTune_);
+    controls->addStretch(1);
+    auto* more = bar(layout);
+    button(more, QString::fromUtf8("Propagate to all notes…"), [this] { propagate(); });
+    button(more, "Tune extremes", [this] { tuneBank("extremes"); });
+    button(more, QString::fromUtf8("Reference notes…"), [this] { voiceReferences(); });
+    button(more, "Measure / scope", [this] { analyze(); });
+    button(more, QString::fromUtf8("More tools…"), [this] { voiceMore(); });
+    more->addStretch(1);
+    auto* target = bar(layout);
+    voiceTarget_ = sectionTitle("");
+    target->addWidget(voiceTarget_);
+    target->addStretch(1);
+    voiceNote_ = field(target, "MIDI note", "69", 5);
+    voiceNote_->enter = [this] { guard([this] { refreshVoice(); }); };
 }
 
 void StudioWindow::initializeVoicePresets() {
@@ -342,11 +423,65 @@ void StudioWindow::refreshVoice() {
     const int n = voiceNote_->text().trimmed().toInt(&valid);
     if (!valid || n < 0 || n > 127)
         return;
-    voiceSummary_->setText(q(call({"voice_name"})));
     refreshVoiceParameters(std::to_string(n));
+    refreshVoiceHeader();
+    syncVoicePlayButton();
     refreshVoicePreset();
-    if (existing("monitor"))
-        refreshScopeDiagnostics();
+    refreshScopeDiagnostics();
+}
+
+void StudioWindow::refreshVoiceHeader() {
+    const double ratio = toNumber(fieldLookup("voice", "/frequency_multiplier"), 1);
+    QString footage = q(format("%g", ratio));
+    for (const auto& row : rows(call({"voice_footages"})))
+        if (toNumber(row.at(1)) == ratio)
+            footage = q(row.at(0));
+    voiceFootage_->setCurrentText(footage);
+    voiceRange_->setText(q(call({"voice_range"})));
+    voiceTarget_->setText(q(call({"voice_target_text", s(voiceNote_->text())})));
+    std::string details = call({"voice_name"});
+    try {
+        details += "\n\n" + call({"voice_diagnostics", s(voiceNote_->text())});
+    } catch (const std::exception&) {
+    }
+    voicePipeDetails_->setText(q(details));
+    std::string room = fieldLookup("organ", "/name"), preset;
+    try {
+        preset = fieldLookup("organ", "/acoustics/preset");
+    } catch (const std::exception&) {
+    }
+    if (!preset.empty())
+        room += " \xE2\x80\x94 " + preset;
+    voiceRoom_->setText(q(room));
+}
+
+std::string StudioWindow::voiceValueText(const std::string& name, const std::string& value) const {
+    const double v = toNumber(value);
+    if (name == "outputLevel")
+        return v > 0 ? format("%.12g", 20 * std::log10(v)) : "-inf";
+    return format("%.12g", v);
+}
+
+std::string StudioWindow::voiceTextValue(const std::string& name, const std::string& entered) const {
+    auto text = s(q(entered).trimmed().replace(',', '.'));
+    if (name == "outputLevel") {
+        if (text == "-inf")
+            return "0";
+        if (!isNumber(text))
+            throw std::runtime_error("Enter the output level in dB");
+        const double db = toNumber(text);
+        return db <= voiceGainFloor ? "0" : shortest(std::pow(10., db / 20.));
+    }
+    if (!isNumber(text))
+        throw std::runtime_error("Enter a number");
+    return text;
+}
+
+double StudioWindow::voiceSliderValue(const std::string& name, const std::string& value) const {
+    const double v = toNumber(value);
+    if (name == "outputLevel")
+        return v > 0 ? std::max(voiceGainFloor, 20 * std::log10(v)) : voiceGainFloor;
+    return v;
 }
 
 void StudioWindow::refreshVoiceParameters(const std::string& note) {
@@ -355,103 +490,79 @@ void StudioWindow::refreshVoiceParameters(const std::string& note) {
         values[row.at(0)] = row.at(1);
     const auto kind = unquote(call({"json", "voice", "type"}));
     voiceParameterNote_ = note;
-    voiceDrag_ = {};
     if (kind != voiceKind_ || !voiceForm_) {
         voiceRows_.clear();
         characterRows_.clear();
         voiceKind_ = kind;
         voiceForm_ = new QWidget;
         voiceGrid_ = new QGridLayout(voiceForm_);
-        voiceGrid_->setColumnStretch(0, 1);
+        voiceGrid_->setColumnStretch(1, 1);
         voiceGrid_->setVerticalSpacing(2);
         int row = 0;
-        for (const auto& [heading, names] : voiceParameterGroups(kind)) {
-            voiceGrid_->addWidget(sectionTitle(q(heading)), row, 0, 1, 3);
-            for (const auto& name : names)
-                addVoiceParameter(name, ++row);
+        for (const auto& group : rows(call({"voice_layout"}))) {
+            voiceGrid_->addWidget(sectionTitle(q(group.at(0))), row, 0, 1, 3);
+            for (const auto& entry : rows(group.at(1)))
+                addVoiceParameter(entry, ++row);
             ++row;
         }
         addVoiceCharacterRows(row);
         voiceScroll_->setWidget(voiceForm_);
         voiceScroll_->verticalScrollBar()->setValue(0);
+        voiceBox_->setTitle(kind == "flue" ? "Flue pipe parameters" : "Reed pipe parameters");
+        voiceTermination_->setVisible(kind == "flue");
     }
     voiceValues_ = values;
     for (const auto& [name, value] : values)
-        restoreVoiceParameter(name);
+        if (voiceRows_.count(name))
+            restoreVoiceParameter(name);
+    const double target = toNumber(call({"voice_target", note}));
+    if (kind == "flue") {
+        const bool closed = toNumber(values["closed"]) != 0;
+        voiceTerminationChoice_->setCurrentIndex(closed ? 1 : 0);
+        voiceDelay_->setText(
+            q(format("Internal delay frequency: %.2f Hz", target * (closed ? 2 : 1))));
+    } else {
+        voiceDelay_->setText(q(format("Target frequency: %.2f Hz", target)));
+    }
     refreshVoiceCharacter();
 }
 
-void StudioWindow::addVoiceParameter(const std::string& name, int row) {
+void StudioWindow::addVoiceParameter(const Row& layout, int row) {
+    // layout: name, label, lower and upper bound, step (voice_layout).
+    const auto& name = layout.at(0);
     VoiceRow entry;
-    auto* label = new QLabel(q(parameterLabel(name)));
-    entry.entry = new Entry({}, 18);
+    entry.lo = toNumber(layout.at(2));
+    entry.hi = toNumber(layout.at(3));
+    entry.step = std::max(1e-9, toNumber(layout.at(4), .01));
+    if (name == "outputLevel") {
+        entry.lo = voiceGainFloor;
+        entry.hi = 20 * std::log10(std::max(1e-9, entry.hi));
+    }
+    auto* label = new QLabel(q(layout.at(1)));
+    label->setWordWrap(true);
+    label->setMinimumWidth(150);
+    entry.slider = new ValueSlider;
+    entry.slider->setBounds(entry.lo, entry.hi);
+    entry.slider->setMinimumWidth(120);
+    entry.entry = new Entry({}, 16);
+    auto* slider = entry.slider;
+    slider->moved = [this, name, slider](double value) {
+        previewVoiceSlider(name, value);
+        // A click or a key moves the slider in one step: keep it, as a release does.
+        if (!slider->isSliderDown())
+            guard([this, name] { commitVoiceParameter(name); });
+    };
+    slider->finished = [this, name](double value) {
+        previewVoiceSlider(name, value);
+        guard([this, name] { commitVoiceParameter(name); });
+    };
     entry.entry->enter = [this, name] { guard([this, name] { commitVoiceParameter(name); }); };
     entry.entry->escape = [this, name] { guard([this, name] { restoreVoiceParameter(name); }); };
+    connect(entry.entry, &QLineEdit::editingFinished, this,
+            [this, name] { guard([this, name] { commitVoiceParameter(name); }); });
     voiceGrid_->addWidget(label, row, 0);
+    voiceGrid_->addWidget(slider, row, 1);
     voiceGrid_->addWidget(entry.entry, row, 2);
-    voiceGrid_->setColumnMinimumWidth(2, entry.entry->width() + 12);
-    try {
-        const auto bounds = items(call({"voice_bounds", name}));
-        entry.lo = toNumber(bounds.at(0));
-        entry.hi = toNumber(bounds.at(1));
-    } catch (const std::exception&) {
-    }
-    if (name == "closed") {
-        entry.closed = new QCheckBox;
-        connect(entry.closed, &QCheckBox::clicked, this,
-                [this, name] { guard([this, name] { commitVoiceDial(name); }); });
-        voiceGrid_->addWidget(entry.closed, row, 1, Qt::AlignCenter);
-    } else {
-        auto* knob = new Sketch;
-        knob->background = QColor("#f3f3f3");
-        knob->setFixedSize(36, 36);
-        knob->setFocusPolicy(Qt::StrongFocus);
-        knob->paint = [this, name, knob](QPainter& p) {
-            const auto& r = voiceRows_[name];
-            const double angle = ((r.dialValue - r.lo) / (r.hi - r.lo) - .5) * 1.5 * M_PI;
-            if (knob->hasFocus()) {
-                p.setPen(QColor("#262626"));
-                p.drawRect(0, 0, 35, 35);
-            }
-            p.setPen(QColor("#737373"));
-            p.setBrush(QColor("#e4e4e4"));
-            p.drawEllipse(QRectF(5, 5, 26, 26));
-            p.setPen(QPen(QColor("#1c1c1c"), 2));
-            p.drawLine(QPointF(18, 18),
-                       QPointF(18 + 10 * std::sin(angle), 18 - 10 * std::cos(angle)));
-        };
-        knob->press = [this, name, knob](QMouseEvent* event) {
-            knob->setFocus();
-            voiceDrag_ = {name, event->globalPosition().y(), voiceRows_[name].dialValue};
-        };
-        knob->move = [this, name](QMouseEvent* event) {
-            if (voiceDrag_.name != name)
-                return;
-            const auto& r = voiceRows_[name];
-            previewVoiceDial(name, voiceDrag_.value + (voiceDrag_.y - event->globalPosition().y()) *
-                                                          (r.hi - r.lo) / 160.);
-        };
-        knob->release = [this, name](QMouseEvent*) {
-            if (voiceDrag_.name != name)
-                return;
-            voiceDrag_ = {};
-            guard([this, name] { commitVoiceDial(name); });
-        };
-        knob->key = [this, name](QKeyEvent* event, bool down) {
-            int direction = 0;
-            if (event->key() == Qt::Key_Left || event->key() == Qt::Key_Down)
-                direction = -1;
-            if (event->key() == Qt::Key_Right || event->key() == Qt::Key_Up)
-                direction = 1;
-            if (!down || !direction)
-                return;
-            const auto& r = voiceRows_[name];
-            previewVoiceDial(name, r.dialValue + direction * (r.hi - r.lo) / 100.);
-            guard([this, name] { commitVoiceDial(name); });
-        };
-        entry.dial = knob;
-        voiceGrid_->addWidget(knob, row, 1);
-    }
     voiceRows_[name] = entry;
 }
 
@@ -549,53 +660,133 @@ void StudioWindow::voiceCharacterReset(const std::string& mode) {
     refreshVoiceCharacter();
 }
 
+
 void StudioWindow::restoreVoiceParameter(const std::string& name) {
-    const auto value = voiceValues_[name];
-    voiceRows_[name].entry->setText(q(value));
-    setVoiceDial(name, toNumber(value));
-}
-
-void StudioWindow::setVoiceDial(const std::string& name, double value) {
     auto& row = voiceRows_[name];
-    if (row.closed) {
-        row.closed->setChecked(static_cast<int>(value) != 0);
-        return;
-    }
-    row.dialValue = value;
-    if (row.dial)
-        row.dial->update();
+    const auto value = voiceValues_[name];
+    row.entry->setText(q(voiceValueText(name, value)));
+    row.slider->setNumber(std::clamp(voiceSliderValue(name, value), row.lo, row.hi));
 }
 
-void StudioWindow::previewVoiceDial(const std::string& name, double value) {
+void StudioWindow::previewVoiceSlider(const std::string& name, double value) {
     const auto& row = voiceRows_[name];
-    value = std::clamp(value, row.lo, row.hi);
-    setVoiceDial(name, value);
-    voiceRows_[name].entry->setText(q(shortest(value)));
+    value = std::clamp(row.lo + std::round((value - row.lo) / row.step) * row.step, row.lo, row.hi);
+    row.entry->setText(name == "outputLevel" && value <= voiceGainFloor ? QString("-inf")
+                                                                         : q(format("%.12g", value)));
 }
 
-void StudioWindow::commitVoiceDial(const std::string& name) {
-    const auto& row = voiceRows_[name];
-    row.entry->setText(row.closed ? (row.closed->isChecked() ? "1" : "0")
-                                  : q(shortest(row.dialValue)));
-    commitVoiceParameter(name);
-}
-
+// Apply one edit to the displayed note. A sounding note is restarted with the new values, so
+// the change is heard as in the Python Studio.
 void StudioWindow::commitVoiceParameter(const std::string& name) {
-    if (s(voiceNote_->text()) != voiceParameterNote_) {
+    if (!voiceValues_.count(name) || !voiceRows_.count(name))
+        return;
+    if (s(voiceNote_->text().trimmed()) != voiceParameterNote_) {
         restoreVoiceParameter(name);
-        refreshVoice();
         return;
     }
     const auto text = s(voiceRows_[name].entry->text().trimmed());
-    if (text == voiceValues_[name])
+    if (text == voiceValueText(name, voiceValues_[name])) {
+        restoreVoiceParameter(name);
         return;
+    }
+    std::string value;
     try {
-        safe({"voice_edit", voiceParameterNote_, name, text});
+        value = voiceTextValue(name, text);
+    } catch (const std::exception& error) {
+        setStatus(error.what());
+        restoreVoiceParameter(name);
+        return;
+    }
+    try {
+        safe({"voice_edit", voiceParameterNote_, name, value});
     } catch (const Aborted&) {
         restoreVoiceParameter(name);
         return;
     }
+    voiceEdited();
+}
+
+void StudioWindow::voiceEdited() {
+    const int n = voiceNote_->text().toInt();
+    const bool sounding = currentWorkspace() == "voice" &&
+                          std::find(pressed_.begin(), pressed_.end(), n) != pressed_.end();
     invalidate();
+    refreshVoice();
+    if (sounding)
+        note(n, true);
+}
+
+void StudioWindow::selectVoiceTermination() {
+    const auto closed = voiceTerminationChoice_->currentIndex() == 1 ? "1" : "0";
+    try {
+        safe({"voice_edit", s(voiceNote_->text()), "closed", closed});
+    } catch (const Aborted&) {
+        refreshVoice();
+        return;
+    }
+    voiceEdited();
+}
+
+void StudioWindow::applyVoiceTerminationToAll() {
+    if (!confirm("Apply this termination to all 128 notes? Retuning is recommended."))
+        return;
+    safe({"voice_termination", s(voiceNote_->text())});
+    voiceEdited();
+}
+
+void StudioWindow::applyVoiceFootage() {
+    const auto text = s(voiceFootage_->currentText().trimmed());
+    std::string value;
+    for (const auto& row : rows(call({"voice_footages"})))
+        if (row.at(0) == text)
+            value = row.at(1);
+    if (value.empty()) {
+        const auto number = s(q(text).replace(',', '.'));
+        static const std::regex fraction("^([0-9]+)/([0-9]+)$");
+        std::smatch match;
+        if (std::regex_match(number, match, fraction) && std::stod(match[2]) != 0) {
+            value = shortest(std::stod(match[1]) / std::stod(match[2]));
+        } else if (isNumber(number)) {
+            value = number;
+        } else {
+            refreshVoice();
+            throw std::runtime_error("Enter a footage, fraction or number between 1/4 and 64.");
+        }
+    }
+    if (toNumber(value) == toNumber(fieldLookup("voice", "/frequency_multiplier")))
+        return;
+    try {
+        safe({"fields_apply", "voice", "/frequency_multiplier", value});
+    } catch (const Aborted&) {
+        refreshVoice();
+        return;
+    }
+    voiceEdited();
+    setStatus("Multiplier changed \xE2\x80\x94 retuning recommended");
+}
+
+void StudioWindow::toggleVoicePlay() {
+    const int n = voiceNote_->text().toInt();
+    if (std::find(pressed_.begin(), pressed_.end(), n) != pressed_.end()) {
+        note(n, false);
+    } else {
+        audition_->setChecked(true);
+        note(n, true);
+    }
+    syncVoicePlayButton();
+}
+
+void StudioWindow::syncVoicePlayButton() {
+    if (!voicePlay_ || !voiceNote_)
+        return;
+    const int n = voiceNote_->text().toInt();
+    const bool sounding = std::find(pressed_.begin(), pressed_.end(), n) != pressed_.end();
+    voicePlay_->setText(QString::fromUtf8(sounding ? "■ Stop" : "▶ Play"));
+}
+
+void StudioWindow::voiceTuneNote() {
+    halt();
+    safe({"voice_tune", s(voiceNote_->text())});
     refreshVoice();
 }
 
@@ -613,72 +804,52 @@ void StudioWindow::analyze() {
                   toNumber(a.at(0)), toNumber(a.at(1)), toNumber(a.at(2)),
                   analysisHarmonics_.size());
     setStatus(text);
+    voiceMonitor_->setCurrentIndex(0);
     scopeView_ = ScopeView::Analysis;
     voiceScope_->update();
 }
 
 void StudioWindow::paintVoiceScope(QPainter& p) {
-    const double w = voiceScope_->width(), h = voiceScope_->height();
-    if (scopeView_ == ScopeView::Analysis) {
-        const double aw = std::max(300., w), ah = std::max(80., h);
-        p.setPen(QColor("#575757"));
-        p.drawLine(QPointF(0, ah / 2), QPointF(aw, ah / 2));
-        QPainterPath path;
-        for (std::size_t i = 0; i < analysisWave_.size(); ++i) {
-            const QPointF point(i * aw * .63 / 499., ah / 2 - analysisWave_[i] * ah * .42);
-            if (i == 0)
-                path.moveTo(point);
-            else
-                path.lineTo(point);
-        }
-        p.setPen(QPen(QColor("#ededed"), 1.5));
-        p.drawPath(path);
-        const double bw = aw * .34 / std::max<std::size_t>(1, analysisHarmonics_.size());
-        for (std::size_t i = 0; i < analysisHarmonics_.size(); ++i) {
-            const double x = aw * .65 + i * bw;
-            const double y =
-                ah - 5 - (ah - 13) * std::clamp((analysisHarmonics_[i] + 60) / 60., 0., 1.);
-            p.fillRect(QRectF(x, y, bw * .8, ah - 5 - y), QColor("#a6a6a6"));
-        }
-    } else if (scopeView_ == ScopeView::Live && liveFrame_.size() >= 11) {
-        const auto dry = items(liveFrame_[3]);
-        const auto positions = items(liveFrame_[4]);
-        const double span = toNumber(liveFrame_[5]);
-        const bool locked = liveFrame_[6] == "1";
-        const double measured = toNumber(liveFrame_[7]), target = toNumber(liveFrame_[8]);
-        double peak = 0;
-        for (const auto& y : dry)
-            peak = std::max(peak, std::abs(toNumber(y)));
-        const double scale = std::max(1e-12, peak);
-        p.setPen(QColor("#575757"));
-        p.drawLine(QPointF(0, h * .55), QPointF(w, h * .55));
-        QPainterPath path;
-        for (std::size_t i = 0; i < positions.size() && i < dry.size(); ++i) {
-            const QPointF point(5 + toNumber(positions[i]) * (w - 10),
-                                h * .55 - h * .36 * toNumber(dry[i]) / scale);
-            if (i == 0)
-                path.moveTo(point);
-            else
-                path.lineTo(point);
-        }
-        p.setPen(QColor("#ededed"));
-        p.drawPath(path);
-        std::string label = "Dry | " + format("%.2f", span) + " ms";
-        if (locked && target > 0 && measured > 0)
-            label += format(" | %.2f Hz", measured) +
-                     format(" | %+.2f cents", 1200 * std::log2(measured / target));
-        p.setPen(Qt::white);
-        p.drawText(QRectF(5, 5, w - 10, 20), Qt::AlignLeft | Qt::AlignTop, q(label));
+    if (scopeView_ != ScopeView::Analysis) {
+        drawScope(p, voiceScope_->size());
+        return;
+    }
+    const double aw = std::max(300., double(voiceScope_->width()));
+    const double ah = std::max(80., double(voiceScope_->height()));
+    p.setPen(QColor("#575757"));
+    p.drawLine(QPointF(0, ah / 2), QPointF(aw, ah / 2));
+    QPainterPath path;
+    for (std::size_t i = 0; i < analysisWave_.size(); ++i) {
+        const QPointF point(i * aw * .63 / 499., ah / 2 - analysisWave_[i] * ah * .42);
+        if (i == 0)
+            path.moveTo(point);
+        else
+            path.lineTo(point);
+    }
+    p.setPen(QPen(QColor("#ededed"), 1.5));
+    p.drawPath(path);
+    const double bw = aw * .34 / std::max<std::size_t>(1, analysisHarmonics_.size());
+    for (std::size_t i = 0; i < analysisHarmonics_.size(); ++i) {
+        const double x = aw * .65 + i * bw;
+        const double y = ah - 5 - (ah - 13) * std::clamp((analysisHarmonics_[i] + 60) / 60., 0., 1.);
+        p.fillRect(QRectF(x, y, bw * .8, ah - 5 - y), QColor("#a6a6a6"));
     }
 }
 
 void StudioWindow::propagate() {
-    if (!confirm("Copy the selected note to all 128 notes? Individual tuning offsets will be "
-                 "overwritten."))
-        return;
-    safe({"voice_propagate", s(voiceNote_->text()), s(decay_->text())});
-    invalidate();
-    refreshVoice();
+    const auto n = s(voiceNote_->text().trimmed());
+    const auto level = voiceValueText("outputLevel", voiceValues_["outputLevel"]);
+    askValue("Propagate to all notes",
+             q("Copy MIDI " + n + " to all 128 notes (bore scaling follows the pitch). Reference "
+               "output level: " + level + " dB.\nVolume decay in dB/octave, positive toward "
+               "higher notes:"),
+             "0", [this, n](const std::string& decay) {
+                 if (!confirm("Overwrite all 128 notes? Individual tuning offsets will be lost; "
+                              "retune afterwards."))
+                     return;
+                 safe({"voice_propagate", n, decay});
+                 voiceEdited();
+             });
 }
 
 void StudioWindow::loadTemplate() {
@@ -718,6 +889,16 @@ void StudioWindow::replaceVoice() {
 }
 
 // --- Stops ----------------------------------------------------------------------------------
+// As in the Python Stop Builder (stop_editor.py): the current keyboard section with its
+// navigation and break tools, the voice library, the pipes of the section with their
+// volumes in dB, and the stop master, division and decay.
+
+namespace {
+std::string midiNoteName(int n) {
+    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return std::string(names[n % 12]) + std::to_string(n / 12 - 1);
+}
+}
 
 void StudioWindow::buildStop(QWidget* page) {
     auto* layout = new QVBoxLayout(page);
@@ -728,117 +909,627 @@ void StudioWindow::buildStop(QWidget* page) {
             safe({"new", "stop"});
             checkoutVoice_.clear();
             checkoutStop_.clear();
+            stopSection_ = 0;
             invalidate();
             refreshStop();
         }
     });
     button(top, "Open", [this] { openDoc("stop", ".stop.json"); });
-    button(top, "Save", [this] { saveDoc("stop", ".stop.json"); });
+    button(top, "Save", [this] {
+        commitStopName();
+        commitStopLevels();
+        saveDoc("stop", ".stop.json");
+    });
     button(top, "Add to organ", [this] { sendStop(); });
     button(top, "Update organ stop", [this] { replaceStop(); });
     top->addStretch(1);
     button(top, "Edit JSON", [this] { jsonEditor("stop", "all"); });
 
-    auto* split = new QHBoxLayout;
-    layout->addLayout(split, 1);
-    auto* left = new QVBoxLayout;
-    auto* right = new QVBoxLayout;
-    split->addLayout(left, 1);
-    split->addLayout(right, 1);
+    auto* name = bar(layout);
+    stopName_ = field(name, "Name", "", 0);
+    name->setStretch(1, 1);
+    connect(stopName_, &QLineEdit::editingFinished, this,
+            [this] { guard([this] { commitStopName(); }); });
 
-    left->addWidget(sectionTitle("Voice library"));
-    voices_ = table({"ID", "Register", "Ratio"}, {40, 180, 65});
-    left->addWidget(voices_, 3);
-    auto* tools = bar(left);
-    button(tools, "Import", [this] { importVoice(); });
-    button(tools, "Edit voice", [this] { editLibraryVoice(); });
+    auto* breaks = new QGroupBox("Breaks / keyboard sections");
+    auto* breaksLayout = new QVBoxLayout(breaks);
+    layout->addWidget(breaks);
+    auto* current = bar(breaksLayout);
+    current->addWidget(new QLabel("Current section"));
+    stopSectionChoice_ = new QComboBox;
+    current->addWidget(stopSectionChoice_, 1);
+    connect(stopSectionChoice_, qOverload<int>(&QComboBox::activated), this,
+            [this](int index) { guard([this, index] { switchStopSection(index); }); });
+    stopBreakToggle_ = button(current, QString::fromUtf8("New break…"),
+                              [this] { toggleBreakTools(); });
+    auto* nav = bar(breaksLayout);
+    stopPrevious_ = button(nav, QString::fromUtf8("‹ Previous"),
+                           [this] { switchStopSection(stopSection_ - 1); });
+    stopNext_ = button(nav, QString::fromUtf8("Next ›"),
+                       [this] { switchStopSection(stopSection_ + 1); });
+    stopRemoveBreak_ = button(nav, QString::fromUtf8("Remove break…"),
+                              [this] { removeStopBreak(); });
+    stopUndoBreak_ = button(nav, "Undo", [this] { undoStopBreak(); });
+    stopClear_ = button(nav, QString::fromUtf8("Clear pipes…"), [this] { clearStopSection(); });
+    nav->addStretch(1);
+    stopBreakTools_ = new QWidget;
+    auto* tools = new QHBoxLayout(stopBreakTools_);
+    tools->setContentsMargins(0, 0, 0, 0);
+    tools->addWidget(new QLabel("New break"));
+    stopBreakGrid_ = new QComboBox;
+    stopBreakGrid_->addItems({"Octave (12)", "Half octave (6)", "Chromatic (1)"});
+    tools->addWidget(stopBreakGrid_);
+    connect(stopBreakGrid_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { refreshBreakChoices(); }); });
+    stopBreakChoice_ = new QComboBox;
+    stopBreakChoice_->setMinimumContentsLength(10);
+    tools->addWidget(stopBreakChoice_);
+    stopAddBreak_ = button(tools, "Add empty break", [this] { addStopBreak(); });
+    tools->addWidget(new QLabel("New sections start empty."));
     tools->addStretch(1);
-    left->addWidget(sectionTitle("Section breaks"));
-    sections_ = table({"Start", "Gain", "Ranks"}, {70, 70, 70});
-    left->addWidget(sections_, 2);
-    auto* breaks = bar(left);
-    breakNote_ = field(breaks, "Start MIDI", "72", 5);
-    button(breaks, "Add empty break", [this] {
-        stopOp({"empty_break", s(breakNote_->text())});
-    });
-    button(breaks, "Remove", [this] {
-        safe({"remove_section", std::to_string(selectedSection())});
-        invalidate();
-        refreshStop();
-    });
-    breaks->addStretch(1);
+    breaksLayout->addWidget(stopBreakTools_);
+    stopOverview_ = new Sketch;
+    stopOverview_->background = QColor("#e9e9e9");
+    stopOverview_->setFixedHeight(24);
+    stopOverview_->paint = [this](QPainter& p) { paintStopOverview(p); };
+    stopOverview_->press = [this](QMouseEvent* event) {
+        guard([this, event] {
+            const int n = std::clamp(
+                int(event->position().x() * 128 / std::max(1, stopOverview_->width())), 0, 127);
+            int at = 0, index = 0;
+            for (int start : stopSectionStarts()) {
+                if (start <= n)
+                    at = index;
+                ++index;
+            }
+            switchStopSection(at);
+        });
+    };
+    breaksLayout->addWidget(stopOverview_);
+    stopBreakTools_->hide();
+    stopOverview_->hide();
 
-    right->addWidget(sectionTitle("Ranks in selected section"));
-    ranks_ = table({"Voice", "Gain", "Cents"}, {65, 100, 100});
-    right->addWidget(ranks_, 1);
-    auto* fields = bar(right);
-    rankGain_ = field(fields, "Gain", "1", 7);
-    rankDetune_ = field(fields, "Cents", "0", 7);
-    fields->addStretch(1);
-    auto* rankButtons = bar(right);
-    primary(button(rankButtons, "Add rank", [this] {
-        safe({"add_rank", std::to_string(selectedSection()), voiceId(), s(rankGain_->text()),
-              s(rankDetune_->text())});
-        invalidate();
-        refreshStop();
-    }));
-    button(rankButtons, "Update", [this] {
-        safe({"rank_edit", std::to_string(selectedSection()), std::to_string(selected(ranks_)),
-              s(rankGain_->text()), s(rankDetune_->text())});
-        invalidate();
-        refreshStop();
+    auto* lists = new QSplitter(Qt::Horizontal);
+    layout->addWidget(lists, 1);
+    auto* left = new QGroupBox("1. Available voices");
+    auto* leftLayout = new QVBoxLayout(left);
+    auto* library = bar(leftLayout);
+    button(library, QString::fromUtf8("Import voices…"), [this] { importVoice(); });
+    button(library, "Remove voice", [this] {
+        stopOp({"remove_voice", voiceId()});
+        checkoutVoice_.clear();
     });
-    button(rankButtons, "Remove", [this] {
-        safe({"remove_rank", std::to_string(selectedSection()), std::to_string(selected(ranks_))});
-        invalidate();
-        refreshStop();
+    button(library, "Edit voice", [this] { editLibraryVoice(); });
+    library->addStretch(1);
+    primary(button(leftLayout, QString::fromUtf8("Add selected voice  →"),
+                   [this] { stopAddVoice(); }));
+    voices_ = table({"Voice", "Model", "Footage"}, {150, 55, 80});
+    leftLayout->addWidget(voices_, 1);
+    leftLayout->addWidget(new QLabel("Double-click a voice to add it."));
+    connect(voices_, &QTreeWidget::itemDoubleClicked, this,
+            [this] { guard([this] { stopAddVoice(); }); });
+    lists->addWidget(left);
+
+    auto* right = new QGroupBox("2. Pipes in current section");
+    auto* rightLayout = new QVBoxLayout(right);
+    auto* pipes = bar(rightLayout);
+    button(pipes, "Remove", [this] { stopRemoveRank(); });
+    button(pipes, "Up", [this] { stopMoveRank(-1); });
+    button(pipes, "Down", [this] { stopMoveRank(1); });
+    stopFine_ = button(pipes, QString::fromUtf8("Fine tuning…"), [this] { fineTuningDialog(); });
+    button(pipes, QString::fromUtf8("Tools…"), [this] { rankTools(); });
+    pipes->addStretch(1);
+    ranks_ = table({"Pipe", "Footage", "Cents", "Pipe dB", "Key dB", "Hz / status"},
+                   {115, 70, 55, 60, 60, 85});
+    rightLayout->addWidget(ranks_, 1);
+    connect(ranks_, &QTreeWidget::itemSelectionChanged, this,
+            [this] { guard([this] { stopRankChanged(); }); });
+    connect(ranks_, &QTreeWidget::itemDoubleClicked, this, [this] { stopPipeDb_->setFocus(); });
+    auto* remove = new QShortcut(QKeySequence::Delete, ranks_);
+    remove->setContext(Qt::WidgetShortcut);
+    connect(remove, &QShortcut::activated, this, [this] {
+        guard([this] {
+            if (hasSelection(ranks_))
+                stopRemoveRank();
+        });
     });
-    button(rankButtons, "Tools", [this] { rankTools(); });
-    rankButtons->addStretch(1);
-    auto* quick = bar(right);
-    for (auto [label, action] : {std::pair{"-3 dB", "-3"}, {"+3 dB", "3"}, {"Mute", "mute"},
-                                 {"Reset rank", "0"}}) {
+    auto* gain = new QGroupBox("Volumes (dB)");
+    auto* gainGrid = new QGridLayout(gain);
+    int column = 0;
+    for (auto [label, entry] : {std::pair{"Section gain", &stopSectionDb_},
+                                {"Pipe gain", &stopPipeDb_}, {"Key trim", &stopKeyDb_}}) {
+        gainGrid->addWidget(new QLabel(label), 0, column, 1, 2);
+        *entry = new Entry({}, 7);
+        (*entry)->enter = [this] { guard([this] { commitStopLevels(); }); };
+        gainGrid->addWidget(*entry, 1, column);
+        auto* set = new QPushButton("Set");
+        set->setAutoDefault(false);
+        set->setMaximumWidth(48);
+        connect(set, &QPushButton::clicked, this, [this] { guard([this] { commitStopLevels(); }); });
+        gainGrid->addWidget(set, 1, column + 1);
+        column += 2;
+    }
+    auto* quick = new QHBoxLayout;
+    gainGrid->addLayout(quick, 2, 0, 1, 6);
+    quick->addWidget(new QLabel("Pipe:"));
+    for (auto [label, action] : {std::pair{"\xE2\x88\x92" "3 dB", "-3"}, {"+3 dB", "3"},
+                                 {"Mute", "mute"}, {"Reset", "0"}}) {
         const std::string value = action;
-        button(quick, label, [this, value] { quickRankGain(value); });
+        button(quick, QString::fromUtf8(label), [this, value] { stopQuickGain(value); });
     }
     button(quick, "Reset key", [this] {
-        stopOp({"key_gain", std::to_string(selectedSection()), std::to_string(selected(ranks_)),
+        if (!commitStopLevels())
+            return;
+        stopOp({"key_gain", std::to_string(stopSection_), std::to_string(selected(ranks_)),
                 std::to_string(selectedNote_), "0"});
     });
     quick->addStretch(1);
+    rightLayout->addWidget(gain);
+    lists->addWidget(right);
 
-    connect(ranks_, &QTreeWidget::itemSelectionChanged, this, [this] {
-        if (!hasSelection(ranks_))
-            return;
-        const auto row = values(ranks_, selected(ranks_));
-        rankGain_->setText(q(row.at(1)));
-        rankDetune_->setText(q(row.at(2)));
-    });
-    connect(sections_, &QTreeWidget::itemSelectionChanged, this,
-            [this] { guard([this] { refreshRanks(); }); });
+    auto* footer = bar(layout);
+    stopMasterDb_ = field(footer, "Master (dB)", "", 7);
+    stopMasterDb_->enter = [this] { guard([this] { commitStopLevels(); }); };
+    button(footer, "Set", [this] { commitStopLevels(); });
+    footer->addSpacing(8);
+    footer->addWidget(new QLabel("Division"));
+    stopDivision_ = new QComboBox;
+    stopDivision_->setMinimumContentsLength(10);
+    footer->addWidget(stopDivision_);
+    connect(stopDivision_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { applyStopDivision(); }); });
+    footer->addStretch(1);
+    stopDecayDb_ = field(footer, "Decay (dB/oct)", "0", 6);
+    stopDecaySpan_ = new QComboBox;
+    stopDecaySpan_->addItems({"Octave (12)", "Half octave (6)"});
+    footer->addWidget(stopDecaySpan_);
+    button(footer, "Set", [this] { applyStopDecay(); });
+    stopMapping_ = new QLabel;
+    stopMapping_->setWordWrap(true);
+    layout->addWidget(stopMapping_);
 }
 
 int StudioWindow::selectedSection() {
-    return hasSelection(sections_) ? selected(sections_) : 0;
+    return stopSection_;
+}
+
+int StudioWindow::selectedRank() {
+    return hasSelection(ranks_) ? selected(ranks_) : -1;
+}
+
+std::vector<int> StudioWindow::stopSectionStarts() {
+    std::vector<int> starts;
+    for (const auto& row : rows(call({"stop_sections"})))
+        starts.push_back(std::stoi(row.at(0)));
+    return starts;
 }
 
 std::string StudioWindow::voiceId() {
-    return values(voices_, selected(voices_)).at(0);
-}
-
-void StudioWindow::refreshRanks() {
-    fill(ranks_, rows(call({"stop_ranks", std::to_string(selectedSection())})));
+    return stopLibraryIds_.at(selected(voices_));
 }
 
 void StudioWindow::refreshStop() {
-    fill(voices_, rows(call({"stop_voices"})));
-    {
-        const QSignalBlocker blocker(sections_);
-        fill(sections_, rows(call({"stop_sections"})));
-        if (!hasSelection(sections_))
-            select(sections_, 0);
+    const auto library = rows(call({"stop_library"}));
+    stopLibraryIds_.clear();
+    Rows shown;
+    for (const auto& row : library) {
+        stopLibraryIds_.push_back(row.at(0));
+        shown.push_back({row.begin() + 1, row.end()});
     }
+    fill(voices_, shown);
+    const auto sections = rows(call({"stop_sections"}));
+    stopSection_ = std::clamp(stopSection_, 0, std::max(0, int(sections.size()) - 1));
+    {
+        const QSignalBlocker blocker(stopSectionChoice_);
+        stopSectionChoice_->clear();
+        for (const auto& label : items(call({"stop_section_labels"})))
+            stopSectionChoice_->addItem(q(label));
+        stopSectionChoice_->setCurrentIndex(stopSection_);
+    }
+    stopPrevious_->setEnabled(stopSection_ > 0);
+    stopNext_->setEnabled(stopSection_ + 1 < int(sections.size()));
+    stopRemoveBreak_->setEnabled(stopSection_ > 0);
+    stopUndoBreak_->setEnabled(call({"stop_undo_available"}) == "1");
+    stopClear_->setEnabled(!sections.empty() && toNumber(sections[stopSection_].at(2)) > 0);
+    refreshBreakChoices();
+    stopOverview_->update();
+    {
+        const QSignalBlocker blocker(stopName_);
+        stopName_->setText(q(fieldLookup("stop", "/name")));
+    }
+    const auto division = fieldLookup("stop", "/division_id");
+    const QSignalBlocker blocker(stopDivision_);
+    stopDivision_->clear();
+    for (const auto& d : items(call({"organ_divisions"})))
+        stopDivision_->addItem(q(d));
+    if (stopDivision_->findText(q(division)) < 0)
+        stopDivision_->addItem(q(division));
+    stopDivision_->setCurrentText(q(division));
     refreshRanks();
+}
+
+void StudioWindow::refreshRanks() {
+    int keep = selectedRank();
+    {
+        const QSignalBlocker blocker(ranks_);
+        fill(ranks_, rows(call({"stop_rank_rows", std::to_string(stopSection_),
+                                std::to_string(selectedNote_)})));
+        const int count = ranks_->topLevelItemCount();
+        if (count) {
+            if (keep < 0 || keep >= count)
+                keep = 0;
+            select(ranks_, keep);
+        }
+    }
+    loadStopLevels();
+    refreshStopMapping();
+}
+
+void StudioWindow::loadStopLevels() {
+    const int rank = selectedRank();
+    std::vector<std::string> args = {"stop_levels", std::to_string(stopSection_)};
+    if (rank >= 0)
+        args.insert(args.end(), {std::to_string(rank), std::to_string(selectedNote_)});
+    const auto levels = items(call(args));
+    StopLevels loaded;
+    loaded.loaded = true;
+    loaded.section = stopSection_;
+    loaded.rank = rank;
+    loaded.note = selectedNote_;
+    loaded.master = levels.at(0);
+    loaded.sectionDb = levels.at(1);
+    loaded.pipe = rank >= 0 ? levels.at(2) : "";
+    loaded.key = rank >= 0 ? levels.at(3) : "";
+    stopLevels_ = loaded;
+    stopMasterDb_->setText(q(loaded.master));
+    stopSectionDb_->setText(q(loaded.sectionDb));
+    stopPipeDb_->setText(q(loaded.pipe));
+    stopKeyDb_->setText(q(loaded.key));
+    for (auto* entry : {stopMasterDb_, stopSectionDb_, stopPipeDb_, stopKeyDb_})
+        entry->setCursorPosition(0);
+    stopFine_->setEnabled(rank >= 0);
+}
+
+// Applies the typed volumes to the section, pipe and key they were loaded for. Returns false
+// when a value is refused, so that the caller keeps the current selection.
+bool StudioWindow::commitStopLevels() {
+    if (!stopLevels_.loaded)
+        return true;
+    const auto& l = stopLevels_;
+    std::vector<std::string> now;
+    const std::vector<std::string> old = {l.master, l.sectionDb, l.pipe, l.key};
+    int i = 0;
+    for (auto* entry : {stopMasterDb_, stopSectionDb_, stopPipeDb_, stopKeyDb_}) {
+        const auto text = s(entry->text().trimmed());
+        now.push_back(text == old[i++] ? std::string() : text);
+    }
+    if (l.rank < 0)
+        now[2] = now[3] = "";
+    if (now[0].empty() && now[1].empty() && now[2].empty() && now[3].empty())
+        return true;
+    try {
+        safe({"stop_set_levels", std::to_string(l.section), std::to_string(l.rank),
+              std::to_string(l.note), now[0], now[1], now[2], now[3]});
+    } catch (const Aborted&) {
+        return false;
+    }
+    stopEdited();
+    return true;
+}
+
+void StudioWindow::stopEdited() {
+    const bool sounding = currentWorkspace() == "stop" && !pressed_.empty();
+    invalidate();
+    refreshStop();
+    if (sounding)
+        note(selectedNote_, true);
+}
+
+void StudioWindow::stopOp(const std::vector<std::string>& args) {
+    std::vector<std::string> command = {"stop_operation"};
+    command.insert(command.end(), args.begin(), args.end());
+    safe(command);
+    stopEdited();
+}
+
+void StudioWindow::quickRankGain(const std::string& action) {
+    stopOp({"quick_rank_gain", std::to_string(stopSection_), std::to_string(selected(ranks_)),
+            action});
+}
+
+void StudioWindow::stopQuickGain(const std::string& action) {
+    if (commitStopLevels())
+        quickRankGain(action);
+}
+
+void StudioWindow::refreshStopMapping() {
+    const int n = selectedNote_;
+    std::string text = midiNoteName(n) + " \xC2\xB7 MIDI " + std::to_string(n) + " \xC2\xB7 " +
+                       format("%.2f", 440 * std::pow(2., (n - 69) / 12.)) + " Hz";
+    std::vector<std::string> info;
+    try {
+        const auto mapping = items(call({"stop_mapping", std::to_string(n)}));
+        for (const auto& row : rows(mapping.at(1))) {
+            if (row.at(3) == "Playable")
+                info.push_back(row.at(0) + ": " + format("%.2f", toNumber(row.at(1))) +
+                               " Hz target / " + format("%.1f", toNumber(row.at(2))) + " dB");
+            else
+                info.push_back(row.at(0) + ": " + row.at(3));
+        }
+    } catch (const std::exception&) {
+    }
+    if (info.empty())
+        info.push_back("Empty section \xE2\x80\x94 add voices from the left");
+    for (const auto& part : info)
+        text += "  |  " + part;
+    stopMapping_->setText(q(text));
+}
+
+void StudioWindow::switchStopSection(int index) {
+    const auto starts = stopSectionStarts();
+    if (index < 0 || index >= int(starts.size()) || index == stopSection_)
+        return;
+    if (!commitStopLevels()) {
+        refreshStop();
+        return;
+    }
+    releaseKeys();
+    stopSection_ = index;
+    const int start = starts[index];
+    const int end = index + 1 < int(starts.size()) ? starts[index + 1] - 1 : 127;
+    if (selectedNote_ < start || selectedNote_ > end)
+        selectedNote_ = start;
+    refreshStop();
+}
+
+void StudioWindow::stopKeySelected(int n) {
+    commitStopLevels();
+    selectedNote_ = n;
+    int at = 0, index = 0;
+    for (int start : stopSectionStarts()) {
+        if (start <= n)
+            at = index;
+        ++index;
+    }
+    if (at != stopSection_) {
+        stopSection_ = at;
+        refreshStop();
+    } else {
+        refreshRanks();
+    }
+}
+
+void StudioWindow::toggleBreakTools() {
+    const bool show = stopBreakTools_->isHidden();
+    stopBreakTools_->setVisible(show);
+    stopOverview_->setVisible(show);
+    stopBreakToggle_->setText(show ? QString("Hide tools") : QString::fromUtf8("New break…"));
+    stopOverview_->update();
+}
+
+void StudioWindow::refreshBreakChoices() {
+    const int index = stopBreakGrid_->currentIndex();
+    const int step = index == 2 ? 1 : index == 1 ? 6 : 12;
+    const auto starts = stopSectionStarts();
+    const auto previous = stopBreakChoice_->currentText();
+    QStringList choices;
+    for (int m = step; m < 128; m += step)
+        if (std::find(starts.begin(), starts.end(), m) == starts.end())
+            choices << q(std::to_string(m) + " \xE2\x80\x94 " + midiNoteName(m));
+    stopBreakChoice_->clear();
+    stopBreakChoice_->addItems(choices);
+    stopAddBreak_->setEnabled(!choices.isEmpty());
+    if (choices.contains(previous)) {
+        stopBreakChoice_->setCurrentText(previous);
+        return;
+    }
+    for (int i = 0; i < choices.size(); ++i)
+        if (choices[i].split(' ').first().toInt() >= selectedNote_) {
+            stopBreakChoice_->setCurrentIndex(i);
+            return;
+        }
+    stopBreakChoice_->setCurrentIndex(choices.size() - 1);
+}
+
+void StudioWindow::addStopBreak() {
+    const auto choice = stopBreakChoice_->currentText();
+    if (choice.isEmpty())
+        throw std::runtime_error("No available break on this grid");
+    if (!commitStopLevels())
+        return;
+    const int start = choice.split(' ').first().toInt();
+    safe({"stop_operation", "empty_break", std::to_string(start)});
+    const auto starts = stopSectionStarts();
+    stopSection_ = int(std::find(starts.begin(), starts.end(), start) - starts.begin());
+    selectedNote_ = start;
+    stopEdited();
+    setStatus("Empty section created. Add voices from the left.");
+}
+
+void StudioWindow::removeStopBreak() {
+    if (stopSection_ == 0)
+        return;
+    if (!confirm("Remove this section and its pipe assignments? The preceding section will "
+                 "extend over its keys."))
+        return;
+    if (!commitStopLevels())
+        return;
+    safe({"remove_section", std::to_string(stopSection_)});
+    --stopSection_;
+    stopEdited();
+    setStatus("Break removed. The preceding section now covers its keys. Undo is available.");
+}
+
+void StudioWindow::undoStopBreak() {
+    const auto before = stopSectionStarts();
+    safe({"stop_operation", "undo_break", "0"});
+    const auto after = stopSectionStarts();
+    for (std::size_t i = 0; i < after.size(); ++i)
+        if (std::find(before.begin(), before.end(), after[i]) == before.end()) {
+            stopSection_ = int(i);
+            selectedNote_ = after[i];
+        }
+    stopEdited();
+    setStatus("Break restored with its pipes, volumes and fine tuning");
+}
+
+void StudioWindow::clearStopSection() {
+    if (!confirm("Remove every pipe from this section? Imported voices remain in the library."))
+        return;
+    stopOp({"clear", std::to_string(stopSection_)});
+    setStatus("Section emptied; library unchanged");
+}
+
+void StudioWindow::paintStopOverview(QPainter& p) {
+    Rows sections;
+    try {
+        sections = rows(call({"stop_sections"}));
+    } catch (const std::exception&) {
+        return;
+    }
+    const double w = std::max(1, stopOverview_->width());
+    for (std::size_t i = 0; i < sections.size(); ++i) {
+        const int start = std::stoi(sections[i].at(0));
+        const int end = i + 1 < sections.size() ? std::stoi(sections[i + 1].at(0)) : 128;
+        const int pipes = int(toNumber(sections[i].at(2)));
+        const double a = start * w / 128, b = end * w / 128;
+        const bool current = int(i) == stopSection_;
+        p.fillRect(QRectF(a, 0, b - a, 24),
+                   QColor(current ? "#262626" : pipes ? "#c4c4c4" : "#e2e2e2"));
+        p.setPen(QColor("#f3f3f3"));
+        p.drawLine(QPointF(a, 0), QPointF(a, 24));
+        if (b - a > 35) {
+            p.setPen(QColor(current ? "#ffffff" : "#303030"));
+            p.drawText(QRectF(a, 0, b - a, 24), Qt::AlignCenter,
+                       q(midiNoteName(start) + " \xC2\xB7 " + std::to_string(pipes)));
+        }
+    }
+}
+
+void StudioWindow::stopAddVoice() {
+    if (!hasSelection(voices_))
+        throw std::runtime_error("Select an imported voice on the left");
+    const auto id = voiceId();
+    bool used = false;
+    for (const auto& row : rows(call({"stop_ranks", std::to_string(stopSection_)})))
+        used |= row.at(0) == id;
+    if (used && !confirm("Add another independent pipe using this same voice?"))
+        return;
+    if (!commitStopLevels())
+        return;
+    safe({"add_rank", std::to_string(stopSection_), id, "1", "0"});
+    stopEdited();
+    select(ranks_, ranks_->topLevelItemCount() - 1);
+}
+
+void StudioWindow::stopRemoveRank() {
+    const int rank = selectedRank();
+    if (rank < 0)
+        throw std::runtime_error("Select a pipe on the right first");
+    if (!commitStopLevels())
+        return;
+    safe({"remove_rank", std::to_string(stopSection_), std::to_string(rank)});
+    stopEdited();
+}
+
+void StudioWindow::stopMoveRank(int step) {
+    const int rank = selectedRank();
+    const int to = rank + step;
+    if (rank < 0 || to < 0 || to >= ranks_->topLevelItemCount() || !commitStopLevels())
+        return;
+    stopOp({"move", std::to_string(stopSection_), std::to_string(rank), std::to_string(step)});
+    select(ranks_, to);
+}
+
+void StudioWindow::stopRankChanged() {
+    if (stopLevels_.loaded && stopLevels_.rank != selectedRank()) {
+        const int keep = selectedRank();
+        if (!commitStopLevels())
+            return;
+        if (keep >= 0 && keep < ranks_->topLevelItemCount() && selectedRank() != keep) {
+            const QSignalBlocker blocker(ranks_);
+            select(ranks_, keep);
+        }
+    }
+    loadStopLevels();
+}
+
+void StudioWindow::applyStopDecay() {
+    if (!commitStopLevels())
+        return;
+    const auto span = stopDecaySpan_->currentIndex() == 1 ? "6" : "12";
+    stopOp({"decay", std::to_string(stopSection_), std::to_string(selected(ranks_)),
+            std::to_string(selectedNote_), s(stopDecayDb_->text().trimmed().replace(',', '.')),
+            span});
+}
+
+void StudioWindow::applyStopDivision() {
+    try {
+        safe({"stop_set_division", s(stopDivision_->currentText())});
+    } catch (const Aborted&) {
+        refreshStop();
+        return;
+    }
+    stopEdited();
+}
+
+void StudioWindow::commitStopName() {
+    if (s(stopName_->text()) != fieldLookup("stop", "/name"))
+        safe({"stop_set_name", s(stopName_->text())});
+}
+
+void StudioWindow::fineTuningDialog() {
+    const int rank = selectedRank();
+    if (rank < 0)
+        throw std::runtime_error("Select a pipe on the right first");
+    if (!commitStopLevels())
+        return;
+    const auto row = values(ranks_, rank);
+    auto* d = dialog("fine", "Fine tuning / unison", 470, 300, true);
+    auto* layout = new QVBoxLayout(d);
+    layout->addWidget(sectionTitle(q(row.at(0))));
+    layout->addWidget(new QLabel(
+        "Pitch offset (cents), -50 to +50. Footage and voice bank stay unchanged."));
+    auto* line = new QHBoxLayout;
+    layout->addLayout(line);
+    auto* cents = new Entry(q(row.at(2)).remove('+'), 10);
+    cents->setObjectName("fineCents");
+    line->addWidget(cents);
+    const auto section = std::to_string(stopSection_), pipe = std::to_string(rank);
+    auto apply = [this, section, pipe](const std::string& value) {
+        safe({"stop_set_detune", section, pipe, s(q(value).trimmed().replace(',', '.'))});
+        destroyDialog("fine");
+        stopEdited();
+    };
+    cents->enter = [this, apply, cents] { guard([apply, cents] { apply(s(cents->text())); }); };
+    primary(button(line, "Apply", [apply, cents] { apply(s(cents->text())); }));
+    button(line, "Reset to 0", [apply] { apply("0"); });
+    line->addStretch(1);
+    layout->addWidget(new QLabel(q(midiNoteName(selectedNote_) + ": " + row.at(5))));
+    auto* rule = new QFrame;
+    rule->setFrameShape(QFrame::HLine);
+    layout->addWidget(rule);
+    auto* help = new QLabel(
+        "Spread the pipes of the same nominal footage (overwrites their offsets).");
+    help->setWordWrap(true);
+    layout->addWidget(help);
+    auto* spread = new QHBoxLayout;
+    layout->addLayout(spread);
+    auto* spacing = field(spread, "Spacing (cents)", "4.00", 8);
+    button(spread, "Spread unisons", [this, section, pipe, spacing] {
+        destroyDialog("fine");
+        stopOp({"spread", section, pipe, s(spacing->text().trimmed().replace(',', '.'))});
+    });
+    spread->addStretch(1);
+    layout->addWidget(
+        new QLabel(QString::fromUtf8("Example: 4 cents spacing → -2 / +2 for two pipes.")));
+    layout->addStretch(1);
+    auto* close = new QHBoxLayout;
+    layout->addLayout(close);
+    close->addStretch(1);
+    button(close, "Cancel", [this] { destroyDialog("fine"); });
+    d->show();
+    cents->setFocus();
 }
 
 void StudioWindow::importVoice() {
@@ -853,34 +1544,14 @@ void StudioWindow::importVoice() {
     refreshStop();
 }
 
-void StudioWindow::stopOp(const std::vector<std::string>& args) {
-    std::vector<std::string> command = {"stop_operation"};
-    command.insert(command.end(), args.begin(), args.end());
-    safe(command);
-    invalidate();
-    refreshStop();
-}
-
-void StudioWindow::quickRankGain(const std::string& action) {
-    stopOp({"quick_rank_gain", std::to_string(selectedSection()), std::to_string(selected(ranks_)),
-            action});
-}
-
-void StudioWindow::stopKeySelected(int n) {
-    selectedNote_ = n;
-    const auto mapping = items(call({"stop_mapping", std::to_string(n)}));
-    const int section = std::stoi(mapping.at(0));
-    {
-        const QSignalBlocker blocker(sections_);
-        select(sections_, section);
-    }
-    refreshRanks();
-    setStatus("MIDI " + std::to_string(n) + " | " + std::to_string(items(mapping.at(1)).size()) +
-              " ranks | section " + std::to_string(section + 1));
-}
-
 void StudioWindow::sendStop() {
-    safe({"send_stop", divisionValue()});
+    commitStopName();
+    commitStopLevels();
+    const auto divisions = items(call({"organ_divisions"}));
+    auto division = s(stopDivision_->currentText());
+    if (std::find(divisions.begin(), divisions.end(), division) == divisions.end())
+        division = divisionValue();
+    safe({"send_stop", division});
     invalidate();
     refreshOrgan();
     selectWorkspace("organ");
@@ -891,6 +1562,7 @@ void StudioWindow::editStop() {
         return;
     checkoutStop_ = std::to_string(selected(registration_));
     safe({"edit_stop", checkoutStop_});
+    stopSection_ = 0;
     invalidate();
     refreshStop();
     selectWorkspace("stop");
@@ -899,6 +1571,8 @@ void StudioWindow::editStop() {
 void StudioWindow::replaceStop() {
     if (checkoutStop_.empty())
         throw std::runtime_error("Open an organ stop first");
+    commitStopName();
+    commitStopLevels();
     safe({"replace_stop", checkoutStop_});
     invalidate();
     refreshOrgan();
@@ -906,6 +1580,8 @@ void StudioWindow::replaceStop() {
 }
 
 // --- Organ ----------------------------------------------------------------------------------
+// As in the Python Organ Builder (registration_editor.py): the organ name and room summary,
+// the registration with each stop's level, and the instrument settings below it.
 
 void StudioWindow::buildOrgan(QWidget* page) {
     auto* layout = new QVBoxLayout(page);
@@ -921,26 +1597,74 @@ void StudioWindow::buildOrgan(QWidget* page) {
     });
     button(top, "Template", [this] { newOrganTemplate(); });
     button(top, "Open", [this] { openDoc("organ", ".organ.json"); });
-    button(top, "Save", [this] { saveDoc("organ", ".organ.json"); });
-    button(top, "Acoustics", [this] { organTools(); });
-    button(top, "Couplers", [this] { couplerDialog("organ"); });
-    button(top, "Compasses", [this] { fieldsDialog("organ", "/compasses", "Compasses"); });
+    button(top, "Save", [this] {
+        commitOrganName();
+        commitOrganMaster();
+        saveDoc("organ", ".organ.json");
+    });
     top->addStretch(1);
     button(top, "Edit JSON", [this] { jsonEditor("organ", "all"); });
-    layout->addWidget(sectionTitle("Registration"));
-    registration_ = table({"State", "Stop", "Division"}, {60, 330, 150});
-    layout->addWidget(registration_, 1);
+
+    auto* name = bar(layout);
+    organName_ = field(name, "Organ name", "", 0);
+    name->setStretch(1, 1);
+    connect(organName_, &QLineEdit::editingFinished, this,
+            [this] { guard([this] { commitOrganName(); }); });
+    button(name, QString::fromUtf8("Church acoustics\u2026"), [this] { acousticsDialog(); });
+    button(name, QString::fromUtf8("Raw settings\u2026"), [this] { organTools(); });
+    button(name, QString::fromUtf8("Couplers\u2026"), [this] { couplerDialog("organ"); });
+    organSummary_ = sectionTitle("");
+    layout->addWidget(organSummary_);
+
+    auto* box = new QGroupBox(QString::fromUtf8("Registration \u2014 shared C / C-sharp zones"));
+    auto* boxLayout = new QVBoxLayout(box);
+    layout->addWidget(box, 1);
+    registration_ = table({"Enabled", "Stop", "Division", "Stop dB"}, {80, 300, 160, 80});
+    boxLayout->addWidget(registration_, 1);
     connect(registration_, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* item) {
         guard([this, item] {
             select(registration_, registration_->indexOfTopLevelItem(item));
             toggleRegistration();
         });
     });
-    auto* actions = bar(layout);
-    actions->addWidget(new QLabel("Division"));
+    connect(registration_, &QTreeWidget::itemSelectionChanged, this, [this] {
+        const QSignalBlocker blocker(assignDivision_);
+        assignDivision_->setCurrentIndex(
+            hasSelection(registration_)
+                ? assignDivision_->findText(q(values(registration_, selected(registration_)).at(2)))
+                : -1);
+    });
+    auto* actions = bar(boxLayout);
+    button(actions, QString::fromUtf8("Import stops\u2026"), [this] { importStop(); });
+    primary(button(actions, "Enable / disable", [this] { toggleRegistration(); }));
+    button(actions, "Edit stop", [this] { editStop(); });
+    button(actions, "Remove", [this] {
+        safe({"remove_stop", std::to_string(selected(registration_))});
+        checkoutStop_.clear();
+        invalidate();
+        refreshOrgan();
+    });
+    actions->addSpacing(12);
+    actions->addWidget(new QLabel("Assign division"));
+    assignDivision_ = new QComboBox;
+    assignDivision_->setMinimumContentsLength(12);
+    actions->addWidget(assignDivision_);
+    connect(assignDivision_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { assignOrganStop(); }); });
+    actions->addStretch(1);
+
+    auto* footer = bar(layout);
+    organMaster_ = field(footer, "Organ master (dB)", "", 9);
+    organMaster_->enter = [this] { guard([this] { commitOrganMaster(); }); };
+    button(footer, "Set", [this] { commitOrganMaster(); });
+    button(footer, QString::fromUtf8("Audio\u2026"), [this] { audioDialog(); });
+    button(footer, QString::fromUtf8("Compass\u2026"), [this] { compassDialog(); });
+    button(footer, QString::fromUtf8("Wind\u2026"), [this] { windDialog(); });
+    footer->addStretch(1);
+    footer->addWidget(new QLabel("Play division"));
     division_ = new QComboBox;
     division_->setMinimumContentsLength(12);
-    actions->addWidget(division_);
+    footer->addWidget(division_);
     connect(division_, qOverload<int>(&QComboBox::activated), this, [this] {
         guard([this] {
             releaseMidi();
@@ -952,22 +1676,6 @@ void StudioWindow::buildOrgan(QWidget* page) {
             keyboard_->update();
         });
     });
-    button(actions, "Import stop", [this] { importStop(); });
-    primary(button(actions, "Toggle stop", [this] { toggleRegistration(); }));
-    button(actions, "Edit stop", [this] { editStop(); });
-    button(actions, "Assign division", [this] {
-        safe({"assign_stop", std::to_string(selected(registration_)), divisionValue()});
-        invalidate();
-        refreshOrgan();
-    });
-    button(actions, "Remove", [this] {
-        safe({"remove_stop", std::to_string(selected(registration_))});
-        checkoutStop_.clear();
-        invalidate();
-        refreshOrgan();
-    });
-    button(actions, "Wind", [this] { windDialog(); });
-    actions->addStretch(1);
 }
 
 std::string StudioWindow::divisionValue() const {
@@ -980,11 +1688,97 @@ void StudioWindow::refreshOrgan() {
     auto current = divisionValue();
     if (std::find(divisions.begin(), divisions.end(), current) == divisions.end())
         current = divisions.empty() ? std::string() : divisions[0];
-    const QSignalBlocker blocker(division_);
-    division_->clear();
-    for (const auto& d : divisions)
-        division_->addItem(q(d));
-    division_->setCurrentIndex(division_->findText(q(current)));
+    {
+        const QSignalBlocker blocker(division_);
+        division_->clear();
+        for (const auto& d : divisions)
+            division_->addItem(q(d));
+        division_->setCurrentIndex(division_->findText(q(current)));
+    }
+    {
+        const QSignalBlocker blocker(assignDivision_);
+        assignDivision_->clear();
+        for (const auto& d : divisions)
+            assignDivision_->addItem(q(d));
+        assignDivision_->setCurrentIndex(
+            hasSelection(registration_)
+                ? assignDivision_->findText(q(values(registration_, selected(registration_)).at(2)))
+                : -1);
+    }
+    {
+        const QSignalBlocker blocker(organName_);
+        organName_->setText(q(fieldLookup("organ", "/name")));
+    }
+    organMaster_->setText(q(call({"organ_master"})));
+    organSummary_->setText(q(call({"organ_summary"})));
+    keyboard_->update();
+}
+
+void StudioWindow::commitOrganName() {
+    if (s(organName_->text()) == fieldLookup("organ", "/name"))
+        return;
+    try {
+        safe({"organ_set_name", s(organName_->text())});
+    } catch (const Aborted&) {
+        organName_->setText(q(fieldLookup("organ", "/name")));
+        return;
+    }
+    organSummary_->setText(q(call({"organ_summary"})));
+}
+
+void StudioWindow::commitOrganMaster() {
+    if (s(organMaster_->text().trimmed()) == call({"organ_master"}))
+        return;
+    try {
+        safe({"organ_set_master", s(organMaster_->text().trimmed())});
+    } catch (const Aborted&) {
+        organMaster_->setText(q(call({"organ_master"})));
+        return;
+    }
+    invalidate();
+    refreshOrgan();
+}
+
+void StudioWindow::assignOrganStop() {
+    if (!hasSelection(registration_) || assignDivision_->currentIndex() < 0)
+        return;
+    const int row = selected(registration_);
+    safe({"assign_stop", std::to_string(row), s(assignDivision_->currentText())});
+    invalidate();
+    refreshOrgan();
+    select(registration_, row);
+}
+
+void StudioWindow::compassDialog() {
+    const auto division = divisionValue();
+    const auto compass = items(safe({"organ_compass", division}));
+    auto* d = dialog("compass", "Division compass", 360, 160, true);
+    auto* grid = new QGridLayout(d);
+    grid->addWidget(sectionTitle(q("Compass of " + division)), 0, 0, 1, 2);
+    auto* low = new QSpinBox;
+    low->setRange(0, 127);
+    low->setValue(std::stoi(compass.at(0)));
+    low->setObjectName("compassLow");
+    auto* high = new QSpinBox;
+    high->setRange(0, 127);
+    high->setValue(std::stoi(compass.at(1)));
+    high->setObjectName("compassHigh");
+    grid->addWidget(new QLabel(QString::fromUtf8("Lowest MIDI key (0\u2013127)")), 1, 0);
+    grid->addWidget(low, 1, 1);
+    grid->addWidget(new QLabel(QString::fromUtf8("Highest MIDI key (0\u2013127)")), 2, 0);
+    grid->addWidget(high, 2, 1);
+    auto* buttons = new QHBoxLayout;
+    grid->addLayout(buttons, 3, 0, 1, 2);
+    buttons->addStretch(1);
+    primary(button(buttons, "Apply", [this, division, low, high] {
+        safe({"fields_apply", "organ", "/compasses/" + division + "/0", std::to_string(low->value()),
+              "/compasses/" + division + "/1", std::to_string(high->value())});
+        destroyDialog("compass");
+        invalidate();
+        refreshOrgan();
+    }));
+    button(buttons, "Cancel", [this] { destroyDialog("compass"); });
+    d->show();
 }
 
 void StudioWindow::newOrganTemplate() {
@@ -1002,7 +1796,8 @@ void StudioWindow::importStop() {
     const auto paths = openFiles("Stop", {"stops"}, "Stop (*.stop.json)");
     if (paths.isEmpty())
         return;
-    std::vector<std::string> args = {"import_stops", divisionValue()};
+    // Each stop keeps its own division when the organ has it.
+    std::vector<std::string> args = {"import_stops", ""};
     for (const auto& path : paths)
         args.push_back(s(path));
     safe(args);

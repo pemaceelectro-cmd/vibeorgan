@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -19,6 +20,7 @@
 class QApplication;
 class QCheckBox;
 class QComboBox;
+class QGroupBox;
 class QGridLayout;
 class QLabel;
 class QProgressBar;
@@ -105,24 +107,41 @@ private:
     void saveDoc(const std::string& kind, const std::string& extension);
 
     // --- Voice workspace ---
+    // Labelled sliders in the units of the Python Studio (voice_layout): the output level in
+    // dB, the others in their own units. The slider snaps to the step of its parameter.
     struct VoiceRow {
         Entry* entry = nullptr;
-        Sketch* dial = nullptr;
-        QCheckBox* closed = nullptr;
-        double lo = 0, hi = 1, dialValue = 0;
+        ValueSlider* slider = nullptr;
+        double lo = 0, hi = 1, step = .01;
     };
     struct CharacterRow {
         Entry* entry = nullptr;
         ValueSlider* slider = nullptr;
         bool integer = false;
     };
-    QLabel* voiceSummary_ = nullptr;
     QComboBox* voicePreset_ = nullptr;
+    QComboBox* voiceFootage_ = nullptr;
+    QLabel* voiceRange_ = nullptr;
+    QGroupBox* voiceBox_ = nullptr;
+    QWidget* voiceTermination_ = nullptr;
+    QComboBox* voiceTerminationChoice_ = nullptr;
+    QLabel* voiceDelay_ = nullptr;
     QWidget* voiceForm_ = nullptr;
     QGridLayout* voiceGrid_ = nullptr;
     QScrollArea* voiceScroll_ = nullptr;
     Entry* voiceNote_ = nullptr;
-    Entry* decay_ = nullptr;
+    QLabel* voiceTarget_ = nullptr;
+    QPushButton* voicePlay_ = nullptr;
+    QCheckBox* voiceFullTune_ = nullptr;
+    // The embedded monitor: tuner, waveform, VibeVerb and pipe details.
+    QTabWidget* voiceMonitor_ = nullptr;
+    QLabel* voiceTuner_ = nullptr;
+    QLabel* voiceDiagnostics_ = nullptr;
+    QLabel* voiceScopeInfo_ = nullptr;
+    QLabel* voiceRoom_ = nullptr;
+    QLabel* voicePipeDetails_ = nullptr;
+    QComboBox* voiceScopeMode_ = nullptr;
+    QCheckBox* voiceScopeNormalize_ = nullptr;
     Sketch* voiceScope_ = nullptr;
     std::string voiceKind_, voiceParameterNote_;
     std::map<std::string, VoiceRow> voiceRows_;
@@ -131,29 +150,33 @@ private:
     QPushButton* characterFactory_ = nullptr;
     QPushButton* characterNone_ = nullptr;
     Rows voicePresets_;
-    struct Drag {
-        std::string name;
-        double y = 0, value = 0;
-    } voiceDrag_;
-    // The scope strip: an analysis, or the live dry signal while a note sounds.
+    // The scope view: an analysis (Measure / scope), or the live signal while a note sounds.
     enum class ScopeView { None, Analysis, Live } scopeView_ = ScopeView::None;
     std::vector<double> analysisWave_, analysisHarmonics_;
-    std::vector<std::string> liveFrame_;
 
     void initializeVoicePresets();
     void refreshVoicePreset();
     void chooseVoicePreset(int index);
     void refreshVoiceParameters(const std::string& note);
-    void addVoiceParameter(const std::string& name, int row);
+    void addVoiceParameter(const Row& layout, int row);
     void addVoiceCharacterRows(int row);
     void refreshVoiceCharacter();
+    void refreshVoiceHeader();
+    std::string voiceValueText(const std::string& name, const std::string& value) const;
+    std::string voiceTextValue(const std::string& name, const std::string& text) const;
+    double voiceSliderValue(const std::string& name, const std::string& value) const;
     void restoreVoiceParameter(const std::string& name);
-    void setVoiceDial(const std::string& name, double value);
-    void previewVoiceDial(const std::string& name, double value);
+    void previewVoiceSlider(const std::string& name, double value);
     void commitVoiceParameter(const std::string& name);
-    void commitVoiceDial(const std::string& name);
     void commitVoiceCharacter(const std::string& name);
     void voiceCharacterReset(const std::string& mode);
+    void voiceEdited();
+    void selectVoiceTermination();
+    void applyVoiceTerminationToAll();
+    void applyVoiceFootage();
+    void toggleVoicePlay();
+    void syncVoicePlayButton();
+    void voiceTuneNote();
     void analyze();
     void paintVoiceScope(QPainter&);
     void propagate();
@@ -167,17 +190,69 @@ private:
     void footageDialog();
 
     // --- Stop workspace ---
+    // One current keyboard section, its pipes with their volumes in dB, and the voice
+    // library, as in the Python Stop Builder. Typed volumes apply on Set or Return, and
+    // before another section, pipe or key is chosen.
+    struct StopLevels {
+        bool loaded = false;
+        int section = 0, rank = -1, note = 69;
+        std::string master, sectionDb, pipe, key;
+    };
+    Entry* stopName_ = nullptr;
+    QComboBox* stopSectionChoice_ = nullptr;
+    QPushButton* stopPrevious_ = nullptr;
+    QPushButton* stopNext_ = nullptr;
+    QPushButton* stopRemoveBreak_ = nullptr;
+    QPushButton* stopUndoBreak_ = nullptr;
+    QPushButton* stopClear_ = nullptr;
+    QPushButton* stopBreakToggle_ = nullptr;
+    QWidget* stopBreakTools_ = nullptr;
+    QComboBox* stopBreakGrid_ = nullptr;
+    QComboBox* stopBreakChoice_ = nullptr;
+    QPushButton* stopAddBreak_ = nullptr;
+    Sketch* stopOverview_ = nullptr;
     QTreeWidget* voices_ = nullptr;
-    QTreeWidget* sections_ = nullptr;
     QTreeWidget* ranks_ = nullptr;
-    Entry* rankGain_ = nullptr;
-    Entry* rankDetune_ = nullptr;
-    Entry* breakNote_ = nullptr;
+    QPushButton* stopFine_ = nullptr;
+    Entry* stopMasterDb_ = nullptr;
+    Entry* stopSectionDb_ = nullptr;
+    Entry* stopPipeDb_ = nullptr;
+    Entry* stopKeyDb_ = nullptr;
+    Entry* stopDecayDb_ = nullptr;
+    QComboBox* stopDecaySpan_ = nullptr;
+    QComboBox* stopDivision_ = nullptr;
+    QLabel* stopMapping_ = nullptr;
+    int stopSection_ = 0;
+    std::vector<std::string> stopLibraryIds_;
+    StopLevels stopLevels_;
     int selectedSection();
+    int selectedRank();
+    std::vector<int> stopSectionStarts();
     std::string voiceId();
     void importVoice();
     void stopOp(const std::vector<std::string>& args);
+    void stopEdited();
     void quickRankGain(const std::string& action);
+    void stopQuickGain(const std::string& action);
+    void loadStopLevels();
+    bool commitStopLevels();
+    void refreshStopMapping();
+    void switchStopSection(int index);
+    void refreshBreakChoices();
+    void toggleBreakTools();
+    void addStopBreak();
+    void removeStopBreak();
+    void undoStopBreak();
+    void clearStopSection();
+    void paintStopOverview(QPainter&);
+    void stopAddVoice();
+    void stopRemoveRank();
+    void stopMoveRank(int step);
+    void stopRankChanged();
+    void applyStopDecay();
+    void applyStopDivision();
+    void commitStopName();
+    void fineTuningDialog();
     void rankTools();
     void mappingDialog();
     void stopKeySelected(int note);
@@ -186,13 +261,21 @@ private:
     void replaceStop();
 
     // --- Organ workspace ---
+    Entry* organName_ = nullptr;
+    QLabel* organSummary_ = nullptr;
     QTreeWidget* registration_ = nullptr;
+    QComboBox* assignDivision_ = nullptr;
     QComboBox* division_ = nullptr;
+    Entry* organMaster_ = nullptr;
     std::string divisionValue() const;
     void newOrganTemplate();
     void importStop();
     void toggleRegistration();
     void organOp(const std::vector<std::string>& args);
+    void commitOrganName();
+    void commitOrganMaster();
+    void assignOrganStop();
+    void compassDialog();
     void couplerDialog(const std::string& kind);
     void organTools();
     void windDialog();
@@ -200,6 +283,16 @@ private:
     Rows zoneRows();
     void loadRoomPreset();
     void lateEngineDialog();
+    // Builds the late engine controls into a layout; the returned function applies them.
+    std::function<void()> buildLateEngine(QWidget* owner, QVBoxLayout* layout);
+    // Church acoustics (Acoustics.cpp): zones and listener, decay and room, advanced, late.
+    struct Acoustics;
+    std::shared_ptr<Acoustics> acoustics_;
+    void acousticsDialog();
+    void refreshAcousticsZones();
+    void loadAcousticsZone();
+    void applyAcousticsZone();
+    void applyAcoustics();
 
     // --- MIDI workspace ---
     QLabel* midiInfo_ = nullptr;
