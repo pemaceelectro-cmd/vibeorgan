@@ -78,12 +78,16 @@ VibeOrgan VPO plays the VibeOrgan physical-model pipe organs from MIDI
 keyboards, pedalboards and controllers, with registrations, combination
 pistons, a crescendo pedal, MIDI Learn and the VibeVerb room acoustics.
 Includes the Qt console VibeOrganVPOApp, the command line VibeOrganVPO and
-the example organs.")
+the example organs.
+The late reverberation is a scattering delay network patented in the
+United States: see /usr/share/doc/vibeorgan-vpo/copyright.")
 set(CPACK_COMPONENT_STUDIO_DESCRIPTION "Pipe organ voice, stop and organ editor
 VibeOrgan Studio edits the VibeOrgan voices, stops and organs, calibrates
 pipe banks, analyses and auditions pipes, and renders MIDI files through the
 organ (MIDI Offline, with a piano roll). Includes the Qt editor
-vibeorgan_studio, the command line studio_cli and the example documents.")
+vibeorgan_studio, the command line studio_cli and the example documents.
+The late reverberation is a scattering delay network patented in the
+United States: see /usr/share/doc/vibeorgan-studio/copyright.")
 # The Qt platform plug-ins (xcb, Wayland) are a separate package on Debian and Ubuntu.
 if(VIBEORGAN_BUILD_GUI)
     set(CPACK_DEBIAN_VPO_PACKAGE_DEPENDS qt6-qpa-plugins)
