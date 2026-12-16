@@ -7,6 +7,8 @@ the Windows application, so the [Windows user guide](../../windows/VibeOrganVPO/
 This page lists what differs on Linux. Build instructions are in the
 [Linux README](../README.md).
 
+> **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](../../../docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](../../../PATENTS.md).
+
 ## Run
 
 ```sh
