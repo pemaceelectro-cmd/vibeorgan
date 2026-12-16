@@ -2,7 +2,7 @@
 
 Français · [English](README.en.md)
 
-Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE.md).
+Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE.md). Les techniques utilisées et leurs sources sont dans [REFERENCES.md](../REFERENCES.md) (en anglais).
 
 VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un même instrument peut être édité dans Studio, joué en temps réel dans une application native ou utilisé pour rendre une partition MIDI en WAV.
 

@@ -2,7 +2,7 @@
 
 [Français](README.md) · English
 
-For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md).
+For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md). The techniques used and their sources are in [REFERENCES.md](../REFERENCES.md).
 
 VibeOrgan synthesizes a pipe organ from physical models. The same instrument can be edited in Studio, played in real time in a native application, or used to render a MIDI score to WAV.
 
