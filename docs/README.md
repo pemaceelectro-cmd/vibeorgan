@@ -54,7 +54,9 @@ Note MIDI ou touche de la console
   → réverbération tardive partagée, puis sortie stéréo
 ```
 
-Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive combine l’énergie issue des zones, la fait passer par quatre diffuseurs passe-tout, puis alimente un réseau de délais avec rétroaction.
+Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive est un réseau de délais à diffusion (SDN, *scattering delay network*) partagé par toutes les zones : des nœuds placés sur les surfaces de la salle, reliés par des lignes à retard avec filtres d’absorption et passe-tout, et des volumes couplés par leurs ouvertures ([SDN_IMPLEMENTATION.md](SDN_IMPLEMENTATION.md), en anglais).
+
+**Brevet américain.** Le SDN est protégé aux États-Unis par le brevet US 8,908,875 B2 (De Sena, Cvetković, Hacıhabiboğlu). Selon Google Patents, il est en vigueur jusqu’au 2032-11-28 environ et n’a pas d’équivalent hors des États-Unis. Les revendications, la comparaison avec le SDN de VibeOrgan et les conséquences pour la diffusion sont dans [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Avant toute utilisation commerciale aux États-Unis, il faut demander l’avis d’un conseil en brevets.
 
 ### Préécoute et rendu Python
 

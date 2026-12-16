@@ -54,7 +54,9 @@ MIDI note or console key
   → shared late reverberation, then stereo output
 ```
 
-Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation combines the energy from the zones, passes it through four all-pass diffusers, then feeds a feedback delay network.
+Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation is a scattering delay network (SDN) shared by every zone: nodes placed on the surfaces of the room, joined by delay lines with absorption and all-pass filters, and volumes coupled through their openings ([SDN_IMPLEMENTATION.md](SDN_IMPLEMENTATION.md)).
+
+**US patent.** The SDN is patented in the United States: US 8,908,875 B2 (De Sena, Cvetković, Hacıhabiboğlu). According to Google Patents it is active until about 2032-11-28 and has no family member outside the United States. The claims, the comparison with VibeOrgan's SDN and the consequences for distribution are in [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Before any commercial use in the United States, ask a patent attorney for an opinion.
 
 ### Python preview and rendering
 
