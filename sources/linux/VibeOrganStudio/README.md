@@ -17,8 +17,8 @@ studio_cli validate document | project organ midi output.midi.json |
 
 Studio starts with new voice, stop and organ documents. The file dialogs and the voice
 catalogue start in the folder given as argument, else in `VIBEORGAN_EXAMPLES_DIR`, the
-installed examples (`/usr/share/vibeorgan-studio/examples` with the package) or the repository's `examples`. The **Pipe
-preset** list reads the factory voices copied beside the executable in the build tree, or
+installed examples (`/usr/share/vibeorgan-studio/examples` with the package) or the repository's `examples`. The **Model** and
+**Register** lists read the factory voices copied beside the executable in the build tree, or
 installed in `/usr/share/vibeorgan-studio/factory-voices`.
 
 The window keeps the layout of the Tcl/Tk version: the four workspace tabs, then the shared

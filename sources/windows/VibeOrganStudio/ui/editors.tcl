@@ -517,6 +517,8 @@ proc voicePropagateApply {decay} {
     voiceEdited
 }
 
+# Model and Register, as in the Python Studio: the register list shows the factory voices
+# of the selected model, and a change of model loads the last register used with it.
 proc initializeVoicePresets {combo} {
     set folder [file join [file dirname [info script]] factory-voices]
     if {![file isdirectory $folder]} {
@@ -526,22 +528,35 @@ proc initializeVoicePresets {combo} {
     if {$folder ne "" && ![catch {studio voice_catalogue $folder} rows]} {
         set ::voicePresetRows [lsort -dictionary -index 1 $rows]
     }
-    set labels {}
-    foreach row $::voicePresetRows {lappend labels [lindex $row 1]}
-    $combo configure -values $labels
-    if {![llength $labels]} {$combo configure -state disabled}
+    set ::voiceRegisterRows {}
+    array unset ::voiceLastRegister
+    if {![llength $::voicePresetRows]} {
+        $combo configure -state disabled
+        .tabs.voice.preset.model configure -state disabled
+    }
     bind $combo <<ComboboxSelected>> [list chooseVoicePreset $combo]
+}
+
+proc showVoiceRegisters {combo kind} {
+    set ::voiceRegisterRows {}
+    foreach row $::voicePresetRows {
+        if {[lindex $row 0] eq $kind} {lappend ::voiceRegisterRows $row}
+    }
+    $combo configure -values [lmap row $::voiceRegisterRows {lindex $row 1}]
 }
 
 proc refreshVoicePreset {combo} {
     set kind [fieldLookup voice /type]
     set register [fieldLookup voice /register]
     set ratio [fieldLookup voice /frequency_multiplier]
+    set ::voiceModel [string totitle $kind]
+    showVoiceRegisters $combo $kind
     set index 0
-    foreach row $::voicePresetRows {
-        lassign $row presetKind presetRegister presetRatio
-        if {$kind eq $presetKind && $register eq $presetRegister && $ratio == $presetRatio} {
+    foreach row $::voiceRegisterRows {
+        lassign $row presetKind presetRegister presetRatio path
+        if {$register eq $presetRegister && $ratio == $presetRatio} {
             $combo current $index
+            set ::voiceLastRegister($kind) $path
             return
         }
         incr index
@@ -549,10 +564,28 @@ proc refreshVoicePreset {combo} {
     $combo set ""
 }
 
+proc chooseVoiceModel {combo} {
+    set kind [string tolower $::voiceModel]
+    if {$kind eq [fieldLookup voice /type]} {return}
+    if {[info exists ::voiceLastRegister($kind)]} {
+        set path $::voiceLastRegister($kind)
+    } else {
+        set path ""
+        foreach row $::voicePresetRows {
+            if {[lindex $row 0] eq $kind} {set path [lindex $row 3]; break}
+        }
+    }
+    if {$path eq "" || ![confirmReplace voice]} {refreshVoicePreset $combo; return}
+    safe new voice $path
+    set ::checkoutVoice ""
+    invalidate
+    refreshVoice
+}
+
 proc chooseVoicePreset {combo} {
     set index [$combo current]
     if {$index < 0} {return}
-    set path [lindex $::voicePresetRows $index 3]
+    set path [lindex $::voiceRegisterRows $index 3]
     if {![confirmReplace voice]} {refreshVoicePreset $combo; return}
     safe new voice $path
     set ::checkoutVoice ""

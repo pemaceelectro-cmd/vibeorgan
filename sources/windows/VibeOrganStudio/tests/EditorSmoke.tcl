@@ -6,7 +6,18 @@ proc editorSmoke {} {
     voiceReferences; update; applyReferences
     voiceMore; update; destroy .voiceMore
     set preset .tabs.voice.preset.choice
-    foreach {register parameter} {{Open Flute} jetRatio Trompette reedGap Principal pressure} {
+    # Model filters the registers; a change of model loads a register of that model.
+    set ::voiceModel Reed
+    event generate .tabs.voice.preset.model <<ComboboxSelected>>
+    update
+    if {[fieldLookup voice /type] ne "reed" || "Trompette" ni [$preset cget -values] ||
+        "Principal" in [$preset cget -values]} {error "Model did not switch to reed registers"}
+    foreach {model register parameter} {Flue {Open Flute} jetRatio Reed Trompette reedGap Flue Principal pressure} {
+        if {$::voiceModel ne $model} {
+            set ::voiceModel $model
+            event generate .tabs.voice.preset.model <<ComboboxSelected>>
+            update
+        }
         set index [lsearch -exact [$preset cget -values] $register]
         if {$index < 0} {error "Missing $register preset"}
         $preset current $index

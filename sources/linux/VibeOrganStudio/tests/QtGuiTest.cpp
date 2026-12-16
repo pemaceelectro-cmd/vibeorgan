@@ -111,7 +111,8 @@ struct StudioWindowTest {
                 principal |= w.voicePreset_->itemText(i) == "Principal";
                 flute |= w.voicePreset_->itemText(i) == "Open Flute";
             }
-            check(principal && flute, "Bundled pipe presets are missing");
+            check(principal && flute && w.voiceModel_->currentText() == "Flue",
+                  "Bundled pipe presets are missing");
             check(stops == 0 && w.voices_->topLevelItemCount() == 0 &&
                       json("voice", "register") == "\"New voice\"",
                   "Expected fresh startup documents");
@@ -138,8 +139,21 @@ struct StudioWindowTest {
         settle();
         w.destroyDialog("voiceMore");
 
-        for (auto [registerName, parameter] :
-             {std::pair{"Open Flute", "jetRatio"}, {"Trompette", "reedGap"}, {"Principal", "pressure"}}) {
+        // Model filters the registers; a change of model loads a register of that model.
+        w.voiceModel_->setCurrentIndex(1);
+        Q_EMIT w.voiceModel_->activated(1);
+        settle();
+        check(w.fieldLookup("voice", "/type") == "reed" && w.voicePreset_->findText("Trompette") >= 0 &&
+                  w.voicePreset_->findText("Principal") < 0,
+              "Model did not switch to reed registers");
+        for (auto [model, registerName, parameter] :
+             {std::tuple{0, "Open Flute", "jetRatio"}, {1, "Trompette", "reedGap"},
+              {0, "Principal", "pressure"}}) {
+            if (w.voiceModel_->currentIndex() != model) {
+                w.voiceModel_->setCurrentIndex(model);
+                Q_EMIT w.voiceModel_->activated(model);
+                settle();
+            }
             const int index = w.voicePreset_->findText(registerName);
             check(index >= 0, std::string("Missing preset ") + registerName);
             w.voicePreset_->setCurrentIndex(index);

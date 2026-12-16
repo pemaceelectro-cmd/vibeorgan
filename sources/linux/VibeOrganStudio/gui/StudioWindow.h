@@ -119,6 +119,7 @@ private:
         ValueSlider* slider = nullptr;
         bool integer = false;
     };
+    QComboBox* voiceModel_ = nullptr;
     QComboBox* voicePreset_ = nullptr;
     QComboBox* voiceFootage_ = nullptr;
     QLabel* voiceRange_ = nullptr;
@@ -150,6 +151,9 @@ private:
     QPushButton* characterFactory_ = nullptr;
     QPushButton* characterNone_ = nullptr;
     Rows voicePresets_;
+    // The registers shown for the selected model, and the last one loaded for each model.
+    Rows voiceRegisters_;
+    std::map<std::string, std::string> voiceLastRegister_;
     // The scope view: an analysis (Measure / scope), or the live signal while a note sounds.
     enum class ScopeView { None, Analysis, Live } scopeView_ = ScopeView::None;
     std::vector<double> analysisWave_, analysisHarmonics_;
@@ -157,6 +161,8 @@ private:
     void initializeVoicePresets();
     void refreshVoicePreset();
     void chooseVoicePreset(int index);
+    void showVoiceRegisters(const std::string& kind);
+    void chooseVoiceModel();
     void refreshVoiceParameters(const std::string& note);
     void addVoiceParameter(const Row& layout, int row);
     void addVoiceCharacterRows(int row);

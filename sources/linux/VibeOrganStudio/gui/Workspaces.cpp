@@ -202,7 +202,13 @@ void StudioWindow::buildVoice(QWidget* page) {
     button(top, "Edit JSON", [this] { jsonEditor("voice", "all"); });
 
     auto* preset = bar(layout);
-    preset->addWidget(new QLabel("Pipe preset"));
+    preset->addWidget(new QLabel("Model"));
+    voiceModel_ = new QComboBox;
+    voiceModel_->addItems({"Flue", "Reed"});
+    preset->addWidget(voiceModel_);
+    connect(voiceModel_, qOverload<int>(&QComboBox::activated), this,
+            [this] { guard([this] { chooseVoiceModel(); }); });
+    preset->addWidget(new QLabel("Register"));
     voicePreset_ = new QComboBox;
     voicePreset_->setMinimumContentsLength(22);
     preset->addWidget(voicePreset_);
@@ -381,33 +387,74 @@ void StudioWindow::initializeVoicePresets() {
     std::stable_sort(voicePresets_.begin(), voicePresets_.end(), [&](const Row& a, const Row& b) {
         return collator.compare(q(a.at(1)), q(b.at(1))) < 0;
     });
-    for (const auto& row : voicePresets_)
-        voicePreset_->addItem(q(row.at(1)));
-    voicePreset_->setCurrentIndex(-1);
     voicePreset_->setEnabled(!voicePresets_.empty());
+    voiceModel_->setEnabled(!voicePresets_.empty());
     connect(voicePreset_, qOverload<int>(&QComboBox::activated), this,
             [this](int index) { guard([this, index] { chooseVoicePreset(index); }); });
+}
+
+// Model and Register, as in the Python Studio: the register list shows the factory voices of
+// the selected model, and a change of model loads the last register used with it.
+void StudioWindow::showVoiceRegisters(const std::string& kind) {
+    voiceRegisters_.clear();
+    for (const auto& row : voicePresets_)
+        if (row.at(0) == kind)
+            voiceRegisters_.push_back(row);
+    const QSignalBlocker blocker(voicePreset_);
+    voicePreset_->clear();
+    for (const auto& row : voiceRegisters_)
+        voicePreset_->addItem(q(row.at(1)));
 }
 
 void StudioWindow::refreshVoicePreset() {
     const auto kind = fieldLookup("voice", "/type");
     const auto registerName = fieldLookup("voice", "/register");
     const double ratio = toNumber(fieldLookup("voice", "/frequency_multiplier"), -1);
+    {
+        const QSignalBlocker blocker(voiceModel_);
+        voiceModel_->setCurrentIndex(kind == "reed" ? 1 : 0);
+    }
+    showVoiceRegisters(kind);
     const QSignalBlocker blocker(voicePreset_);
-    for (std::size_t i = 0; i < voicePresets_.size(); ++i) {
-        const auto& row = voicePresets_[i];
-        if (kind == row.at(0) && registerName == row.at(1) && ratio == toNumber(row.at(2), -2)) {
+    for (std::size_t i = 0; i < voiceRegisters_.size(); ++i) {
+        const auto& row = voiceRegisters_[i];
+        if (registerName == row.at(1) && ratio == toNumber(row.at(2), -2)) {
             voicePreset_->setCurrentIndex(static_cast<int>(i));
+            voiceLastRegister_[kind] = row.at(3);
             return;
         }
     }
     voicePreset_->setCurrentIndex(-1);
 }
 
-void StudioWindow::chooseVoicePreset(int index) {
-    if (index < 0 || index >= static_cast<int>(voicePresets_.size()))
+void StudioWindow::chooseVoiceModel() {
+    const std::string kind = voiceModel_->currentIndex() == 1 ? "reed" : "flue";
+    if (kind == fieldLookup("voice", "/type"))
         return;
-    const auto path = voicePresets_[index].at(3);
+    std::string path;
+    if (voiceLastRegister_.count(kind)) {
+        path = voiceLastRegister_[kind];
+    } else {
+        for (const auto& row : voicePresets_)
+            if (row.at(0) == kind) {
+                path = row.at(3);
+                break;
+            }
+    }
+    if (path.empty() || !confirmReplace("voice")) {
+        refreshVoicePreset();
+        return;
+    }
+    safe({"new", "voice", path});
+    checkoutVoice_.clear();
+    invalidate();
+    refreshVoice();
+}
+
+void StudioWindow::chooseVoicePreset(int index) {
+    if (index < 0 || index >= static_cast<int>(voiceRegisters_.size()))
+        return;
+    const auto path = voiceRegisters_[index].at(3);
     if (!confirmReplace("voice")) {
         refreshVoicePreset();
         return;

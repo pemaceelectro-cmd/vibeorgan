@@ -2,7 +2,7 @@
 
 A separate C++17 desktop application for the existing VibeOrgan project. It is not a new DSP implementation: it links the original `organ_core` static library. No Python interpreter, Python packages, NumPy, SciPy, Numba or native Python ABI are required by the new application. The original Python applications, instrument documents and plugin interfaces are preserved. The shared core now exposes an optional 48 kHz pre-acoustic monitor tap.
 
-In **Voices**, choose a factory bank from **Pipe preset**. CMake copies the bundled banks
+In **Voices**, choose **Flue** or **Reed** in **Model**, then a factory bank in **Register**. CMake copies the bundled banks
 to `factory-voices` beside the executable. As in the Python Studio, the parameters are grouped
 by voicing, harmonics, pitch, envelopes and advanced settings, each with a label in its unit, a
 slider and a value field; the output level is in dB. Release the slider, use its arrow keys, or

@@ -532,13 +532,16 @@ button $v.bar blank New {if {[confirmReplace voice]} {safe new voice; set ::chec
 button $v.bar json {Edit JSON} {jsonEditor voice all}; pack configure $v.bar.json -side right
 ttk::frame $v.preset
 pack $v.preset -fill x -padx 4 -pady {2 4}
-ttk::label $v.preset.label -text "Pipe preset"
-ttk::combobox $v.preset.choice -state readonly -width 24
+ttk::label $v.preset.modelLabel -text "Model"
+ttk::combobox $v.preset.model -textvariable ::voiceModel -values {Flue Reed} -state readonly -width 7
+bind $v.preset.model <<ComboboxSelected>> [list chooseVoiceModel $v.preset.choice]
+ttk::label $v.preset.label -text "Register"
+ttk::combobox $v.preset.choice -state readonly -width 22
 ttk::label $v.preset.footageLabel -text "Footage / multiplier"
 ttk::combobox $v.preset.footage -textvariable ::voiceFootage -width 9     -values [lmap row [studio voice_footages] {lindex $row 0}]
 ttk::button $v.preset.apply -text Apply -command applyVoiceFootage
 ttk::label $v.preset.range -textvariable ::voiceRange
-pack $v.preset.label $v.preset.choice -side left -padx {0 6}
+pack $v.preset.modelLabel $v.preset.model $v.preset.label $v.preset.choice -side left -padx {0 6}
 pack $v.preset.footageLabel -side left -padx {12 6}
 pack $v.preset.footage $v.preset.apply -side left -padx {0 6}
 pack $v.preset.range -side left -padx 6
@@ -792,7 +795,7 @@ if {[info exists smoke]} {
         set stopCount [llength [$::registration children {}]]
         if {$::smoke eq "blank"} {
             set presets [.tabs.voice.preset.choice cget -values]
-            if {"Principal" ni $presets || "Open Flute" ni $presets} {
+            if {"Principal" ni $presets || "Open Flute" ni $presets || $::voiceModel ne "Flue"} {
                 error "Bundled pipe presets are missing"
             }
             if {$stopCount != 0 || [llength [$::voices children {}]] != 0 ||
