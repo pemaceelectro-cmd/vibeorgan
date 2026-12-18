@@ -1,5 +1,13 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Brighter string stops (Gamba, Salicional and derived ranks) and celestes
+    that beat evenly along the compass, with a flat Unda maris. The example
+    organs, stops and compositions are regenerated; the engine is unchanged.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Fri, 18 Dec 2026 14:00:00 +0000
+
+@PACKAGE_NAME@ (0.6.2) unstable; urgency=medium
+
   * Studio: the Voices, Stops and Organ tabs follow the layout of the Python
     Studio, with a Flue/Reed model list, volumes in dB, section navigation,
     fine tuning and a Church acoustics dialog.

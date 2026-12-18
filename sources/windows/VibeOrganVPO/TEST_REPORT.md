@@ -347,3 +347,17 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Installers | Plug-ins, Studio and VPO 0.6.1, ten example organs | Built with ISCC; not test-installed. |
 | Reissued assets | ISCC on the unchanged 0.6.1 binaries; `cpack`, `lintian`, `dpkg -f` | Installers and packages rebuilt with the US patent notice (read-me files, Debian copyright and descriptions); `lintian` unchanged; the five assets and `SHA256SUMS.txt` replaced on the release and checked with `sha256sum -c` after download. |
 | Second reissue | ISCC on the unchanged 0.6.1 binaries; `cpack`, `lintian`, `dpkg -c` | Read-me files and Debian copyright link `PATENTS.md`; `lintian` unchanged; VPO package with the ten organs; the five assets and `SHA256SUMS.txt` replaced and checked with `sha256sum -c` after download. |
+
+## Release 0.6.3 (2026-12-18)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` | 32/32 suites passed, including the GUI smoke test. |
+| Core tree | `build/core` rebuilt; `ctest` | 16/16 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.6.3; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.6.3. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.6.3; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt; `ctest` | 21/21 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) at 0.6.3; `ctest` | 36/36 passed (run without a parallel Windows build). |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.6.3_amd64.deb` (ten example organs) and `vibeorgan-studio_0.6.3_amd64.deb`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.6.3 | Built with ISCC; not test-installed. |

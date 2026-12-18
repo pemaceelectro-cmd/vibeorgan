@@ -1155,3 +1155,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - `PATENTS.md` (patent study) added and linked from the READMEs, the release notes, the installer
   read-me files and the Debian copyright; the 0.6.1 installers and packages were rebuilt and
   replaced a second time.
+
+## Release 0.6.3 (2026-12-18)
+
+- User request: "Fais une release" after the string and celeste voicing (`f69d149`).
+- Every product moved to 0.6.3, including Studio (0.6.2 was a Studio-only release). Patch
+  version: the example organs, stops and compositions change; the engine, the bank format and
+  the document schema are those of 0.6.0.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.3.md`.
