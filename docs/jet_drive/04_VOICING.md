@@ -125,6 +125,7 @@ Les jeux d'anches ne sont pas touchés.
   - Un jet épais relativement au cut-up (h/W 0,85) filtre les modes supérieurs, peu amortis dans un tuyau étroit : c'est le rôle des freins harmoniques des vraies cordes [hypothèse sur l'analogie].
   - À h/W = 0,7, la basse du Salicional accroche son 6ᵉ mode à C♯1 et la Gambe 16' met une seconde à parler ; à 1,0, une note de Gambe décroche. 0,85 passe sur toutes les notes testées de 4 cordes, de 24 à 95 [mesuré].
   - Contrepartie : le timbre brut est presque sinusoïdal (H2 ≈ −21 dB, H3 ≈ −31 dB à C4) ; le mordant vient encore des correcteurs (§ 4).
+  - Décembre 2026 : perte de bouche 0,3 et convection 0,4 pour les cordes, correcteurs prolongés jusqu'à H8 (`docs/STRING_VOICING.md`).
 
 ### 3.3 Correction du moteur : filtre de pertes continu
 

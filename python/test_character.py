@@ -70,14 +70,38 @@ def test_signatures():
         assert h('Principal', m)[1] > h('Open Flute', m)[1]+7.
         assert h('Bourdon', m)[1] < h('Bourdon', m)[2]-25.
         assert h('Gedackt', m)[2] > h('Bourdon', m)[2]+2.
-        assert h('Gambe', m)[3] > h('Principal', m)[3]+6.
         assert h('Trompette', m)[3] > h('Principal', m)[3]+7.
         assert h('Clarinette', m)[1] < h('Clarinette', m)[2]-13.
     # Vocal formant moves more slowly than pitch, rather than following H5.
     assert h('Vox humana', 57)[7] > h('Vox humana', 57)[3]+8.
     assert h('Vox humana', 69)[7] > h('Vox humana', 69)[2]+8.
     assert h('Vox humana', 81)[5] > h('Vox humana', 81)[1]+4.
-    print(f'PASS: {len(reports)} independently rendered equal-pitch family signatures (220, 440, 880 Hz)')
+    # The strings get most of their partials from the jet drive (string_voicing.py): their
+    # residual trims are fitted to it, so their signature is checked on the native jet pipe,
+    # with the factory character, instead of the Python reference loop above.
+    strings = native_signatures(('Gambe', 'Principal'), banks)
+    for m in (57, 69, 81):
+        assert strings['Gambe', m][3] > strings['Principal', m][3]+6.
+        assert strings['Gambe', m][6] > -45.
+    print(f'PASS: {len(reports)} independently rendered equal-pitch family signatures (220, 440, 880 Hz), '
+          f'{len(strings)} native string signatures')
+
+
+def native_signatures(names, banks):
+    from bank_io import factory_characters
+    from native_pipe import NativePipe
+    characters = factory_characters()
+    out = {}
+    for name in names:
+        key = next(k for k in banks if k[1] == name)
+        for m, f in ((57, 220.), (69, 440.), (81, 880.)):
+            with NativePipe(key[0], banks[key][m], f, seed=91, character=characters.get(key)) as pipe:
+                pipe.gate = True
+                x = pipe.process(96000)[-48000:]
+            spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+            peak = lambda k: spectrum[k*int(f)-3:k*int(f)+4].max()
+            out[name, m] = [20*np.log10(peak(k)/peak(1)) for k in range(1, 9)]
+    return out
 
 
 if __name__ == '__main__':

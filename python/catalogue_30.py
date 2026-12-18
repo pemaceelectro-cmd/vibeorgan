@@ -75,7 +75,7 @@ FRENCH = {
  'Flûte à cheminée 8': 'Rohrflute', 'Flûte à cheminée 4': 'Rohrflute4',
  'Flûte amabile 4': 'Flute 4', 'Flûte Traversière 4': 'Flute 4', 'Octavin 2': 'Piccolo',
  'Cor de nuit 8': 'Gedackt', 'Viole de gambe 8': 'Gambe', 'Gambe 8': 'Gambe', 'Salicional 8': 'Salicional',
- 'Voix céleste 8': 'Celeste:Gambe', 'Unda Maris 8': 'Celeste:Salicional', 'Dolce 8': 'Salicional',
+ 'Voix céleste 8': 'Celeste:Gambe', 'Unda Maris 8': 'Unda:Salicional', 'Dolce 8': 'Salicional',
  'Quintaton 16': 'Quintadena16', 'Geigenprincipal 8': 'Salicional', 'Gemshorn 4': 'Spitzflute4',
  'Violoncelle 16': 'Gambe16', 'Violonbasse 16': 'Gambe16', 'Cello 8': 'Gambe', 'Viole d\'amour 4': 'Gambe4',
  'Contrebasse 16': 'Principal Bass', 'Posaunbass 16': 'Bombarde',

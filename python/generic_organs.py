@@ -67,7 +67,7 @@ GERMAN = GenericOrgan(
                      'Tertia 1 3/5|Tierce;Mixtur III|German Mixtur III;Krummhorn 8|Cromorne', 49),
             division('swell',
                      'Spillpfeife 8|Rohrflute;Salicional 8|Salicional;'
-                     'Unda maris 8|Celeste:Salicional;Principal 4|Octave;Waldflöte 2|Piccolo;'
+                     'Unda maris 8|Unda:Salicional;Principal 4|Octave;Waldflöte 2|Piccolo;'
                      'Sesquialtera II|German Sesquialtera;Scharf IV|Scharf IV;'
                      'Vox humana 8|Vox humana', 49),
             division('pedal',
@@ -96,7 +96,7 @@ SYMPHONIC = GenericOrgan(
             division('positive',
                      'Quintaton 16|Quintadena16;Principal 8|Principal;Flûte 8|Open Flute;'
                      'Bourdon 8|Bourdon;Salicional 8|Salicional;'
-                     'Unda maris 8|Celeste:Salicional;Prestant 4|Octave;Flûte douce 4|Flute 4;'
+                     'Unda maris 8|Unda:Salicional;Prestant 4|Octave;Flûte douce 4|Flute 4;'
                      'Octavin 2|Piccolo;Plein-Jeu III|Fourniture III;Trompette 8|Trompette;'
                      'Clarinette 8|Clarinette', 56),
             division('swell',

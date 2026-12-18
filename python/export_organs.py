@@ -23,6 +23,7 @@ from export_presets import chorus, build_stop, StopRecipe, section
 from stop_io import load_voice
 from tonal_styles import style_library, styled_stop
 from harmonic_flute import overblow_stop
+from celeste_tuning import celeste_sections
 
 ROOT = Path(__file__).resolve().parent.parent / 'examples'
 # Catalogue organs are written outside the repository; the examples are the generic organs.
@@ -48,13 +49,20 @@ def model_stop(model, files, voices):
     if model in SPECIAL:
         return build_stop(SPECIAL[model], voices)
     if ':' in model:
+        # Celeste (sharp) and Unda (Unda maris, flat): one detuned rank from C3, with a
+        # slowly changing beat (celeste_tuning.py). Other kinds: the rank from C4.
         kind, bank = model.split(':', 1)
         stop = Stop()
-        stop.master = db_to_gain(-5. if kind == 'Celeste' else -3.)
+        celeste = kind in ('Celeste', 'Unda')
+        stop.master = db_to_gain(-5. if celeste else -3.)
         key = stop.add_voice(voices[bank])
-        start = 48 if kind == 'Celeste' else 60
-        stop.add_break(start)
-        stop.add_pipe(start, key, detune_cents=5. if kind == 'Celeste' else 0.)
+        if celeste:
+            for start, cents in celeste_sections(48, voices[bank].voice_ratio, kind == 'Unda'):
+                stop.add_break(start)
+                stop.add_pipe(start, key, detune_cents=cents)
+        else:
+            stop.add_break(60)
+            stop.add_pipe(60, key)
         return stop
     if model.replace("/", "-") not in files and model in voices:
         return build_stop(StopRecipe(model, (section(0, (model,)),), -3.), voices)

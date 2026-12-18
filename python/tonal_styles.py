@@ -132,7 +132,24 @@ def styled_voice(voice, style, level_fit=True):
     data = encode_bank((voice.kind, name), bank, tuple(voice.references), voice.voice_ratio,
                        dict(voice.character))
     apply_to_voice(data)  # style-specific character (Vox humana formant)
+    round_styled(data)
     return Voice.from_data(data, english_file_label(name) + '.voice.organ')
+
+
+# The iterative trim solves (offset_trims, and compensated_trims for the Vox humana formant)
+# differ in their last bits (up to about 1e-10 dB) from one platform (NumPy, libm) to another.
+# The loudness table (flue_level_curve.voice_key) is keyed by the exact values, so unrounded
+# styled voices made the examples differ between Windows and Linux. A step of 0.001 dB is far
+# above that noise and far below audibility. The level scaling was found identical on both.
+TRIM_DECIMALS = 3
+
+
+def round_styled(data):
+    names = data['parameters']
+    trims = [names.index(name) for name in VOICING_NAMES]
+    for row in data['values']:
+        for c in trims:
+            row[c] = round(float(row[c]), TRIM_DECIMALS)
 
 
 def styled_stop(stop, voices):

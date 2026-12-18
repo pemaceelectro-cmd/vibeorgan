@@ -16,6 +16,7 @@ from stop_io import Voice
 from mutation_ranks import RANKS, derive_rank
 from example_names import english_file_label
 from flue_level_curve import follow_level_curve
+from celeste_tuning import celeste_sections
 
 ROOT = Path(__file__).resolve().parent
 
@@ -65,9 +66,11 @@ COMPOUND_STOPS = (
         section(36, ('Nazard', 0.), ('Tierce', -1.)),
         section(108),
     ), -5.),
+    # The celeste rank beats slowly in the bass, faster in the treble (celeste_tuning.py).
     StopRecipe('Salicional Celeste II', (
         section(0, ('Salicional', 0.)),
-        section(48, ('Salicional', 0.), ('Salicional', -1.5, 5.), db=-2.5),
+        *(section(start, ('Salicional', 0.), ('Salicional', -1.5, cents), db=-2.5)
+          for start, cents in celeste_sections(48)),
     ), -3.),
     StopRecipe('Cymbale II', (
         section(36, ('Principal 1 1/3', -1.), ('Principal 1', -3.)),

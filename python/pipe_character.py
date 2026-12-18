@@ -134,7 +134,15 @@ _JET_BASS_WOOD = dict(_JET, mouth_width=.28, cut_up=.85)
 # low-pass at U_j / h keeps the weakly damped upper modes of the narrow resonator from
 # taking over (the role of the beards of real strings). Below 0.85 the bass may lock on
 # its sixth mode (Salicional C1#), and a 16' string bass speaks in about a second.
-_JET_STRING = dict(_JET, mouth_width=.2, cut_up=.5, jet_height=.85, jet_growth=.5)
+# With the default mouth loss (2.8) the jet stays almost linear and the raw tone is close to a
+# sine (H8 about -64 dB in C4). The harmonic bridge (frein) of real strings steadies the flow
+# at the narrow mouth; here it is given as a smaller vena contracta loss (0.3, an editorial
+# value: the bridge itself is not modelled) and a slower convection (0.4, within the measured
+# 0.3-0.5), so the jet saturates and keeps the upper partials: H8 about -43 dB, H12 -62 dB in
+# C4, with the same speech and a stable regime on every row from MIDI 19 to 120 of the Gambe
+# and Salicional sources (docs/STRING_VOICING.md).
+_JET_STRING = dict(_JET, mouth_width=.2, cut_up=.5, jet_height=.85, jet_growth=.5,
+                   mouth_loss=.3, jet_convection=.4)
 _JET_WOOD_PRINCIPAL = dict(_JET, mouth_width=.25, cut_up=.75, jet_growth=.5)
 JET_FAMILIES = {
     'Principal': _JET_PRINCIPAL, 'Octave': _JET_PRINCIPAL, 'Super Octave': _JET_PRINCIPAL,
