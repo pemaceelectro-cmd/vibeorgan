@@ -105,6 +105,13 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
     }
     const bool windModel = root.contains("wind_supply") && !root["wind_supply"].is_null();
     const J *wind = windModel ? &root["wind_supply"] : nullptr;
+    // Flag 2: an enabled supply with at least one physical bellows writes a
+    // bellows record after each reservoir. Other banks keep flag 1, byte for byte.
+    bool bellows = false;
+    if (windModel && wind->is_object() && wind->contains("reservoirs") && (*wind)["reservoirs"].is_array() &&
+        wind->contains("enabled") && (*wind)["enabled"].is_boolean() && (*wind)["enabled"].get<bool>())
+        for (const auto &w : (*wind)["reservoirs"])
+            bellows = bellows || (w.is_object() && w.contains("bellows"));
     auto imgs = images();
     Sos filters;
     for (int b = 0; b < 8; ++b) {
@@ -119,7 +126,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
     // Version 5: version 3/4 layout (wind model flag first) plus per-pipe character.
     // Version 6: version 5 plus the acoustic layout trailer before END.
     // Version 7: version 6 plus the jet drive record after each pipe's character.
-    out << std::setprecision(17) << "ORGAN_NATIVE_7 " << windModel << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
+    out << std::setprecision(17) << "ORGAN_NATIVE_7 " << (bellows ? 2 : int(windModel)) << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
         << ' ' << zn.size() << ' ' << stops.size() << ' ' << imgs.size() << '\n';
     name(out, text(root, "name"));
     out << val(root, "master_gain", 0, 16) << ' ' << width << '\n';
@@ -140,6 +147,15 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
             const std::array<double, 4> values{val(w, "nominal_pa", 100, 5000), val(w, "capacity_cm2", .1, 10000),
                 val(w, "droop", 0, .15), val(w, "recovery_seconds", .01, 5)};
             if (enabled) array(out, values);
+            if (!bellows) continue;
+            const bool physical = w.contains("bellows");
+            out << physical << '\n';
+            if (!physical) continue;
+            const auto &b = at(w, "bellows");
+            const std::array<double, 6> geometry{val(b, "volume_l", 50, 20000), val(b, "plate_area_m2", .1, 10),
+                val(b, "damping", .02, 1), val(b, "trunk_length_m", .2, 30), val(b, "trunk_diameter_cm", 3, 100),
+                val(b, "chest_volume_l", 10, 5000)};
+            array(out, geometry);
         }
     }
     for (size_t i = 0; i < ds.size(); ++i) {

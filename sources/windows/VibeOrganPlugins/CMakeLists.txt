@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # CMP0091 must be NEW before enabling C/C++ (also implied by minimum 3.22).
 cmake_policy(SET CMP0091 NEW)
-project(VibeOrgan VERSION 0.6.4 LANGUAGES C CXX)
+project(VibeOrgan VERSION 0.6.5 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -145,7 +145,7 @@ endfunction()
 organ_tool(organ_core_test core_test.cpp LINK organ_core TEST)
 organ_tool(organ_console_test console_test.cpp LINK organ_core TEST)
 organ_tool(organ_document_test document_test.cpp LINK organ_core TEST)
-organ_tool(organ_upgrade_test upgrade_test.cpp LINK organ_core TEST)
+organ_tool(organ_upgrade_test upgrade_test.cpp LINK organ_core nlohmann_json::nlohmann_json TEST)
 # Development-only benchmarks and coefficient inspection, independent of iPlug2.
 organ_tool(organ_render_benchmark benchmark_render.cpp LINK organ_core)
 organ_tool(organ_stereo_benchmark benchmark_pipe_stereo.cpp LINK organ_core)

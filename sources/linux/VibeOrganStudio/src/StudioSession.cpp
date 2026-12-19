@@ -421,6 +421,7 @@ namespace studio {
                     else if(op=="couplers") {Json pairs=Json::array();if(a.size()%2)throw std::runtime_error("Expected division pairs");for(size_t i=2;i<a.size();i+=2)pairs.push_back({k(i),k(i+1)});setCouplers(draft,pairs);}
                     else if(op=="custom_positions") {auto& z=draft["acoustics"]["zones"].at(integer(k(2)));if(z["pipe_positions"].empty())z["pipe_positions"]=std::vector<double>(128,0.);z["pipe_layout"]="Custom";}
                     else if(op=="reservoir_add") {auto& w=draft.at("wind_supply");if(w["reservoirs"].size()>=draft["compasses"].size())throw std::runtime_error("Maximum reservoirs reached");auto r=w["reservoirs"].at(0);w["reservoirs"].push_back(r);}
+                    else if(op=="bellows_toggle") {auto& rs=draft.at("wind_supply").at("reservoirs");bool any=false;for(auto& r:rs)any=any||r.contains("bellows");for(auto& r:rs){if(any)r.erase("bellows");else r["bellows"]={{"volume_l",3000.},{"plate_area_m2",2.5},{"damping",.2},{"trunk_length_m",1.5},{"trunk_diameter_cm",40.},{"chest_volume_l",1000.}};}}
                     else throw std::runtime_error("Unknown organ operation");
                     engine(draft);organ=std::move(draft);playback.stop();playbackWorkspace.clear();return "Organ updated";
                 }

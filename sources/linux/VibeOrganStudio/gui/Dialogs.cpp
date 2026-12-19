@@ -464,13 +464,15 @@ void StudioWindow::organTools() {
 
 void StudioWindow::windDialog() {
     safe({"wind_init"});
-    auto* d = dialog("wind", "Wind supply", 480, 170);
+    auto* d = dialog("wind", "Wind supply", 480, 210);
     auto* layout = new QVBoxLayout(d);
     button(layout, "Reservoir and division settings",
            [this] { fieldsDialog("organ", "/wind_supply", "Wind supply"); });
     button(layout, "Add independent reservoir", [this] { organOp({"reservoir_add"}); });
+    button(layout, "Physical bellows on/off", [this] { organOp({"bellows_toggle"}); });
     layout->addWidget(wrapped(
-        "Assign reservoir indices to divisions and set pressure, capacity, droop and recovery."));
+        "Assign reservoir indices to divisions and set pressure, capacity, droop and recovery. "
+        "Physical bellows add the bellows, wind trunk and windchest geometry of each reservoir."));
     d->show();
 }
 

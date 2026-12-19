@@ -1184,3 +1184,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   session, bridge render without allocation, samples equal to the output). Linux: all 37 CTest
   entries pass. Windows (MSVC, Release): no warning in the changed files, the 11
   vibeorgan_vpo_ tests pass. Not yet tried by ear in the application.
+
+## Release 0.6.5 (2026-12-19)
+
+- User request: "committe, pousse, fais une release" after the WAV recording (`30f07c8`).
+- Every product moved to 0.6.5. Patch version: only VPO changes (Windows and Linux); the C++
+  engine, the bank format and the document schema are those of 0.6.0, and the example organs
+  those of 0.6.4.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.5.md`.

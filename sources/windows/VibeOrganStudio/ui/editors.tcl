@@ -732,7 +732,7 @@ proc moveZone {x y} {
     refreshZones
 }
 
-proc windDialog {} {safe wind_init; dialog .wind "Wind supply" 480x170; ttk::button .wind.settings -text {Reservoir and division settings} -command {fieldsDialog organ /wind_supply {Wind supply}}; pack .wind.settings -fill x; ttk::button .wind.add -text {Add independent reservoir} -command {organOp reservoir_add}; pack .wind.add -fill x; ttk::label .wind.tip -text "Assign reservoir indices to divisions and set pressure, capacity, droop and recovery." -wraplength 450; pack .wind.tip}
+proc windDialog {} {safe wind_init; dialog .wind "Wind supply" 480x210; ttk::button .wind.settings -text {Reservoir and division settings} -command {fieldsDialog organ /wind_supply {Wind supply}}; pack .wind.settings -fill x; ttk::button .wind.add -text {Add independent reservoir} -command {organOp reservoir_add}; pack .wind.add -fill x; ttk::button .wind.bellows -text {Physical bellows on/off} -command {organOp bellows_toggle}; pack .wind.bellows -fill x; ttk::label .wind.tip -text "Assign reservoir indices to divisions and set pressure, capacity, droop and recovery. Physical bellows add the bellows, wind trunk and windchest geometry of each reservoir." -wraplength 450; pack .wind.tip}
 proc organTools {} {
     dialog .organTools "Organ and acoustics" 510x350
     foreach {id label cmd} {

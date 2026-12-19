@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from pitch_resampler import TEMPERAMENTS, ratios
-from wind_supply import default_wind, validate_wind
+from wind_supply import default_bellows, default_wind, validate_wind
 
 
 def _dialog(parent, title, *, modal=False):
@@ -156,8 +156,18 @@ def edit_wind_supply(parent, divisions, wind_supply, on_apply, on_error):
         ('droop', 'Max droop (0–0.15)'),
         ('recovery_seconds', 'Recovery s'),
     )
+    # Physical bellows: geometry of the bellows, wind trunk and windchest.
+    geometry = (
+        ('volume_l', 'Bellows L'),
+        ('plate_area_m2', 'Plate m²'),
+        ('damping', 'Damping'),
+        ('trunk_length_m', 'Trunk m'),
+        ('trunk_diameter_cm', 'Trunk Ø cm'),
+        ('chest_volume_l', 'Chest L'),
+    )
     header = len(divisions) + 2
-    for column, label in enumerate(('Reservoir', *(label for _, label in fields))):
+    labels = ('Reservoir', *(label for _, label in fields), 'Bellows', *(label for _, label in geometry))
+    for column, label in enumerate(labels):
         ttk.Label(frame, text=label).grid(row=header, column=column, padx=3, pady=4)
 
     reservoirs = data['reservoirs']
@@ -174,7 +184,15 @@ def edit_wind_supply(parent, divisions, wind_supply, on_apply, on_error):
             ttk.Entry(frame, textvariable=variable, width=13).grid(
                 row=row, column=column, padx=3, pady=2
             )
-        settings.append(variables)
+        physical = tk.BooleanVar(window, value='bellows' in params)
+        ttk.Checkbutton(frame, variable=physical).grid(row=row, column=len(fields) + 1)
+        shape = params.get('bellows', default_bellows())
+        sizes = {}
+        for column, (key, _) in enumerate(geometry, len(fields) + 2):
+            variable = tk.StringVar(window, value=str(shape[key]))
+            sizes[key] = variable
+            ttk.Entry(frame, textvariable=variable, width=9).grid(row=row, column=column, padx=3, pady=2)
+        settings.append((variables, physical, sizes))
 
     def apply():
         try:
@@ -184,16 +202,18 @@ def edit_wind_supply(parent, divisions, wind_supply, on_apply, on_error):
                     division: int(variable.get()) - 1
                     for division, variable in assignments.items()
                 },
-                'reservoirs': [
-                    {key: float(variable.get()) for key, variable in variables.items()}
-                    for variables in settings
-                ],
+                'reservoirs': [],
             }
+            for variables, physical, sizes in settings:
+                reservoir = {key: float(variable.get()) for key, variable in variables.items()}
+                if physical.get():
+                    reservoir['bellows'] = {key: float(variable.get()) for key, variable in sizes.items()}
+                candidate['reservoirs'].append(reservoir)
             on_apply(validate_wind(candidate, divisions))
             window.destroy()
         except Exception as exc:
             on_error(exc)
 
     footer = header + len(divisions) + 1
-    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).grid(row=footer, column=4, pady=8)
-    ttk.Button(frame, text='Cancel', command=window.destroy).grid(row=footer, column=3, pady=8)
+    ttk.Button(frame, text='Apply', style='Accent.TButton', command=apply).grid(row=footer, column=len(labels) - 1, pady=8)
+    ttk.Button(frame, text='Cancel', command=window.destroy).grid(row=footer, column=len(labels) - 2, pady=8)

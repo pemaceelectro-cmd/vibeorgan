@@ -375,3 +375,19 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Linux | `build/linux-release` (WSL Debian 13) rebuilt at 0.6.4; `ctest` | 36/36 passed (run without a parallel Windows build). |
 | Debian packages | `cpack`, `lintian`, `dpkg-deb -x` | `vibeorgan-vpo_0.6.4_amd64.deb` and `vibeorgan-studio_0.6.4_amd64.deb`, each with the ten example organs identical to `examples/organs`; only the known maintainer-contact errors and missing manual pages. |
 | Installers | Plug-ins, Studio and VPO 0.6.4 | Built with ISCC; not test-installed. |
+
+## Release 0.6.5 (2026-12-19)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` | 33/33 suites passed. |
+| Core tree | `build/core` up to date (sources unchanged); `ctest` | 16/16 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.6.5; `ctest` | 27/27 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.6.5. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.6.5; `ctest` | 27/27 passed, including `vibeorgan_vpo_ui` and the new `vibeorgan_vpo_recording`. |
+| Studio Native | `build/studio` up to date (sources unchanged); `ctest` | 21/21 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.6.5; `ctest` in two runs | 37/37 passed: 28 tests during the Windows tests, then the 9 load-sensitive ones (interface, audio, recording, MIDI, benchmark) on an idle machine. |
+| Debian packages | `cpack`, `lintian`, `dpkg-deb -x` | `vibeorgan-vpo_0.6.5_amd64.deb` and `vibeorgan-studio_0.6.5_amd64.deb`, each with the ten example organs identical to `examples/organs`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.6.5 | Built with ISCC; not test-installed. |
+
+WAV recording was not tried by ear in the application.

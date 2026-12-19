@@ -1,13 +1,37 @@
-"""Optional normalized wind supply settings; estimates, not historical measurements."""
+"""Optional normalized wind supply settings; estimates, not historical measurements.
+
+A reservoir may carry a 'bellows' record: the geometry of the physical wind system
+(weighted bellows, wind trunk and windchest) of WindSupply.h. Without it the reservoir is
+the first-order regulator.
+"""
 import math
 
+BELLOWS_LIMITS = {'volume_l': (50., 20000.), 'plate_area_m2': (.1, 10.), 'damping': (.02, 1.),
+                  'trunk_length_m': (.2, 30.), 'trunk_diameter_cm': (3., 100.),
+                  'chest_volume_l': (10., 5000.)}
 
-def default_wind(divisions, shared=True):
+
+def default_bellows():
+    return {'volume_l': 3000., 'plate_area_m2': 2.5, 'damping': .2, 'trunk_length_m': 1.5,
+            'trunk_diameter_cm': 40., 'chest_volume_l': 1000.}
+
+
+def default_wind(divisions, shared=True, bellows=False):
     divisions = tuple(divisions)
+    reservoirs = [{'nominal_pa': 750., 'capacity_cm2': 40., 'droop': .04, 'recovery_seconds': .18}
+                  for _ in range(1 if shared else len(divisions))]
+    if bellows:
+        for reservoir in reservoirs:
+            reservoir['bellows'] = default_bellows()
     return {'enabled': False,
             'division_reservoirs': {d: 0 if shared else i for i, d in enumerate(divisions)},
-            'reservoirs': [{'nominal_pa': 750., 'capacity_cm2': 40., 'droop': .04,
-                            'recovery_seconds': .18} for _ in range(1 if shared else len(divisions))]}
+            'reservoirs': reservoirs}
+
+
+def _bounded(value, key, lo, hi):
+    if type(value) not in (int, float) or not math.isfinite(value) or not lo <= value <= hi:
+        raise ValueError(f'Invalid wind supply {key}')
+    return float(value)
 
 
 def validate_wind(value, divisions):
@@ -24,13 +48,13 @@ def validate_wind(value, divisions):
     limits = {'nominal_pa': (100., 5000.), 'capacity_cm2': (.1, 10000.), 'droop': (0., .15), 'recovery_seconds': (.01, 5.)}
     result = []
     for reservoir in reservoirs:
-        if not isinstance(reservoir, dict) or set(reservoir) != set(limits):
+        if not isinstance(reservoir, dict) or set(reservoir) - {'bellows'} != set(limits):
             raise ValueError('Invalid reservoir parameters')
-        row = {}
-        for k, (lo, hi) in limits.items():
-            v = reservoir[k]
-            if type(v) not in (int, float) or not math.isfinite(v) or not lo <= v <= hi:
-                raise ValueError(f'Invalid wind supply {k}')
-            row[k] = float(v)
+        row = {k: _bounded(reservoir[k], k, lo, hi) for k, (lo, hi) in limits.items()}
+        if 'bellows' in reservoir:
+            bellows = reservoir['bellows']
+            if not isinstance(bellows, dict) or set(bellows) != set(BELLOWS_LIMITS):
+                raise ValueError('Invalid bellows parameters')
+            row['bellows'] = {k: _bounded(bellows[k], k, lo, hi) for k, (lo, hi) in BELLOWS_LIMITS.items()}
         result.append(row)
     return {'enabled': value['enabled'], 'division_reservoirs': dict(mapping), 'reservoirs': result}

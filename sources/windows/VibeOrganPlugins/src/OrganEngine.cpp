@@ -17,7 +17,9 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     const bool jetDrive = version == "ORGAN_NATIVE_7";
     const bool layout = jetDrive || version == "ORGAN_NATIVE_6";
     const bool character = layout || version == "ORGAN_NATIVE_5";
-    const bool windModel = version == "ORGAN_NATIVE_4" || (character && r.integer(0, 1) != 0);
+    // Wind flag 2 (versions 5+) adds the bellows record of each reservoir.
+    const int windFlag = version == "ORGAN_NATIVE_4" ? 1 : character ? r.integer(0, 2) : 0;
+    const bool windModel = windFlag != 0, bellowsRecords = windFlag == 2;
     const bool spatial = character || windModel || version == "ORGAN_NATIVE_3";
     if (!spatial && version != "ORGAN_NATIVE_2" && version != "ORGAN_NATIVE_1")
         r.fail();
@@ -55,6 +57,11 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
                 auto &w = p->reservoirs[i];
                 w.nominalPa = r.real(100, 5000); w.capacity = r.real(.1, 10000);
                 w.droop = r.real(0, .15); w.recovery = r.real(.01, 5);
+                if (bellowsRecords && (w.physical = r.integer(0, 1) != 0)) {
+                    auto &b = w.bellows;
+                    b.volumeL = r.real(50, 20000); b.plateAreaM2 = r.real(.1, 10); b.damping = r.real(.02, 1);
+                    b.trunkLengthM = r.real(.2, 30); b.trunkDiameterCm = r.real(3, 100); b.chestVolumeL = r.real(10, 5000);
+                }
                 w.prepare(p->sr);
                 for (auto &group : p->pitchReservoirs) group[i] = w;
             }

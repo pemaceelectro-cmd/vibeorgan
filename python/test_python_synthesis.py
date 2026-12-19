@@ -185,6 +185,45 @@ def test_reservoirs():
     print(f'PASS: reservoir pressure, down to {lowest:.3f} of nominal', flush=True)
 
 
+def test_bellows():
+    """The physical bellows, against the native engine: dip on chords, recovery."""
+    organ = small_organ()
+    organ.wind_supply = default_wind(organ.layout.divisions, shared=False, bellows=True)
+    organ.wind_supply['enabled'] = True
+    for i, reservoir in enumerate(organ.wind_supply['reservoirs']):
+        reservoir.update(capacity_cm2=4. + 2.*i, nominal_pa=800.)
+        reservoir['bellows'].update(damping=.1 + .1*i, trunk_length_m=2. + i)
+    for entry in organ.registration:
+        entry.enabled = True
+    document = organ.encode()
+    python, native = OfflineEngine(Organ.decode(document), -80), NativeEngine(organ)
+    try:
+        lowest, highest = 1., 1.
+        events = [(1, 48), (1, 60), (1, 64), (0, 60), (1, 67), (0, 48), (0, 64), (0, 67)]
+        for on, note in events:
+            for division, index in native.divisions.items():
+                native.call('note', index, note, on)
+                (python.on if on else python.off)((division, note), *((division, note) if on else ()))
+            for _ in range(4):
+                native.render(1200)
+                python.render(1200)
+                supply = organ.wind_supply['division_reservoirs']
+                for division, index in native.divisions.items():
+                    a = python.winds[0].pressure[supply[division]]
+                    b = native.call('pressure', index)
+                    assert abs(a-b) < 1e-9, (division, note, a, b)
+                    lowest, highest = min(lowest, a), max(highest, a)
+        assert lowest < .98 and highest > 1., (lowest, highest)
+        native.render(96000)
+        python.render(96000)
+        for division, index in native.divisions.items():
+            assert abs(native.call('pressure', index) - 1.) < .01
+    finally:
+        python.close()
+        native.close()
+    print(f'PASS: bellows pressure, from {lowest:.3f} to {highest:.3f} of nominal', flush=True)
+
+
 def test_preview_reservoirs():
     """The registration preview of the editors follows the same reservoirs."""
     organ = small_organ(default_wind(Organ.load(next((ROOT.parent / 'examples' / 'organs').glob(
@@ -306,5 +345,6 @@ if __name__ == '__main__':
     test_factory_voices()
     test_reopening()
     test_reservoirs()
+    test_bellows()
     test_preview_reservoirs()
     test_tremulant()

@@ -4,7 +4,10 @@
 #include "dsp/PipeModel.h"
 #include "dsp/WindSupply.h"
 #include "RenderWorkers.h"
+#include <nlohmann/json.hpp>
 #include <array>
+#include <filesystem>
+#include <fstream>
 #include <atomic>
 #include <cmath>
 #include <iostream>
@@ -81,6 +84,48 @@ int main(int argc, char **argv) {
         check(reservoir.pressure<.99&&reservoir.pressure>=.85,"wind load not applied");
         reservoir.load=0; for(int i=0;i<96000;++i)reservoir.tick();
         check(reservoir.pressure>.999,"wind recovery failed");
+        // Physical bellows: dip on a chord, bounded overshoot on release, recovery.
+        {
+            organ::detail::WindSupply bellows; bellows.physical=true; bellows.prepare(48000);
+            double low=2,high=0;
+            bellows.load=.4*bellows.capacity;
+            for(int i=0;i<96000;++i){bellows.tick();low=std::min(low,bellows.pressure);}
+            check(low<.97&&low>.6,"bellows attack dip out of range");
+            check(bellows.pressure<1.&&bellows.pressure>1.-bellows.droop-.03,"bellows steady droop out of range");
+            bellows.load=0;
+            for(int i=0;i<96000;++i){bellows.tick();high=std::max(high,bellows.pressure);}
+            check(high>1.&&high<1.4,"bellows release overshoot out of range");
+            check(std::abs(bellows.pressure-1.)<.005,"bellows recovery failed");
+            bellows.reset(); check(bellows.pressure==1.&&bellows.bellows.chest==1.,"bellows reset");
+        }
+        // Bellows in a document: flag 2 bank, pressure follows the held pipes.
+        {
+            auto doc=nlohmann::json::parse(std::ifstream(std::filesystem::u8path(argv[1])));
+            auto mapping=nlohmann::json::object();
+            for(auto it=doc.at("compasses").begin();it!=doc.at("compasses").end();++it) mapping[it.key()]=0;
+            auto reservoir=nlohmann::json{{"nominal_pa",750.},{"capacity_cm2",40.},{"droop",.04},{"recovery_seconds",.18}};
+            doc["wind_supply"]={{"enabled",true},{"division_reservoirs",mapping},{"reservoirs",nlohmann::json::array({reservoir})}};
+            const auto path=std::filesystem::temp_directory_path()/"vo_upgrade_bellows.organ.json";
+            std::ofstream(path,std::ios::binary)<<doc.dump();
+            check(organ::compileDocument(path,48000).rfind("ORGAN_NATIVE_7 1 ",0)==0,"regulator bank flag changed");
+            doc["wind_supply"]["reservoirs"][0]["bellows"]={{"volume_l",3000.},{"plate_area_m2",2.5},{"damping",.2},
+                {"trunk_length_m",1.5},{"trunk_diameter_cm",40.},{"chest_volume_l",1000.}};
+            std::ofstream(path,std::ios::binary|std::ios::trunc)<<doc.dump();
+            const auto text=organ::compileDocument(path,48000);
+            std::filesystem::remove(path);
+            check(text.rfind("ORGAN_NATIVE_7 2 ",0)==0,"bellows bank flag missing");
+            std::istringstream input(text); auto e=Engine::load(input);
+            for(int s=0;s<int(e->stops().size());++s) e->setStop(s,true);
+            std::array<float,256> l{},r{};
+            for(int n:{48,52,55,60,64,67,72}) e->noteOnDivision(0,n);
+            double low=2;
+            for(int i=0;i<200;++i){e->render(l.data(),r.data(),256);low=std::min(low,e->windPressure(0));}
+            check(low<.995&&low>.3,"bellows did not respond to the chord");
+            for(int n:{48,52,55,60,64,67,72}) e->noteOffDivision(0,n);
+            for(int i=0;i<1200;++i) e->render(l.data(),r.data(),256);
+            check(std::abs(e->windPressure(0)-1.)<.01,"bellows did not recover in the engine");
+            for(float x:l) check(std::isfinite(x),"bellows render not finite");
+        }
         // Direct oversampling states are retained; adaptive release permits >150 ms.
         organ::detail::Pipe p; p.releaseMin=48000;p.releaseMax=62400;p.beginRelease();
         check(p.tail==62400,"release cap regression");
