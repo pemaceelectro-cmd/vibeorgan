@@ -1192,3 +1192,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   engine, the bank format and the document schema are those of 0.6.0, and the example organs
   those of 0.6.4.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.5.md`.
+
+## Release 0.6.6 (2026-12-19)
+
+- User request: "committe pousse et fais une release" after the wind supply work (`f8d02b8`).
+- Every product moved to 0.6.6. The ten example organs have an enabled bellows reservoir per
+  division; the reservoirs run once for all source clocks (Windows, Linux and Python engines).
+- The 0.6.5 notes said the engine was unchanged, but 0.6.5 already contained the bellows model,
+  unused by the example organs. The 0.6.6 notes correct this.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.6.md`.

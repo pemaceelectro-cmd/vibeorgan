@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VibeOrgan MIDI Offline 0.6.5 — CLI entry point and public API.
+"""VibeOrgan MIDI Offline 0.6.6 — CLI entry point and public API.
 
 The score, renderer and interface live in their respective modules.
 The imports below preserve the existing public entry points.

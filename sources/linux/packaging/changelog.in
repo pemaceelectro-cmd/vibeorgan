@@ -1,5 +1,13 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Physical wind supply (bellows, curtain valve, wind trunk, windchest) in
+    the ten example organs, sized for each division.
+  * The reservoirs run once for all source clocks, with any temperament or A4.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Sat, 19 Dec 2026 22:00:00 +0000
+
+@PACKAGE_NAME@ (0.6.5) unstable; urgency=medium
+
   * VPO: record the final mix to a 24-bit WAV file (Record button, Ctrl+R),
     with an optional start on the first note. The engine and the example
     organs are unchanged.

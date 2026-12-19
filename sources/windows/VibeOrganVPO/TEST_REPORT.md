@@ -391,3 +391,19 @@ python -m pytest -q -rs python/tests/test_offline.py python/tests/test_native_mi
 | Installers | Plug-ins, Studio and VPO 0.6.5 | Built with ISCC; not test-installed. |
 
 WAV recording was not tried by ear in the application.
+
+## Release 0.6.6 (2026-12-19)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` | 33/33 suites passed. The closing "Unsaved voices" dialog of `test_character_panel.py` had to be answered by hand (also the case with the 0.6.5 sources). |
+| Core tree | `build/core` rebuilt from clean; `ctest` | 16/16 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.6.6; `ctest` | 27/27 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank (wind flag 2) | 24 passed checks each, 0 failures; the plug-in reports 0.6.6. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.6.6; `ctest` | 27/27 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 21/21 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.6.6; `ctest` in two runs | 37/37 passed: 28 tests during the Windows tests, then the 9 load-sensitive ones on an idle machine. |
+| Debian packages | `cpack`, `lintian`, `dpkg-deb -x` | `vibeorgan-vpo_0.6.6_amd64.deb` and `vibeorgan-studio_0.6.6_amd64.deb`, each with the ten example organs identical to `examples/organs`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.6.6 | Built with ISCC; not test-installed. |
+
+The wind supply was not compared by ear with a real organ.

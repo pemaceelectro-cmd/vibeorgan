@@ -1,6 +1,6 @@
-# VibeOrgan 0.6.5
+# VibeOrgan 0.6.6
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.5 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.6 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 > **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](PATENTS.md).
 
@@ -8,7 +8,7 @@ Project architecture and operation: [English](docs/README.en.md), [French](docs/
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.6.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.5)** (plug-ins and standalone 0.6.5, Studio 0.6.5, VPO 0.6.5, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.5_amd64.deb` and `vibeorgan-studio_0.6.5_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** (plug-ins and standalone 0.6.6, Studio 0.6.6, VPO 0.6.6, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.6_amd64.deb` and `vibeorgan-studio_0.6.6_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -151,6 +151,12 @@ A voice can carry an optional, voice-wide `character` object. It holds a fixed-f
 Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray et al. 2016): foot pressure, jet velocity, convected jet deflection at the labium and nonlinear mouth losses, coupled to the resonator. Attack transients, mode competition (the octave or twelfth that may lead the fundamental) and the speech of each tonal style come from the jet itself. The model is chosen per voice (`character.jet_drive`); the original loop model remains available and unchanged. Rendering costs 13 to 34 % more CPU than the original loop and about 45 % more memory. The late reverberation is a scattering delay network (SDN) with coupled volumes, the only late engine offered. See [docs/jet_drive/JET_DRIVE_REPORT.md](docs/jet_drive/JET_DRIVE_REPORT.md) (French) and [docs/SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md). The scattering delay network is patented in the United States (US 8,908,875 B2, active until about 2032 according to Google Patents). Before any commercial use in the United States, see [US patent on the SDN](docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Voices and banks saved by 0.4.0 cannot be opened by earlier releases.
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
+
+## What's new in 0.6.6
+
+- **Physical wind supply in the example organs.** Each division of the ten example organs has its own bellows, curtain valve, wind trunk and windchest: a large chord makes the pressure dip, bounce and recover. The capacity of each reservoir follows the measured air demand of its division ([docs/upgrade/WIND_SUPPLY_MODEL.md](docs/upgrade/WIND_SUPPLY_MODEL.md)). The optional `bellows` record of each reservoir is edited in Studio (Python and Native).
+- **One wind for all source clocks.** With a temperament or an A4 other than 440 Hz, the reservoirs run once instead of once per source clock, in the C++ and Python engines.
+- **Compatibility.** 0.6.6 opens the banks and session states of 0.6.x. Banks with bellows need 0.6.5 or later.
 
 ## What's new in 0.6.5
 

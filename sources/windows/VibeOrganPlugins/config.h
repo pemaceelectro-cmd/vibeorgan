@@ -1,8 +1,8 @@
 #pragma once
 #define PLUG_NAME "VibeOrgan"
 #define PLUG_MFR "VibeOrgan"
-#define PLUG_VERSION_HEX 0x00000605
-#define PLUG_VERSION_STR "0.6.5"
+#define PLUG_VERSION_HEX 0x00000606
+#define PLUG_VERSION_STR "0.6.6"
 #define PLUG_UNIQUE_ID 'VbO1'
 #define PLUG_MFR_ID 'VbOr'
 #define PLUG_URL_STR ""
