@@ -10370,7 +10370,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Quintadecima 2",
-        "master_gain": 0.8820638021366732,
+        "master_gain": 0.8840971692004955,
         "division_id": "great",
         "voices": [
           {
@@ -20563,7 +20563,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Vigesimaseconda 1",
-        "master_gain": 1.4504407743049956,
+        "master_gain": 1.4521116175877424,
         "division_id": "great",
         "voices": [
           {
@@ -40943,7 +40943,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Flauto in ottava 4",
-        "master_gain": 0.6958249547006052,
+        "master_gain": 0.6950243175887968,
         "division_id": "great",
         "voices": [
           {
@@ -46044,7 +46044,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Flauto in duodecima 2 2/3",
-        "master_gain": 0.660693448007596,
+        "master_gain": 0.6599332342635643,
         "division_id": "great",
         "voices": [
           {
@@ -51144,7 +51144,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Fiffaro 8",
-        "master_gain": 0.5701642722807475,
+        "master_gain": 0.5695082241279307,
         "division_id": "great",
         "voices": [
           {

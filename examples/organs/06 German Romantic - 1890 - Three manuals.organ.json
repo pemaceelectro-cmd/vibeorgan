@@ -5346,7 +5346,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Bordun 16",
-        "master_gain": 0.8619855787057585,
+        "master_gain": 0.8609937521846007,
         "division_id": "great",
         "voices": [
           {
@@ -15540,7 +15540,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Doppelflöte 8",
-        "master_gain": 0.694224601714119,
+        "master_gain": 0.6934258060165691,
         "division_id": "great",
         "voices": [
           {
@@ -46125,7 +46125,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Quinte 2 2/3",
-        "master_gain": 0.5470159628939716,
+        "master_gain": 0.5463865498818542,
         "division_id": "great",
         "voices": [
           {
@@ -51222,7 +51222,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Octave 2",
-        "master_gain": 0.7144963260755134,
+        "master_gain": 0.7136742051224741,
         "division_id": "great",
         "voices": [
           {
@@ -56319,7 +56319,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Cornett III",
-        "master_gain": 0.8759917176331172,
+        "master_gain": 0.8739769925905891,
         "division_id": "great",
         "voices": [
           {
@@ -71586,7 +71586,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Mixtur IV",
-        "master_gain": 0.702263343735764,
+        "master_gain": 0.7014552984199712,
         "division_id": "great",
         "voices": [
           {
@@ -123019,7 +123019,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Lieblich Gedackt 8",
-        "master_gain": 0.5006105525288209,
+        "master_gain": 0.5011872336272722,
         "division_id": "positive",
         "voices": [
           {
@@ -133217,7 +133217,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Salicional 8",
-        "master_gain": 0.7194489780036994,
+        "master_gain": 0.7186211583804577,
         "division_id": "positive",
         "voices": [
           {
@@ -138319,7 +138319,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Dolce 8",
-        "master_gain": 0.6478880952687798,
+        "master_gain": 0.6471426157485831,
         "division_id": "positive",
         "voices": [
           {
@@ -148524,7 +148524,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Flauto dolce 4",
-        "master_gain": 0.3380648362059816,
+        "master_gain": 0.33767584864203254,
         "division_id": "positive",
         "voices": [
           {
@@ -153625,7 +153625,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Piccolo 2",
-        "master_gain": 0.5708210761718673,
+        "master_gain": 0.5701642722807475,
         "division_id": "positive",
         "voices": [
           {
@@ -158725,7 +158725,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Progressio II",
-        "master_gain": 0.4943106869868354,
+        "master_gain": 0.4937419182496815,
         "division_id": "positive",
         "voices": [
           {
@@ -188650,7 +188650,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Aeoline 8",
-        "master_gain": 0.42121128675406666,
+        "master_gain": 0.42072662838444413,
         "division_id": "swell",
         "voices": [
           {
@@ -216965,7 +216965,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Traversflöte 4",
-        "master_gain": 0.40691153380919637,
+        "master_gain": 0.4064433291652127,
         "division_id": "swell",
         "voices": [
           {
@@ -227155,7 +227155,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Harmonia aetherea III",
-        "master_gain": 0.35481338923357547,
+        "master_gain": 0.35440513028099285,
         "division_id": "swell",
         "voices": [
           {
@@ -283010,7 +283010,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Principalbass 16",
-        "master_gain": 1.6292960326397226,
+        "master_gain": 1.6274213156422344,
         "division_id": "pedal",
         "voices": [
           {
@@ -293203,7 +293203,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Subbass 16",
-        "master_gain": 1.3152248321922384,
+        "master_gain": 1.3167399127216193,
         "division_id": "pedal",
         "voices": [
           {
@@ -298300,7 +298300,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Quintbass 10 2/3",
-        "master_gain": 0.6456542290346555,
+        "master_gain": 0.6449113198681056,
         "division_id": "pedal",
         "voices": [
           {
@@ -313596,7 +313596,7 @@
         "version": 11,
         "gain_unit": "linear",
         "name": "Bassflöte 8",
-        "master_gain": 0.6173052918886838,
+        "master_gain": 0.6187283275532345,
         "division_id": "pedal",
         "voices": [
           {

@@ -85,6 +85,9 @@ def main():
     if stats['pitch_failures'] or stats['level_max_db'] > .5 or stats['harmonic_max_db'] > 8 or stats['min_level_dbfs'] < -90:
         raise RuntimeError(stats)
     rec['values'] = bank.tolist()
+    # The trims were fitted without the formant: pipe_character.py (run next) adds it back
+    # and re-solves them so that the compiled H2-H8 response stays the fitted one.
+    rec.pop('character', None)
     rec['description'] = 'Short cylindrical-equivalent resonator with travelling vocal formant; independently tuned. No automatic tremulant.'
     write_json_atomic(path, data)
     write_json_atomic(ROOT/'vox_humana_validation.json', {'seed': SEED+3, 'presets': {name: {**stats, 'rows': rows}}})
