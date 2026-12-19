@@ -1,6 +1,7 @@
 #include "VpoEngineBridge.h"
 
 #include "Application/VpoSession.h"
+#include "Audio/WavRecorder.h"
 #include "OutputRateConverter.h"
 #include "RealtimeExchange.h"
 
@@ -498,6 +499,12 @@ void VpoEngineBridge::render(float *output, std::size_t frames) noexcept {
             }
             if (instrument->fadeGain == 0.f)
                 instrument->silent.store(true, std::memory_order_release);
+        }
+        if (recorder_) {
+            const auto &engine = *instrument->engine;
+            const bool sounding = recorder_->waitingForSound() &&
+                                  engine.activePipes() > engine.releasingPipes();
+            recorder_->process(left.data(), right.data(), count, sounding);
         }
         std::fill_n(output, count * channels, 0.f);
         for (int i = 0; i < count; ++i) {

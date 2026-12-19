@@ -9,6 +9,7 @@
 #include <QPalette>
 #include <QStyleFactory>
 #include <QPushButton>
+#include <QShortcut>
 #include <QStackedWidget>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -89,6 +90,13 @@ MainWindow::MainWindow(ConsoleController &controller, QWidget *parent)
     }
     tabs_[0]->setChecked(true);
     layout->addWidget(navigation);
+
+    // Ctrl+R starts or stops a WAV recording, on the console and on the settings pages.
+    auto *record = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_R), this);
+    record->setContext(Qt::WindowShortcut);
+    record->setAutoRepeat(false);
+    connect(record, &QShortcut::activated, this,
+            [this] { controller_.post(ToggleRecording{}); });
 
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, [this] {

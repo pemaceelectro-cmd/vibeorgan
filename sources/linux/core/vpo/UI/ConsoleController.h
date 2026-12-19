@@ -66,6 +66,13 @@ struct ShowAudioControlPanel {
     int device;
     void *window = nullptr;
 };
+// Starts a WAV recording of the final mix, or stops the current one: the reverberation
+// tail rings out first, and a second stop ends it at once.
+struct ToggleRecording {};
+// Whether the next recordings wait for the first note.
+struct SetRecordOnFirstNote {
+    bool enabled;
+};
 struct ApplyOrganSettings {
     std::string document;
     int temperament;
@@ -110,7 +117,7 @@ using UiCommand = std::variant<ConsoleCommand, LoadOrgan, Panic, SetTremulantEna
                                MonitorCommand, SelectMidiPorts, MidiLearnRequest, MidiLearnDecision,
                                ApplyRegistrations, RegistrationFile, ApplyAudioSettings, ApplyOrganSettings,
                                RemoveLearnedBinding, ConsoleMidiLearn, ConsoleMidiUnlearn, SetLevel,
-                               ShowAudioControlPanel>;
+                               ShowAudioControlPanel, ToggleRecording, SetRecordOnFirstNote>;
 
 struct ControllerOptions {
     std::filesystem::path sessionPath; // Empty: no persistence.

@@ -246,6 +246,14 @@ int run(HINSTANCE instance, int show) {
             MSG message{};
             int result;
             while ((result = GetMessageW(&message, nullptr, 0, 0)) > 0) {
+                // Ctrl+R starts or stops a WAV recording, wherever the focus is in the window.
+                if (message.message == WM_KEYDOWN && message.wParam == 'R' &&
+                    (GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000) &&
+                    !(GetKeyState(VK_SHIFT) & 0x8000) && !(message.lParam & (1 << 30)) &&
+                    (message.hwnd == window || GetAncestor(message.hwnd, GA_ROOT) == window)) {
+                    controller.post(vpo::ui::ToggleRecording{});
+                    continue;
+                }
                 TranslateMessage(&message);
                 DispatchMessageW(&message);
             }

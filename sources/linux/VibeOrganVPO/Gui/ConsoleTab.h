@@ -49,6 +49,8 @@ private:
     TextView *title_ = nullptr;
     TextView *status_ = nullptr;
     TextView *bankLabel_ = nullptr;
+    ConsoleButton *record_ = nullptr;
+    ConsoleButton *recordMode_ = nullptr; // Start on the first note.
     ConsoleButton *set_ = nullptr;
     ConsoleButton *cancel_ = nullptr;
     ConsoleButton *previous_ = nullptr;

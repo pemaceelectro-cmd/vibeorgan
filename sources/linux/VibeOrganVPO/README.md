@@ -55,6 +55,20 @@ administrator rights are needed. `systemd-inhibit --list` shows the request as
 "VibeOrgan VPO is playing". Without a D-Bus session or logind, the option reports that it is
 unavailable and sleep stays allowed.
 
+
+## Record to WAV
+
+**Record** in the console header (or **Ctrl+R**, from any page) records the final mix, as heard
+(stops, reverberation, expression and master volume), to a 24-bit stereo PCM WAV file at the
+stream's sample rate. The file is named after the organ and the start time, for example
+`French Symphonic_2026-12-19_17-05-32.wav`, in `Documents/VibeOrgan/Recordings`. The status
+line shows the elapsed time and, at the end, the saved path. **On 1st note** (saved in the
+session) arms the recording so that it starts with the first sounding pipe instead of at once.
+**Stop** lets the reverberation ring out: the recording ends when the output has stayed below
+-60 dBFS for half a second (at most 20 s of tail); press **Stop** (or Ctrl+R) again to end at
+once. Samples beyond full scale are written clipped and reported in the status line. Changing
+the audio output or opening the driver panel ends a recording.
+
 ## Tests
 
 `ctest --test-dir build/linux-release -R vibeorgan_vpo` runs the VPO tests; `vibeorgan_vpo_qt`

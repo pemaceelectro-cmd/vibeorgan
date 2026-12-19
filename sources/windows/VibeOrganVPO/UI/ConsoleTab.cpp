@@ -193,6 +193,7 @@ void ConsoleTab::build(Canvas &g) {
     g.RemoveAllControls();
     navigation_(g);
     title_ = status_ = bankLabel_ = nullptr;
+    record_ = recordMode_ = nullptr;
     set_ = cancel_ = previous_ = next_ = nullptr;
     stops_.clear();
     couplers_.clear();
@@ -250,6 +251,14 @@ void ConsoleTab::build(Canvas &g) {
     status_ = add(new TextView(toBounds(geometry.status), "", font * .92f, TextView::Tone::Muted));
     add(new ConsoleButton(toBounds(geometry.load), "Load organ...", ButtonStyle::Action, font,
                           [this, &g] { openOrgan(g); }));
+    record_ = add(new ConsoleButton(toBounds(geometry.record), "Record", ButtonStyle::Record, font,
+                                    [this] { post(ToggleRecording{}); }));
+    recordMode_ = add(new ConsoleButton(toBounds(geometry.recordMode), "On 1st note",
+                                        ButtonStyle::Action, font, [this] {
+                                            if (snapshot_)
+                                                post(SetRecordOnFirstNote{
+                                                    !snapshot_->recordOnFirstNote});
+                                        }));
     add(new ConsoleButton(toBounds(geometry.panic), "Panic", ButtonStyle::Danger, font, [this, &g] {
         g.CancelPointers();
         post(Panic{});
@@ -477,6 +486,16 @@ void ConsoleTab::apply(const ConsoleSnapshot &snapshot) {
         else
             status_->SetText(snapshot.status, TextView::Tone::Muted);
     }
+    if (record_) {
+        using Recording = ConsoleSnapshot::Recording;
+        record_->SetLit(snapshot.recording != Recording::Off);
+        record_->SetLabel(snapshot.recording == Recording::Off         ? "Record"
+                          : snapshot.recording == Recording::Waiting   ? "Armed"
+                          : snapshot.recording == Recording::Finishing ? "Ending..."
+                                                                        : "Stop");
+    }
+    if (recordMode_)
+        recordMode_->SetLit(snapshot.recordOnFirstNote);
     if (!model || model != builtLayout_.get())
         return;
     for (std::size_t i = 0; i < stops_.size(); ++i)

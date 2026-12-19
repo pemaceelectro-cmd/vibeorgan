@@ -39,6 +39,7 @@ set_tests_properties(vibeorgan_vpo_missing_organ PROPERTIES
 
 vpo_test(midi MidiTest.cpp vibeorgan_vpo_model "${vpo_keys_fixture}" "${vpo_midi_fixture}")
 vpo_test(audio AudioTest.cpp vibeorgan_vpo_model "${vpo_midi_fixture}")
+vpo_test(recording RecordingTest.cpp vibeorgan_vpo_model "${vpo_midi_fixture}")
 vpo_test(registration RegistrationTest.cpp vibeorgan_vpo_model "${vpo_midi_fixture}")
 vpo_test(session SessionTest.cpp vibeorgan_vpo_model "${CMAKE_CURRENT_SOURCE_DIR}/../Examples")
 vpo_test(ui UiTest.cpp vibeorgan_vpo_ui "${vpo_organs}")

@@ -116,10 +116,10 @@ void testGeometry(const ConsoleLayoutModel *model, float w, float h, const std::
     };
     check(g.fontSize >= g.minimumFont && g.minimumFont >= 11, label + ": text size");
 
-    for (const auto *r : {&g.load, &g.panic, &g.tab})
+    for (const auto *r : {&g.load, &g.panic, &g.tab, &g.record, &g.recordMode})
         touch(*r, 60, "header button");
     check(width(g.title) >= 150, label + ": organ name area");
-    separate({g.brand, g.tab, g.title, g.load, g.panic}, "header items");
+    separate({g.brand, g.tab, g.title, g.record, g.recordMode, g.load, g.panic}, "header items");
 
     std::vector<Rect> keyslip{g.bankPrevious, g.bank, g.bankNext, g.set, g.cancel, g.previous,
                               g.next};

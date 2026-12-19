@@ -3,12 +3,15 @@
 #include "Application/ProcessMemory.h"
 #include "Application/SleepInhibitor.h"
 #include "Application/TimerResolution.h"
+#include "Audio/WavRecorder.h"
 
 #include "Configuration/JsonCodec.h"
 #include "OutputRateConverter.h"
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <ctime>
 #include <future>
 #include <map>
 #include <stdexcept>
@@ -38,6 +41,11 @@ struct ConsoleController::Runtime {
     MidiBackend &backend;
     VpoSettings settings;
     std::unique_ptr<SessionAutosave> autosave;
+    // Outlives the bridges and the audio host, which hold a pointer to it.
+    WavRecorder recorder;
+    std::string recordingNotice;
+    int shownRecordingSecond = -1;
+    RecordingStatus::Phase shownRecordingPhase = RecordingStatus::Phase::Idle;
     // Declared before the audio host so that the stream closes first.
     std::unique_ptr<VpoEngineBridge> bridge;
     std::unique_ptr<VpoAudioHost> audio;
@@ -339,6 +347,7 @@ struct ConsoleController::Runtime {
         if (resolved.fallback)
             throw std::runtime_error("Selected audio output is unavailable or has too few channels");
         auto replacement = std::make_unique<VpoEngineBridge>(backend, resolved.format);
+        replacement->setRecorder(&recorder);
         replacement->setGainDb(next.gainDb);
         if (next.wetDb)
             replacement->setWetDb(*next.wetDb);
@@ -397,6 +406,8 @@ struct ConsoleController::Runtime {
                                                              backend);
         }
         if (audio) {
+            // A recording keeps one sample rate: end it with the stream it belongs to.
+            recorder.finishNow();
             audio->stop();
             try {
                 audio->start(*replacement, change.selection);
@@ -433,6 +444,7 @@ struct ConsoleController::Runtime {
             throw std::runtime_error("Wait until the organ has finished loading");
         if (!audio)
             throw std::runtime_error("Live audio is not available");
+        recorder.finishNow();
         audio->stop();
         audioRunning = false;
         changed = true;
@@ -705,6 +717,7 @@ struct ConsoleController::Runtime {
             bridge = std::make_unique<VpoEngineBridge>(backend, VpoAudioFormat{});
             selection = {};
         }
+        bridge->setRecorder(&recorder);
         try {
             bridge->setGainDb(settings.gainDb);
             if (settings.wetDb)
@@ -838,6 +851,16 @@ struct ConsoleController::Runtime {
             changed = true;
             return;
         }
+        if (std::holds_alternative<ToggleRecording>(command)) {
+            toggleRecording();
+            return;
+        }
+        if (const auto *option = std::get_if<SetRecordOnFirstNote>(&command)) {
+            settings.recordOnFirstNote = option->enabled;
+            changed = true;
+            save();
+            return;
+        }
         if (!bridge->loaded())
             return;
         if (std::holds_alternative<Panic>(command)) {
@@ -879,6 +902,70 @@ struct ConsoleController::Runtime {
         }
     }
 
+    void toggleRecording() {
+        changed = true;
+        if (recorder.active()) {
+            recorder.stop();
+            return;
+        }
+        if (!bridge->loaded())
+            throw std::runtime_error("Load an organ before recording");
+        if (!audioRunning)
+            throw std::runtime_error("Cannot record: the audio stream is not running");
+        const auto folder = settings.recordingFolder.empty() ? defaultRecordingFolder()
+                                                             : settings.recordingFolder;
+        const auto file = folder / std::filesystem::u8path(
+                                       recordingFileName(bridge->organName(), std::time(nullptr)));
+        recorder.start(file, bridge->format().sampleRate, settings.recordOnFirstNote);
+        recordingNotice.clear();
+        error.clear();
+    }
+
+    // Closes a finished recording and refreshes the console once per recorded second.
+    void updateRecording() {
+        if (recorder.update()) {
+            const auto status = recorder.status();
+            recordingNotice = status.error.empty()
+                                  ? "Saved " + status.path.u8string()
+                                  : status.error;
+            if (status.error.empty() && status.clipped)
+                recordingNotice += " (clipped: lower the volume)";
+            if (status.dropped)
+                recordingNotice += " (" + std::to_string(status.dropped) + " frames lost)";
+            shownRecordingSecond = -1;
+            shownRecordingPhase = RecordingStatus::Phase::Idle;
+            changed = true;
+            return;
+        }
+        if (!recorder.active())
+            return;
+        const auto status = recorder.status();
+        const auto second = static_cast<int>(status.seconds);
+        if (second != shownRecordingSecond || status.phase != shownRecordingPhase) {
+            shownRecordingSecond = second;
+            shownRecordingPhase = status.phase;
+            changed = true;
+        }
+    }
+
+    std::string recordingText() const {
+        if (!recorder.active())
+            return recordingNotice;
+        const auto status = recorder.status();
+        const auto seconds = static_cast<long>(status.seconds);
+        char clock[32];
+        std::snprintf(clock, sizeof(clock), "%ld:%02ld", seconds / 60, seconds % 60);
+        switch (status.phase) {
+        case RecordingStatus::Phase::Waiting:
+            return "Recording armed: waiting for the first note";
+        case RecordingStatus::Phase::Finishing:
+            return std::string("Recording ") + clock + ", ending after the reverberation";
+        default:
+            return std::string("Recording ") + clock +
+                   (status.clipped ? " (clipping: lower the volume)" : "");
+        }
+    }
+
     void save() {
         if (!autosave)
             return;
@@ -909,6 +996,8 @@ struct ConsoleController::Runtime {
             text += "  |  " + notice;
         if (!midiNotice.empty())
             text += "  |  " + midiNotice;
+        if (const auto recording = recordingText(); !recording.empty())
+            text = recording + "  |  " + text;
         return text;
     }
 
@@ -933,6 +1022,16 @@ struct ConsoleController::Runtime {
         }
         snapshot->gainDb = settings.gainDb;
         snapshot->wetDb = settings.wetDb ? *settings.wetDb : bridge->defaultWetDb();
+        snapshot->recordOnFirstNote = settings.recordOnFirstNote;
+        if (recorder.active()) {
+            const auto status = recorder.status();
+            snapshot->recordingSeconds = status.seconds;
+            snapshot->recording = status.phase == RecordingStatus::Phase::Waiting
+                                      ? ConsoleSnapshot::Recording::Waiting
+                                  : status.phase == RecordingStatus::Phase::Finishing
+                                      ? ConsoleSnapshot::Recording::Finishing
+                                      : ConsoleSnapshot::Recording::Recording;
+        }
         snapshot->loading = loading.has_value();
         snapshot->audioRunning = audioRunning;
         snapshot->status = status();
@@ -948,6 +1047,7 @@ struct ConsoleController::Runtime {
     }
 
     void stop() {
+        recorder.finishNow();
         if (audio)
             audio->stop();
         save();
@@ -1047,6 +1147,7 @@ void ConsoleController::run() {
             runtime.finishAudioChange();
             runtime.bridge->poll();
             runtime.finishConsoleLearn();
+            runtime.updateRecording();
         } catch (const std::exception &failure) {
             runtime.error = describe(failure);
             runtime.changed = true;

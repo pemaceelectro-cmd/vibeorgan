@@ -12,6 +12,7 @@
 namespace vpo {
 class MidiBackend;
 class MidiControls;
+class WavRecorder;
 struct PlaybackStats {
     unsigned notes = 0;
     unsigned pipes = 0;
@@ -92,6 +93,12 @@ public:
     double defaultWetDb() const noexcept;
     void panic();
 
+    // The recorder receives the final stereo mix. Set it before the stream starts; it must
+    // outlive the stream.
+    void setRecorder(WavRecorder *recorder) noexcept {
+        recorder_ = recorder;
+    }
+
     // Single audio consumer, interleaved floats using format().channels().
     void render(float *output, std::size_t frames) noexcept;
     PlaybackStats playbackStats() const noexcept;
@@ -114,5 +121,6 @@ private:
     std::uint64_t panicCount_ = 0;
     std::uint64_t revision_ = 0;
     bool batching_ = false; // Inside a MIDI poll.
+    WavRecorder *recorder_ = nullptr;
 };
 }

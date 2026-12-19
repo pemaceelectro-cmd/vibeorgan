@@ -54,6 +54,8 @@ struct ConsoleGeometry {
     float minimumFont = 11;
     Rect bounds;
     Rect header, brand, tab, title, status, load, panic;
+    // WAV recording: the Record button and the start-on-first-note switch.
+    Rect record, recordMode;
     Rect jambs;
     std::vector<ColumnGeometry> columns;
     Rect keyslip, bankPrevious, bank, bankNext, set, cancel, previous, next;

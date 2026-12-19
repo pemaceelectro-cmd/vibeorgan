@@ -84,6 +84,7 @@ add_library(vibeorgan_vpo_model STATIC
     vpo/Application/SleepInhibitor.cpp
     vpo/Application/VpoSession.cpp
     vpo/Audio/VpoAudioHost.cpp
+    vpo/Audio/WavRecorder.cpp
     vpo/Configuration/MidiJson.cpp
     vpo/Configuration/RegistrationJson.cpp
     vpo/Configuration/SessionBindings.cpp

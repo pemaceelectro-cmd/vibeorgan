@@ -42,6 +42,20 @@ In **Console** or **Organ Settings**, click **Load organ…** and select a compl
 
 The application restores the last saved instrument and settings when reopened. Pass `--session path.vpo.json` to the graphical executable to use a separate session file. To inspect an instrument without opening a stream, pass its path to the command-line executable. Use `--list-audio`, `--list-midi`, `--play` and `--resume` for terminal playback and recovery.
 
+
+## Record to WAV
+
+**Record** in the console header (or **Ctrl+R**, from any page) records the final mix, as heard
+(stops, reverberation, expression and master volume), to a 24-bit stereo PCM WAV file at the
+stream's sample rate. The file is named after the organ and the start time, for example
+`French Symphonic_2026-12-19_17-05-32.wav`, in `Documents/VibeOrgan/Recordings`. The status
+line shows the elapsed time and, at the end, the saved path. **On 1st note** (saved in the
+session) arms the recording so that it starts with the first sounding pipe instead of at once.
+**Stop** lets the reverberation ring out: the recording ends when the output has stayed below
+-60 dBFS for half a second (at most 20 s of tail); press **Stop** (or Ctrl+R) again to end at
+once. Samples beyond full scale are written clipped and reported in the status line. Changing
+the audio output or opening the driver panel ends a recording.
+
 ## MIDI and MIDI Learn
 
 1. Open **MIDI Settings**, choose default input and output endpoints, then click **Set ports**. **All inputs** accepts messages on every available input. By default channel 1 drives the first division and subsequent channels drive the remaining divisions in document order.

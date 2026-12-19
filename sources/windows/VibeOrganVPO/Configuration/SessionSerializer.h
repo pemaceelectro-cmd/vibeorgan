@@ -58,6 +58,10 @@ struct VpoSettings {
     std::optional<double> wetDb;
     // Prevent system sleep and keep the display on while the audio stream runs.
     bool keepAwake = false;
+    // WAV recordings: their folder (empty: defaultRecordingFolder()) and whether a recording
+    // waits for the first note.
+    std::filesystem::path recordingFolder;
+    bool recordOnFirstNote = false;
     std::optional<VpoTuning> tuning;
     organ::AcousticOverrides acoustics;
     ConsoleProfile profile;

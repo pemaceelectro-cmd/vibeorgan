@@ -1171,3 +1171,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Every product moved to 0.6.4. Patch version: the example organs, voices and stops change; the
   C++ engine, the bank format and the document schema are those of 0.6.0.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.4.md`.
+
+## WAV recording (2026-12-19)
+
+- User request: record the final mix to WAV from VPO, 24-bit at the stream rate, Record button
+  with a timer and a keyboard shortcut (Ctrl+R, no MIDI Learn), timestamped file names, an
+  optional start on the first note, Windows and Linux.
+- `Audio/WavRecorder.*` (both trees), tapped in `VpoEngineBridge::render`; commands
+  `ToggleRecording` and `SetRecordOnFirstNote`; session `recording` object; header buttons
+  **Record** and **On 1st note** (`ConsoleGeometry`, brand hidden when the window is too narrow).
+- Tests: new `vibeorgan_vpo_recording` (format, tail end, first note, empty recording, clipping,
+  session, bridge render without allocation, samples equal to the output). Linux: all 37 CTest
+  entries pass. Windows (MSVC, Release): no warning in the changed files, the 11
+  vibeorgan_vpo_ tests pass. Not yet tried by ear in the application.

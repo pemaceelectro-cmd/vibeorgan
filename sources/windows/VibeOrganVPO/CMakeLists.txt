@@ -8,6 +8,7 @@ add_library(vibeorgan_vpo_model STATIC
     Application/TimerResolution.cpp
     Application/VpoSession.cpp
     Audio/VpoAudioHost.cpp
+    Audio/WavRecorder.cpp
     Configuration/MidiJson.cpp
     Configuration/RegistrationJson.cpp
     Configuration/SessionBindings.cpp
@@ -23,7 +24,7 @@ add_library(vibeorgan_vpo_model STATIC
 target_include_directories(vibeorgan_vpo_model PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(vibeorgan_vpo_model PUBLIC organ_core PRIVATE nlohmann_json::nlohmann_json)
 if(WIN32)
-    target_link_libraries(vibeorgan_vpo_model PRIVATE winmm psapi)
+    target_link_libraries(vibeorgan_vpo_model PRIVATE winmm psapi shell32 ole32)
 endif()
 
 # --- PortAudio (optional): import library and, on Windows, the DLL to ship ---

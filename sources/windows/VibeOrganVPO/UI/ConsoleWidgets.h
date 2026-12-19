@@ -55,7 +55,8 @@ private:
     bool fittedReady_ = false;
 };
 
-enum class ButtonStyle { Drawstop, Coupler, Tremulant, Piston, Action, Danger, Page, Tab };
+// Record: an action button with a red lamp, bright while recording.
+enum class ButtonStyle { Drawstop, Coupler, Tremulant, Piston, Action, Danger, Page, Tab, Record };
 
 // A touch-friendly button. It acts on release over the button, so moving the
 // pointer away cancels the press, and a cancelled touch never acts.
@@ -64,6 +65,7 @@ public:
     ConsoleButton(const Bounds &bounds, std::string label, ButtonStyle style, float fontSize,
                   std::function<void()> action);
     void SetLit(bool lit);
+    void SetLabel(std::string label);
     // A secondary indication: a drawn-in stop through the crescendo, or a filled memory.
     void SetMarked(bool marked);
     void SetActive(bool active); // Inactive buttons ignore presses and are drawn dimmed.

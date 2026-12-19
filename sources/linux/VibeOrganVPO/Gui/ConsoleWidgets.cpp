@@ -145,6 +145,14 @@ void ConsoleButton::SetLit(bool lit) {
     }
 }
 
+void ConsoleButton::SetLabel(std::string label) {
+    if (label != label_) {
+        label_ = std::move(label);
+        textReady_ = false;
+        Invalidate();
+    }
+}
+
 void ConsoleButton::SetMarked(bool marked) {
     if (marked != marked_) {
         marked_ = marked;
@@ -161,7 +169,9 @@ void ConsoleButton::SetActive(bool active) {
 }
 
 void ConsoleButton::layoutText(Canvas &g) {
-    const float padding = style_ == ButtonStyle::Drawstop ? 14.f : 6.f;
+    const float padding = style_ == ButtonStyle::Drawstop ? 14.f
+                          : style_ == ButtonStyle::Record ? 6.f + mRECT.H() * .35f
+                                                          : 6.f;
     const float available = std::max(8.f, mRECT.W() - 2 * padding);
     const bool multiline = style_ == ButtonStyle::Drawstop || style_ == ButtonStyle::Coupler ||
                            style_ == ButtonStyle::Tremulant;
@@ -244,6 +254,7 @@ void ConsoleButton::Draw(Canvas &g) {
         break;
     case ButtonStyle::Action:
     case ButtonStyle::Page:
+    case ButtonStyle::Record:
         if (lit_)
             fillGradient(g, r, gray(236), gray(200), radius);
         else
@@ -257,10 +268,17 @@ void ConsoleButton::Draw(Canvas &g) {
         label = theme::disabledText;
 
     const bool bold = style_ == ButtonStyle::Danger || style_ == ButtonStyle::Piston ||
-                      style_ == ButtonStyle::Tab;
+                      style_ == ButtonStyle::Tab || style_ == ButtonStyle::Record;
     Bounds area = r;
     if (style_ == ButtonStyle::Drawstop)
         area = Bounds(r.L + 12.f, r.T, r.R - 4.f, r.B);
+    if (style_ == ButtonStyle::Record) {
+        const float lamp = std::min(r.H() * .36f, 12.f);
+        const float cx = r.L + 6.f + lamp * .5f, cy = r.MH();
+        g.FillCircle(lit_ ? Color(255, 214, 30, 30) : Color(255, 170, 48, 48), cx, cy,
+                     lamp * .5f);
+        area = Bounds(cx + lamp * .5f, r.T, r.R, r.B);
+    }
     if (lines_.size() == 1) {
         g.DrawLabel(text(lineSize_, label, Align::Center, bold), lines_[0].c_str(), area);
     } else {

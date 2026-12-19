@@ -93,6 +93,12 @@ struct ConsoleSnapshot {
     double gainDb = 0;
     double wetDb = 0;
 
+    // WAV recording of the final mix.
+    enum class Recording { Off, Waiting, Recording, Finishing };
+    Recording recording = Recording::Off;
+    double recordingSeconds = 0;
+    bool recordOnFirstNote = false;
+
     // Application status, independent of the organ.
     bool loading = false;
     bool audioRunning = false;

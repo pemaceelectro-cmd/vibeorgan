@@ -69,6 +69,13 @@ VpoSettings decodeSession(const Json &json, const fs::path &path) {
     result.wetDb = optional(json, "wet_db", gain);
     result.keepAwake = optional(json, "keep_awake", boolean).value_or(false);
     result.midiInput = optional(json, "midi_input", text);
+    if (const auto recording = json.find("recording"); recording != json.end()) {
+        object(*recording);
+        if (const auto folder = optional(*recording, "folder", text); folder && !folder->empty())
+            result.recordingFolder = fs::u8path(*folder);
+        result.recordOnFirstNote =
+            optional(*recording, "start_on_first_note", boolean).value_or(false);
+    }
     result.tuning = optional(json, "tuning", [](const Json &item) {
         object(item);
         return VpoTuning{
@@ -120,6 +127,9 @@ Json encodeSession(const VpoSettings &value) {
         json["organ"] = value.organ.u8string();
     put(json, "midi_input", value.midiInput);
     put(json, "wet_db", value.wetDb);
+    json["recording"] = {{"start_on_first_note", value.recordOnFirstNote}};
+    if (!value.recordingFolder.empty())
+        json["recording"]["folder"] = value.recordingFolder.u8string();
     if (value.tuning)
         json["tuning"] = {{"a4", value.tuning->a4}, {"temperament", value.tuning->temperament}};
     if (!value.acoustics.room.empty())

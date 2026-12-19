@@ -98,16 +98,23 @@ ConsoleGeometry computeConsoleGeometry(const GeometryInput &input) {
     g.header = {m, m, W - m, m + headerHeight};
     {
         const float top = g.header.t + 4 * s, bottom = g.header.b - 4 * s;
-        float x = g.header.l + 8 * s;
-        g.brand = take(x, top, bottom, 128 * s, gap);
-        g.tab = take(x, top, bottom, 88 * s, gap * 2);
         float right = g.header.r - 6 * s;
         g.panic = {right - 84 * s, top, right, bottom};
         right = g.panic.l - gap;
         g.load = {right - 112 * s, top, right, bottom};
+        right = g.load.l - gap * 2;
+        g.recordMode = {right - 92 * s, top, right, bottom};
+        right = g.recordMode.l - gap;
+        g.record = {right - 96 * s, top, right, bottom};
+        // A narrow window gives the brand's room to the organ name.
+        float x = g.header.l + 8 * s;
+        const float brand = 128 * s;
+        const bool showBrand = g.record.l - gap * 2 - (x + brand + gap + 88 * s + gap * 2) >= 150;
+        g.brand = showBrand ? take(x, top, bottom, brand, gap) : Rect{x, top, x, bottom};
+        g.tab = take(x, top, bottom, 88 * s, gap * 2);
         const float middle = (top + bottom) * .5f;
-        g.title = {x, top, g.load.l - gap * 2, middle + 2 * s};
-        g.status = {x, middle + 2 * s, g.load.l - gap * 2, bottom};
+        g.title = {x, top, g.record.l - gap * 2, middle + 2 * s};
+        g.status = {x, middle + 2 * s, g.record.l - gap * 2, bottom};
     }
 
     // Keyboards and their rows, from the bottom of the window.
