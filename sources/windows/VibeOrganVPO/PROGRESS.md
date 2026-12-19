@@ -1163,3 +1163,11 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   version: the example organs, stops and compositions change; the engine, the bank format and
   the document schema are those of 0.6.0.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.3.md`.
+
+## Release 0.6.4 (2026-12-19)
+
+- User request: "committe, pousse et fais une release si nécessaire" after the Vox humana
+  revision (`22f75de`) and the pipe synthesis of the Python engine (`9887885`).
+- Every product moved to 0.6.4. Patch version: the example organs, voices and stops change; the
+  C++ engine, the bank format and the document schema are those of 0.6.0.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.4.md`.

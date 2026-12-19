@@ -1,6 +1,6 @@
-# VibeOrgan 0.6.3
+# VibeOrgan 0.6.4
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.3 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.4 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 > **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](PATENTS.md).
 
@@ -8,7 +8,7 @@ Project architecture and operation: [English](docs/README.en.md), [French](docs/
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.6.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.3)** (plug-ins and standalone 0.6.3, Studio 0.6.3, VPO 0.6.3, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.3_amd64.deb` and `vibeorgan-studio_0.6.3_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.6.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.4)** (plug-ins and standalone 0.6.4, Studio 0.6.4, VPO 0.6.4, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.4_amd64.deb` and `vibeorgan-studio_0.6.4_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -106,7 +106,7 @@ ctest --test-dir build/core -C Release --output-on-failure
 ```
 
 ## Limitations
-The plug-ins, standalone, Studio Native and VPO are built and tested on Windows x64 with Visual Studio 2026 (MSVC 19.52); the CLAP and VST3 plug-ins pass the project's test hosts (`sources/windows/VibeOrganPlugins/tools/plugin_hosts`), but hosting in commercial DAWs is not validated. ASIO was tested with ASIO4ALL v2 only. The optional Python reference tests compare coefficients and filter responses, not sample-by-sample equivalence between the Python and C++ synthesizers. The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
+The plug-ins, standalone, Studio Native and VPO are built and tested on Windows x64 with Visual Studio 2026 (MSVC 19.52); the CLAP and VST3 plug-ins pass the project's test hosts (`sources/windows/VibeOrganPlugins/tools/plugin_hosts`), but hosting in commercial DAWs is not validated. ASIO was tested with ASIO4ALL v2 only. `python/test_python_synthesis.py` compares the pipes of the Python and C++ synthesizers sample by sample; their late reverberations differ (FDN and SDN). The C++ parser validates core fields, types and bounds but is not a byte-for-byte reproduction of Python’s strict schema validation (for example duplicate JSON object keys). Existing DSP and interface limitations remain. See `docs/NATIVE_COEFFICIENT_PORT.md`.
 
 - The native console view now includes playable manual keyboards and a playable pedalboard in the middle of the interface.
 
@@ -151,6 +151,11 @@ A voice can carry an optional, voice-wide `character` object. It holds a fixed-f
 Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray et al. 2016): foot pressure, jet velocity, convected jet deflection at the labium and nonlinear mouth losses, coupled to the resonator. Attack transients, mode competition (the octave or twelfth that may lead the fundamental) and the speech of each tonal style come from the jet itself. The model is chosen per voice (`character.jet_drive`); the original loop model remains available and unchanged. Rendering costs 13 to 34 % more CPU than the original loop and about 45 % more memory. The late reverberation is a scattering delay network (SDN) with coupled volumes, the only late engine offered. See [docs/jet_drive/JET_DRIVE_REPORT.md](docs/jet_drive/JET_DRIVE_REPORT.md) (French) and [docs/SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md). The scattering delay network is patented in the United States (US 8,908,875 B2, active until about 2032 according to Google Patents). Before any commercial use in the United States, see [US patent on the SDN](docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Voices and banks saved by 0.4.0 cannot be opened by earlier releases.
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
+
+## What's new in 0.6.4
+
+- **Richer Vox humana.** A livelier reed gives its own upper partials, the correctors add a first (vowel) formant, and the bass speaks faster ([docs/VOX_HUMANA_VOICING.md](docs/VOX_HUMANA_VOICING.md), in French). The example organs, voices and stops are regenerated; levels and tuning are refitted.
+- **Complete pipe synthesis in Python.** The Python/Numba reference engine has every per-pipe feature of the C++ engine, and `python/test_python_synthesis.py` compares the two sample by sample. The C++ engine and the file formats are unchanged, so banks and plug-in session states of 0.6.x are compatible.
 
 ## What's new in 0.6.3
 

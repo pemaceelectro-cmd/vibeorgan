@@ -1,5 +1,12 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Richer Vox humana: a livelier reed, a vowel formant and faster speech. The
+    example organs, voices and stops are regenerated; the engine is unchanged.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Sat, 19 Dec 2026 11:00:00 +0000
+
+@PACKAGE_NAME@ (0.6.3) unstable; urgency=medium
+
   * Brighter string stops (Gamba, Salicional and derived ranks) and celestes
     that beat evenly along the compass, with a flat Unda maris. The example
     organs, stops and compositions are regenerated; the engine is unchanged.
