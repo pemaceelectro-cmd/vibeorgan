@@ -7,14 +7,20 @@ import numpy as np
 from scipy.signal import butter, sosfilt, iirpeak
 from numba import njit
 
-from fractional_delay import delay_coefficients
+from fractional_delay import delay_coefficients, set_delay
+from flue_kernels import filter_tick, adsr_tick
 
 # Jet instability tilt per unit of jet length in periods (PipeModel.h JetTiltScale).
 JET_TILT_SCALE = 10.
 # Stopped pipes: band-pass at the twelfth (PipeModel.h JetStoppedScale, JetStoppedQ).
 JET_STOPPED_SCALE, JET_STOPPED_Q = 15., 4.
+# Cents per 1 % of pressure given by the full jet law, delay ~ 1/sqrt(p) (PipeModel.h read).
+WIND_PITCH_CENTS = 2.1
+CHIFF_FIELDS = ('chiff_db', 'chiff_periods', 'chiff_spread_db')
 from pipe_geometry import BoreRadiation, bore_effects
-from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS
+from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS, formant_of
+from jet_drive import JetPipe, uses_jet
+from pipe_runtime import PipeRuntime, release_limits
 
 # Five-point Lagrange interpolation; positions[index] is the next write location.
 @njit(cache=True, inline='always')
@@ -27,43 +33,6 @@ def delay_tick_prepared(buffer, positions, index, x, k, c):
         y += c[i]*buffer[(pos-k-i)&mask]
     positions[index] = (pos+1)&mask
     return y
-
-# Transposed direct form II biquad; persistent z[i, 0:2] states.
-@njit(cache=True, inline='always')
-def filter_tick(x, b, a, z, i):
-    y = b[i, 0]*x + z[i, 0]
-    z[i, 0] = b[i, 1]*x - a[i, 1]*y + z[i, 1]
-    z[i, 1] = b[i, 2]*x - a[i, 2]*y
-    return y
-
-# Envelope state: level, stage (0..4), previous gate, release step.
-@njit(cache=True, inline='always')
-def adsr_tick(state, i, gate, sr, attack, decay, sustain, release):
-    v, stage, previous, step = state[i]
-    if gate and not previous:
-        stage = 1
-    if not gate and previous:
-        stage = 4
-        step = v/max(1.0, release*sr)
-    if stage == 1:
-        v = min(1.0, v+1.0/max(1.0, attack*sr))
-        if v >= 1.0:
-            stage = 2
-    elif stage == 2:
-        v = max(sustain, v-(1.0-sustain)/max(1.0, decay*sr))
-        if v <= sustain:
-            stage = 3
-    elif stage == 3:
-        v = sustain
-    elif stage == 4:
-        v = max(0.0, v-step)
-        if v <= 0.0:
-            stage = 0
-    state[i, 0] = v
-    state[i, 1] = stage
-    state[i, 2] = gate
-    state[i, 3] = step
-    return v
 
 def oversampling_factor(freq, sr=48000.):
     scaled = freq * 48000. / sr
@@ -89,12 +58,12 @@ def pipe_delays(sr, freq, closed, length_ratio, length_offset, jet_ratio, jet_of
 # wind_factors runs at output rate (index n//factor).
 @njit(cache=True, nogil=True)
 def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
-                  drive, boost, level, length_ratio, length_offset, noise_attack, noise_sustain, wind_attack, wind_release, jet_bias, jet_offset, wind_sustain, wind_decay, chiff_attack, chiff_decay, chiff_release, feedback_scale, excitation_scale, closed, buffers, positions, env, b, a, z, feedback, wind_factors=None, factor=1):
+                  drive, boost, level, length_ratio, length_offset, noise_attack, noise_sustain, wind_attack, wind_release, jet_bias, jet_offset, wind_sustain, wind_decay, chiff_attack, chiff_decay, chiff_release, feedback_scale, excitation_scale, closed, buffers, positions, env, b, a, z, feedback, wind_factors=None, factor=1, wind_pitch=0.):
     f = max(1.0, freq)
     p = 1000.0/f
     wa = min(30.0, max(3.0, p*2))*0.001 * wind_attack
     wd = min(60.0, max(5.0, p*3))*0.001 * wind_decay
-    wr = min(200.0, max(30.0, p*8))*0.001 * wind_release
+    wr = min(80.0, max(12.0, p*4))*0.001 * wind_release
     ea = min(20.0, max(2.0, p*1.5))*0.001 * chiff_attack
     er = min(50.0, max(10.0, p*2))*0.001 * chiff_release
     bore, jet = pipe_delays(sr, f, closed, length_ratio, length_offset, jet_ratio, jet_offset, buffers.shape[1])
@@ -103,7 +72,16 @@ def process_block(out, noise, sr, freq, gate, pressure, jet_ratio,
     bias = fast_tanh(jet_bias)
     tilt_gain = (JET_STOPPED_SCALE if closed >= .5 else JET_TILT_SCALE)*jet*f/sr
     reflection = -1.0 if closed >= .5 else 1.0
+    deviation = 0.
     for n in range(len(out)):
+        if wind_pitch != 0. and wind_factors is not None and n % factor == 0:
+            # A faster jet (higher pressure) shortens its delay and sharpens the pipe.
+            change = wind_factors[n//factor] - 1.
+            if change != deviation:
+                deviation = change
+                d = min(max(change, -.5), .5)
+                jk = set_delay(jc, jet*(1. - wind_pitch*d + .5*wind_pitch*(wind_pitch+1.)*d*d),
+                               buffers.shape[1])
         wind = adsr_tick(env, 0, gate, sr, wa, wd, wind_sustain, wr)
         exc = adsr_tick(env, 1, gate, sr, ea, chiff_decay, noise_sustain, er)
         breath = filter_tick(noise[n], b, a, z, 0)*noise_attack*exc*excitation_scale
@@ -159,6 +137,12 @@ class OrganJetDrive:
         self.boreDiameter, self.boreTaper = 25., 1.
         self.geometry = BoreRadiation()
         self.voicing = HarmonicVoicing()
+        # Voice character, with the register and note of the fixed chiff spread. With
+        # jet_drive = 1 the physical jet (jet_drive.py) replaces the loop above.
+        self.character, self.register, self.pipe_note = {}, None, 0
+        self.formant = ()
+        self.runtime = PipeRuntime()
+        self.jet = JetPipe(compact)
         for parameter, _, _, _, _, default in VOICING_PARAMS:
             setattr(self, parameter, default)
         self.rng = np.random.default_rng(seed)
@@ -175,6 +159,7 @@ class OrganJetDrive:
         self.last_cutoffs = None
         self._bore_key = None
         self._bore_effects = None
+        self._chiff_key = self._chiff = None
         self.factor = 1
         self.dsp_sr = sr
         self.decimator = None
@@ -204,7 +189,7 @@ class OrganJetDrive:
         floor = min(20., max(1., .625*self.freq))
         cuts = (self.excCutoff, min(self.lossMaxCutoff, max(1., self.freq)*self.lossRatio),
                 max(floor, self.freq * self.feedbackHighpassRatio), self.radiationCutoff, self.outputHighpass, self.freq, self.boreDiameter, self.boreTaper,
-                self.closed >= .5)
+                self.closed >= .5, self.character.get('fundamental_lock', 1.))
         if self.last_cutoffs is None or cuts[0] != self.last_cutoffs[0]:
             self._filter(0, 1, cuts[0], 'lowpass')
         if self.last_cutoffs is None or cuts[1] != self.last_cutoffs[1]:
@@ -221,6 +206,9 @@ class OrganJetDrive:
             ka = 2*math.pi*self.freq*self.boreDiameter*.0005/343.
             q = max(1.8, min(4., 3.8/(1+2*ka+.4*abs(math.log(self.boreTaper)))))
             self.b[5], self.a[5] = iirpeak(self.freq, q, fs=self.dsp_sr)
+            # Fundamental lock m: (1 - m) + m * peak. Below 1 the upper modes are freer.
+            if cuts[-1] != 1.:
+                self.b[5] = (1. - cuts[-1])*self.a[5] + cuts[-1]*self.b[5]
             # Jet instability tilt: RBJ high-pass, Q 1/sqrt(2), at 1.5 f.
             w0 = 2*math.pi*min(1.5*self.freq, .45*self.dsp_sr)/self.dsp_sr
             alpha, c = math.sin(w0)/math.sqrt(2.), math.cos(w0)
@@ -243,6 +231,8 @@ class OrganJetDrive:
         self.feedback = 0.
         self.geometry.reset()
         self.voicing.reset()
+        self.jet.reset()
+        self.runtime.reset()
         if self.decimator_state is not None:
             self.decimator_state.fill(0.)
 
@@ -272,6 +262,21 @@ class OrganJetDrive:
     def process_into(self, out, wind_factors=None):
         validate_frequency(self.freq, self.sr)
         self._update_filters()
+        if self.runtime.restarts(self.gate):
+            self.reset_state()
+        if uses_jet(self):
+            return self._process_jet(out, wind_factors)
+        self.runtime.begin(self.gate, self._release_limits(), self.rng,
+                           self.character.get('wander_depth', 0.) > 0)
+        wind_factors = self.runtime.wind(self.character, self.sr, len(out), wind_factors)
+        chiff_key = (self.noiseAttack, self.noiseSustain, self.chiffDecay, self.freq,
+                     *(self.character.get(k, 0.) for k in CHIFF_FIELDS), self.register, self.pipe_note)
+        if chiff_key != self._chiff_key:
+            from bank_io import chiff_shape   # bank_io imports this model
+            self._chiff = chiff_shape(*chiff_key[:4], self.character, self.register, self.pipe_note)
+            self._chiff_key = chiff_key
+        chiff_peak, chiff_sustain, chiff_decay = self._chiff
+        self.formant = formant_of(self.character)
         work, noise = self.workspace.buffers(out, self.factor, self.rng)
         key = (self.freq, self.boreDiameter, self.boreTaper, bool(self.closed), self.lengthRatio)
         if key != self._bore_key:
@@ -280,13 +285,42 @@ class OrganJetDrive:
         correction, attenuation, _ = self._bore_effects
         self.feedback = process_block(work, noise, float(self.dsp_sr), float(self.freq), self.gate,
             self.pressure, self.jetRatio, self.driveAmt, self.loopBoost*attenuation, self.outputLevel,
-            self.lengthRatio, self.lengthOffset+correction, self.noiseAttack, self.noiseSustain, self.windAttack, self.windRelease, self.jetBias, self.jetOffset, self.windSustain, self.windDecay, self.chiffAttack, self.chiffDecay, self.chiffRelease, self.feedbackScale, self.excitationScale, float(self.closed), self.buffers, self.positions, self.env, self.b, self.a, self.z, self.feedback, wind_factors, self.factor)
+            self.lengthRatio, self.lengthOffset+correction, chiff_peak, chiff_sustain, self.windAttack, self.windRelease, self.jetBias, self.jetOffset, self.windSustain, self.windDecay, self.chiffAttack, chiff_decay, self.chiffRelease, self.feedbackScale, self.excitationScale, float(self.closed), self.buffers, self.positions, self.env, self.b, self.a, self.z, self.feedback, wind_factors, self.factor,
+            .5*self.character.get('wind_pitch_cents', 0.)/WIND_PITCH_CENTS)
         if self.factor > 1 and len(out):
             filtered, self.decimator_state = sosfilt(self.decimator, work, zi=self.decimator_state)
             out[:] = filtered[self.factor-1::self.factor]
         self.geometry.process(out, self.sr, self.freq, self.boreDiameter, self.boreTaper, bool(self.closed), self.lengthRatio)
         self.voicing.process(out, self)
+        self.runtime.finish(out, self.sr)
         return out
+
+    def _release_limits(self):
+        period = 1000./self.freq
+        return release_limits(max(
+            min(80., max(12., period*4))*.001*self.windRelease,
+            min(50., max(10., period*2))*.001*self.chiffRelease, 1./self.dsp_sr), self.sr)
+
+    def _process_jet(self, out, wind_factors):
+        work = out if self.factor == 1 else self.workspace.oversampled(len(out)*self.factor)
+        level = self.jet.synthesize(self, work, len(out), wind_factors)
+        if self.factor > 1 and len(out):
+            filtered, self.decimator_state = sosfilt(self.decimator, work, zi=self.decimator_state)
+            out[:] = filtered[self.factor-1::self.factor]
+        out *= level
+        self.formant = formant_of(self.character)
+        self.geometry.process(out, self.sr, self.freq, self.boreDiameter, self.boreTaper, bool(self.closed), self.lengthRatio)
+        self.voicing.process(out, self)
+        self.runtime.finish(out, self.sr)
+        return out
+
+    @property
+    def release_samples(self):
+        """Longest release of the pipe; runtime.finished tells when it is silent earlier."""
+        if uses_jet(self):
+            self._update_filters()
+            return self.jet.prepare(self).limits[1]
+        return self._release_limits()[1]
 
     def process_sample(self):
         return float(self.process(1)[0])

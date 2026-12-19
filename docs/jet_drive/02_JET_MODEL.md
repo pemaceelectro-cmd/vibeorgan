@@ -32,7 +32,7 @@ Ce document décrit les équations effectivement implémentées dans le noyau na
 - **Interfaces** :
   - Studio natif affiche les nouveaux champs dans la liste générique du caractère ; seuls leurs libellés ont été ajoutés dans `editors.tcl`.
   - Le panneau Python ne les montre pas encore (étape 4).
-- **Référence Python** : `flue_dsp.py` ignore `jet_drive`, donc le rendu Python (`VIBEORGAN_NATIVE=0`) d'une voix jet-drive reste l'ancien modèle. Aucun exemple n'active le jet-drive à ce stade.
+- **Référence Python** : à ce stade, `flue_dsp.py` ignorait `jet_drive` et aucun exemple n'activait le jet-drive. Depuis, `jet_drive.py` porte désormais le jet-drive en Python (`VIBEORGAN_NATIVE=0` et édition autonome), comparé au natif échantillon par échantillon par `test_python_synthesis.py`.
 - **Tuyaux à anche** : aucun changement.
 
 ## 2. Unités
@@ -197,4 +197,4 @@ Voix d'exemple `01 Principal` et `02 Bourdon`, caractère d'origine plus `jet_dr
   - Point à traiter à l'étape 3.
 - **Attaque lente** dans la basse du Principal, et **relâchement long** : voir plus haut.
 - **Voix étroites** (Gambe, Salicional) et flûtes à `jetRatio` très faible : elles demandent leurs propres `cut_up`, `jet_height` et `jet_growth` (étape 4).
-- **Pas de référence Python** du noyau jet-drive.
+- **Référence Python** du noyau : absente à cette étape. Depuis, `jet_drive.py` porte désormais le jet-drive en Python (`VIBEORGAN_NATIVE=0` et édition autonome), comparé au natif échantillon par échantillon par `test_python_synthesis.py`.

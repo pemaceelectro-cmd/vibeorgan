@@ -7,6 +7,11 @@ class DSPWorkspace:
         self.work = np.empty(0)
         self.noise = np.empty(0)
 
+    def oversampled(self, n):
+        if len(self.work) < n:
+            self.work = np.empty(n)
+        return self.work[:n]
+
     def buffers(self, out, factor, rng):
         n = len(out)*factor
         if len(self.noise) < n:

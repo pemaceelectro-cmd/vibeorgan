@@ -28,14 +28,14 @@ def run():
     g.work = np.empty(BLOCK)
     banks, ratios, _ = load_factory_catalog()
     key = ('flue', 'Principal')
-    g.command = (True, sounding_freq(69, ratios[key]), tuple(banks[key][69]), 1, key)
+    g.command = (True, sounding_freq(69, ratios[key]), tuple(banks[key][69]), 1, key, {})
     out = np.empty((BLOCK, 2))
     for _ in range(120):
         g.callback(out, BLOCK, None, None)
     assert not getattr(g, 'audio_failed', False), g.audio_status
     old = deepcopy(g.engines['flue'])
     expected = old.process(round(.005*SR))
-    g.command = (True, sounding_freq(70, ratios[key]), tuple(banks[key][70]), 2, key)
+    g.command = (True, sounding_freq(70, ratios[key]), tuple(banks[key][70]), 2, key, {})
     g.callback(out, BLOCK, None, None)
     item = None
     while not g.audio_queue.empty():

@@ -15,8 +15,12 @@ from engine_utils import SAMPLE_RATE as SR
 from organ_model import Organ
 from midi_score import validate_routing
 from offline_parallel import PipeBatchRenderer
-from offline_kernels import wind_block, wind_idle, accumulate, accumulate_stereo, pcm24
-from stop_audio import StopAudio, RELEASE_SECONDS, TRANSITION_SECONDS
+from division_wind import DivisionWind
+from offline_kernels import accumulate, accumulate_stereo, pcm24
+from bank_io import MODELS
+from jet_drive import RING as JET_RING
+from pipe_runtime import RELEASE_SECONDS as RING_SECONDS
+from stop_audio import StopAudio
 from pitch_resampler import PitchBus, ratios
 
 # MIDI rendering uses 1024-sample blocks, independent of voice block size.
@@ -31,7 +35,11 @@ class OfflineEngine:
         self.pitch_buses = [] if a4 == 440 and temperament == "Equal" else [
             PitchBus(r, organ.layout.pitch_channels())
             for r in (speeds[:1] if temperament == "Equal" else speeds)]
-        self.pitch_trem = [{} for _ in self.pitch_buses]
+        # One wind per source clock: the tremulant keeps its real speed, not a resampled one.
+        self.winds = [DivisionWind(organ.layout.divisions, organ.wind_supply, SR*bus.ratio)
+                      for bus in self.pitch_buses] or [
+                          DivisionWind(organ.layout.divisions, organ.wind_supply)]
+        self.trem_state = self.winds[0].tremulants
         self.batch = PipeBatchRenderer(workers)
         self.organ = organ
         self.audio = StopAudio(SR, organ.layout, native=False)
@@ -55,7 +63,56 @@ class OfflineEngine:
         self.trem = {}
         self.clock = 0
         self.zone_div = {}
-        self.trem_state = {}
+
+    @property
+    def release_seconds(self):
+        """Longest release of the enabled and automated stops: wind envelope, then ring-down."""
+        longest = 0.
+        for entry in self.organ.registration:
+            for section in entry.stop.sections.values():
+                for pipe in section.pipes:
+                    column = MODELS[pipe.kind].PARAM_INDEX
+                    wind = float(np.max(pipe.bank[:, column['windRelease']]))
+                    if pipe.kind == 'reed':
+                        seconds = min(1., wind) + RING_SECONDS
+                    else:
+                        jet = dict(pipe.definition.character).get('jet_drive') == 1
+                        chiff = float(np.max(pipe.bank[:, column['chiffRelease']]))
+                        seconds = max(.08*wind, .05*chiff) + (JET_RING if jet else RING_SECONDS)
+                    longest = max(longest, seconds)
+        return longest
+
+    def _speak(self, stop, note):
+        """Pipes of one stop and key. A pipe that still rings speaks again from its current
+        state: it is the same pipe."""
+        ringing = {e.owner: job for job in self.tails
+                   if (e := job[0]).owner[:2] == (id(stop), note) and not e.runtime.finished}
+        voices = []
+        for rank, r in enumerate(stop.section_at(note).resolve(note, SR)):
+            if not r.audible:
+                continue
+            owner = (id(stop), note, rank)
+            if owner in ringing:
+                job = ringing[owner]
+                self.tails.remove(job)
+                job[0].gate = True
+                voices.append(job[:3])
+                continue
+            self.seed += 1
+            e = self.audio._prepare_engine(r, self.seed)
+            e.owner = owner
+            zone = self.organ.layout.zone_for(stop.division_id, note).id
+            self.zone_div[zone] = stop.division_id
+            self.audio.place(e, zone, note, self.organ.compass(stop.division_id), rank)
+            voices.append((e, r.gain*stop.master, zone))
+            self.started += 1
+        return voices
+
+    def _silence(self, key):
+        for e, g, z in self.active.pop(key):
+            e.gate = False
+            self.tails.append((e, g, z, e.release_samples))
+
     def on(self, source, division, note):
         """A command may share an active pipe through a coupler."""
         self.held[source].append((division, note))
@@ -63,18 +120,7 @@ class OfflineEngine:
         for stop in self.organ.stops_for_key(note, division):
             key = (id(stop), note)
             if not self.refs[key]:
-                voices = []
-                for rank, r in enumerate(stop.section_at(note).resolve(note, SR)):
-                    if not r.audible:
-                        continue
-                    self.seed += 1
-                    e = self.audio._prepare_engine(r, self.seed)
-                    zone = self.organ.layout.zone_for(stop.division_id, note).id
-                    self.zone_div[zone] = stop.division_id
-                    self.audio.place(e, zone, note, self.organ.compass(stop.division_id), rank)
-                    voices.append((e, r.gain*stop.master, zone))
-                self.active[key] = voices
-                self.started += len(voices)
+                self.active[key] = self._speak(stop, note)
             self.refs[key] += 1
             pipes.append(key)
         if not any(self.active[k] for k in pipes):
@@ -95,9 +141,7 @@ class OfflineEngine:
             self.refs[key] -= 1
             if self.refs[key] == 0:
                 del self.refs[key]
-                for e, g, z in self.active.pop(key):
-                    e.gate = False
-                    self.tails.append((e, g, z, int(RELEASE_SECONDS*SR)))
+                self._silence(key)
     def change(self, state):
         """Reconcile the registration with keys that are still held."""
         if 'trem' in state:
@@ -125,24 +169,11 @@ class OfflineEngine:
                     keys.append(key)
                     desired[key] += 1
                     if key not in self.active:
-                        voices = []
-                        for rank, r in enumerate(stop.section_at(note).resolve(note, SR)):
-                            if not r.audible:
-                                continue
-                            self.seed += 1
-                            e = self.audio._prepare_engine(r, self.seed)
-                            zone = self.organ.layout.zone_for(stop.division_id, note).id
-                            self.zone_div[zone] = stop.division_id
-                            self.audio.place(e, zone, note, self.organ.compass(stop.division_id), rank)
-                            voices.append((e, r.gain*stop.master, zone))
-                        self.active[key] = voices
-                        self.started += len(voices)
+                        self.active[key] = self._speak(stop, note)
                 mapping[source].append(keys)
         for key in list(self.active):
             if key not in desired:
-                for e, g, z in self.active.pop(key):
-                    e.gate = False
-                    self.tails.append((e, g, z, int(RELEASE_SECONDS*SR)))
+                self._silence(key)
         self.refs = desired
         self.keys = collections.defaultdict(list, mapping)
         self.max_pipes = max(self.max_pipes, sum(map(len, self.active.values())))
@@ -152,26 +183,15 @@ class OfflineEngine:
                 self.off(key)
     def close(self):
         self.batch.close()
-    def _render_sources(self, n, jobs, trem_state, clock_rate):
+    def _render_sources(self, n, jobs, wind):
         """Advance the physical models on one source clock."""
         if n == 0:
             return {}, [job for job in jobs if job[3] >= 0]
         signals = {}
         work = np.empty(n, dtype=np.float64)
-        # Generate a sample-clock pressure curve once per division.
-        # DSP kernels consume it directly, avoiding Python calls per sub-block.
-        factors = {}
-        for division in self.organ.layout.divisions:
-            rate, depth = self.trem.get(division, [5., 0.])
-            phase, old_rate, old_depth = trem_state.get(division, (0., rate, 0.))
-            if depth == 0. and old_depth < 1e-10:
-                old_depth = 0.
-                factors[division] = None
-                # Preserve the phase and rate evolution even while disabled.
-                phase, old_rate = wind_idle(n, clock_rate, rate, phase, old_rate)
-            else:
-                factors[division], phase, old_rate, old_depth = wind_block(n, clock_rate, rate, depth, phase, old_rate, old_depth)
-            trem_state[division] = (phase, old_rate, old_depth)
+        # One pressure curve per division on the sample clock, read directly by the kernels.
+        held = ((e, self.zone_div[z]) for voices in self.active.values() for e, _, z in voices)
+        factors = wind.block(n, self.trem, wind.loads(held))
         def mix(z):
             if z not in signals:
                 signals[z] = np.zeros(n)
@@ -190,12 +210,11 @@ class OfflineEngine:
                 samples = rendered[i]
             mid, side = getattr(e, 'pipe_pan', (1., 0.))
             if side:
-                accumulate_stereo(mix(z), mix((z, 'side')), samples, g*mid, g*side,
-                                  left, TRANSITION_SECONDS*SR)
+                accumulate_stereo(mix(z), mix((z, 'side')), samples, g*mid, g*side)
             else:
-                accumulate(mix(z), samples, g, left, TRANSITION_SECONDS*SR)
+                accumulate(mix(z), samples, g)
             if left >= 0:
-                if left > k:
+                if left > k and not e.runtime.finished:
                     remaining.append((e, g, z, left-k))
                 else:
                     self.audio.pool.retire(e)
@@ -206,14 +225,14 @@ class OfflineEngine:
         jobs = [(e, g, z, -1) for voices in self.active.values() for e, g, z in voices]
         jobs.extend(self.tails)
         if not self.pitch_buses:
-            signals, self.tails = self._render_sources(n, jobs, self.trem_state, SR)
+            signals, self.tails = self._render_sources(n, jobs, self.winds[0])
         else:
             signals, self.tails = {}, []
             groups = [[] for _ in self.pitch_buses]
             for job in jobs:
                 groups[job[0].pitch_class % len(groups)].append(job)
-            for bus, group, state in zip(self.pitch_buses, groups, self.pitch_trem):
-                source, tails = self._render_sources(bus.source_count(n), group, state, SR*bus.ratio)
+            for bus, group, wind in zip(self.pitch_buses, groups, self.winds):
+                source, tails = self._render_sources(bus.source_count(n), group, wind)
                 self.tails.extend(tails)
                 for z, samples in bus.mix(source, n).items():
                     if z in signals:
@@ -268,11 +287,11 @@ def render(score, organ, routes, *, speed=1., transpose=0, wet_db=None, start=0.
     if cancel():
         raise InterruptedError('Cancelled')
     from native_engine import requested, NativeOfflineEngine
-    backend = NativeOfflineEngine if requested() or (organ.wind_supply and organ.wind_supply['enabled']) else OfflineEngine
+    backend = NativeOfflineEngine if requested() else OfflineEngine
     engine = backend(Organ.decode(organ.encode()), wet_db, workers, a4, temperament)
     try:
         if tail is None:
-            tail = engine.tail_seconds if hasattr(engine, "tail_seconds") else engine.audio.bus.tail_samples/SR + RELEASE_SECONDS
+            tail = engine.tail_seconds if hasattr(engine, "tail_seconds") else engine.audio.bus.tail_samples/SR + engine.release_seconds
         if not math.isfinite(tail) or not 0 <= tail <= 120:
             raise ValueError('Tail: 0–120 seconds')
         end_music = round(score.duration/speed*SR)

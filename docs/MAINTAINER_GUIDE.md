@@ -80,7 +80,8 @@ The private bank format is a positional stream (currently `ORGAN_NATIVE_6`, whic
 | `midi_editor_ui.py`, `piano_roll.py` | Sequencer window and independent note/automation editing widget. |
 | `bank_io.py`, `stop_io.py`, `section_stop.py`, `organ_model.py`, `organ_layout.py` | Instrument document models and validation. |
 | `native_calibration.py`, `calibration_worker.py`, `pitch_estimator.py` | Calibration and analysis; workers must not retain Tk widgets. |
-| `flue_dsp.py`, `organ_reed_numba.py`, `vibeverb_dsp.py` | Historical Python/Numba reference DSP, not production authority. |
+| `flue_dsp.py`, `organ_reed_numba.py`, `vibeverb_dsp.py` | Python/Numba reference DSP, not production authority. The late reverberation is still the FDN, not the SDN. |
+| `jet_drive.py`, `pipe_runtime.py`, `division_wind.py` | Python ports of the jet drive, of the pipe wind and release envelope (`PipeModel.h`), and of `Tremulant.h` and `WindSupply.h`. Change them with the C++ code: `test_python_synthesis.py` compares both engines with the same seeds. |
 
 Paths in this table are under `python/`. Import native adapters through `native_engine` unless working inside the binding implementation. Do not add a new independent physical synthesis implementation to the Python editor.
 

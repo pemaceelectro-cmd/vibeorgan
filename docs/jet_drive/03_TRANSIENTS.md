@@ -352,4 +352,4 @@ Ces réglages sont des points d'exploration, pas des valeurs par défaut. Pour l
   - 14 notes muettes, dans des voix étroites et des flûtes aiguës ;
   - 12 notes hors régime, surtout sous 30 Hz et dans la Gambe ;
   - leur réglage relève de l'étape 4.
-- **Pas de référence Python.** Le jet-drive n'a pas d'équivalent dans le chemin Python (`VIBEORGAN_NATIVE=0`).
+- **Référence Python** : absente à cette étape. Depuis, `jet_drive.py` porte désormais le jet-drive en Python (`VIBEORGAN_NATIVE=0` et édition autonome), comparé au natif échantillon par échantillon par `test_python_synthesis.py`.

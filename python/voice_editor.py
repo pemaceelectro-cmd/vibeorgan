@@ -48,6 +48,7 @@ class OrganGUI(AudioWorkspace):
             self.engines = {}
         else:
             self.engines = {"flue": flue.OrganJetDrive(sr=SR), "reed": reed.OrganReed(sr=SR)}
+            self.prepared_flue = flue.OrganJetDrive(sr=SR, compact=True)
             for engine in self.engines.values():
                 engine.warmup()
         self.preview_layout = default_layout() if preview_layout is None else preview_layout
@@ -74,7 +75,7 @@ class OrganGUI(AudioWorkspace):
         self.scales = []
         self.reference_notes = self.voice_library.references[self.current_key]
         self.params = tuple(self.bank[self.current_midi])
-        self.command = (False, 440.0, self.params, 0, self.current_key)
+        self.command = (False, 440.0, self.params, 0, self.current_key, {})
         self.revision = 0
         self.audio_identity = None
         self.native_command = None
@@ -493,7 +494,14 @@ class OrganGUI(AudioWorkspace):
             self.native_command = (identity, native, self.playing, self.revision)
         else:
             self.native_command = None
-        self.command = (self.playing, target, self.params, self.revision, self.current_key)
+        character = dict(self.voice_library.characters.get(self.current_key, {}))
+        if not self.use_native and kind == 'flue' and not frequency_status(target, SR):
+            # Jet-drive coefficients are prepared here; the audio thread finds them cached.
+            pipe = self.prepared_flue
+            apply_parameters(pipe, self.model.PARAMS, self.params)
+            pipe.freq, pipe.character = target, character
+            pipe.warmup()
+        self.command = (self.playing, target, self.params, self.revision, self.current_key, character)
         self.keyboard.show(midi, self.playing, playable_notes(self.frequency_multiplier, SR), self.calibrating)
 
     def set_preview_bypass(self):
@@ -581,7 +589,7 @@ class OrganGUI(AudioWorkspace):
             np.clip(outdata, -1., 1., out=outdata)
             return
         self.native_audio = None
-        gate, target, params, revision, key = self.command
+        gate, target, params, revision, key, character = self.command
         model = MODELS[key[0]]
         engine = self.engines[key[0]]
         identity = (target, key, params[flue.CLOSED_INDEX] if key[0] == 'flue' else None)
@@ -609,6 +617,7 @@ class OrganGUI(AudioWorkspace):
             return
         engine.freq = target
         apply_parameters(engine, model.PARAMS, params)
+        engine.character = character
         engine.gate = gate
         out = self.work if frames == BLOCK else np.empty(frames, dtype=np.float64)
         engine.process_into(out)

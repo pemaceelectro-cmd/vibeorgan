@@ -12,6 +12,7 @@ from zone_audio import ZoneBus
 
 from voice_pool import VoicePool, compact_delay
 from pitch_resampler import PitchBus, ratios
+from division_wind import DivisionWind, aperture
 from pipe_stereo import gains, position_angle, realtime_gains
 
 MAX_ACTIVE_VOICES = 64
@@ -27,6 +28,7 @@ class PlaybackCommand(NamedTuple):
     bus: ZoneBus
     widths: dict
     pitch_buses: tuple
+    winds: tuple = ()      # one DivisionWind per source clock, when the organ has reservoirs
 
 
 @njit(cache=True, nogil=True)
@@ -49,6 +51,11 @@ def mix_pan(samples, mid_bus, side_bus, mid, side, target_mid, target_side, step
 def engine_class(kind):
     model = MODELS[kind]
     return model.OrganJetDrive if kind == 'flue' else model.OrganReed
+
+
+def division_of(zone):
+    """Division of a C or C-sharp windchest (zone ids are <division>_<side>)."""
+    return zone.rsplit('_', 1)[0]
 
 
 class StopAudio:
@@ -79,6 +86,7 @@ class StopAudio:
         self._mix_buffers = {}
         self.a4, self.temperament = 440., "Equal"
         self.pitch_buses = ()
+        self.winds, self.wind_key = (), None
         self.native_document = None
         self.native_command = None
         self.native_audio = None
@@ -124,7 +132,7 @@ class StopAudio:
     def _publish(self, voices, master):
         buses = self.command.pitch_buses if self.bus is self.command.bus else self._new_pitch_buses()
         self.command = PlaybackCommand(self.command.revision + 1, tuple(voices),
-                                       float(master), self.bus, self._widths(), buses)
+                                       float(master), self.bus, self._widths(), buses, self.winds)
 
     def set_layout(self, layout):
         self.native_document = None
@@ -187,6 +195,10 @@ class StopAudio:
             engine = self.pool.acquire(pipe.kind, engine_class(pipe.kind), self.sr, seed)
             apply_parameters(engine, MODELS[pipe.kind].PARAMS, pipe.bank[resolved.midi])
             engine.freq = resolved.frequency
+            engine.character = dict(pipe.definition.character)
+            if pipe.kind == 'flue':
+                engine.register, engine.pipe_note = pipe.definition.name, resolved.midi
+            engine.aperture = aperture(pipe.kind, engine)
         engine.pitch_class = resolved.midi % 12
         engine.pipe_pan = (1., 0.)
         engine.pipe_angle = engine.pipe_width = 0.
@@ -242,7 +254,7 @@ class StopAudio:
         self.recover()
         count = sum(r.audible for stop in enabled for r in stop.section_at(midi).resolve(midi, self.sr))
         from native_engine import NativeEngine
-        if self.sr == 48000 and (self.use_native or (organ.wind_supply and organ.wind_supply['enabled'])):
+        if self.sr == 48000 and self.use_native:
             if not count:
                 self.release()
                 return 0
@@ -274,8 +286,22 @@ class StopAudio:
                 self.place(engine, zone, midi, organ.compass(stop.division_id), engine.pipe_rank)
                 voices.append((engine, gain*stop.master, zone))
         self.slots = self.pending_slots = ()
+        self._set_wind(organ)
         self._publish(voices, organ.master)
         return len(voices)
+
+    def _set_wind(self, organ):
+        """Keep the reservoirs running between notes; rebuild them when their settings change."""
+        supply = organ.wind_supply
+        key = (repr(supply), self.a4, self.temperament) if supply and supply['enabled'] else None
+        if key == self.wind_key:
+            return
+        speeds = ratios(self.a4, self.temperament)
+        if self.temperament == "Equal":
+            speeds = speeds[:1]
+        self.winds = () if key is None else tuple(
+            DivisionWind(organ.layout.divisions, supply, self.sr*r) for r in speeds)
+        self.wind_key = key
 
     def release(self):
         if self.native_command is not None:
@@ -366,10 +392,10 @@ class StopAudio:
         else:
             mid_bus += samples
 
-    def _render_active(self, voices, previous, signals, frames):
+    def _render_active(self, voices, previous, signals, frames, wind):
         work = self._work
         for j, (engine, gain, zone) in enumerate(voices):
-            engine.process_into(work)
+            self._process(engine, zone, work, wind)
             if not np.isfinite(work).all():
                 reset = getattr(engine, "reset_state", None) or engine.reset
                 reset()
@@ -379,12 +405,12 @@ class StopAudio:
             samples = work*(gain if old == gain else np.linspace(old, gain, frames))
             self._pan_into(signals, zone, frames, engine, samples)
 
-    def _render_releases(self, signals, frames):
+    def _render_releases(self, signals, frames, wind):
         work = self._work
         tails = []
         for engine, gain, zone, left in self.tail:
             n = min(left, frames)
-            engine.process_into(work[:n])
+            self._process(engine, zone, work[:n], wind)
             if not np.isfinite(work[:n]).all():
                 self.status = 'Non-finite release discarded'
                 self.pool.retire(engine)
@@ -392,11 +418,19 @@ class StopAudio:
             if n:
                 fade = np.minimum(1., np.arange(left, left-n, -1)/(TRANSITION_SECONDS*self.sr))
                 self._pan_into(signals, zone, frames, engine, gain*work[:n]*fade)
-            if left > n:
+            silent = getattr(getattr(engine, 'runtime', None), 'finished', False)
+            if left > n and not silent:
                 tails.append((engine, gain, zone, left-n))
             else:
                 self.pool.retire(engine)
         self.tail = tails
+
+    @staticmethod
+    def _process(engine, zone, out, wind):
+        if wind is None:
+            engine.process_into(out)
+        else:
+            engine.process_into(out, wind[division_of(zone)][:len(out)])
 
     def callback(self, outdata, frames, time_info=None, status=None):
         if status:
@@ -442,16 +476,18 @@ class StopAudio:
             self.failed_revision = command.revision
             self.faulted_bus = command.bus
 
-    def _render_sources(self, voices, previous, frames):
+    def _render_sources(self, voices, previous, frames, wind=None):
         if frames == 0:
             return {}
-
+        if wind is not None:
+            held = ((engine, division_of(zone)) for engine, _, zone in self.active)
+            wind = wind.block(frames, loads=wind.loads(held))
         if len(self._work) != frames:
             self._work = np.empty(frames, dtype=np.float64)
             self._mix_buffers.clear()
         signals = {}
-        self._render_active(voices, previous, signals, frames)
-        self._render_releases(signals, frames)
+        self._render_active(voices, previous, signals, frames, wind)
+        self._render_releases(signals, frames, wind)
         return signals
 
     def _render_block(self, outdata, frames, command):
@@ -477,7 +513,8 @@ class StopAudio:
             self._finish_mix(outdata, frames, command.master)
             return
         if not self.pitch_buses:
-            signals = self._render_sources(command.voices, previous, frames)
+            signals = self._render_sources(command.voices, previous, frames,
+                                           *command.winds)
         else:
             signals = {}
             old_tails, remaining = self.tail, []
@@ -488,7 +525,8 @@ class StopAudio:
                            if v[0].pitch_class % count == k]
                 self.tail = [v for v in old_tails if v[0].pitch_class % count == k]
                 source = self._render_sources([command.voices[i] for i in indices],
-                    [previous[i] for i in indices], bus.source_count(frames))
+                    [previous[i] for i in indices], bus.source_count(frames),
+                    command.winds[k] if command.winds else None)
                 remaining.extend(self.tail)
                 for z, samples in bus.mix(source, frames).items():
                     if z in signals:

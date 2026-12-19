@@ -72,7 +72,7 @@ class TuningTests(unittest.TestCase):
                         engine.release()
                     else:
                         engine.all_off()
-                    for _ in range(12):
+                    for _ in range(48):     # a jet-drive pipe rings for up to 0.7 s
                         self.assertTrue(np.isfinite(block(1024)).all())
                     self.assertFalse(engine.tail if preview else engine.tails)
                 finally:

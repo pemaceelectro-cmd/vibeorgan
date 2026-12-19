@@ -118,10 +118,9 @@ Ici, `bonus/` n'était pas disponible :
 
 ## 7. Limites
 
-- Le chemin Python de référence (`VIBEORGAN_NATIVE=0`, `flue_dsp.OrganJetDrive`) n'a pas de
-  jet-drive. Il rend les cordes avec l'ancienne boucle et leurs correcteurs résiduels. Elles y
-  sont plus sombres qu'avant, environ 4 dB plus faibles, et H5 tombe à -40 dB. L'édition
-  autonome Python/Numba utilise ce chemin. `test_character.py` vérifie maintenant la signature
+- Jusqu'à la 0.6.3, le chemin Python de référence (`VIBEORGAN_NATIVE=0`) n'avait pas de
+  jet-drive : les cordes y étaient plus sombres et environ 4 dB plus faibles. Depuis la 0.6.4,
+  il rend le même jet-drive que le moteur natif (`jet_drive.py`). `test_character.py` vérifie maintenant la signature
   des cordes sur le jet natif.
 - Au-delà de H8, le spectre vient du modèle physique seul. Il reste une marche d'environ 15 dB
   entre H8 et H9 en C4.

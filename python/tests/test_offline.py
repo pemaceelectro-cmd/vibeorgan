@@ -3,7 +3,8 @@ from unittest.mock import patch
 from types import SimpleNamespace
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import vibeorgan_midi_offline as m
-from offline_kernels import wind_block, wind_idle, pcm24
+from division_wind import DivisionWind
+from offline_kernels import pcm24
 import mido, numpy as np
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -25,14 +26,15 @@ class Tests(unittest.TestCase):
         self.s.rebuild()
         self.assertAlmostEqual(self.s.duration, .8)
     def test_wind_partition(self):
-        a, p, r, d = wind_block(1024, 48000, 5., .2, 0., 4., 0.)
-        b, p1, r1, d1 = wind_block(333, 48000, 5., .2, 0., 4., 0.)
-        c, p2, r2, d2 = wind_block(691, 48000, 5., .2, p1, r1, d1)
-        np.testing.assert_array_equal(a, np.r_[b, c])
-        self.assertEqual((p, r, d), (p2, r2, d2))
-        _, p, r, _ = wind_block(1024, 48000, 5., 0., 0., 4., 0.)
-        p2, r2 = wind_idle(1024, 48000, 5., 0., 4.)
-        np.testing.assert_allclose([p, r], [p2, r2], atol=1e-12)
+        for settings in ({'great': (5., .2)}, {'great': (5., 0.)}):
+            whole, parts = DivisionWind(('great',)), DivisionWind(('great',))
+            a = whole.block(1024, settings)['great']
+            b = [parts.block(n, settings)['great'] for n in (333, 691)]
+            if settings['great'][1]:
+                np.testing.assert_array_equal(a, np.concatenate(b))
+            else:
+                self.assertEqual((a, b), (None, [None, None]))
+            np.testing.assert_array_equal(whole.tremulants['great'], parts.tremulants['great'])
     def test_pcm(self):
         np.testing.assert_array_equal(pcm24(np.array([-1., 0., 1.]), 1., np.zeros(3)), [0, 0, 128, 0, 0, 0, 255, 255, 127])
     def test_channel_stop_preserves_new_attack(self):

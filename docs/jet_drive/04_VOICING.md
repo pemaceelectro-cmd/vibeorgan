@@ -269,7 +269,7 @@ Gains de note sur les touches jouables : 114 098 valeurs, médiane 0,00 dB, 1er 
    - l'attaque est lente dans la basse de la partie octaviante (198 ms).
 3. **Plage de niveau anormale** : la flûte harmonique 4' ordinaire sort 20 à 27 dB plus fort sur les notes 91–93 (3,1–3,5 kHz) que ses voisines, avec la bonne hauteur ; l'aigu de la Tierce romantique fait de même au-dessus de 8,8 kHz. Les correcteurs et la courbe de niveau ramènent le niveau perçu à celui d'origine. La cause (probablement un régime de grande amplitude) n'a pas été étudiée.
 4. **Styles d'attaque** (`tonal_styles.voiced_speech`) : ils gardent le produit `pressure` × `windSustain`, alors que le jet prend sa pression tenue sur `pressure`. Le niveau tenu d'une voix stylée est donc 1,4 à 1,7 dB plus fort [mesuré, Principal et Stopped Flute]. La courbe de niveau, mesurée voix par voix, le compense ; θ ne change pas (W suit U0). Le test `test_jet_instability.py` vérifie désormais explicitement l'ancienne boucle.
-5. **Référence Python** : le rendu Python (`VIBEORGAN_NATIVE=0`) d'une voix jet-drive reste l'ancien modèle.
+5. **Référence Python** : absente à cette étape. Depuis, `jet_drive.py` porte désormais le jet-drive en Python (`VIBEORGAN_NATIVE=0` et édition autonome), comparé au natif échantillon par échantillon par `test_python_synthesis.py`.
 6. **Écoute** : aucune comparaison d'écoute avec de vrais orgues n'a été faite. Les valeurs de famille sont fixées par la stabilité mesurée et les ordres de grandeur de la littérature et de la facture, pas par l'oreille.
 7. **Valeurs de facture** [pratique] : les largeurs de bouche et cut-up par famille sont des ordres de grandeur d'harmonistes, non des relevés d'instruments nommés.
 

@@ -79,7 +79,7 @@ def run():
     g.reverb_params = False
     banks, ratios, _ = load_factory_catalog()
     k = ('flue', 'Principal')
-    g.command = (True, sounding_freq(69, ratios[k]), tuple(banks[k][69]), 1, k)
+    g.command = (True, sounding_freq(69, ratios[k]), tuple(banks[k][69]), 1, k, {})
     class Fault:
         def process_into(self, *a):
             raise RuntimeError('injected reverb failure')

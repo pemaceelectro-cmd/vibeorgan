@@ -136,7 +136,7 @@ def edit_wind_supply(parent, divisions, wind_supply, on_apply, on_error):
         row=0, column=0, columnspan=5, sticky='w'
     )
     ttk.Label(
-        frame, text='Estimated settings; requires the native DSP library for Python playback.'
+        frame, text='Estimated settings, not measurements of a historical instrument.'
     ).grid(row=1, column=0, columnspan=5, sticky='w', pady=6)
 
     # The document stores zero-based indices. Display reservoir numbers starting at one.

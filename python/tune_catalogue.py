@@ -68,7 +68,7 @@ def needs_correction(error_cents):
 
 def native_job(job):
     """Overblowing flues (fundamental_lock < 1, harmonic_flute.py) sound the octave of
-    their pipe, which the Python reference does not model: measure the native pipe
+    their pipe: measure the native pipe
     against twice the pipe frequency. Their offsets come from harmonic_flute's table."""
     from harmonic_flute import _pitch, _render
     import math
@@ -88,9 +88,9 @@ def overblowing(character):
 
 
 def jet_job(job):
-    """Jet-drive flues (docs/jet_drive/04_VOICING.md): the Python reference does not model
-    them, and their compiler tunes each pipe on its speaking regime (harmonic balance), so
-    the native pipe is measured on that regime and never corrected here."""
+    """Jet-drive flues (docs/jet_drive/04_VOICING.md): their compiler tunes each pipe on its
+    speaking regime (harmonic balance), so the native pipe is measured on that regime and
+    never corrected here."""
     from harmonic_flute import _pitch, _render
     import math
     key, kind, row, frequency, label, midi, character = job
@@ -138,7 +138,7 @@ def spectral_cents(engine, model, row, frequency):
     from continuity import apply_parameters
     sr = 48000
     engine.reset_state()
-    engine.formant = ()
+    engine.character = {}
     engine.rng = np.random.default_rng(MEASUREMENT_SEED)
     apply_parameters(engine, model.PARAMS, row)
     engine.freq = frequency

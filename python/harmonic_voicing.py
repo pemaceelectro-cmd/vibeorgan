@@ -92,7 +92,7 @@ class HarmonicVoicing:
         self.state.fill(0.)
 
     def process(self, out, engine):
-        # engine.formant is set by callers that model the voice character.
+        # engine.formant follows the voice character (formant_of).
         key = (float(engine.sr), float(engine.freq),
                tuple(float(getattr(engine, name)) for name in VOICING_NAMES),
                tuple(getattr(engine, 'formant', ())))

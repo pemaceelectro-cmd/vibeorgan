@@ -18,7 +18,9 @@ def compact_delay(engine, kind):
     p = sr / (f * (2 if kind == 'flue' and engine.closed else 1))
     delay = p * engine.lengthRatio + (engine.lengthOffset + correction) * sr / 1000
     if kind == 'flue':
-        delay = max(delay, p * engine.jetRatio + engine.jetOffset * sr / 1000)
+        # Room for the longer jet delay of a lower wind.
+        room = 1.5 if engine.character.get('wind_pitch_cents') else 1.
+        delay = max(delay, room*(p * engine.jetRatio + engine.jetOffset * sr / 1000))
         size = min(engine.max_delay_capacity, 1 << max(4, math.ceil(max(3., delay)+5).bit_length()))
         if engine.buffers.shape[1] != size:
             engine.buffers = np.zeros((2, size))

@@ -23,9 +23,7 @@ SR = 48000
 
 def jet_measure(voice, note, seed):
     """Held pitch error (cents), level (dB) and H1..H8 relative to H1 (dB) of a
-    jet-drive voice, rendered natively with its character as the products do. The
-    Python reference engine has only the original loop, which reads the held
-    pressure of these voices differently (pressure x windSustain)."""
+    jet-drive voice, rendered natively with its character as the products do."""
     f = sounding_freq(note, voice.voice_ratio)
     pipe = NativePipe('flue', voice.bank[note], f, seed=seed, character=dict(voice.character))
     pipe.gate = True

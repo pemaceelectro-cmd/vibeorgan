@@ -40,7 +40,8 @@ PARAMS = [
 from fractional_delay import delay_coefficients
 from pipe_geometry import GEOMETRY_PARAMS, BoreRadiation, bore_effects
 PARAMS += GEOMETRY_PARAMS + [('reedCurvature', 'Reed curvature (relative)', 0., 1., .01, .5)]
-from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS
+from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS, formant_of
+from pipe_runtime import PipeRuntime, release_limits
 MECHANICAL_PARAMS = tuple(PARAMS)
 PARAMS += list(VOICING_PARAMS)
 
@@ -138,6 +139,10 @@ class OrganReed:
             setattr(self, name, default)
         self.geometry = BoreRadiation()
         self.voicing = HarmonicVoicing(tail=True)
+        # Voice character: its fixed formant follows the H2-H8 trims (HarmonicVoicing).
+        self.character = {}
+        self.formant = ()
+        self.runtime = PipeRuntime()
         self.rng = np.random.default_rng(seed)
         self.workspace = DSPWorkspace()
         self._mechanical_key = None
@@ -160,6 +165,7 @@ class OrganReed:
         self.state[0] = .001
         self.geometry.reset()
         self.voicing.reset()
+        self.runtime.reset()
         if self.decimator_state is not None:
             self.decimator_state.fill(0.)
         if seed is not None:
@@ -200,14 +206,30 @@ class OrganReed:
         if self.last_freq != f:
             self.reset()
             self.last_freq = f
+        if self.runtime.restarts(self.gate):
+            self.reset()
+        self.runtime.begin(self.gate, self._release_limits(), self.rng,
+                           self.character.get('wander_depth', 0.) > 0)
+        wind_factors = self.runtime.wind(self.character, self.sr, len(out), wind_factors)
         work, noise = self.workspace.buffers(out, factor, self.rng)
         self.pos = process_block(work, noise, float(self.dsp_sr), f, bool(self.gate), p, self.buffer, self.pos, self.state, wind_factors, factor)
         if factor > 1 and len(out):
             filtered, self.decimator_state = sosfilt(self.decimator, work, zi=self.decimator_state)
             out[:] = filtered[factor-1::factor]
         self.geometry.process(out, self.sr, f, self.boreDiameter, self.boreTaper, False, self.lengthRatio, True)
+        self.formant = formant_of(self.character)
         self.voicing.process(out, self)
+        self.runtime.finish(out, self.sr)
         return out
+
+    def _release_limits(self):
+        return release_limits(max(min(1., max(.001, self.windRelease)),
+                                  1./(self.sr*oversampling_factor(self.freq, self.sr))), self.sr)
+
+    @property
+    def release_samples(self):
+        """Longest release of the pipe; runtime.finished tells when it is silent earlier."""
+        return self._release_limits()[1]
 
     def process(self, n):
         return self.process_into(np.empty(n, dtype=np.float64))
