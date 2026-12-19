@@ -16,6 +16,29 @@ def default_bellows():
             'trunk_diameter_cm': 40., 'chest_volume_l': 1000.}
 
 
+def scaled_bellows(capacity_cm2):
+    """default_bellows sized for a capacity: the bellows, trunk section and chest grow with
+    the capacity, so the response relative to the nominal pressure stays that of the
+    defaults (40 cm2) until a field reaches its limit."""
+    k = capacity_cm2/40.
+    clamp = lambda key, x: min(BELLOWS_LIMITS[key][1], max(BELLOWS_LIMITS[key][0], x))
+    return {'volume_l': 50.*round(clamp('volume_l', 3000.*k)/50.),
+            'plate_area_m2': round(clamp('plate_area_m2', 2.5*k), 1),
+            'damping': .2, 'trunk_length_m': 1.5,
+            'trunk_diameter_cm': float(round(clamp('trunk_diameter_cm', 40.*math.sqrt(k)))),
+            'chest_volume_l': 10.*round(clamp('chest_volume_l', 1000.*k)/10.)}
+
+
+def bellows_wind(capacities):
+    """One enabled reservoir with bellows per division; capacities: {division: cm2}."""
+    divisions = tuple(capacities)
+    return {'enabled': True,
+            'division_reservoirs': {d: i for i, d in enumerate(divisions)},
+            'reservoirs': [{'nominal_pa': 750., 'capacity_cm2': float(capacities[d]), 'droop': .04,
+                            'recovery_seconds': .18, 'bellows': scaled_bellows(capacities[d])}
+                           for d in divisions]}
+
+
 def default_wind(divisions, shared=True, bellows=False):
     divisions = tuple(divisions)
     reservoirs = [{'nominal_pa': 750., 'capacity_cm2': 40., 'droop': .04, 'recovery_seconds': .18}

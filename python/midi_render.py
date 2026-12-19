@@ -15,7 +15,7 @@ from engine_utils import SAMPLE_RATE as SR
 from organ_model import Organ
 from midi_score import validate_routing
 from offline_parallel import PipeBatchRenderer
-from division_wind import DivisionWind
+from division_wind import NO_LOAD, DivisionWind, WindHistory
 from offline_kernels import accumulate, accumulate_stereo, pcm24
 from bank_io import MODELS
 from jet_drive import RING as JET_RING
@@ -40,6 +40,12 @@ class OfflineEngine:
                       for bus in self.pitch_buses] or [
                           DivisionWind(organ.layout.divisions, organ.wind_supply)]
         self.trem_state = self.winds[0].tremulants
+        # With source clocks the reservoirs run once, on the output clock, and every source
+        # clock reads their pressure (as the native engine).
+        self.supply_wind = DivisionWind(organ.layout.divisions, organ.wind_supply) \
+            if self.pitch_buses and self.winds[0].supply else None
+        self.wind_history = WindHistory(len(self.supply_wind.pressure)) if self.supply_wind else None
+        self.wind_counts = [0]*len(self.pitch_buses)
         self.batch = PipeBatchRenderer(workers)
         self.organ = organ
         self.audio = StopAudio(SR, organ.layout, native=False)
@@ -183,7 +189,7 @@ class OfflineEngine:
                 self.off(key)
     def close(self):
         self.batch.close()
-    def _render_sources(self, n, jobs, wind):
+    def _render_sources(self, n, jobs, wind, reservoirs=None):
         """Advance the physical models on one source clock."""
         if n == 0:
             return {}, [job for job in jobs if job[3] >= 0]
@@ -191,7 +197,8 @@ class OfflineEngine:
         work = np.empty(n, dtype=np.float64)
         # One pressure curve per division on the sample clock, read directly by the kernels.
         held = ((e, self.zone_div[z]) for voices in self.active.values() for e, _, z in voices)
-        factors = wind.block(n, self.trem, wind.loads(held))
+        factors = wind.block(n, self.trem, wind.loads(held) if reservoirs is None else NO_LOAD,
+                             reservoirs)
         def mix(z):
             if z not in signals:
                 signals[z] = np.zeros(n)
@@ -231,8 +238,18 @@ class OfflineEngine:
             groups = [[] for _ in self.pitch_buses]
             for job in jobs:
                 groups[job[0].pitch_class % len(groups)].append(job)
-            for bus, group, wind in zip(self.pitch_buses, groups, self.winds):
-                source, tails = self._render_sources(bus.source_count(n), group, wind)
+            history = self.wind_history
+            if history is not None:
+                held = ((e, self.zone_div[z]) for voices in self.active.values() for e, _, z in voices)
+                history.push(self.supply_wind.reservoir_curves(n, self.supply_wind.loads(held)))
+            for k, (bus, group, wind) in enumerate(zip(self.pitch_buses, groups, self.winds)):
+                count = bus.source_count(n)
+                shared = None
+                if history is not None:
+                    shared = history.read(0, self.wind_counts[k], bus.ratio, count)
+                    self.wind_counts[k] += count
+                    wind.pressure = list(self.supply_wind.pressure)
+                source, tails = self._render_sources(count, group, wind, shared)
                 self.tails.extend(tails)
                 for z, samples in bus.mix(source, n).items():
                     if z in signals:

@@ -287941,5 +287941,72 @@
         ]
       }
     }
-  ]
+  ],
+  "wind_supply": {
+    "enabled": true,
+    "division_reservoirs": {
+      "great": 0,
+      "swell": 1,
+      "positive": 2,
+      "pedal": 3
+    },
+    "reservoirs": [
+      {
+        "nominal_pa": 750.0,
+        "capacity_cm2": 85.0,
+        "droop": 0.04,
+        "recovery_seconds": 0.18,
+        "bellows": {
+          "volume_l": 6400.0,
+          "plate_area_m2": 5.3,
+          "damping": 0.2,
+          "trunk_length_m": 1.5,
+          "trunk_diameter_cm": 58.0,
+          "chest_volume_l": 2120.0
+        }
+      },
+      {
+        "nominal_pa": 750.0,
+        "capacity_cm2": 115.0,
+        "droop": 0.04,
+        "recovery_seconds": 0.18,
+        "bellows": {
+          "volume_l": 8600.0,
+          "plate_area_m2": 7.2,
+          "damping": 0.2,
+          "trunk_length_m": 1.5,
+          "trunk_diameter_cm": 68.0,
+          "chest_volume_l": 2880.0
+        }
+      },
+      {
+        "nominal_pa": 750.0,
+        "capacity_cm2": 60.0,
+        "droop": 0.04,
+        "recovery_seconds": 0.18,
+        "bellows": {
+          "volume_l": 4500.0,
+          "plate_area_m2": 3.8,
+          "damping": 0.2,
+          "trunk_length_m": 1.5,
+          "trunk_diameter_cm": 49.0,
+          "chest_volume_l": 1500.0
+        }
+      },
+      {
+        "nominal_pa": 750.0,
+        "capacity_cm2": 325.0,
+        "droop": 0.04,
+        "recovery_seconds": 0.18,
+        "bellows": {
+          "volume_l": 20000.0,
+          "plate_area_m2": 10,
+          "damping": 0.2,
+          "trunk_length_m": 1.5,
+          "trunk_diameter_cm": 100.0,
+          "chest_volume_l": 5000.0
+        }
+      }
+    ]
+  }
 }

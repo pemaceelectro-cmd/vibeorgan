@@ -15,7 +15,7 @@ a = 1-exp(-1/(source_rate * recovery_seconds))
 p += a * (target-p)
 ```
 
-Pressure is a smooth bounded first-order regulator; it modulates per-division wind together with the tremulant. Event-driven load calculation and per-clock pressure state preserve coherent worker input. The system models a lumped reservoir/supply, not detailed blower, bellows, valve or duct dynamics. A change in tuning can introduce differences between group clocks. Existing examples were deliberately not assigned invented historical pressures. The new feature is disabled by default; users may enable the estimated defaults. Changing division IDs/layout can require reconfiguring reservoir mappings.
+Pressure is a smooth bounded first-order regulator; it modulates per-division wind together with the tremulant. Event-driven load calculation and per-clock pressure state preserve coherent worker input. The system models a lumped reservoir/supply, not detailed blower, bellows, valve or duct dynamics. A change in tuning can introduce differences between group clocks. The new feature is disabled by default; users may enable the estimated defaults. Changing division IDs/layout can require reconfiguring reservoir mappings.
 
 Smoke test: 32 active pipes produced pressure 0.99561284 of nominal after 4096 samples; after release and recovery, zero active pipes and pressure 0.999999996. New regression checks regulator recovery and release. CPU increment was not isolated in a long benchmark.
 
@@ -50,3 +50,11 @@ What is heard: a dip at the attack of a large chord, a few-hertz bounce of the b
 Editors: Python Studio, "Dynamic wind supply" (Bellows column); Studio Native, Wind supply, "Physical bellows on/off", then the fields under `/wind_supply`.
 
 Tests: `upgrade_test.cpp` (dip, overshoot, recovery, flag 1 unchanged, flag 2 bank in the engine) and `test_python_synthesis.py` `test_bellows` (Python against the native engine, within 1e-9). The parameter ranges were swept at random (200 cases, loads up to 1.5 Qc): all stay finite and bounded; only two overloaded cases overshoot above 1.8 P0 at release. Very small reservoirs for a large capacity can settle slowly (several seconds).
+
+## Example organs
+
+Since 2026-12-19 the ten example organs have one enabled reservoir with bellows per division (`WIND_CAPACITY` and `wind_supply.bellows_wind` in `python/generic_organs.py`). `capacity_cm2` is twice the aperture held by a chord with every stop of the division drawn (C3 E3 G3 C4 E4 G4, pedal C2 G2), rounded to 5 cm². `python generic_organs.py measure-wind [numbers]` measures it again. The bellows geometry is scaled with the capacity (`scaled_bellows`), so every division answers that chord alike in the native engine: dip to about 0.91, held at 0.984, overshoot to about 1.07 on release (0.87 and 1.12 for the 325 cm² pedals of organs 06 and 09, whose plate area and volume reach their limits). The nominal pressure stays 750 Pa: no historical pressures were invented.
+
+## Source clocks
+
+With another pitch or temperament the engine renders up to 12 source clocks. The reservoirs run once, on the output clock (`fillWind`), and keep a pressure history (`reservoirHistory`, 1024 samples). Each source clock reads it in `fillPitchWind`: source sample s of a clock of speed r, restarted at output sample origin (load, reset, `setTuning`), reads the output time origin + s/r - 128, linearly interpolated. The 128-sample delay (2.7 ms) covers the resampler look-ahead, so the samples read already exist for every block size and every tuning (392 to 470 Hz, checked with blocks of 1 to 1000 samples), and the output stays independent of the block sizes (`render_tile_test`). The pitch clocks keep their own tremulants. Python does the same (`division_wind.WindHistory`, `midi_render.OfflineEngine`, `stop_audio.StopAudio`). Before this change each clock ran its own copy of every reservoir.

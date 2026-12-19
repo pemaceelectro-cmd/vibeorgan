@@ -17,13 +17,19 @@ void Engine::Impl::updateLoad(const Pipe &pipe, bool on) noexcept {
     const int reservoir = reservoirFor[pipe.division];
     flowLoad[reservoir] = std::max(0., flowLoad[reservoir] + (on ? pipe.aperture : -pipe.aperture));
     reservoirs[reservoir].load = flowLoad[reservoir];
-    for (auto &group : pitchReservoirs) group[reservoir].load = flowLoad[reservoir];
 }
 
 void Engine::Impl::resetWind() noexcept {
     flowLoad.fill(0.);
     for (auto &w : reservoirs) w.reset();
-    for (auto &group : pitchReservoirs) for (auto &w : group) w.reset();
+    for (auto &frame : reservoirHistory) std::fill(std::begin(frame), std::end(frame), 1.);
+    windClock = 0;
+    restartPitchWind();
+}
+
+void Engine::Impl::restartPitchWind() noexcept {
+    pitchWindCount.fill(0);
+    pitchWindOrigin.fill(windClock);
 }
 
 void Engine::Impl::updatePan(Pipe &pipe, int frames) const noexcept {
@@ -500,12 +506,10 @@ bool Engine::setTuning(double a4, int temperament) noexcept {
     p->pitchEnabled = a4 != 440 || temperament != 0;
     for (int k = 0; k < 12; ++k) {
         p->pitchBuses[k].reset(pitchRatio(a4, temperament, k));
-        for (int d = 0; d < maxDivisions; ++d) {
+        for (int d = 0; d < maxDivisions; ++d)
             p->pitchTrem[k][d] = p->trem[d];
-            p->pitchReservoirs[k][d] = p->reservoirs[d];
-            p->pitchReservoirs[k][d].prepare(p->sr * p->pitchBuses[k].speed());
-        }
     }
+    p->restartPitchWind();
     p->configureAlignment();
     return true;
 }

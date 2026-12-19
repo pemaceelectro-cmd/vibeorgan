@@ -185,8 +185,9 @@ def test_reservoirs():
     print(f'PASS: reservoir pressure, down to {lowest:.3f} of nominal', flush=True)
 
 
-def test_bellows():
-    """The physical bellows, against the native engine: dip on chords, recovery."""
+def test_bellows(a4=440.):
+    """The physical bellows, against the native engine: dip on chords, recovery. At another
+    pitch the reservoirs run once on the output clock and the source clocks share them."""
     organ = small_organ()
     organ.wind_supply = default_wind(organ.layout.divisions, shared=False, bellows=True)
     organ.wind_supply['enabled'] = True
@@ -196,8 +197,11 @@ def test_bellows():
     for entry in organ.registration:
         entry.enabled = True
     document = organ.encode()
-    python, native = OfflineEngine(Organ.decode(document), -80), NativeEngine(organ)
+    python, native = OfflineEngine(Organ.decode(document), -80, a4=a4), NativeEngine(organ)
+    supplied = python.supply_wind or python.winds[0]
     try:
+        assert (python.supply_wind is not None) == (a4 != 440.)
+        assert native.call('tuning', a4, 0)
         lowest, highest = 1., 1.
         events = [(1, 48), (1, 60), (1, 64), (0, 60), (1, 67), (0, 48), (0, 64), (0, 67)]
         for on, note in events:
@@ -209,9 +213,10 @@ def test_bellows():
                 python.render(1200)
                 supply = organ.wind_supply['division_reservoirs']
                 for division, index in native.divisions.items():
-                    a = python.winds[0].pressure[supply[division]]
+                    a = supplied.pressure[supply[division]]
                     b = native.call('pressure', index)
                     assert abs(a-b) < 1e-9, (division, note, a, b)
+                    assert all(w.pressure == supplied.pressure for w in python.winds)
                     lowest, highest = min(lowest, a), max(highest, a)
         assert lowest < .98 and highest > 1., (lowest, highest)
         native.render(96000)
@@ -221,11 +226,13 @@ def test_bellows():
     finally:
         python.close()
         native.close()
-    print(f'PASS: bellows pressure, from {lowest:.3f} to {highest:.3f} of nominal', flush=True)
+    print(f'PASS: bellows pressure at A4 {a4:g}, from {lowest:.3f} to {highest:.3f} of nominal',
+          flush=True)
 
 
-def test_preview_reservoirs():
-    """The registration preview of the editors follows the same reservoirs."""
+def test_preview_reservoirs(a4=440.):
+    """The registration preview of the editors follows the same reservoirs, also with
+    source clocks (another pitch), where they run once on the output clock."""
     organ = small_organ(default_wind(Organ.load(next((ROOT.parent / 'examples' / 'organs').glob(
         '05 *.organ.json'))).layout.divisions))
     organ.wind_supply['enabled'] = True
@@ -236,6 +243,8 @@ def test_preview_reservoirs():
     native = NativeEngine(organ)
     out = np.empty((512, 2), np.float32)
     try:
+        audio.set_tuning(a4, "Equal")
+        assert native.call('tuning', a4, 0)
         for note in (60, 62, None):
             for division, index in native.divisions.items():
                 native.call('all_off') if division == next(iter(native.divisions)) else None
@@ -251,12 +260,13 @@ def test_preview_reservoirs():
             assert not audio.last_error, audio.last_error
             a, b = audio.winds[0].pressure[0], native.call('pressure', 0)
             assert abs(a-b) < 1e-9, (note, a, b)
+            assert (audio.supply_wind is not None) == (a4 != 440.)
     finally:
         native.close()
     organ.wind_supply['enabled'] = False
     audio.publish_registration(organ, 60, seed=4)
     assert audio.winds == ()
-    print('PASS: reservoirs of the registration preview', flush=True)
+    print(f'PASS: reservoirs of the registration preview at A4 {a4:g}', flush=True)
 
 
 def organ_outputs():
@@ -346,5 +356,7 @@ if __name__ == '__main__':
     test_reopening()
     test_reservoirs()
     test_bellows()
+    test_bellows(415.)
     test_preview_reservoirs()
+    test_preview_reservoirs(415.)
     test_tremulant()

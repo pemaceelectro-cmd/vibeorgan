@@ -51,6 +51,7 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     if (windModel) {
         p->reservoirCount = r.integer(0, nd);
         p->dynamicWind = p->reservoirCount > 0;
+        p->resetWind();
         if (p->dynamicWind) {
             for (int i = 0; i < nd; ++i) p->reservoirFor[i] = r.integer(0, p->reservoirCount - 1);
             for (int i = 0; i < p->reservoirCount; ++i) {
@@ -63,7 +64,6 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
                     b.trunkLengthM = r.real(.2, 30); b.trunkDiameterCm = r.real(3, 100); b.chestVolumeL = r.real(10, 5000);
                 }
                 w.prepare(p->sr);
-                for (auto &group : p->pitchReservoirs) group[i] = w;
             }
         }
     }

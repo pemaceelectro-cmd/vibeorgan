@@ -125,6 +125,17 @@ int main(int argc, char **argv) {
             for(int i=0;i<1200;++i) e->render(l.data(),r.data(),256);
             check(std::abs(e->windPressure(0)-1.)<.01,"bellows did not recover in the engine");
             for(float x:l) check(std::isfinite(x),"bellows render not finite");
+            // Source clocks share the master reservoirs: same pressure at any tuning.
+            std::vector<double> pressures[2];
+            for(int t=0;t<2;++t){
+                std::istringstream again(text); auto f=Engine::load(again);
+                check(f->setTuning(t?415.:440.,t?3:0),"tuning rejected");
+                for(int s=0;s<int(f->stops().size());++s) f->setStop(s,true);
+                for(int n:{48,52,55,60,64,67,72}) f->noteOnDivision(0,n);
+                for(int i=0;i<100;++i){f->render(l.data(),r.data(),256);pressures[t].push_back(f->windPressure(0));}
+                for(float x:l) check(std::isfinite(x),"pitched bellows render not finite");
+            }
+            check(pressures[0]==pressures[1],"pitch clocks changed the reservoir pressure");
         }
         // Direct oversampling states are retained; adaptive release permits >150 ms.
         organ::detail::Pipe p; p.releaseMin=48000;p.releaseMax=62400;p.beginRelease();

@@ -12,7 +12,7 @@ from zone_audio import ZoneBus
 
 from voice_pool import VoicePool, compact_delay
 from pitch_resampler import PitchBus, ratios
-from division_wind import DivisionWind, aperture
+from division_wind import NO_LOAD, DivisionWind, WindHistory, aperture
 from pipe_stereo import gains, position_angle, realtime_gains
 
 MAX_ACTIVE_VOICES = 64
@@ -29,6 +29,7 @@ class PlaybackCommand(NamedTuple):
     widths: dict
     pitch_buses: tuple
     winds: tuple = ()      # one DivisionWind per source clock, when the organ has reservoirs
+    supply: object = None  # with source clocks: the reservoirs, run once on the output clock
 
 
 @njit(cache=True, nogil=True)
@@ -86,7 +87,7 @@ class StopAudio:
         self._mix_buffers = {}
         self.a4, self.temperament = 440., "Equal"
         self.pitch_buses = ()
-        self.winds, self.wind_key = (), None
+        self.winds, self.wind_key, self.supply_wind = (), None, None
         self.native_document = None
         self.native_command = None
         self.native_audio = None
@@ -132,7 +133,8 @@ class StopAudio:
     def _publish(self, voices, master):
         buses = self.command.pitch_buses if self.bus is self.command.bus else self._new_pitch_buses()
         self.command = PlaybackCommand(self.command.revision + 1, tuple(voices),
-                                       float(master), self.bus, self._widths(), buses, self.winds)
+                                       float(master), self.bus, self._widths(), buses, self.winds,
+                                       self.supply_wind)
 
     def set_layout(self, layout):
         self.native_document = None
@@ -301,6 +303,12 @@ class StopAudio:
             speeds = speeds[:1]
         self.winds = () if key is None else tuple(
             DivisionWind(organ.layout.divisions, supply, self.sr*r) for r in speeds)
+        pitched = self.a4 != 440 or self.temperament != "Equal"
+        self.supply_wind = DivisionWind(organ.layout.divisions, supply, self.sr) \
+            if key is not None and pitched else None
+        if self.supply_wind is not None:
+            self.supply_wind.history = WindHistory(len(self.supply_wind.pressure))
+            self.supply_wind.counts = [0]*len(speeds)
         self.wind_key = key
 
     def release(self):
@@ -476,12 +484,13 @@ class StopAudio:
             self.failed_revision = command.revision
             self.faulted_bus = command.bus
 
-    def _render_sources(self, voices, previous, frames, wind=None):
+    def _render_sources(self, voices, previous, frames, wind=None, reservoirs=None):
         if frames == 0:
             return {}
         if wind is not None:
             held = ((engine, division_of(zone)) for engine, _, zone in self.active)
-            wind = wind.block(frames, loads=wind.loads(held))
+            wind = wind.block(frames, loads=NO_LOAD if reservoirs is not None else wind.loads(held),
+                              reservoirs=reservoirs)
         if len(self._work) != frames:
             self._work = np.empty(frames, dtype=np.float64)
             self._mix_buffers.clear()
@@ -519,14 +528,24 @@ class StopAudio:
             signals = {}
             old_tails, remaining = self.tail, []
             count = len(self.pitch_buses)
+            supply = command.supply if command.winds else None
+            if supply is not None:
+                held = ((engine, division_of(zone)) for engine, _, zone in self.active)
+                supply.history.push(supply.reservoir_curves(frames, supply.loads(held)))
             for k, bus in enumerate(self.pitch_buses):
                 self._source_ratio = bus.ratio
                 indices = [i for i, v in enumerate(command.voices)
                            if v[0].pitch_class % count == k]
                 self.tail = [v for v in old_tails if v[0].pitch_class % count == k]
+                needed = bus.source_count(frames)
+                shared = None
+                if supply is not None:
+                    shared = supply.history.read(0, supply.counts[k], bus.ratio, needed)
+                    supply.counts[k] += needed
+                    command.winds[k].pressure = list(supply.pressure)
                 source = self._render_sources([command.voices[i] for i in indices],
-                    [previous[i] for i in indices], bus.source_count(frames),
-                    command.winds[k] if command.winds else None)
+                    [previous[i] for i in indices], needed,
+                    command.winds[k] if command.winds else None, shared)
                 remaining.extend(self.tail)
                 for z, samples in bus.mix(source, frames).items():
                     if z in signals:

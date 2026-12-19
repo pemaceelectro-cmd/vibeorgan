@@ -84,6 +84,8 @@ int main(int argc, char **argv) {
         // The reference: every character removed.
         Json plain = original;
         forEachVoice(plain, [](Json &voice) { voice.erase("character"); });
+        // Steady wind: the reservoirs would move the pressure without a tremulant.
+        plain.erase("wind_supply");
         int flue = -1;
         for (int s = 0; s < int(plain["stops"].size()) && flue < 0; ++s)
             if (plain["stops"][s]["stop"]["voices"][0]["voice"]["type"] == "flue")

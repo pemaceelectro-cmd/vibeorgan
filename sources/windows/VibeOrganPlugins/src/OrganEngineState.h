@@ -67,7 +67,14 @@ struct Engine::Impl {
     int reservoirCount = 0;
     std::array<int, maxDivisions> reservoirFor{};
     std::array<detail::WindSupply, maxDivisions> reservoirs{};
-    std::array<std::array<detail::WindSupply, maxDivisions>, 12> pitchReservoirs{};
+    // The reservoirs run once, on the master clock. The source clocks read their
+    // pressure history with a fixed delay, at the master time of each source sample:
+    // the result does not depend on the block sizes.
+    static constexpr int windHistory = 1024, windDelay = 128;
+    double reservoirHistory[windHistory][maxDivisions]{};
+    long long windClock = 0;
+    std::array<long long, 12> pitchWindCount{};
+    std::array<long long, 12> pitchWindOrigin{};
     std::array<double, maxDivisions> flowLoad{};
     // One small alignment delay per group, before acoustic propagation.
     struct Alignment {
@@ -181,8 +188,12 @@ struct Engine::Impl {
     // Rendering helpers. Wind samples are supplied on the relevant source clock.
     void mixGroup(const std::vector<int> &ids, PitchResampler::Frame *destination,
                   const double (*wind)[maxDivisions], int frames) noexcept;
-    void fillWind(double (*out)[maxDivisions], int frames, double rate, Trem *tremulants,
-                  std::array<detail::WindSupply, maxDivisions> &supply) noexcept;
+    // Master clock: ticks the reservoirs and keeps their pressure for the pitch clocks.
+    void fillWind(double (*out)[maxDivisions], int frames, double rate, Trem *tremulants) noexcept;
+    // Pitch clock k: its own tremulants and the delayed master reservoir pressure.
+    void fillPitchWind(double (*out)[maxDivisions], int needed, int k, double rate,
+                       Trem *tremulants) noexcept;
+    void restartPitchWind() noexcept;
 };
 
 } // namespace organ

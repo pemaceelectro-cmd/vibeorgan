@@ -661,6 +661,50 @@ def fix_speech(stop, voices):
         stop.replace_voice(key, replace(voice, bank=bank))
 
 
+# Wind capacity of each division (cm2 of aperture): twice the aperture held by a chord with
+# every stop of the division drawn (C3 E3 G3 C4 E4 G4, pedal C2 G2), rounded to 5 cm2, as
+# measured by measure_wind(). That chord dips the bellows by about 9 % and holds 1.6 % low.
+WIND_CAPACITY = {
+    '01': {'great': 115, 'positive': 50, 'swell': 25, 'pedal': 165},
+    '02': {'great': 170, 'positive': 125, 'swell': 135, 'pedal': 200},
+    '03': {'positive': 45, 'great': 145, 'swell': 10, 'echo': 30, 'pedal': 45},
+    '04': {'great': 100, 'positive': 55, 'swell': 30, 'pedal': 165},
+    '05': {'great': 160, 'swell': 45, 'pedal': 40},
+    '06': {'great': 160, 'positive': 115, 'swell': 135, 'pedal': 325},
+    '07': {'great': 25, 'pedal': 30},
+    '08': {'great': 50, 'positive': 30, 'pedal': 120},
+    '09': {'great': 85, 'swell': 115, 'positive': 60, 'pedal': 325},
+    '10': {'great': 140, 'positive': 30, 'swell': 30, 'pedal': 160},
+}
+
+
+def measure_wind(path):
+    """{division: suggested capacity in cm2} of an organ document (see WIND_CAPACITY)."""
+    from midi_render import OfflineEngine
+    from organ_model import Organ
+    organ = Organ.load(Path(path))
+    organ.wind_supply = None
+    for entry in organ.registration:
+        entry.enabled = True
+    engine = OfflineEngine(organ, -80)
+    result = {}
+    try:
+        for d in organ.layout.divisions:
+            low, high = organ.compass(d)
+            chord = [n for n in ((36, 43) if d == 'pedal' else (48, 52, 55, 60, 64, 67)) if low <= n <= high]
+            for note in chord:
+                engine.on((d, note), d, note)
+            engine.render(480)
+            held = sum(e.aperture for voices in engine.active.values() for e, _, z in voices
+                       if engine.zone_div[z] == d)
+            result[d] = max(10, 5*round(2*held/5))
+            engine.all_off()
+            engine.render(480)
+    finally:
+        engine.close()
+    return result
+
+
 def register_models():
     """Add the split ranks of SPLIT_MODELS to the stop models of export_organs."""
     from catalogue_additions import limit
@@ -677,6 +721,9 @@ def build(generic, files, voices):
                         (), generic.flue_trim_db)
     if generic.couplers:
         organ.set_couplers(generic.couplers)
+    from wind_supply import bellows_wind
+    capacities = WIND_CAPACITY[generic.spec.name[:2]]
+    organ.wind_supply = bellows_wind({d: capacities[d] for d in organ.layout.divisions})
     trims = dict(generic.division_trim_db)
     for entry in organ.registration:
         stop = entry.stop
@@ -709,6 +756,9 @@ if __name__ == '__main__':
     # Optional last argument: the organs to process, by number ('04,05,06'); default all.
     if sys.argv[1:2] == ['fit-levels']:
         fit_levels(organs=select(sys.argv[2] if len(sys.argv) > 2 else None))
+    elif sys.argv[1:2] == ['measure-wind']:
+        for g in select(sys.argv[2] if len(sys.argv) > 2 else None):
+            print(g.spec.name[:2], measure_wind(ROOT / 'organs' / (g.spec.name + '.organ.json')))
     elif sys.argv[1:2] == ['tune']:
         from tune_catalogue import tune
         tune([ROOT / 'organs' / (g.spec.name + '.organ.json') for g in GENERIC], TUNING)

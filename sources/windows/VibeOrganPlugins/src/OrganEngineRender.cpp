@@ -257,16 +257,44 @@ void Engine::Impl::mixGroup(const std::vector<int> &ids,
 }
 
 void Engine::Impl::fillWind(double (*out)[maxDivisions], int frames, double rate,
-                            Trem *tremulants,
-                            std::array<detail::WindSupply, maxDivisions> &supply) noexcept {
+                            Trem *tremulants) noexcept {
     for (int i = 0; i < frames; ++i) {
         if (dynamicWind)
             for (int w = 0; w < reservoirCount; ++w)
-                supply[w].tick();
+                reservoirHistory[windClock & (windHistory - 1)][w] = reservoirs[w].tick();
         for (int d = 0; d < int(divs.size()); ++d)
             out[i][d] = tremulants[d].tick(rate, sm) *
-                        (dynamicWind ? supply[reservoirFor[d]].pressure : 1.);
+                        (dynamicWind ? reservoirs[reservoirFor[d]].pressure : 1.);
+        ++windClock;
     }
+}
+
+void Engine::Impl::fillPitchWind(double (*out)[maxDivisions], int needed, int k, double rate,
+                                 Trem *tremulants) noexcept {
+    const double speed = pitchBuses[k].speed();
+    for (int i = 0; i < needed; ++i) {
+        double x = 0., f = 0.;
+        long long j = -1;
+        if (dynamicWind) {
+            // Master time of source sample s, delayed by windDelay. The delay covers the
+            // resampler's look-ahead, so the samples read are already computed.
+            x = double(pitchWindOrigin[k]) + double(pitchWindCount[k] + i) / speed - windDelay;
+            j = (long long)std::floor(x);
+            f = x - double(j);
+            j = std::min(j, windClock - 2);
+        }
+        for (int d = 0; d < int(divs.size()); ++d) {
+            double pressure = 1.;
+            if (dynamicWind && j >= 0) {
+                const int w = reservoirFor[d];
+                const double a = reservoirHistory[j & (windHistory - 1)][w];
+                const double b = reservoirHistory[(j + 1) & (windHistory - 1)][w];
+                pressure = a + f * (b - a);
+            }
+            out[i][d] = tremulants[d].tick(rate, sm) * pressure;
+        }
+    }
+    pitchWindCount[k] += needed;
 }
 
 // Internal DSP stays at 48 kHz; the output converter handles the host rate.
@@ -295,7 +323,7 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
         sdn::profile::Sample tileTiming(true, frames);
 #endif
         // The master wind clock continues independently of the source clocks.
-        p->fillWind(windByFrame, frames, p->sr, p->trem, p->reservoirs);
+        p->fillWind(windByFrame, frames, p->sr, p->trem);
         if (!p->pitchEnabled) {
             for (int id : p->active) {
                 auto &v = p->pipes[id];
@@ -316,8 +344,7 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
                 PitchResampler::Frame source[PitchResampler::capacity]{};
                 double wind[PitchResampler::capacity][maxDivisions]{};
                 // Keep tremulant speed in real time, not in resampled time.
-                p->fillWind(wind, needed, p->sr * bus.speed(), p->pitchTrem[k].data(),
-                            p->pitchReservoirs[k]);
+                p->fillPitchWind(wind, needed, k, p->sr * bus.speed(), p->pitchTrem[k].data());
                 if (p->pitchGroups[k].empty() && !bus.hasTail()) {
                     bus.advanceSilent(frames, needed);
                     if (p->fixedLatency && p->alignments[k].remaining) {

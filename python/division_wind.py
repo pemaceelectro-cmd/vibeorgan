@@ -155,9 +155,8 @@ class DivisionWind:
             total[self.supply['division_reservoirs'][division]] += getattr(pipe, 'aperture', 0.)
         return total
 
-    def block(self, n, settings=None, loads=NO_LOAD):
-        """{division: pressure factors, or None at the nominal pressure}. settings holds the
-        tremulant (rate, depth) of the divisions that have one."""
+    def reservoir_curves(self, n, loads=NO_LOAD):
+        """Pressure of n samples of every reservoir, advancing them."""
         curves = []
         for j, pressure in enumerate(self.pressure):
             r = self.supply['reservoirs'][j]
@@ -170,6 +169,14 @@ class DivisionWind:
                 n, pressure, loads.get(j, 0.), -math.expm1(-1/(self.rate*r['recovery_seconds'])),
                 math.sqrt(r['nominal_pa']/750), r['capacity_cm2'], r['droop'])
             curves.append(curve)
+        return curves
+
+    def block(self, n, settings=None, loads=NO_LOAD, reservoirs=None):
+        """{division: pressure factors, or None at the nominal pressure}. settings holds the
+        tremulant (rate, depth) of the divisions that have one. reservoirs: the curves of n
+        samples shared from the master clock (shared_curves); otherwise this wind advances
+        its own reservoirs."""
+        curves = self.reservoir_curves(n, loads) if reservoirs is None else reservoirs
         result = {}
         for division, state in self.tremulants.items():
             rate, depth = (settings or {}).get(division, (5., 0.))
@@ -184,3 +191,36 @@ class DivisionWind:
                 factors = None
             result[division] = factors
         return result
+
+
+
+class WindHistory:
+    """Pressure history of the reservoirs on the output clock, read by the source clocks as
+    fillPitchWind in OrganEngineRender.cpp: source sample s of a clock of speed r, started at
+    output sample 'origin', reads the output time origin + s/r - DELAY, interpolated. The
+    result does not depend on the block sizes."""
+    DELAY, KEEP = 128, 2048
+
+    def __init__(self, count):
+        self.clock = 0                      # output samples pushed
+        self.base = 0                       # output index of data[:, 0]
+        self.data = np.ones((count, 0))
+
+    def push(self, curves):
+        """Append the reservoir curves of one block (shared by every source clock)."""
+        n = len(curves[0]) if curves else 0
+        drop = max(0, self.data.shape[1] - self.KEEP)
+        self.data = np.concatenate((self.data[:, drop:], np.array(curves).reshape(len(self.data), n)), axis=1)
+        self.base += drop
+        self.clock += n
+
+    def read(self, origin, count, ratio, needed):
+        """Reservoir curves of 'needed' source samples from source sample 'count'."""
+        x = float(origin) + np.arange(count, count + needed, dtype=np.float64)/ratio - self.DELAY
+        j = np.floor(x).astype(np.int64)
+        f = x - j
+        j = np.minimum(j, self.clock - 2)
+        valid = j >= 0
+        a = self.data[:, np.clip(j - self.base, 0, None)]
+        b = self.data[:, np.clip(j + 1 - self.base, 0, None)]
+        return [np.where(valid, a[w] + f*(b[w] - a[w]), 1.) for w in range(len(self.data))]
