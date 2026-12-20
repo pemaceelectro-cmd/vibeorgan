@@ -98,7 +98,17 @@ struct Engine::Impl {
     struct alignas(64) MixScratch {
         PitchResampler::Frame frames[PitchResampler::capacity]{};
     };
-    std::array<MixScratch, maxWorkers> workerMix{};
+    // One buffer per job of a dispatch: a pitch group split in several jobs uses
+    // one per job, at most maxWorkers jobs in all plus one per group left whole.
+    static constexpr int maxJobs = maxWorkers + 12;
+    std::array<MixScratch, maxJobs> workerMix{};
+    // Source-clock input of each pitch group (pipes and wind), kept in the engine:
+    // all groups are mixed by one dispatch before their resamplers run.
+    struct alignas(64) PitchScratch {
+        PitchResampler::Frame source[PitchResampler::capacity];
+        double wind[PitchResampler::capacity][maxDivisions];
+    };
+    std::array<PitchScratch, 12> pitchScratch{};
     std::unique_ptr<RenderWorkers> workers;
     void configureAlignment() noexcept;
     void updateLoad(const Pipe &pipe, bool on) noexcept;
@@ -162,8 +172,25 @@ struct Engine::Impl {
     void updateAll() noexcept;
 
     // Rendering helpers. Wind samples are supplied on the relevant source clock.
-    void mixGroup(const std::vector<int> &ids, PitchResampler::Frame *destination,
-                  const double (*wind)[maxDivisions], int frames) noexcept;
+    // A segment is one list of pipes mixed into one destination (the whole
+    // registration, or one pitch group).
+    struct MixSegment {
+        const std::vector<int> *ids = nullptr;
+        PitchResampler::Frame *destination = nullptr;
+        const double (*wind)[maxDivisions] = nullptr;
+        int frames = 0;
+    };
+    // The room of the previous tile, rendered by the same dispatch as the pipes
+    // of the current tile: it depends on none of their state.
+    struct RoomJob {
+        const PitchResampler::Frame *zones = nullptr;
+        const bool (*used)[PitchResampler::zones][PitchResampler::tile] = nullptr;
+        int frames = 0;
+        double *left = nullptr, *right = nullptr;
+    };
+    // Mix all segments with one dispatch of the render workers, together with the
+    // optional room job. Each segment's sum is the same as mixing it alone.
+    void mixSegments(const MixSegment *segments, int count, const RoomJob *room) noexcept;
     // Master clock: ticks the reservoirs and keeps their pressure for the pitch clocks.
     void fillWind(double (*out)[maxDivisions], int frames, double rate, Trem *tremulants) noexcept;
     // Pitch clock k: its own tremulants and the delayed master reservoir pressure.

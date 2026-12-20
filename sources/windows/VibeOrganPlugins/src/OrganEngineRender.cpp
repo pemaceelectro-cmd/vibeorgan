@@ -112,26 +112,23 @@ namespace {
 constexpr int sideOffset = PitchResampler::zones;
 
 // A pipe's recursive state is touched by exactly one worker per dispatch.
+// The pipe renders the whole block with its model chosen once (Pipe::render).
 inline void mixPipe(PitchResampler::Frame *frames, Pipe &pipe,
                     const double (*wind)[maxDivisions], int count, int sr) noexcept {
+    const double *pipeWind = &wind[0][pipe.division];
+    const int zone = pipe.zone;
     if (pipe.sideGain == 0 && !pipe.panFrames) {
-        for (int i = 0; i < count; ++i)
-            frames[i][pipe.zone] += pipe.tick(wind[i][pipe.division], sr);
+        pipe.render(pipeWind, maxDivisions, count, sr,
+                    [frames, zone](int i, double sample) { frames[i][zone] += sample; });
         return;
     }
     const int ramp = std::min(count, pipe.panFrames);
-    for (int i = 0; i < ramp; ++i) {
-        const double sample = pipe.tick(wind[i][pipe.division], sr);
-        frames[i][pipe.zone] += sample * pipe.midGain;
-        frames[i][pipe.zone + sideOffset] += sample * pipe.sideGain;
-        pipe.advancePan();
-    }
-    const double midGain = pipe.midGain, sideGain = pipe.sideGain;
-    for (int i = ramp; i < count; ++i) {
-        const double sample = pipe.tick(wind[i][pipe.division], sr);
-        frames[i][pipe.zone] += sample * midGain;
-        frames[i][pipe.zone + sideOffset] += sample * sideGain;
-    }
+    pipe.render(pipeWind, maxDivisions, count, sr, [&, frames, zone](int i, double sample) {
+        frames[i][zone] += sample * pipe.midGain;
+        frames[i][zone + sideOffset] += sample * pipe.sideGain;
+        if (i < ramp)
+            pipe.advancePan();
+    });
 }
 
 // After pitch conversion or alignment, activity includes residual filter output.
@@ -143,49 +140,132 @@ void markUsedZones(const PitchResampler::Frame *zones, int frames, int count,
 }
 } // namespace
 
-// Partition contiguous ranges by estimated work. Keep reduction order stable.
-void Engine::Impl::mixGroup(const std::vector<int> &ids,
-                            PitchResampler::Frame *destination,
-                            const double (*wind)[maxDivisions], int frames) noexcept {
-    // Use the serial path for small batches (including sparse pitch classes).
-    const int jobs = workers && ids.size() >= 48 && frames >= 32
-        ? std::min(workers->size(), int(ids.size() / 16)) : 1;
-    if (jobs <= 1) {
-        for (int id : ids) {
-            auto &v = pipes[id];
-            mixPipe(destination, v, wind, v.gate ? frames : std::min(frames, v.tail), sr);
+// Partition each segment into contiguous ranges by estimated work. A segment left
+// whole is mixed straight into its destination, exactly as a serial mix; a split
+// segment sums its ranges in their order, independent of worker scheduling. All
+// segments (pitch groups) and the room job share one dispatch: the audio thread
+// also executes jobs.
+void Engine::Impl::mixSegments(const MixSegment *segments, int count,
+                               const RoomJob *room) noexcept {
+    auto mixRange = [&](const MixSegment &segment, std::size_t begin, std::size_t end,
+                        PitchResampler::Frame *to) noexcept {
+        for (auto i = begin; i < end; ++i) {
+            auto &v = pipes[(*segment.ids)[i]];
+            mixPipe(to, v, segment.wind, v.gate ? segment.frames : std::min(segment.frames, v.tail), sr);
         }
-        return;
-    }
-    // Contiguous, cost-weighted ranges. Reduction order is independent of
-    // worker scheduling. The audio thread also executes jobs.
-    std::array<std::size_t, maxWorkers + 1> boundaries{};
+    };
+    auto renderRoomJob = [&]() noexcept {
+        renderRoom(room->zones, *room->used, room->frames, room->left, room->right);
+    };
     auto cost = [&](int id) {
         const auto &v = pipes[id];
         return v.factor * (v.reed ? 2 + v.substeps : 3);
     };
-    int total = 0;
-    for (int id : ids)
-        total += cost(id);
-    int sum = 0, boundary = 1;
-    for (std::size_t i = 0; i < ids.size() && boundary < jobs; ++i) {
-        sum += cost(ids[i]);
-        if (sum >= total * boundary / jobs) boundaries[boundary++] = i + 1;
+    const int available = workers ? workers->size() : 1;
+    std::size_t sounding = 0;
+    for (int s = 0; s < count; ++s)
+        sounding += segments[s].ids->size();
+    // Use the serial path for small registrations (as few as 48 pipes in all).
+    if (available <= 1 || sounding < 48) {
+        for (int s = 0; s < count; ++s)
+            mixRange(segments[s], 0, segments[s].ids->size(), segments[s].destination);
+        if (room)
+            renderRoomJob();
+        return;
     }
-    while (boundary <= jobs) boundaries[boundary++] = ids.size();
-    auto work = [&](int job) noexcept {
-        auto *local = workerMix[job].frames;
-        std::fill_n(local, frames, PitchResampler::Frame{});
-        for (auto i = boundaries[job]; i < boundaries[job + 1]; ++i) {
-            auto &v = pipes[ids[i]];
-            mixPipe(local, v, wind, v.gate ? frames : std::min(frames, v.tail), sr);
-        }
+    struct Job {
+        int segment = 0, scratch = -1, cost = 0;
+        std::size_t begin = 0, end = 0;
     };
-    workers->run(jobs, work);
-    for (int job = 0; job < jobs; ++job)
-        for (int i = 0; i < frames; ++i)
-            for (int z = 0; z < 2 * sideOffset; ++z)
-                destination[i][z] += workerMix[job].frames[i][z];
+    constexpr int maxSegments = 12, roomJob = -1, jobLimit = maxJobs + maxSegments + 1;
+    std::array<Job, jobLimit> jobs;
+    std::array<int, maxSegments> firstJob{}, jobCount{};
+    std::array<int, maxSegments> segmentCost{};
+    int total = 0;
+    for (int s = 0; s < count; ++s) {
+        segmentCost[s] = 0;
+        for (int id : *segments[s].ids)
+            segmentCost[s] += cost(id);
+        total += segmentCost[s];
+    }
+    int jobsUsed = 0, scratchUsed = 0;
+    if (room)
+        jobs[jobsUsed++] = Job{roomJob, -1, 0, 0, 0};
+    for (int s = 0; s < count && s < maxSegments; ++s) {
+        const auto &ids = *segments[s].ids;
+        // A large segment is split in proportion to its share of the work; alone,
+        // that is min(workers, pipes / 16) ranges, as for the whole registration.
+        int parts = 1;
+        if (ids.size() >= 48 && segments[s].frames >= 32 && total > 0) {
+            const double share = double(available) * segmentCost[s] / total;
+            parts = std::clamp(int(share + .5), 1, std::min(available, int(ids.size() / 16)));
+            parts = std::min(parts, maxJobs - scratchUsed);
+            if (parts < 2) parts = 1;
+        }
+        firstJob[s] = jobsUsed;
+        jobCount[s] = parts;
+        if (parts == 1) {
+            jobs[jobsUsed++] = Job{s, -1, segmentCost[s], 0, ids.size()};
+            continue;
+        }
+        // Contiguous, cost-weighted ranges.
+        std::array<std::size_t, maxWorkers + 1> boundaries{};
+        int sum = 0, boundary = 1;
+        for (std::size_t i = 0; i < ids.size() && boundary < parts; ++i) {
+            sum += cost(ids[i]);
+            if (sum >= segmentCost[s] * boundary / parts) boundaries[boundary++] = i + 1;
+        }
+        while (boundary <= parts) boundaries[boundary++] = ids.size();
+        for (int part = 0; part < parts; ++part) {
+            int work = 0;
+            for (auto i = boundaries[part]; i < boundaries[part + 1]; ++i)
+                work += cost(ids[i]);
+            jobs[jobsUsed++] = Job{s, scratchUsed++, work, boundaries[part], boundaries[part + 1]};
+        }
+    }
+    // Longest jobs first (the room before the pipes): claiming in this order keeps
+    // the workers busy until the end. The order does not change any sum.
+    std::array<int, jobLimit> order{};
+    for (int j = 0; j < jobsUsed; ++j)
+        order[j] = j;
+    // Stable insertion sort: std::stable_sort may allocate a buffer (libstdc++),
+    // which the audio thread must not do. There are at most jobLimit jobs.
+    auto before = [&](int a, int b) {
+        const bool roomA = jobs[a].segment == roomJob, roomB = jobs[b].segment == roomJob;
+        return roomA != roomB ? roomA : jobs[a].cost > jobs[b].cost;
+    };
+    for (int j = 1; j < jobsUsed; ++j) {
+        const int value = order[j];
+        int k = j;
+        for (; k > 0 && before(value, order[k - 1]); --k)
+            order[k] = order[k - 1];
+        order[k] = value;
+    }
+    auto work = [&](int index) noexcept {
+        const Job &job = jobs[order[index]];
+        if (job.segment == roomJob) {
+            renderRoomJob();
+            return;
+        }
+        const auto &segment = segments[job.segment];
+        if (job.scratch < 0) {
+            mixRange(segment, job.begin, job.end, segment.destination);
+            return;
+        }
+        auto *local = workerMix[job.scratch].frames;
+        std::fill_n(local, segment.frames, PitchResampler::Frame{});
+        mixRange(segment, job.begin, job.end, local);
+    };
+    workers->run(jobsUsed, work);
+    for (int s = 0; s < count && s < maxSegments; ++s) {
+        if (jobCount[s] == 1)
+            continue;
+        auto *destination = segments[s].destination;
+        for (int j = firstJob[s]; j < firstJob[s] + jobCount[s]; ++j)
+            for (int i = 0; i < segments[s].frames; ++i)
+                for (int z = 0; z < 2 * sideOffset; ++z)
+                    destination[i][z] += workerMix[jobs[j].scratch].frames[i][z];
+    }
 }
 
 void Engine::Impl::fillWind(double (*out)[maxDivisions], int frames, double rate,
@@ -242,11 +322,46 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
         for (int id : p->active)
             p->pitchGroups[p->temperament == 0 ? 0 : p->pipes[id].note % 12].push_back(id);
     }
+    // Two tiles in flight: the room of the previous tile is rendered by the same
+    // dispatch as the pipes of the current one. Both stay within this call, so no
+    // latency is added; each stage still runs in tile order.
+    struct Tile {
+        PitchResampler::Frame zones[tileSize];
+        bool used[PitchResampler::zones][tileSize];
+        double left[tileSize], right[tileSize];
+        int begin = 0, frames = 0;
+    };
+    Tile tiles[2];
+    Tile *pending = nullptr;
+    auto finish = [&](const Tile &tile) noexcept {
+        for (int i = 0; i < tile.frames; ++i) {
+            double a = tile.left[i], b = tile.right[i];
+            p->gain += p->sm * (p->targetGain - p->gain);
+            a *= p->master * p->gain;
+            b *= p->master * p->gain;
+            // Finite guard and conservative clipping protection at the plugin boundary.
+            l[tile.begin + i] = float(std::isfinite(a) && std::abs(a) <= std::numeric_limits<float>::max() ? a : 0);
+            r[tile.begin + i] = float(std::isfinite(b) && std::abs(b) <= std::numeric_limits<float>::max() ? b : 0);
+        }
+    };
+    int slot = 0;
     for (int begin = 0; begin < n; begin += tileSize) {
+        Tile &tile = tiles[slot];
+        slot ^= 1;
         const int frames = std::min(tileSize, n - begin);
-        PitchResampler::Frame zonesByFrame[tileSize]{};
+        tile.begin = begin;
+        tile.frames = frames;
+        auto *zonesByFrame = tile.zones;
+        auto &usedByZone = tile.used;
+        std::fill_n(zonesByFrame, tileSize, PitchResampler::Frame{});
+        std::fill_n(&usedByZone[0][0], PitchResampler::zones * tileSize, false);
         double windByFrame[tileSize][maxDivisions]{};
-        bool usedByZone[PitchResampler::zones][tileSize]{};
+        Impl::RoomJob roomJob;
+        const Impl::RoomJob *room = nullptr;
+        if (pending) {
+            roomJob = {pending->zones, &pending->used, pending->frames, pending->left, pending->right};
+            room = &roomJob;
+        }
         // The master wind clock continues independently of the source clocks.
         p->fillWind(windByFrame, frames, p->sr, p->trem);
         if (!p->pitchEnabled) {
@@ -257,41 +372,63 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
             }
             if (p->fixedLatency) {
                 PitchResampler::Frame source[tileSize]{};
-                p->mixGroup(p->active, source, windByFrame, frames);
+                const Impl::MixSegment segment{&p->active, source, windByFrame, frames};
+                p->mixSegments(&segment, 1, room);
                 p->alignments[0].add(source, zonesByFrame, frames);
                 markUsedZones(zonesByFrame, frames, int(p->rooms.size()), usedByZone);
-            } else p->mixGroup(p->active, zonesByFrame, windByFrame, frames);
+            } else {
+                const Impl::MixSegment segment{&p->active, zonesByFrame, windByFrame, frames};
+                p->mixSegments(&segment, 1, room);
+            }
         } else {
             const int groups = p->temperament == 0 ? 1 : 12;
+            std::array<Impl::MixSegment, 12> segments;
+            std::array<bool, 12> silent{}, useSide{};
+            std::array<int, 12> needed{};
+            int count = 0;
+            // Wind and source buffers of every group first: the groups do not share
+            // any state, so all of them are mixed by one dispatch.
             for (int k = 0; k < groups; ++k) {
                 auto &bus = p->pitchBuses[k];
-                const int needed = bus.required(frames);
-                PitchResampler::Frame source[PitchResampler::capacity]{};
-                double wind[PitchResampler::capacity][maxDivisions]{};
+                auto &scratch = p->pitchScratch[k];
+                needed[k] = bus.required(frames);
                 // Keep tremulant speed in real time, not in resampled time.
-                p->fillPitchWind(wind, needed, k, p->sr * bus.speed(), p->pitchTrem[k].data());
-                if (p->pitchGroups[k].empty() && !bus.hasTail()) {
-                    bus.advanceSilent(frames, needed);
+                p->fillPitchWind(scratch.wind, needed[k], k, p->sr * bus.speed(), p->pitchTrem[k].data());
+                silent[k] = p->pitchGroups[k].empty() && !bus.hasTail();
+                if (silent[k])
+                    continue;
+                useSide[k] = p->spatial || bus.hasSideTail();
+                for (int id : p->pitchGroups[k]) {
+                    auto &v = p->pipes[id];
+                    useSide[k] = useSide[k] || v.panFrames != 0;
+                }
+                std::fill_n(scratch.source, needed[k], PitchResampler::Frame{});
+                if (!p->pitchGroups[k].empty())
+                    segments[count++] = {&p->pitchGroups[k], scratch.source, scratch.wind, needed[k]};
+            }
+            p->mixSegments(segments.data(), count, room);
+            for (int k = 0; k < groups; ++k) {
+                auto &bus = p->pitchBuses[k];
+                if (silent[k]) {
+                    bus.advanceSilent(frames, needed[k]);
                     if (p->fixedLatency && p->alignments[k].remaining) {
-                        PitchResampler::Frame silent[tileSize]{};
-                        p->alignments[k].add(silent, zonesByFrame, frames);
+                        PitchResampler::Frame silence[tileSize]{};
+                        p->alignments[k].add(silence, zonesByFrame, frames);
                     }
                     continue;
                 }
-                bool useSide = p->spatial || bus.hasSideTail();
-                for (int id : p->pitchGroups[k]) {
-                    auto &v = p->pipes[id];
-                    useSide |= v.panFrames != 0;
-                }
-                p->mixGroup(p->pitchGroups[k], source, wind, needed);
+                const auto *source = p->pitchScratch[k].source;
+                const int channels = useSide[k] ? 2 * sideOffset : sideOffset;
                 if (p->fixedLatency) {
                     PitchResampler::Frame aligned[tileSize]{};
-                    bus.mix(source, frames, aligned, *p->pitchTable, useSide ? 2 * sideOffset : sideOffset);
+                    bus.mix(source, frames, aligned, *p->pitchTable, channels);
                     p->alignments[k].add(aligned, zonesByFrame, frames);
-                } else bus.mix(source, frames, zonesByFrame, *p->pitchTable, useSide ? 2 * sideOffset : sideOffset);
+                } else bus.mix(source, frames, zonesByFrame, *p->pitchTable, channels);
             }
             markUsedZones(zonesByFrame, frames, int(p->rooms.size()), usedByZone);
         }
+        if (pending)
+            finish(*pending);
         for (int i = 0; i < frames; ++i) {
             auto &zones = zonesByFrame[i];
             if (p->expressionActive) {
@@ -316,17 +453,11 @@ void Engine::renderInternal(float *l, float *r, int n, float *dry) noexcept {
                 dry[begin + i] = float(std::isfinite(mono) && std::abs(mono) <= std::numeric_limits<float>::max() ? mono : 0.);
             }
         }
-        double left[tileSize], right[tileSize];
-        p->renderRoom(zonesByFrame, usedByZone, frames, left, right);
-        for (int i = 0; i < frames; ++i) {
-            double a = left[i], b = right[i];
-            p->gain += p->sm * (p->targetGain - p->gain);
-            a *= p->master * p->gain;
-            b *= p->master * p->gain;
-            // Finite guard and conservative clipping protection at the plugin boundary.
-            l[begin + i] = float(std::isfinite(a) && std::abs(a) <= std::numeric_limits<float>::max() ? a : 0);
-            r[begin + i] = float(std::isfinite(b) && std::abs(b) <= std::numeric_limits<float>::max() ? b : 0);
-        }
+        pending = &tile;
+    }
+    if (pending) {
+        p->renderRoom(pending->zones, pending->used, pending->frames, pending->left, pending->right);
+        finish(*pending);
     }
     // Compact once per render segment; no allocation or per-sample list maintenance.
     p->active.erase(std::remove_if(p->active.begin(), p->active.end(),

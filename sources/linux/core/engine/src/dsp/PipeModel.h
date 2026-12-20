@@ -9,6 +9,7 @@
 #include <complex>
 #include <cstdint>
 #include <numeric>
+#include <type_traits>
 
 namespace organ::detail {
 
@@ -655,31 +656,47 @@ struct Pipe {
     }
     // Specialised oversampling: anti-aliasing filter at every subsample,
     // then keep the last filtered sample.
-    template <int Factor, bool Reed, bool Closed> double synthesize(double windFactor) noexcept {
+    template <int Factor, bool Reed, bool Closed, bool Jet> double synthesize(double windFactor) noexcept {
         double y = 0;
         for (int i = 0; i < Factor; ++i) {
             double n = noise();
             if constexpr (Reed)
                 y = cascade(decimator, reedTick(n, windFactor));
+            else if constexpr (Jet)
+                y = cascade(decimator, jetFlue<Closed>(n, windFactor));
             else
-                y = cascade(decimator, jd.on ? jetFlue<Closed>(n, windFactor)
-                                             : flue<Closed>(n, windFactor));
+                y = cascade(decimator, flue<Closed>(n, windFactor));
         }
         return y;
     }
-    template <bool Reed, bool Closed> double synthesizeFactor(double windFactor) noexcept {
-        switch (factor) {
-        case 1:
-            return synthesize<1, Reed, Closed>(windFactor);
-        case 4:
-            return synthesize<4, Reed, Closed>(windFactor);
-        case 8:
-            return synthesize<8, Reed, Closed>(windFactor);
-        default:
-            return synthesize<16, Reed, Closed>(windFactor);
-        }
+    // Calls f.template run<Factor, Reed, Closed, Jet>() for this pipe's model:
+    // the choice is made once per call (per sample in tick, per block in render).
+    template <class F> decltype(auto) dispatch(F &&f) noexcept {
+        auto byFactor = [&](auto reed, auto closed, auto jet) -> decltype(auto) {
+            constexpr bool R = decltype(reed)::value, C = decltype(closed)::value,
+                           J = decltype(jet)::value;
+            switch (factor) {
+            case 1:
+                return f.template run<1, R, C, J>();
+            case 4:
+                return f.template run<4, R, C, J>();
+            case 8:
+                return f.template run<8, R, C, J>();
+            default:
+                return f.template run<16, R, C, J>();
+            }
+        };
+        using T = std::true_type;
+        using N = std::false_type;
+        if (reed)
+            return byFactor(T{}, N{}, N{});
+        const bool closed = parameters[FlueParam::Closed] > .5;
+        if (jd.on)
+            return closed ? byFactor(N{}, T{}, T{}) : byFactor(N{}, N{}, T{});
+        return closed ? byFactor(N{}, T{}, N{}) : byFactor(N{}, N{}, N{});
     }
-    double tick(double windFactor, int sr) noexcept {
+    template <int Factor, bool Reed, bool Closed, bool Jet>
+    double tickModel(double windFactor, int sr) noexcept {
         if (!gate && tail <= 0) return 0.;
         if (wanderDepth > 0 || windSensitivity != 1)
             windFactor = windFor(windFactor);
@@ -697,11 +714,8 @@ struct Pipe {
                 }
             }
         }
-        double y = reed ? synthesizeFactor<true, false>(windFactor)
-                   : parameters[FlueParam::Closed] > .5
-                       ? synthesizeFactor<false, true>(windFactor)
-                       : synthesizeFactor<false, false>(windFactor);
-        if (jd.on && windFactor != 1) {
+        double y = synthesize<Factor, Reed, Closed, Jet>(windFactor);
+        if (Jet && windFactor != 1) {
             const double deviation = windFactor - 1;
             if (deviation != levelWind) {
                 // wind^m, second-order expansion (within 0.1 dB for |deviation| <= 0.5).
@@ -737,6 +751,36 @@ struct Pipe {
             --tail;
         return gain * y * edgeGain;
     }
+    struct TickCall {
+        Pipe &pipe;
+        double windFactor;
+        int sr;
+        template <int Factor, bool Reed, bool Closed, bool Jet> double run() noexcept {
+            return pipe.tickModel<Factor, Reed, Closed, Jet>(windFactor, sr);
+        }
+    };
+    template <class Out> struct RenderCall {
+        Pipe &pipe;
+        const double *wind;
+        std::size_t stride;
+        int count, sr;
+        Out &out;
+        template <int Factor, bool Reed, bool Closed, bool Jet> void run() noexcept {
+            for (int i = 0; i < count; ++i)
+                out(i, pipe.tickModel<Factor, Reed, Closed, Jet>(wind[i * stride], sr));
+        }
+    };
+    double tick(double windFactor, int sr) noexcept {
+        return dispatch(TickCall{*this, windFactor, sr});
+    }
+    // count samples; wind[i * stride] is the wind of sample i and out(i, sample)
+    // receives the output. Same arithmetic as count calls of tick, with the model
+    // chosen once per block instead of once per sample.
+    template <class Out>
+    void render(const double *wind, std::size_t stride, int count, int sr, Out &&out) noexcept {
+        dispatch(RenderCall<std::remove_reference_t<Out>>{*this, wind, stride, count, sr, out});
+    }
+
 };
 
 } // namespace organ::detail

@@ -34,7 +34,7 @@ This is the current source map, following the native Python migration and the ma
 | `sources/windows/VibeOrganPlugins/src/dsp/RoomAcoustics.h` | Direct sound and image sources of each zone, from both ends of its windchest to both microphones. |
 | `sources/windows/VibeOrganPlugins/src/reverb/` | Shared late reverberation: one 32-line FDN, or two for coupled volumes (`LateReverb.*`, `FeedbackDelayNetwork.*`), band filters, air absorption and the decays of the retired SDN spaces (`LegacySpaces.h`, mirrored in `python/legacy_spaces.py`). See `REVERB_IMPLEMENTATION.md`. |
 | `sources/windows/VibeOrganPlugins/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
-| `sources/windows/VibeOrganPlugins/src/RenderWorkers.h` | Optional persistent worker pool (at most 8 threads, the audio caller included). `mixGroup` splits a pitch group only from 48 sounding pipes and 32 frames. VPO prepares half the logical processors, 1 to 4, unless the session sets `render_threads`; the plug-ins stay on one thread unless `VIBEORGAN_RT_THREADS` is 2 to 8. Wind, room and mixdown stay on the audio thread. |
+| `sources/windows/VibeOrganPlugins/src/RenderWorkers.h` | Optional persistent worker pool (at most 8 threads, the audio caller included). `mixSegments` mixes every pitch group, and the room of the previous tile, in one dispatch; it uses the workers from 48 sounding pipes in all, and splits a pitch group only from 48 pipes and 32 frames. VPO prepares half the logical processors, 1 to 4, unless the session sets `render_threads`; the plug-ins stay on one thread unless `VIBEORGAN_RT_THREADS` is 2 to 8. Wind, pitch conversion and mixdown stay on the audio thread; the room runs as a job of the dispatch, in tile order and without added latency. |
 | `sources/windows/VibeOrganPlugins/src/dsp/WindSupply.h`, `dsp/Tremulant.h` | Wind supply: first-order regulator or physical bellows (`Bellows`: weighted plate, curtain valve, trunk, windchest), and the tremulant. See `docs/upgrade/WIND_SUPPLY_MODEL.md`. |
 | `sources/windows/VibeOrganPlugins/src/NativeApi.h`, `NativeApi.cpp` | C ABI 4 and opaque engine/pipe handles (ABI 4 adds the jet-drive analysis probe, `vo_pipe_render_probe` and `vo_pipe_jet_coefficients`). |
 | `sources/windows/VibeOrganPlugins/VibeOrgan.cpp`, `sources/windows/VibeOrganPlugins/ui/` | iPlug2 host integration and native console, not physical DSP. |
@@ -48,7 +48,7 @@ This is the current source map, following the native Python migration and the ma
     -> compiled internal bank -> Engine::load -> prepared private state
 MIDI -> Engine controls -> held keys -> active physical pipes
     -> renderInternal -> fillWind (reservoirs, output clock) -> fillPitchWind (source clocks)
-    -> mixGroup -> mixPipe -> pitch conversion
+    -> mixSegments -> mixPipe -> Pipe::render -> pitch conversion
     -> image sources -> shared late reverberation -> gain -> output-rate conversion
 ```
 
