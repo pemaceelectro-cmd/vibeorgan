@@ -1,6 +1,5 @@
 #pragma once
 #include "PipeStereo.h"
-#include "sdn/SdnPresetId.h"
 #include <array>
 #include <bitset>
 #include <vector>
@@ -10,6 +9,9 @@
 #include <cstdint>
 
 namespace organ {
+// Late reverberation shared by all zones: one feedback delay network, or two
+// coupled volumes with a double-slope decay (reverb/LateReverb.h).
+enum class LateNetwork { Single = 0, Coupled = 1 };
 constexpr int maxDivisions = 5, maxStops = 64, maxZones = 2 * maxDivisions;
 struct Division {
     std::string name;
@@ -34,26 +36,13 @@ public:
     void enableFixedLatency(bool enabled) noexcept;
     void setSafetyClip(bool enabled) noexcept;
     void setReverbBypass(bool enabled) noexcept;
-    // Control thread only, before publishing the engine. Selects the shared late
-    // network and, for the SDN, rebuilds it with the given space (in the room
-    // of a version 6 bank, otherwise with the preset's own geometry). The SDN
-    // takes its decay from the room's RT60 bands and allocates its buffers here.
-    // Returns false and keeps the current model if the SDN cannot be prepared.
-    bool selectLateReverb(LateReverbModel model,
-                          sdn::SdnPreset preset = sdn::SdnPreset::ChapelNeutral);
-    // Control thread; safe while the audio thread renders. Builds the SDN once,
-    // in the authored space, and publishes it atomically. Load does this when
-    // the document selects the SDN. Returns false with a message on failure.
-    bool prepareLateReverb(std::string *error = nullptr);
-    bool lateReverbPrepared() const noexcept;
-    // Real-time safe. Takes effect at the next block: the new network receives
-    // the excitation and the previous one decays freely, so nothing is cut.
-    // The shared FDN is no longer offered to users: it remains only as an
-    // internal reference for tests and measurements. Load prepares the SDN.
-    void setLateReverbModel(LateReverbModel model) noexcept;
-    // Requested model, and the default (always the SDN).
-    LateReverbModel lateReverbModel() const noexcept;
-    LateReverbModel defaultLateReverbModel() const noexcept;
+    // Real-time safe. The new network receives the sound from the next block on
+    // and the previous one decays freely, so nothing is cut. Both have the T30
+    // and the late energy of the document.
+    void setLateNetwork(LateNetwork network) noexcept;
+    LateNetwork lateNetwork() const noexcept;
+    // The document's choice.
+    LateNetwork defaultLateNetwork() const noexcept;
     // Live trims (dB, -80 = off, at most +12) on top of the document's direct,
     // early and late gains. Real-time safe, smoothed per sample.
     void setAcousticBalanceDb(double directDb, double earlyDb, double lateDb) noexcept;

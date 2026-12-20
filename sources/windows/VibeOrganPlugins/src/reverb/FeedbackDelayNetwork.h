@@ -1,0 +1,65 @@
+#pragma once
+// One 32-line feedback delay network with a frequency-dependent decay.
+//
+// Once per sample: 32 delays -> a short all-pass in every line -> an eight-band
+// attenuation filter per line -> random signs and a 32 x 32 Hadamard matrix ->
+// back into the delays with the two inputs. The outputs are two rows of the
+// Hadamard product, hence orthogonal: left and right are decorrelated.
+//
+// The matrix is orthogonal and constant, the all-passes are lossless and every
+// attenuation filter stays below 1 over the complete frequency range, so the
+// network is stable. It is not modulated: a moving matrix or moving delays make
+// held organ notes fluctuate by 5 to 6 dB, against less than 2 dB here.
+//
+// prepare() designs and allocates. process() and reset() never allocate.
+// Filters run in single precision, four lines at a time (Float4.h).
+#include "BandFilter.h"
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace organ::reverb {
+
+inline constexpr int fdnLines = 32;
+
+struct FdnSettings {
+    double sampleRate = 48000;
+    BandArray rt60 = uniformBands(2);
+    // Energy of the impulse response of one input at each output, per band,
+    // relative to white noise of the same energy.
+    BandArray energy = uniformBands(1);
+    double meanDelay = .05; // seconds
+    std::uint32_t seed = 1; // delays and signs
+};
+
+class FeedbackDelayNetwork {
+public:
+    void prepare(const FdnSettings &settings);
+    void reset() noexcept;
+    // Adds `frames` stereo samples to the outputs.
+    void process(const float *left, const float *right, float *outLeft, float *outRight,
+                 int frames) noexcept;
+
+    double totalDelay() const noexcept { return totalDelay_; } // seconds, all lines
+    std::size_t delay(int line) const noexcept { return delay_[line]; }
+    double peakGain(int line) const noexcept { return peak_[line]; }
+
+private:
+    struct alignas(32) Lines {
+        float v[fdnLines]{};
+    };
+    struct Section {
+        Lines b0, b1, b2, a1, a2, z1, z2;
+    };
+    std::array<Section, shelfCount> sections_;
+    Lines gain_, inputLeft_, inputRight_, sign_;
+    std::array<std::uint32_t, fdnLines> delay_{}, allpassDelay_{}, offset_{}, allpassOffset_{},
+        mask_{}, allpassMask_{};
+    std::array<double, fdnLines> peak_{};
+    std::vector<float> memory_, allpassMemory_;
+    std::array<BandFilter, 2> output_;
+    std::uint32_t position_ = 0;
+    double totalDelay_ = 0;
+};
+
+} // namespace organ::reverb

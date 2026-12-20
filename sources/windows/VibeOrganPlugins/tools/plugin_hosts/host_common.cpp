@@ -40,7 +40,7 @@ template <class T> void put(std::vector<uint8_t> &b, T v) {
 // Same layout as VibeOrgan::SerializeState: bank, stop flags, routes, couplers and
 // tremulants per division, zone stereo, then the nine plug-in parameters.
 std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std::string &info,
-                               bool &usesSdn) {
+                               bool &coupled) {
     std::string text(bank.begin(), bank.end());
     for (size_t at; (at = text.find("\r\n")) != std::string::npos;)
         text.erase(at, 1);
@@ -48,15 +48,15 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
     std::string version;
     int sampleRate = 0, outputRate = 0, divisions = 0, zones = 0, stops = 0;
     head >> version;
-    if (version == "ORGAN_NATIVE_5" || version == "ORGAN_NATIVE_6" || version == "ORGAN_NATIVE_7") {
-        int windModel = 0; // Versions 5 to 7 write the wind-model flag after the version word.
+    if (version.size() == 14 && version.back() >= '5') {
+        int windModel = 0; // Versions 5 and later write the wind-model flag after the version word.
         head >> windModel;
     }
     head >> sampleRate >> outputRate >> divisions >> zones >> stops;
     info = version + " stops=" + std::to_string(stops) + " divisions=" + std::to_string(divisions) +
            " zones=" + std::to_string(zones);
-    usesSdn = text.rfind("\nACOUSTICS 1 ") != std::string::npos;
-    info += usesSdn ? " late=SDN" : " late=FDN";
+    coupled = text.rfind("\nACOUSTICS 1 ") != std::string::npos;
+    info += coupled ? " late=coupled" : " late=single";
     std::vector<uint8_t> b;
     put<int32_t>(b, kStateMagic);
     put<int32_t>(b, int32_t(text.size()));
@@ -75,8 +75,8 @@ std::vector<uint8_t> makeState(std::vector<uint8_t> bank, bool bypassSuffix, std
         put<double>(b, 50.0);
         put<int32_t>(b, 0);
     }
-    // Wet, Gain, A4, Temperament, Width, authored late engine, direct, early and late levels.
-    for (double v : {-6.0, 0.0, 440.0, 0.0, 50.0, usesSdn ? 1.0 : 0.0, 0.0, 0.0, 0.0})
+    // Wet, Gain, A4, Temperament, Width, authored late network, direct, early and late levels.
+    for (double v : {-6.0, 0.0, 440.0, 0.0, 50.0, coupled ? 1.0 : 0.0, 0.0, 0.0, 0.0})
         put<double>(b, v);
     if (bypassSuffix)
         put<int32_t>(b, 0);
@@ -234,8 +234,8 @@ int runTests(const HostOptions &o, const HostFactory &make) {
         rep.line("FAIL", "read bank", o.bankPath);
         return 1;
     }
-    bool usesSdn = false;
-    const auto blob = makeState(bank, o.stateHasBypassSuffix, bankInfo, usesSdn);
+    bool coupled = false;
+    const auto blob = makeState(bank, o.stateHasBypassSuffix, bankInfo, coupled);
     std::printf("   bank: %s (%zu bytes), state blob %zu bytes\n", bankInfo.c_str(), bank.size(),
                 blob.size());
     auto fresh = [&](const char *what) -> std::unique_ptr<PluginHost> {
@@ -246,8 +246,8 @@ int runTests(const HostOptions &o, const HostFactory &make) {
         return h;
     };
     const double sr = 48000;
-    // Keep the 60 dB decay check and give long architectural spaces time to release.
-    const double chordSeconds = usesSdn ? 20.0 : 8.0;
+    // Keep the 60 dB decay check and give large churches time to release.
+    const double chordSeconds = coupled ? 20.0 : 8.0;
     const auto cMajor = chord(sr, 0.1, 2.1, {48, 52, 55, 60});
 
     // 1. Instantiation and default state.

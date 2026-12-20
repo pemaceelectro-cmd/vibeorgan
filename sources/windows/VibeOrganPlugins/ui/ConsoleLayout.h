@@ -37,8 +37,11 @@ inline Rect tab(int i) noexcept {
     const float x = 18.f + 117.f * i;
     return {x, 55, x + 112, 82};
 }
-// Acoustics page: late engine banner, then the direct / early / late sliders.
-constexpr Rect lateEngine{18, 132, 718, 172};
+// Acoustics page: the two late networks, then the direct / early / late sliders.
+constexpr Rect lateNetwork(int i) {
+    const float x = 18.f + 354.f * i;
+    return {x, 132, x + 346, 172};
+}
 inline Rect acousticLevel(int i) noexcept {
     const float y = 236.f + 58.f * i;
     return {18, y, 718, y + 52};

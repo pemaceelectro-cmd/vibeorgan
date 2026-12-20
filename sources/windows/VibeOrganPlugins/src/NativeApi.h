@@ -26,10 +26,10 @@ VO_API void vo_wet(void *, double);
 VO_API void vo_gain(void *, double);
 VO_API void vo_width(void *, double);
 VO_API void vo_bypass(void *, int);
-// ABI 3. Late engine: 1 = Architectural SDN, the only engine offered (load
-// prepares it); 0 selects the internal FDN reference, for tests only. Returns
-// 0 with vo_error on failure. The previous network decays.
-VO_API int vo_late_model(void *, int model);
+// Late reverberation: 0 = one feedback delay network, 1 = two coupled volumes.
+// Returns 0 for another value. The previous network decays. vo_late_default is
+// the document's choice. ABI 5.
+VO_API int vo_late_network(void *, int network);
 VO_API int vo_late_default(void *);
 // Live direct / early / late trims in dB (-80 = off, at most +12), smoothed.
 VO_API void vo_balance(void *, double direct, double early, double late);

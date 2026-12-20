@@ -46,16 +46,10 @@ class NativeEngine(NativeHandle):
             raise RuntimeError('Native acoustic render failed')
         return output
 
-    LATE_MODELS = ('FDN reference (tests only)', 'Architectural SDN')
-
-    def set_late_model(self, model):
-        """1 = Architectural SDN, the late engine of every instrument (selected on
-        load); 0 = internal FDN reference, for tests and measurements only. The
-        previous network decays freely."""
-        if model not in (0, 1):
-            raise ValueError('Late engine must be 0 (FDN) or 1 (SDN)')
-        if not self.call('late_model', model):
-            raise _error(self.lib)
+    def set_late_network(self, network):
+        """0 = one feedback delay network, 1 = two coupled volumes. The previous network decays freely."""
+        if not self.call('late_network', int(network)):
+            raise ValueError('Late network must be 0 (single) or 1 (coupled)')
 
     def set_balance(self, direct_db=0., early_db=0., late_db=0.):
         """Live trims in dB on top of the document gains (-80 = off, at most +12)."""

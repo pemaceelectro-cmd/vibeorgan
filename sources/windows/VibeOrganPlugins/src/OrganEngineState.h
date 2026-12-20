@@ -11,7 +11,7 @@
 #include "dsp/PipeModel.h"
 #include "dsp/RoomAcoustics.h"
 #include "dsp/Tremulant.h"
-#include "sdn/SdnPresets.h"
+#include "reverb/LateReverb.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -112,43 +112,19 @@ struct Engine::Impl {
     std::vector<Division> divs;
     std::vector<StopInfo> stops;
     std::vector<Room> rooms;
-    // Acoustic layout of a version 6 bank (absent in older banks).
-    struct AcousticLayout {
-        bool present = false;
-        int model = 0, space = int(sdn::SdnPreset::ChurchNeutral);
-        int decay = 0; // 0: the space's own decay and size, 1: the room's RT60, scaled space
-        double extraPredelay = 0; // samples, authored predelay of the late field
-        double directGain = 1, lineAllpass = -1, outputStages = -1, outputGain = -1,
-               outputScale = -1, temperature = 20, humidity = 50;
-        sdn::Vec3 size, microphone[2];
-        sdn::SdnDirectivity pattern[2];
-        std::vector<sdn::Vec3> zones;
-    } acoustic;
-    // Shared late networks. The FDN lives in rooms[0]; the SDN is owned here and
-    // published through sdnLive (prepared once, never replaced while published).
-    std::atomic<int> requestedLate{0};
-    LateReverbModel lateModel = LateReverbModel::SharedFdn; // audio thread
-    std::unique_ptr<sdn::SdnNetwork> sdnNetwork;
-    std::atomic<sdn::SdnNetwork *> sdnLive{nullptr};
-    sdn::SdnNetwork *sdn = nullptr; // audio thread copy of sdnLive
-    bool sdnZoneBuses = false;      // two buses per zone (version 6) or one summed source
-    std::uint64_t sdnRemaining = 0, sdnTailSamples = 0;
-    double sdnInputMix = 0.;
-    std::array<double, 2 * maxZones> sdnBuses{};
+    // Late reverberation of all zones, prepared on load.
+    reverb::LateReverb late;
+    LateNetwork authoredNetwork = LateNetwork::Coupled;
+    struct Acoustics; // layout trailer of the bank (OrganEngine.cpp)
+    void readAcoustics(Reader &r, bool chests);
+    void prepareLate(const Acoustics &a);
+    double directGain = 1;
+    // Wet fraction: target, smoothed value and the gains derived from it.
+    double targetWet = 0, wet = 0, dryGain = 1, wetGain = 0, wetSmooth = 0;
+    void updateWetGains() noexcept;
     // Live balance: targets set by setAcousticBalanceDb, smoothed per sample.
     std::array<std::atomic<double>, 3> balanceTarget{};
     std::array<double, 3> balance{1, 1, 1};
-    double secondOrder = 1;
-    detail::EarlyMix earlyMix;
-    sdn::SdnSettings sdnSettings(sdn::SdnPreset preset) const;
-    bool buildSdn(sdn::SdnPreset preset, std::unique_ptr<sdn::SdnNetwork> &network,
-                  std::string &error) const;
-    // Block start (audio thread): adopt a published SDN and the requested model.
-    void syncLate() noexcept;
-    // Per sample, before the early ticks.
-    void advanceBalance() noexcept;
-    // Shared late field of all zones, after the early ticks of the sample.
-    void lateTick(double excite, bool sounding, double &left, double &right) noexcept;
     std::vector<Pipe> pipes;
     // Precomputed key index; never rebuild it in real time.
     std::array<std::vector<int>, 128> byNote;
@@ -194,6 +170,12 @@ struct Engine::Impl {
     void fillPitchWind(double (*out)[maxDivisions], int needed, int k, double rate,
                        Trem *tremulants) noexcept;
     void restartPitchWind() noexcept;
+
+    // Direct sound, early reflections and late field of at most Room::maximumFrames
+    // frames. `used` tells which samples of each zone may differ from zero.
+    using ZoneActivity = bool[PitchResampler::zones][PitchResampler::tile];
+    void renderRoom(const PitchResampler::Frame *zones, const ZoneActivity &used, int frames,
+                    double *left, double *right) noexcept;
 };
 
 } // namespace organ

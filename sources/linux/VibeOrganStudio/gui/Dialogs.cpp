@@ -21,6 +21,7 @@
 #include <cmath>
 #include <memory>
 #include <regex>
+#include <tuple>
 
 namespace studio::gui {
 namespace {
@@ -439,7 +440,7 @@ void StudioWindow::organTools() {
     auto* layout = new QVBoxLayout(d);
     button(layout, "Room, microphones, 8-band decay and absorption",
            [this] { fieldsDialog("organ", "/acoustics/room", "Room settings"); });
-    button(layout, "Late reverberation (Architectural SDN)", [this] { lateEngineDialog(); });
+    button(layout, "Late reverberation", [this] { lateEngineDialog(); });
     button(layout, "Load room preset", [this] { loadRoomPreset(); });
     button(layout, "Zone placement / pipe stereo", [this] { zoneDialog(); });
     button(layout, "Global stereo width",
@@ -603,12 +604,10 @@ void StudioWindow::zoneDialog() {
     d->show();
 }
 
-// Late reverberation (the Architectural SDN, the only engine): space and decay source, direct
-// level, all-pass diffusion and air. Each continuous value has a slider and an entry kept in
-// step. Diffusion values of -1 follow the selected space; the spaces and their defaults come
-// from the C++ preset library (sdn_spaces).
+// Late reverberation: one or two coupled volumes, direct level and air. Each continuous value
+// has a slider and an entry kept in step.
 void StudioWindow::lateEngineDialog() {
-    auto* d = dialog("late", "Late reverberation: Architectural SDN", 600, 500, true);
+    auto* d = dialog("late", "Late reverberation", 600, 400, true);
     auto* outer = new QVBoxLayout(d);
     const auto apply = buildLateEngine(d, outer);
     outer->addStretch(1);
@@ -628,158 +627,97 @@ std::function<void()> StudioWindow::buildLateEngine(QWidget* d, QVBoxLayout* out
             ValueSlider* slider = nullptr;
             Entry* entry = nullptr;
             double lo = 0, hi = 1;
-            bool integer = false;
         };
-        std::vector<std::string> spaceOrder;
-        std::map<std::string, std::string> spaceNames;
-        std::map<std::string, std::vector<double>> spaceDiffusion;
         std::map<std::string, std::string> option;
         std::map<std::string, Control> controls;
-        QComboBox* space = nullptr;
-        QComboBox* decay = nullptr;
-        QCheckBox* defaults = nullptr;
+        QComboBox* network = nullptr;
     };
-    static const std::vector<std::string> diffusionKeys = {
-        "sdn_line_allpass", "sdn_output_allpass_stages", "sdn_output_allpass_gain",
-        "sdn_output_allpass_scale"};
-    static const std::map<std::string, std::string> decayNames = {
-        {"space", "Space (calibrated decay and size)"}, {"room", "Room (RT60 bands, scaled space)"}};
-
     auto late = std::make_shared<Late>();
-    for (const auto& r : rows(call({"sdn_spaces"}))) {
-        late->spaceNames[r.at(0)] = r.at(1);
-        late->spaceDiffusion[r.at(0)] = {toNumber(r.at(2)), toNumber(r.at(3)), toNumber(r.at(4)),
-                                         toNumber(r.at(5))};
-        late->spaceOrder.push_back(r.at(0));
-    }
-    std::map<std::string, std::tuple<double, double, bool>> bounds;
+    std::map<std::string, std::pair<double, double>> bounds;
     for (const auto& r : rows(call({"room_options"}))) {
         late->option[r.at(0)] = r.at(1);
-        bounds[r.at(0)] = {toNumber(r.at(2)), toNumber(r.at(3)), r.at(4) == "1"};
+        bounds[r.at(0)] = {toNumber(r.at(2)), toNumber(r.at(3))};
     }
     auto* grid = new QGridLayout;
     outer->addLayout(grid);
-    late->space = new QComboBox;
-    late->space->setObjectName("lateSpace");
-    for (const auto& key : late->spaceOrder)
-        late->space->addItem(q(late->spaceNames[key]), q(key));
-    late->space->setCurrentIndex(late->space->findData(q(late->option["sdn_space"])));
-    late->decay = new QComboBox;
-    late->decay->addItem(q(decayNames.at("space")), "space");
-    late->decay->addItem(q(decayNames.at("room")), "room");
-    late->decay->setCurrentIndex(late->decay->findData(q(late->option["sdn_decay"])));
-    grid->addWidget(new QLabel("SDN space"), 1, 0);
-    grid->addWidget(late->space, 1, 1, Qt::AlignLeft);
-    grid->addWidget(new QLabel("SDN decay"), 2, 0);
-    grid->addWidget(late->decay, 2, 1, 1, 2, Qt::AlignLeft);
+    late->network = new QComboBox;
+    late->network->setObjectName("lateNetwork");
+    late->network->addItem("Single volume (one FDN)", "single");
+    late->network->addItem("Coupled volumes (two FDNs)", "coupled");
+    late->network->setCurrentIndex(late->network->findData(q(late->option["late_network"])));
+    grid->addWidget(new QLabel("Volumes"), 1, 0);
+    grid->addWidget(late->network, 1, 1, Qt::AlignLeft);
 
-    auto format = [late](const std::string& name, double value) {
-        const auto& c = late->controls[name];
-        return c.integer ? std::to_string(static_cast<long>(std::lround(value)))
-                         : gui::format("%.3g", value);
-    };
+    auto format = [](double value) { return gui::format("%.3g", value); };
     auto entered = [late, format](const std::string& name) {
         auto& c = late->controls[name];
         const auto text = s(c.entry->text().trimmed());
         if (!isNumber(text)) {
-            c.entry->setText(q(format(name, c.slider->number())));
+            c.entry->setText(q(format(c.slider->number())));
             return;
         }
         const double value = std::clamp(toNumber(text), c.lo, c.hi);
         c.slider->setNumber(value);
-        c.entry->setText(q(format(name, value)));
+        c.entry->setText(q(format(value)));
     };
-    int line = 3;
-    auto slider = [&](const std::string& name, const QString& label, double lo, double hi,
-                      bool integer, double value) {
+    int line = 1;
+    const std::vector<std::pair<std::string, QString>> sliders = {
+        {"coupled_decay_ratio", "Decay of the second volume (× the first)"},
+        {"coupled_level_db", "Level of the second volume (dB)"},
+        {"direct_gain", "Direct level (dB)"},
+        {"air_temperature", "Air temperature (°C)"},
+        {"air_humidity", "Relative humidity (%)"}};
+    for (const auto& [name, label] : sliders) {
         auto& c = late->controls[name];
-        c.lo = lo;
-        c.hi = hi;
-        c.integer = integer;
+        std::tie(c.lo, c.hi) = bounds[name];
+        double value = toNumber(late->option[name]);
+        if (name == "direct_gain") {
+            std::tie(c.lo, c.hi) = std::pair{-24., 12.};
+            value = value > 0 ? 20 * std::log10(value) : -80;
+        }
         c.slider = new ValueSlider;
-        c.slider->setBounds(lo, hi, integer);
+        c.slider->setBounds(c.lo, c.hi, false);
         c.slider->setMinimumWidth(260);
-        c.slider->setNumber(std::clamp(value, lo, hi));
+        c.slider->setNumber(std::clamp(value, c.lo, c.hi));
         c.entry = new Entry({}, 9);
-        c.entry->setText(q(format(name, value)));
-        c.slider->moved = [late, name, format](double v) {
-            late->controls[name].entry->setText(q(format(name, v)));
+        c.entry->setText(q(format(value)));
+        c.slider->moved = [late, name = name, format](double v) {
+            late->controls[name].entry->setText(q(format(v)));
         };
-        c.entry->enter = [entered, name] { entered(name); };
-        connect(c.entry, &QLineEdit::editingFinished, d, [entered, name] { entered(name); });
+        c.entry->enter = [entered, name = name] { entered(name); };
+        connect(c.entry, &QLineEdit::editingFinished, d, [entered, name = name] { entered(name); });
         ++line;
         grid->addWidget(new QLabel(label), line, 0);
         grid->addWidget(c.slider, line, 1);
         grid->addWidget(c.entry, line, 2);
-    };
-    const double direct = toNumber(late->option["direct_gain"], 1);
-    slider("direct_gain", "Direct level (dB)", -24, 12, false,
-           direct > 0 ? 20 * std::log10(direct) : -80);
-    bool allSet = true;
-    for (const auto& key : diffusionKeys)
-        allSet = allSet && toNumber(late->option[key], -1) >= 0;
-    late->defaults = new QCheckBox("Use the all-pass defaults of the selected space");
-    late->defaults->setChecked(!allSet);
-    grid->addWidget(late->defaults, ++line, 0, 1, 3);
-    const std::vector<std::tuple<std::string, QString>> sliders = {
-        {"sdn_line_allpass", "Line all-pass gain (0 = off)"},
-        {"sdn_output_allpass_stages", "Output all-pass stages"},
-        {"sdn_output_allpass_gain", "Output all-pass gain"},
-        {"sdn_output_allpass_scale", "Output delay scale"},
-        {"air_temperature", "Air temperature (°C)"},
-        {"air_humidity", "Relative humidity (%)"}};
-    for (const auto& [name, label] : sliders) {
-        auto [lo, hi, integer] = bounds.count(name) ? bounds[name]
-                                                    : std::tuple<double, double, bool>{0, 1, false};
-        if (name == "sdn_line_allpass" || name == "sdn_output_allpass_gain")
-            std::tie(lo, hi, integer) = std::tuple{0., .9, false};
-        if (name == "sdn_output_allpass_stages")
-            std::tie(lo, hi, integer) = std::tuple{0., 6., true};
-        if (name == "sdn_output_allpass_scale")
-            std::tie(lo, hi, integer) = std::tuple{.25, 3., false};
-        slider(name, label, lo, hi, integer, toNumber(late->option[name]));
     }
-    auto spaceKey = [late] {
-        const auto key = s(late->space->currentData().toString());
-        return key.empty() ? std::string("church_neutral") : key;
-    };
-    auto defaultsChanged = [late, spaceKey, format] {
-        const bool on = late->defaults->isChecked();
-        const auto& diffusion = late->spaceDiffusion[spaceKey()];
-        for (std::size_t i = 0; i < diffusionKeys.size(); ++i) {
-            auto& c = late->controls[diffusionKeys[i]];
-            c.slider->setEnabled(!on);
-            c.entry->setEnabled(!on);
-            if ((on || toNumber(late->option[diffusionKeys[i]], -1) < 0) && i < diffusion.size()) {
-                c.slider->setNumber(diffusion[i]);
-                c.entry->setText(q(format(diffusionKeys[i], diffusion[i])));
-            }
+    auto networkChanged = [late] {
+        const bool coupled = late->network->currentData().toString() == "coupled";
+        for (const char* name : {"coupled_decay_ratio", "coupled_level_db"}) {
+            late->controls[name].slider->setEnabled(coupled);
+            late->controls[name].entry->setEnabled(coupled);
         }
     };
-    connect(late->defaults, &QCheckBox::toggled, d, defaultsChanged);
-    connect(late->space, qOverload<int>(&QComboBox::activated), d, defaultsChanged);
-    defaultsChanged();
+    connect(late->network, qOverload<int>(&QComboBox::currentIndexChanged), d, networkChanged);
+    networkChanged();
     grid->addWidget(
-        wrapped("Space: the calibrated decay and size of the space, zones and microphones placed "
-                "proportionally in it. Room: the room's RT60 bands, the space scaled to the room "
-                "box. Chapels, churches and cathedrals couple their volumes through their arches; "
-                "the listener's volume follows the decay. Gain bands apply at the output. Wet at "
-                "100 % removes the direct sound."),
+        wrapped("A single volume decays evenly. Coupled volumes (nave with choir, transepts or "
+                "galleries) start with a faster decay and end with the slower, weaker one of the "
+                "volumes behind the arches. Both modes keep the RT60 bands of the room as T30, and "
+                "the same late energy. Wet at 100 % removes the direct sound."),
         ++line, 0, 1, 3);
     grid->setColumnStretch(1, 1);
-    return [this, late, entered, spaceKey] {
+    return [this, late, entered] {
         for (auto& [name, control] : late->controls)
             entered(name);
-        std::vector<std::string> args = {"room_options_set", "sdn_space", spaceKey(), "sdn_decay",
-                                         s(late->decay->currentData().toString())};
-        const double db = late->controls["direct_gain"].slider->number();
-        args.insert(args.end(), {"direct_gain", shortest(std::min(4., std::pow(10., db / 20.)))});
-        for (const auto& key : diffusionKeys)
-            args.insert(args.end(), {key, late->defaults->isChecked()
-                                              ? std::string("-1")
-                                              : shortest(late->controls[key].slider->number())});
-        for (const char* key : {"air_temperature", "air_humidity"})
-            args.insert(args.end(), {key, shortest(late->controls[key].slider->number())});
+        std::vector<std::string> args = {"room_options_set", "late_network",
+                                         s(late->network->currentData().toString())};
+        for (const auto& [name, control] : late->controls) {
+            const double value = control.slider->number();
+            args.insert(args.end(), {name, shortest(name == "direct_gain"
+                                                        ? std::min(4., std::pow(10., value / 20.))
+                                                        : value)});
+        }
         safe(args);
         invalidate();
         refreshAll();

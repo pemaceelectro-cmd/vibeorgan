@@ -58,7 +58,9 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
                 fail("acoustic zone IDs and order must match the instrument");
         acoustics["zones"] = std::move(edited);
     }
-    auto &r = at(acoustics, "room");
+    auto &r = acoustics["room"];
+    if (const auto problem = reverb::upgradeLegacyRoom(r); !problem.empty())
+        fail(problem);
     for (auto &b : schema::room)
         val(r, b.name, b.lo, b.hi);
     if (val(r, "mz") >= val(r, "height"))
@@ -113,20 +115,13 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
         for (const auto &w : (*wind)["reservoirs"])
             bellows = bellows || (w.is_object() && w.contains("bellows"));
     auto imgs = images();
-    Sos filters;
-    for (int b = 0; b < 8; ++b) {
-        double center = 62.5 * std::pow(2., b), low = b ? center / std::sqrt(2.) : 0,
-               high = b == 7 ? 0 : center * std::sqrt(2.);
-        auto f = design::butter(8, low, high, sr);
-        f.resize(8, Biquad{1, 0, 0, 1, 0, 0});
-        filters.insert(filters.end(), f.begin(), f.end());
-    }
     std::ostringstream out;
     out.imbue(std::locale::classic());
     // Version 5: version 3/4 layout (wind model flag first) plus per-pipe character.
     // Version 6: version 5 plus the acoustic layout trailer before END.
     // Version 7: version 6 plus the jet drive record after each pipe's character.
-    out << std::setprecision(17) << "ORGAN_NATIVE_7 " << (bellows ? 2 : int(windModel)) << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
+    // Version 8: late network options and the images of both ends of each windchest.
+    out << std::setprecision(17) << "ORGAN_NATIVE_8 " << (bellows ? 2 : int(windModel)) << ' ' << sr << ' ' << outputRate << ' ' << ds.size()
         << ' ' << zn.size() << ' ' << stops.size() << ' ' << imgs.size() << '\n';
     name(out, text(root, "name"));
     out << val(root, "master_gain", 0, 16) << ' ' << width << '\n';
@@ -167,7 +162,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
         name(out, zn[i]);
         out << index(ds, division(zn[i])) << '\n'
             << std::pow(10., val(zones[i], "gain_db", -60, 12) / 20) << '\n';
-        room(out, r, zones[i], sr, imgs, filters);
+        room(out, r, zones[i], sr, imgs);
         const auto &p = placements[i];
         out << p.width << ' ' << int(p.layout) << '\n';
         array(out, p.positions);
@@ -247,7 +242,7 @@ std::string compileDocumentImpl(const fs::path &path, int outputRate, StopRanks 
             }
         }
     }
-    acousticLayout(out, r, zones, sr);
+    acousticLayout(out, r, zones, sr, imgs);
     out << "END\n";
     auto bank = out.str();
     if (rankMetadata)

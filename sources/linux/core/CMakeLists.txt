@@ -50,20 +50,11 @@ add_library(organ_core STATIC
     ${engine}/PipeCompiler.cpp
     ${engine}/RoomCompiler.cpp
     ${engine}/CoefficientDesign.cpp
-    ${engine}/sdn/SdnTopology.cpp
-    ${engine}/sdn/SdnGeometry.cpp
-    ${engine}/sdn/SdnCoupling.cpp
-    ${engine}/sdn/SdnAtmosphere.cpp
-    ${engine}/sdn/SdnFilters.cpp
-    ${engine}/sdn/SdnDecayAnalysis.cpp
-    ${engine}/sdn/SdnNetwork.cpp
-    ${engine}/sdn/SdnPresets.cpp
-    ${engine}/sdn/SdnRoomMetrics.cpp)
+    ${engine}/reverb/Atmosphere.cpp
+    ${engine}/reverb/BandFilter.cpp
+    ${engine}/reverb/FeedbackDelayNetwork.cpp
+    ${engine}/reverb/LateReverb.cpp)
 target_include_directories(organ_core PUBLIC ${engine})
-option(ORGAN_SDN_PROFILE "Sample acoustic stage timings for the offline audit" OFF)
-if(ORGAN_SDN_PROFILE)
-    target_compile_definitions(organ_core PUBLIC ORGAN_SDN_PROFILE)
-endif()
 target_link_libraries(organ_core PRIVATE nlohmann_json::nlohmann_json PUBLIC Threads::Threads)
 set_target_properties(organ_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_options(organ_core PRIVATE -Wall -Wextra -Wpedantic)
@@ -156,9 +147,6 @@ organ_tool(organ_jet_benchmark benchmark_jet_drive.cpp LINK organ_core nlohmann_
 # A/B measurement of the jet-drive mouth couplings (docs/jet_drive/06_IMPEDANCE_COUPLING.md).
 organ_tool(jet_coupling_ab jet_coupling_ab.cpp LINK organ_core)
 organ_tool(organ_late_reverb_benchmark benchmark_late_reverb.cpp LINK organ_core)
-organ_tool(sdn_audit sdn_audit.cpp LINK organ_core nlohmann_json::nlohmann_json)
-add_executable(sdn_calibrate engine/tools/sdn_calibration/sdn_calibrate.cpp)
-target_link_libraries(sdn_calibrate PRIVATE organ_core nlohmann_json::nlohmann_json)
 
 if(BUILD_TESTING)
     organ_tool(console_layout_test console_layout_test.cpp LINK organ_console_layout TEST)
@@ -166,7 +154,7 @@ if(BUILD_TESTING)
     organ_tool(render_tile_test render_tile_test.cpp LINK organ_core TEST)
     organ_tool(pitch_resampler_test pitch_resampler_test.cpp TEST)
     organ_tool(fast_tanh_test fast_tanh_test.cpp TEST)
-    organ_tool(sdn_test sdn_test.cpp LINK organ_core TEST)
+    organ_tool(reverb_test reverb_test.cpp LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(acoustic_integration_test acoustic_integration_test.cpp
                LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(character_test character_test.cpp LINK organ_core nlohmann_json::nlohmann_json TEST)
@@ -178,15 +166,12 @@ if(BUILD_TESTING)
     add_test(NAME realtime_exchange_regression COMMAND realtime_exchange_test)
     add_test(NAME pitch_resampler_regression COMMAND pitch_resampler_test)
     add_test(NAME fast_tanh_regression COMMAND fast_tanh_test)
-    add_test(NAME sdn_regression COMMAND sdn_test)
+    add_test(NAME reverb_regression COMMAND reverb_test)
     add_test(NAME jet_drive_regression COMMAND jet_drive_test)
     # With the test instrument, also checks that it still compiles and loads.
     add_test(NAME resonator_impedance_regression
              COMMAND resonator_impedance_test "${ORGAN_TEST_BANK}")
     add_test(NAME jet_coupling_regression COMMAND jet_coupling_test)
-    add_test(NAME sdn_calibration_studio
-             COMMAND sdn_calibrate --strict --only studio_clear,studio_neutral,studio_warm
-                     --report "${CMAKE_CURRENT_BINARY_DIR}/sdn_calibration_studio.json")
     if(ORGAN_TEST_BANK)
         add_test(NAME render_tile_regression COMMAND render_tile_test "${ORGAN_TEST_BANK}")
         add_test(NAME organ_core_regression COMMAND organ_core_test "${ORGAN_TEST_BANK}")

@@ -563,11 +563,18 @@ class OrganPanel final : public IControl {
     }
 
     void BuildAcousticsPage() {
-        Add(bounds(layout::lateEngine), "Late reverberation: Architectural SDN", {}, true, kTab);
+        const int network = int(p.GetParam(VibeOrgan::LateEngine)->Value() + .5);
+        const char *names[] = {"Single volume (one FDN)", "Coupled volumes (two FDNs)"};
+        for (int i = 0; i < 2; ++i)
+            Add(bounds(layout::lateNetwork(i)), names[i], [this, i] {
+                SetParameterFromUI(VibeOrgan::LateEngine, i);
+                itemsDirty = true;
+            }, network == i, kTab);
         Add({18, 182, 718, 226},
-            "Shared scattering network in the document's space, coupled volumes included",
+            network ? "Nave coupled to choir, transepts or galleries: two decays"
+                    : "One open volume: an even decay",
             {}, false, kCard,
-            "Space, RT60 bands and all-passes come from the organ file.");
+            "Same RT60 and late level in both modes. They come from the organ file.");
         Add({18, 410, 718, 432}, "Wet / dry at +24 dB removes the direct sound", {}, false, kMini);
     }
 
@@ -718,7 +725,7 @@ public:
                                       "Couplers  /  Choose which divisions a manual plays",
                                       "Tremulant  /  Adjust rate and depth for each division",
                                       "Tuning  /  Reference pitch, temperament and stereo width",
-                                      "Acoustics  /  Late reverberation engine and acoustic balance"};
+                                      "Acoustics  /  Late reverberation and acoustic balance"};
             DrawFittedText(g, TitleText(14), page == kTuning && showZones
                                ? "Zone placement" : headings[page], bounds(layout::settingsTitle));
         }

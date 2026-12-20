@@ -52,7 +52,7 @@ sources/windows/VibeOrganPlugins/src/
     NativeParameters.h       Indices nommés des coefficients natifs
     DspPrimitives.h          Biquads, délais, enveloppes
     PipeModel.h              Jet Drive et anches
-    RoomAcoustics.h          Réflexions et FDN commun
+    RoomAcoustics.h          Son direct et sources images de chaque zone
     Tremulant.h              Oscillateur de pression du vent
     WindSupply.h             Régulateur et soufflerie physique (Bellows)
 ```
@@ -70,12 +70,12 @@ MIDI + commandes console -> Engine::updateNote -> tuyaux actifs
                                                       |
                                somme des excitations tardives
                                                       |
-                                       Room::lateTick (FDN commun)
+                                       LateReverb::process (réverbération commune)
                                                       |
                                    gain, sortie stéréo, conversion FIR
 ```
 
-Le flux natif intermédiaire (actuellement `ORGAN_NATIVE_7`, avec l'indicateur de vent 2 quand un réservoir a un soufflet physique ; les versions 1 à 6 se chargent encore) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
+Le flux natif intermédiaire (actuellement `ORGAN_NATIVE_8`, avec l'indicateur de vent 2 quand un réservoir a un soufflet physique ; les versions 1 à 7 se chargent encore) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
 
 ## 3. Conventions des algorithmes DSP
 
@@ -123,9 +123,7 @@ L'ordre binaire/logique des coefficients est conservé. Ne jamais permuter les v
 
 ### VibeVerb — `RoomAcoustics.h`, `vibeverb_dsp.py`, `zone_audio.py`
 
-Chaque zone prépare sa propagation directe et ses premières réflexions. Les trajets sont stockés sous la forme de paires (délai, gain signé), par canal. Le trajet 0 est le direct. `earlyTick` additionne la sortie stéréo et retourne une excitation mono prédélayée et pondérée. Toutes les excitations sont additionnées avant `lateTick`.
-
-Une seule zone native alloue les mémoires du FDN commun (`network=true` pour la première zone). Les autres zones conservent leurs historiques précoces. Depuis 0.3.5, quatre filtres passe-tout de Schroeder en série (113, 79, 197 et 149 échantillons à 44,1 kHz) diffusent l'excitation tardive sommée avant la séparation en bandes ; ils augmentent la densité d'échos des 100 premières ms sans changer l'énergie tardive (voir `SHARED_FDN.md`). La partie tardive possède huit bandes, huit délais par bande et une diffusion par rotations orthogonales. Les gains sont calculés à partir du RT60. Le mélange wet tardif est appliqué une fois, après la sommation des excitations. En Python, `ZoneBus` utilise un `Engine` complet lorsqu'il n'y a qu'une source et des `EarlyZone` plus un `Engine` partagé lorsque plusieurs zones existent.
+Chaque zone prépare son son direct et ses premières réflexions. Les trajets sont stockés sous la forme de paires (délai, gain signé), par canal. Le trajet 0 est le direct. Les sources images d'ordre 1 et 2 sont calculées pour les deux extrémités du sommier vers les deux micros. Les excitations tardives de toutes les zones sont additionnées, puis traitées une seule fois par `reverb/LateReverb` : deux FDN de 32 lignes pour des volumes couplés, ou un seul (voir `REVERB_IMPLEMENTATION.md`). En Python, la référence garde un seul FDN modulé : `ZoneBus` utilise un `Engine` complet lorsqu'il n'y a qu'une source et des `EarlyZone` plus un `Engine` partagé lorsque plusieurs zones existent.
 
 Le tableau acoustique a 32 positions : indices 0 à 2 réservés, 3 taille, 4 diffusion, 5 prédélai, 6 gain précoce, 7 gain tardif, 8 largeur stéréo, 9 wet, 10 gain de sortie, 11 et 12 gains diffus des micros, 13 à 20 RT60, 21 à 28 gains de bandes, 29 modulation, 30 spin, 31 wander. Les positions C++ sont nommées dans `NativeParameters.h` ; le contrat est commenté dans `make_targets` en Python.
 
@@ -153,7 +151,7 @@ Le rendu par tuiles de 64 échantillons améliore la localité mémoire. Ne pas 
 | Modifier la non-linéarité | `FastTanh.h`, `fast_tanh.py` | Comparaison des deux approximations, accord et stabilité |
 | Modifier la physique d'un tuyau | `PipeModel.h` et modèle Python associé | Rendu individuel sur l'étendue, répétitions, extinction |
 | Modifier les paramètres de salle | `organ_layout.py`, `vibeverb_dsp.py`, compilateur natif | Impulsions, superposition, continuité par blocs |
-| Modifier le FDN | `RoomAcoustics.h`, `vibeverb_dsp.py` | Stabilité de boucle, RT60, niveau, mémoire, benchmarks ; recalibrer `late_gain` sur les cibles C80 si l'énergie précoce change |
+| Modifier la réverbération tardive | `reverb/`, `REVERB_IMPLEMENTATION.md` | Stabilité de boucle, RT60, niveau, mémoire, benchmarks ; recalibrer `late_gain` sur les cibles C80 si l'énergie précoce change |
 | Modifier l'interface clavier | `KeyboardLayout.h`, `ConsolePanel.cpp`, `ConsoleControls.h` | 16 512 étendues/types, MIDI et souris, Panic |
 | Modifier le format JSON | `OrganSchema.h`, `OrganDocument.cpp` et modèles Python | Lecture/écriture des exemples et versions de schéma |
 | Modifier le callback | `VibeOrgan.cpp`, `RealtimeExchange.h` | Concurrence, timing MIDI, plusieurs fréquences audio |

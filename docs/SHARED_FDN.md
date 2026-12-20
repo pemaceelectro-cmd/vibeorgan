@@ -1,5 +1,8 @@
 # Shared late FDN — VibeOrgan 0.0.1
 
+> **Scope.** This document describes the single modulated network of versions up to 0.3, which remains the
+> Python reference path. For the native engine, see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 Direct and early paths retain per-zone geometry, gain and physical propagation.
 Each zone's late excitation is tapped at its own predelay, weighted by zone gain,
 room output gain and late gain, then summed into a single eight-band, eight-line

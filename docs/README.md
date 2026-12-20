@@ -6,8 +6,6 @@ Pour la maintenance du code actuel, voir le [guide des modules](MAINTAINER_GUIDE
 
 VibeOrgan synthétise un orgue à tuyaux à partir de modèles physiques. Un même instrument peut être édité dans Studio, joué en temps réel dans une application native ou utilisé pour rendre une partition MIDI en WAV.
 
-> **Brevet américain.** La réverbération tardive de VibeOrgan est un réseau de délais à diffusion (SDN), breveté aux États-Unis (US 8,908,875 B2, jusqu’en 2032 environ selon Google Patents). Aux États-Unis, utiliser, diffuser ou développer VibeOrgan peut nécessiter une licence des titulaires du brevet. Aucun conseil en brevets n’a vérifié si VibeOrgan entre dans le champ des revendications. Détails : [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn) (en anglais) ; autres brevets : [PATENTS.md](../PATENTS.md) (en anglais).
-
 ## Téléchargement
 
 Installeurs Windows x64 : **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** (plugins et application autonome 0.6.6, Studio 0.6.6, VPO 0.6.6, avec `SHA256SUMS.txt`). La [dernière version](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) et [toutes les versions](https://github.com/pemaceelectro-cmd/vibeorgan/releases) sont sur GitHub.
@@ -56,9 +54,7 @@ Note MIDI ou touche de la console
   → réverbération tardive partagée, puis sortie stéréo
 ```
 
-Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. La réverbération tardive est un réseau de délais à diffusion (SDN, *scattering delay network*) partagé par toutes les zones : des nœuds placés sur les surfaces de la salle, reliés par des lignes à retard avec filtres d’absorption et passe-tout, et des volumes couplés par leurs ouvertures ([SDN_IMPLEMENTATION.md](SDN_IMPLEMENTATION.md), en anglais).
-
-**Brevet américain.** Le SDN est protégé aux États-Unis par le brevet US 8,908,875 B2 (De Sena, Cvetković, Hacıhabiboğlu). Selon Google Patents, il est en vigueur jusqu’au 2032-11-28 environ et n’a pas d’équivalent hors des États-Unis. Les revendications, la comparaison avec le SDN de VibeOrgan et les conséquences pour la diffusion sont dans [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Avant toute utilisation commerciale aux États-Unis, il faut demander l’avis d’un conseil en brevets.
+Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. Chaque zone a ses propres sources images, calculées pour les deux extrémités du sommier, et ses tuyaux sont répartis en stéréo. La réverbération tardive est commune à toutes les zones : deux réseaux de délais à rétroaction (FDN) pour des volumes couplés, ou un seul au choix ([REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md), en anglais).
 
 ### Préécoute et rendu Python
 

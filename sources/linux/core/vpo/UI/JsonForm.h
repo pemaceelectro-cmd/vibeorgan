@@ -8,7 +8,7 @@ namespace vpo::ui {
 // One editable top-level member of a JSON object. Numbers, strings and lists of numbers are
 // editable; other members are kept unchanged when the form is applied.
 struct FormEntry {
-    // Choice: a text member with a fixed set of values (late engine, SDN space,
+    // Choice: a text member with a fixed set of values (late network,
     // microphone pattern), shown as a drop-down list; choices are {label, value}.
     enum class Kind { Number, Text, NumberList, Choice };
     std::string key;

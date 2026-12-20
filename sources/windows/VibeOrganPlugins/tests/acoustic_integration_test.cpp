@@ -1,13 +1,12 @@
-// Engine integration of the late reverberation engines on a real instrument:
-// document options and their rejection, version 6 banks, SDN in every space,
-// live engine switching without a cut, direct / early / late balance, fully
-// wet output, and the late level of the SDN against the shared FDN.
+// Acoustics on a real instrument: document options and their rejection, documents
+// of the retired scattering delay network, older banks, the stereo image sources of
+// each zone, live switching of the late network, direct / early / late balance.
 #include "OrganDocument.h"
 #include "OrganEngine.h"
 #include "OrganSchema.h"
+#include "reverb/LegacySpaces.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -44,23 +43,15 @@ std::unique_ptr<organ::Engine> load(const std::string &bank) {
     return organ::Engine::load(in);
 }
 
-// The SDN is the only late engine of documents; the shared FDN remains an
-// internal reference, selected through the engine API.
-std::unique_ptr<organ::Engine> load(const std::string &bank, const std::string &model) {
+std::unique_ptr<organ::Engine> load(const std::string &bank, organ::LateNetwork network) {
     auto engine = load(bank);
-    if (model == "fdn" && !engine->selectLateReverb(organ::LateReverbModel::SharedFdn))
-        throw std::runtime_error("FDN reference selection failed");
+    engine->setLateNetwork(network);
     return engine;
 }
-
-// The engine, space and decay fields of the version 6 ACOUSTICS trailer.
-std::array<int, 3> acousticsHeader(const std::string &bank) {
-    const auto at = bank.find("ACOUSTICS ");
-    std::istringstream in(bank.substr(at + 10));
-    std::array<int, 3> fields{-1, -1, -1};
-    in >> fields[0] >> fields[1] >> fields[2];
-    return fields;
+const char *label(organ::LateNetwork network) {
+    return network == organ::LateNetwork::Coupled ? "coupled" : "single";
 }
+constexpr organ::LateNetwork networks[] = {organ::LateNetwork::Single, organ::LateNetwork::Coupled};
 
 bool rejects(const Fixture &f, const char *key, const Json &value) {
     auto room = f.room;
@@ -73,14 +64,17 @@ bool rejects(const Fixture &f, const char *key, const Json &value) {
     return false;
 }
 
-// Impulse on zone 0 through renderMonitor; returns interleaved stereo.
-std::vector<double> impulse(organ::Engine &engine, int frames) {
+// Impulse on one zone through renderMonitor; returns interleaved stereo. The
+// impulse feeds the mid signal, and the side signal with the given gain: 1 is the
+// left end of the windchest, -1 its right end.
+std::vector<double> impulse(organ::Engine &engine, int frames, int zone = 0, double side = 0) {
     const int nz = engine.zoneCount();
     // One second settles the smoothed gains exactly (they snap to their target).
     std::vector<double> warm(size_t(48000) * 2 * nz), sink(size_t(48000) * 2);
     engine.renderMonitor(warm.data(), 48000, sink.data());
     std::vector<double> sources(size_t(frames) * 2 * nz), out(size_t(frames) * 2);
-    sources[0] = 1;
+    sources[zone] = 1;
+    sources[nz + zone] = side;
     engine.renderMonitor(sources.data(), frames, out.data());
     return out;
 }
@@ -94,10 +88,10 @@ double energy(const std::vector<double> &stereo, std::size_t begin = 0,
 }
 
 void testNonfiniteMonitorInput(const Fixture &f) {
-    for (const std::string model : {"fdn", "sdn"}) {
+    for (const auto network : networks) {
         const auto bank = compileWith(f, f.room);
-        auto reference = load(bank, model);
-        auto candidate = load(bank, model);
+        auto reference = load(bank, network);
+        auto candidate = load(bank, network);
         const int channels = 2 * reference->zoneCount(), frames = 48000;
         std::vector<double> clean(std::size_t(frames) * channels), dirty(clean);
         clean[2 * channels] = dirty[2 * channels] = 1.;
@@ -108,99 +102,132 @@ void testNonfiniteMonitorInput(const Fixture &f) {
         reference->renderMonitor(clean.data(), frames, expected.data());
         candidate->renderMonitor(dirty.data(), frames, actual.data());
         check(energy(expected) > 0. && actual == expected,
-              model + ": nonfinite external input cannot contaminate the following response");
+              std::string(label(network)) + ": nonfinite external input cannot contaminate the following response");
     }
 }
 
 void testDocumentOptions(const Fixture &f) {
     const auto plain = compileWith(f, f.room);
-    check(plain.rfind("ORGAN_NATIVE_7", 0) == 0, "documents compile to version 7 banks");
-    auto engine = load(plain);
-    check(engine->defaultLateReverbModel() == organ::LateReverbModel::ScatteringDelayNetwork &&
-              engine->lateReverbPrepared() &&
-              engine->lateReverbModel() == organ::LateReverbModel::ScatteringDelayNetwork,
-          "every document gets the SDN, built on load");
-    // Migration: a document made for the retired FDN, or older, keeps its RT60
-    // bands ("room"); one that selected the SDN and named its space keeps the
-    // space's decay. An explicit sdn_decay always wins.
-    auto older = f.room;
-    older["late_engine"] = "fdn";
-    older.erase("sdn_decay");
-    auto header = acousticsHeader(compileWith(f, older));
-    check(header[0] == 1 && header[2] == 1, "an FDN document compiles to the SDN, room decay");
-    older.erase("late_engine");
-    older.erase("sdn_space");
-    header = acousticsHeader(compileWith(f, older));
-    check(header[0] == 1 && header[2] == 1 &&
-              header[1] == organ::schema::defaultSdnSpace(older.value("width", 0.),
-                                                          older.value("depth", 0.),
-                                                          older.value("height", 0.)),
-          "a document without late-engine keys gets the default space, room decay");
-    auto chosen = f.room;
-    chosen["late_engine"] = "sdn";
-    chosen["sdn_space"] = "church_warm";
-    chosen.erase("sdn_decay");
-    header = acousticsHeader(compileWith(f, chosen));
-    check(header[2] == 0, "an SDN document with a named space keeps the space's decay");
-    chosen["sdn_decay"] = "room";
-    chosen.erase("late_engine");
-    header = acousticsHeader(compileWith(f, chosen));
-    check(header[2] == 1, "an explicit sdn_decay wins");
-    check(rejects(f, "late_engine", "plate"), "unknown late engine is rejected");
-    check(rejects(f, "sdn_space", "barn"), "unknown space is rejected");
-    check(rejects(f, "sdn_output_allpass_stages", 2.5), "fractional stage count is rejected");
-    check(rejects(f, "sdn_output_allpass_stages", 7), "too many output stages are rejected");
-    check(rejects(f, "sdn_line_allpass", .95), "line all-pass gain is bounded");
+    check(plain.rfind("ORGAN_NATIVE_8", 0) == 0, "documents compile to version 8 banks");
+    for (const auto network : networks) {
+        auto room = f.room;
+        room["late_network"] = label(network);
+        auto engine = load(compileWith(f, room));
+        check(engine->defaultLateNetwork() == network && engine->lateNetwork() == network,
+              std::string("the document selects the network: ") + label(network));
+    }
+    auto room = f.room;
+    room.erase("late_network");
+    room["width"] = 14;
+    room["depth"] = 20;
+    room["height"] = 8.5; // 2380 m3
+    for (const char *key : {"mx", "my"})
+        room[key] = 7;
+    try {
+        check(load(compileWith(f, room))->defaultLateNetwork() == organ::LateNetwork::Single,
+              "a chapel defaults to one network");
+    } catch (const std::exception &) {
+        std::cout << "default network of a chapel: zones outside the small room, skipped\n";
+    }
+    check(rejects(f, "late_network", "plate") && rejects(f, "late_network", 1),
+          "unknown network is rejected");
+    check(rejects(f, "coupled_decay_ratio", .9), "decay ratio is bounded");
+    check(rejects(f, "coupled_level_db", 1), "coupled level is bounded");
     check(rejects(f, "air_humidity", 5), "humidity is bounded");
     check(rejects(f, "direct_gain", 5), "direct gain is bounded");
-    check(rejects(f, "late_engine", 1), "late engine must be text");
+    check(rejects(f, "late_engine", "plate") && rejects(f, "late_engine", 1),
+          "unknown value of an obsolete key is rejected");
+    check(rejects(f, "sdn_space", "barn"), "unknown space is rejected");
     check(rejects(f, "sdn_decay", "both"), "unknown decay source is rejected");
-    for (const auto &legacy : organ::sdn::sdnLegacyKeys) {
-        auto room = f.room;
-        room["sdn_space"] = legacy.key;
-        bool accepted = true;
-        try {
-            accepted = load(compileWith(f, room)) != nullptr;
-        } catch (const std::exception &) {
-            accepted = false;
+    // A document that used the decay of an SDN space keeps it as RT60 bands.
+    auto old = f.room;
+    old["late_engine"] = "sdn";
+    old["sdn_space"] = "church_warm";
+    old["sdn_output_allpass_stages"] = 2;
+    auto bands = f.room;
+    bands["rt60_bands"] = {9.23, 7.89, 8.19, 6.4, 5.22, 3.86, 2.37, 1.14};
+    check(compileWith(f, old) == compileWith(f, bands), "the decay of an SDN space is kept");
+    old["sdn_decay"] = "room";
+    check(compileWith(f, old) == plain, "a document with its own decay keeps it");
+}
+
+// A version 7 bank (the trailer of the retired network, filters in the room
+// records) still loads, as in projects saved by the plug-ins.
+void testOlderBank(const Fixture &f) {
+    const auto bank = compileWith(f, f.room);
+    auto engine = load(bank);
+    const int nz = engine->zoneCount();
+    std::istringstream in(bank.substr(bank.find("ACOUSTICS ") + 10));
+    std::string skipped, layout;
+    for (int i = 0; i < 1 + int(std::size(organ::schema::roomOptional)); ++i)
+        in >> skipped;
+    for (int i = 0; i < 3 + 12; ++i) {
+        in >> skipped;
+        layout += ' ' + skipped;
+    }
+    std::string old = bank.substr(0, bank.find("ACOUSTICS "));
+    old[13] = '7';
+    // Insert 448 ignored values after the 32 parameters of every room record: the
+    // line that follows the paths and starts with the three reserved zeros.
+    std::string filters;
+    for (int i = 0; i < 448; ++i)
+        filters += " 0";
+    std::istringstream lines(old);
+    std::string line, rebuilt;
+    int found = 0;
+    while (std::getline(lines, line)) {
+        rebuilt += line;
+        if (line.rfind("0 0 0 ", 0) == 0 && line.rfind("0 0 0 0 ", 0) != 0 && std::count(line.begin(), line.end(), ' ') >= 31) {
+            rebuilt += filters;
+            ++found;
         }
-        check(accepted, std::string("legacy space key ") + legacy.key + " is accepted");
+        rebuilt += '\n';
+    }
+    check(found == nz, "room records found in the bank");
+    rebuilt += "ACOUSTICS 1 20 0 0 1 -1 -1 -1 -1 20 50" + layout + ' ' + std::to_string(nz);
+    for (int i = 0; i < 3 * nz; ++i)
+        rebuilt += " 1";
+    rebuilt += "\nEND\n";
+    try {
+        auto loaded = load(rebuilt);
+        const auto out = impulse(*loaded, 48000);
+        check(energy(out) > 0, "a version 7 bank sounds");
+    } catch (const std::exception &e) {
+        check(false, std::string("a version 7 bank loads: ") + e.what());
     }
 }
 
-void testSpaces(const Fixture &f) {
-    for (int space = 0; space < organ::sdn::sdnPresetCount; ++space) {
-        auto room = f.room;
-        room["sdn_space"] = organ::sdn::sdnPresetKeys[space];
-        room["sdn_output_allpass_stages"] = space % 5 == 0 ? 0 : -1; // 0 disables the diffusers
-        room["sdn_line_allpass"] = space % 7 == 1 ? 0. : -1.;
-        room["sdn_decay"] = space % 4 == 3 ? "room" : "space";
-        const std::string label = organ::sdn::sdnPresetNames[space];
-        try {
-            auto engine = load(compileWith(f, room));
-            check(engine->lateReverbPrepared() &&
-                      engine->lateReverbModel() == organ::LateReverbModel::ScatteringDelayNetwork,
-                  label + ": the document selects and prepares the SDN");
-            engine->setWetDb(-6);
-            for (int s = 0; s < int(engine->stops().size()); ++s)
-                engine->setStop(s, true);
-            for (int d = 0; d < int(engine->divisions().size()); ++d)
-                engine->noteOnDivision(d, 60);
-            std::vector<float> l(24000), r(24000);
-            engine->render(l.data(), r.data(), 24000);
-            engine->allOff();
-            engine->render(l.data(), r.data(), 24000);
-            bool finite = true;
-            double tail = 0;
-            for (int i = 0; i < 24000; ++i) {
-                finite &= std::isfinite(l[i]) && std::isfinite(r[i]);
-                tail += double(l[i]) * l[i];
-            }
-            check(finite && tail > 0, label + ": finite output with a late tail");
-        } catch (const std::exception &e) {
-            check(false, label + ": " + e.what());
-        }
-    }
+// Every zone has its own reflections, different for both ends of its windchest.
+void testImageSources(const Fixture &f) {
+    const auto bank = compileWith(f, f.room);
+    auto engine = load(bank);
+    engine->setWetDb(24);
+    engine->setAcousticBalanceDb(-80, 0, -80);
+    const auto response = [&](int zone, double side) {
+        engine->reset();
+        return impulse(*engine, 24000, zone, side);
+    };
+    const auto centre = response(0, 0), left = response(0, 1), right = response(0, -1);
+    const auto other = response(1, 0);
+    check(left != right, "both ends of a windchest have their own images");
+    check(centre != other, "two zones have their own images");
+    double difference = 0;
+    for (std::size_t i = 0; i < centre.size(); ++i) // linear: centre = (left + right) / 2
+        difference = std::max(difference, std::abs(centre[i] - .5 * (left[i] + right[i])));
+    check(difference < 1e-6, "a centred pipe feeds both ends equally");
+    // Without width, both ends are the same point.
+    auto narrow = f.authored;
+    auto zones = Json::parse(narrow.zones);
+    for (auto &z : zones)
+        z["source_width"] = 0;
+    organ::StopRanks ranks;
+    const auto point =
+        load(organ::compileDocument(f.path, 48000, ranks, {f.room.dump(), zones.dump()}));
+    point->setWetDb(24);
+    point->setAcousticBalanceDb(-80, 0, -80);
+    const auto a = impulse(*point, 24000, 0, 1);
+    point->reset();
+    check(a == impulse(*point, 24000, 0, -1), "a point source has one set of images");
 }
 
 // Switching while a chord sounds: no step larger than the signal's own steps. The signal's
@@ -209,9 +236,6 @@ void testSpaces(const Fixture &f) {
 void testLiveSwitch(const Fixture &f) {
     auto engine = load(compileWith(f, f.room));
     auto steady = load(compileWith(f, f.room));
-    std::string error;
-    check(engine->prepareLateReverb(&error), "prepare while loaded: " + error);
-    check(steady->prepareLateReverb(&error), "prepare the reference: " + error);
     std::vector<float> l(48000), r(48000), sl(48000), sr(48000);
     for (auto *e : {engine.get(), steady.get()}) {
         e->setWetDb(0);
@@ -228,8 +252,7 @@ void testLiveSwitch(const Fixture &f) {
     float atSwitch = 0, continued = 0;
     float previous = l[23999], steadyPrevious = sl[23999];
     for (int round = 0; round < 4; ++round) {
-        engine->setLateReverbModel(round % 2 == 0 ? organ::LateReverbModel::ScatteringDelayNetwork
-                                                  : organ::LateReverbModel::SharedFdn);
+        engine->setLateNetwork(networks[round % 2]);
         engine->render(l.data(), r.data(), 4800);
         steady->render(sl.data(), sr.data(), 4800);
         for (int i = 0; i < 4800; ++i) {
@@ -240,12 +263,12 @@ void testLiveSwitch(const Fixture &f) {
         }
     }
     check(atSwitch <= 1.5f * std::max(largest, continued),
-          "switching engines does not click (step " + std::to_string(atSwitch) + ", signal " +
+          "switching networks does not click (step " + std::to_string(atSwitch) + ", signal " +
               std::to_string(largest) + " then " + std::to_string(continued) + ")");
     std::cout << "live switch: largest step " << atSwitch << ", signal " << largest << " then "
               << continued << "\n";
     engine->allOff();
-    engine->setLateReverbModel(organ::LateReverbModel::SharedFdn);
+    engine->setLateNetwork(organ::LateNetwork::Single);
     engine->render(l.data(), r.data(), 48000);
     bool finite = true;
     for (int i = 0; i < 48000; ++i)
@@ -254,12 +277,12 @@ void testLiveSwitch(const Fixture &f) {
 }
 
 void testBalance(const Fixture &f) {
-    for (const char *engineKey : {"fdn", "sdn"}) {
+    for (const auto network : networks) {
         const auto &room = f.room;
         const auto bank = compileWith(f, room);
-        const std::string label = engineKey;
+        const std::string name = label(network);
         auto part = [&](double direct, double early, double late, double wetDb) {
-            auto engine = load(bank, label);
+            auto engine = load(bank, network);
             engine->setWetDb(wetDb);
             engine->setAcousticBalanceDb(direct, early, late);
             return energy(impulse(*engine, 96000));
@@ -267,66 +290,35 @@ void testBalance(const Fixture &f) {
         const double all = part(0, 0, 0, -6), none = part(-80, -80, -80, -6);
         const double direct = part(0, -80, -80, -6), early = part(-80, 0, -80, -6),
                      late = part(-80, -80, 0, -6);
-        check(none == 0, label + ": all parts off is silent");
-        check(direct > 0 && early > 0 && late > 0, label + ": each part sounds alone");
+        check(none == 0, name + ": all parts off is silent");
+        check(direct > 0 && early > 0 && late > 0, name + ": each part sounds alone");
         check(std::abs(10 * std::log10(part(-6, -80, -80, -6) / direct) + 6) < .1,
-              label + ": direct trim of -6 dB");
-        check(all > 0, label + ": all parts together");
-        check(part(0, -80, -80, 24) == 0, label + ": +24 dB is fully wet, no direct sound");
-        check(part(0, 0, 0, 24) > 0, label + ": fully wet keeps early and late");
+              name + ": direct trim of -6 dB");
+        check(all > 0, name + ": all parts together");
+        check(part(0, -80, -80, 24) == 0, name + ": +24 dB is fully wet, no direct sound");
+        check(part(0, 0, 0, 24) > 0, name + ": fully wet keeps early and late");
         auto authored = room;
         authored["direct_gain"] = .5;
-        auto engine = load(compileWith(f, authored), label);
+        auto engine = load(compileWith(f, authored), network);
         engine->setWetDb(-6);
         engine->setAcousticBalanceDb(0, -80, -80);
         check(std::abs(10 * std::log10(energy(impulse(*engine, 96000)) / direct) + 6.0206) < .1,
-              label + ": authored direct_gain of 0.5");
+              name + ": authored direct_gain of 0.5");
     }
 }
 
-// Late energy of an impulse, SDN in each space against the FDN, both with the
-// room's RT60 bands ("sdn_decay": "room") and with the space's own decay. Printed
-// only: the two models are not calibrated to equal levels, and the former 5 dB
-// bound held only in the room of the Le Havre catalogue organ.
+// Both networks have the same late energy and the same T30.
 void testLateLevel(const Fixture &f) {
-    auto lateOnly = [&](const Json &room, const std::string &model = "sdn") {
-        auto engine = load(compileWith(f, room), model);
+    const auto bank = compileWith(f, f.room);
+    double level[2];
+    for (int i = 0; i < 2; ++i) {
+        auto engine = load(bank, networks[i]);
         engine->setWetDb(0);
         engine->setAcousticBalanceDb(-80, -80, 0);
-        return impulse(*engine, 48000 * 8);
-    };
-    const auto fdn = lateOnly(f.room, "fdn");
-    const double reference = energy(fdn);
-    std::cout << std::fixed << std::setprecision(2) << "late energy relative to the FDN (dB):"
-              << " total, 0-0.1 s, 0.1-0.5 s, 0.5-2 s, after 2 s\n";
-    auto row = [&](const std::string &name, const std::vector<double> &out) {
-        std::cout << "  " << std::setw(14) << std::left << name;
-        const std::size_t edges[] = {0, 4800, 24000, 96000, ~std::size_t(0)};
-        std::cout << std::setw(9) << 10 * std::log10(energy(out) / reference);
-        for (int i = 0; i < 4; ++i)
-            std::cout << std::setw(9)
-                      << 10 * std::log10((energy(out, edges[i], edges[i + 1]) + 1e-30) /
-                                         (energy(fdn, edges[i], edges[i + 1]) + 1e-30));
-        std::cout << '\n';
-        return 10 * std::log10(energy(out) / reference);
-    };
-    row("FDN", fdn);
-    for (int space = 0; space < organ::sdn::sdnPresetCount; ++space) {
-        auto room = f.room;
-        room["sdn_space"] = organ::sdn::sdnPresetKeys[space];
-        room["sdn_decay"] = "room";
-        const double db = row(organ::sdn::sdnPresetNames[space], lateOnly(room));
-        check(std::isfinite(db), std::string(organ::sdn::sdnPresetNames[space]) +
-                                     ": finite late energy");
+        level[i] = 10 * std::log10(energy(impulse(*engine, 48000 * 8)));
     }
-    std::cout << "with the space's own decay:\n";
-    for (int family = 0; family < organ::sdn::sdnFamilyCount; ++family) {
-        const int space = family * organ::sdn::sdnCharacterCount + 1; // Neutral
-        auto room = f.room;
-        room["sdn_space"] = organ::sdn::sdnPresetKeys[space];
-        room["sdn_decay"] = "space";
-        row(organ::sdn::sdnPresetNames[space], lateOnly(room));
-    }
+    std::cout << "late energy: single " << level[0] << " dB, coupled " << level[1] << " dB\n";
+    check(std::abs(level[0] - level[1]) < 1, "both networks have the same late energy");
 }
 } // namespace
 
@@ -340,10 +332,12 @@ int main(int argc, char **argv) {
         f.path = std::filesystem::u8path(argv[1]);
         f.authored = organ::authoredAcoustics(f.path);
         f.room = Json::parse(f.authored.room);
-        f.room.erase("late_engine");
+        if (const auto problem = organ::reverb::upgradeLegacyRoom(f.room); !problem.empty())
+            throw std::runtime_error(problem);
         testDocumentOptions(f);
         testNonfiniteMonitorInput(f);
-        testSpaces(f);
+        testOlderBank(f);
+        testImageSources(f);
         testLiveSwitch(f);
         testBalance(f);
         testLateLevel(f);

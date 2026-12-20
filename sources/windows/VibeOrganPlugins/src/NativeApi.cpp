@@ -20,7 +20,7 @@ template<class F> void *open(F f) noexcept {
 }
 }
 extern "C" {
-int vo_abi_version() { return 4; }
+int vo_abi_version() { return 5; }
 const char *vo_error() { return error.c_str(); }
 void *vo_open(const char *path, int rate, int workers) {
     return open([&]() -> void * {
@@ -45,16 +45,12 @@ void vo_wet(void *p, double x) { if(p) engine(p)->setWetDb(x); }
 void vo_gain(void *p, double x) { if(p) engine(p)->setGainDb(x); }
 void vo_width(void *p, double x) { if(p) engine(p)->setStereoWidth(x); }
 void vo_bypass(void *p, int on) { if(p) engine(p)->setReverbBypass(on != 0); }
-int vo_late_model(void *p, int model) {
-    if (!p || model < 0 || model > 1) return 0;
-    if (model == 1) {
-        std::string message;
-        if (!engine(p)->prepareLateReverb(&message)) { error = message; return 0; }
-    }
-    engine(p)->setLateReverbModel(organ::LateReverbModel(model));
+int vo_late_network(void *p, int network) {
+    if (!p || network < 0 || network > 1) return 0;
+    engine(p)->setLateNetwork(organ::LateNetwork(network));
     return 1;
 }
-int vo_late_default(void *p) { return p ? int(engine(p)->defaultLateReverbModel()) : 0; }
+int vo_late_default(void *p) { return p ? int(engine(p)->defaultLateNetwork()) : 0; }
 void vo_balance(void *p, double direct, double early, double late) {
     if (p) engine(p)->setAcousticBalanceDb(direct, early, late);
 }

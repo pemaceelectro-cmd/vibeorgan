@@ -1,5 +1,8 @@
 # Audit final d’Architectural SDN
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 Les mesures soutiennent le maintien de **Classic FDN par défaut**. Dans l’essai à décroissance et énergie comparables, le meilleur SDN rejoint la densité du FDN à 16 nœuds. Les all-pass améliorent nettement les SDN de même taille. Leur intérêt dépend de l’espace recherché et du budget de rendu. Architectural SDN reste disponible dans le même document et dans les mêmes applications.
 
 ## Architecture

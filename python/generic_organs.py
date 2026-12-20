@@ -41,7 +41,6 @@ class GenericOrgan:
     spec: InstrumentSpec
     placement: Placement
     pipe_layout: str            # stereo order of the pipes on each windchest
-    sdn_space: str              # SDN graph of the room (family_character)
     # Lowers every flue stop when a reed could not reach its level target at the +12 dB cap
     # of reed_levels ("SHORT" in its fit); spec.master_db is raised by the same amount.
     flue_trim_db: float = 0.
@@ -80,7 +79,7 @@ GERMAN = GenericOrgan(
         'temperament (choose a well temperament in the settings).', -1, 'classical'),
     Placement((('great', 1.5, 2.8, 5.5), ('swell', 1.2, 1.6, 8.), ('pedal', 2.8, 1.9, 3.5),
                ('positive', .8, 4.5, 4.))),
-    'C / C-sharp sides', 'church_clear', -2.)
+    'C / C-sharp sides', -2.)
 
 SYMPHONIC = GenericOrgan(
     InstrumentSpec(
@@ -117,7 +116,7 @@ SYMPHONIC = GenericOrgan(
     # Positif inside the main case, below the Grand-Orgue; Récit box behind and above.
     Placement((('great', 1.6, 2.6, 6.), ('swell', 1.3, 1.2, 8.5), ('pedal', 3., 1.6, 4.),
                ('positive', 1.1, 3.4, 3.6))),
-    'Chromatic', 'cathedral_warm', -1.5)
+    'Chromatic', -1.5)
 
 CLASSICAL = GenericOrgan(
     InstrumentSpec(
@@ -148,7 +147,7 @@ CLASSICAL = GenericOrgan(
     # Positif de dos at the gallery rail; Récit high in the main case; Écho box low inside it.
     Placement((('great', 1.5, 2.8, 5.5), ('swell', .9, 2.2, 8.), ('pedal', 2.6, 1.8, 3.5),
                ('positive', .8, 4.6, 4.), ('echo', .9, 1.6, 3.))),
-    'C / C-sharp sides', 'church_clear', -2., (('echo', -4.),))
+    'C / C-sharp sides', -2., (('echo', -4.),))
 
 # Split (medio registro) ranks of the Iberian organ: the bass half (bajos) ends at c1, the
 # treble half (tiples) starts at c-sharp1 (MIDI 61), as on Spanish organs of the 18th century.
@@ -189,7 +188,7 @@ NORTH_GERMAN = GenericOrgan(
     # Rückpositiv at the gallery rail; Brustwerk low in the main case above the console.
     Placement((('great', 1.6, 2.9, 6.), ('swell', 1., 1.8, 3.6), ('pedal', 3.2, 2.2, 4.),
                ('positive', .9, 4.6, 4.))),
-    'C / C-sharp sides', 'church_neutral')
+    'C / C-sharp sides')
 
 FRENCH_ROMANTIC = GenericOrgan(
     InstrumentSpec(
@@ -215,12 +214,12 @@ FRENCH_ROMANTIC = GenericOrgan(
     # One case on the gallery; the Récit box behind and above the Grand-Orgue. The master is
     # 4 dB lower than the others: in the small stone church the full Grand-Orgue reached 1.25.
     Placement((('great', 1.4, 2.4, 5.), ('swell', 1.1, 1.3, 7.), ('pedal', 2.6, 1.6, 3.5))),
-    'Chromatic', 'church_warm', -1.5)
+    'Chromatic', -1.5)
 
 GERMAN_ROMANTIC = GenericOrgan(
     InstrumentSpec(
         '06 German Romantic - 1890 - Three manuals', '',
-        '32 SDN Allemagne - Johanneskirche Stuttgart', (
+        '33 Neo-Gothic Town Church', (
             division('great',
                      'Principal 16|Principal Bass;Bordun 16|Subbass;Principal 8|Principal;'
                      'Doppelflöte 8|Bourdon;Flûte harmonique 8|HarmonicFlute;Gamba 8|Gambe;'
@@ -256,7 +255,7 @@ GERMAN_ROMANTIC = GenericOrgan(
                ('positive', 1.2, 2.2, 8.))),
     # The Schwellwerk is the softest division: its Trompete would stay 4 dB above its target,
     # since reeds are only raised, so the whole division starts 4 dB lower.
-    'C / C-sharp sides', 'church_neutral', 0., (('swell', -4.),))
+    'C / C-sharp sides', 0., (('swell', -4.),))
 
 ITALIAN = GenericOrgan(
     InstrumentSpec(
@@ -274,11 +273,11 @@ ITALIAN = GenericOrgan(
         'temperament in the settings).', -1, 'classical'),
     # One case on the side wall gallery; the Contrabbassi stand at the back of the case.
     Placement((('great', 1.3, 2.4, 5.), ('pedal', 1.6, 1.6, 4.))),
-    'C / C-sharp sides', 'church_neutral', couplers=(('pedal', 'great'),))
+    'C / C-sharp sides', couplers=(('pedal', 'great'),))
 
 IBERIAN = GenericOrgan(
     InstrumentSpec(
-        '08 Iberian Baroque - 1750 - Two manuals', '', '38 SDN Espagne - Cathédrale de Murcie', (
+        '08 Iberian Baroque - 1750 - Two manuals', '', '37 Iberian Cathedral with Nave Choir', (
             division('great',
                      'Flautado 8|Principal;Violón 8|Bourdon;Octava 4|Octave;Tapadillo 4|Flute 4;'
                      'Docena 2 2/3|Twelfth;Nasardo en 12ª 2 2/3|Nazard;Quincena 2|Super Octave;'
@@ -300,11 +299,11 @@ IBERIAN = GenericOrgan(
         '(choose a meantone temperament in the settings).', -1, 'classical'),
     # The Cadereta exterior hangs at the gallery rail behind the organist.
     Placement((('great', 1.6, 2.6, 6.), ('pedal', 2.6, 1.6, 4.), ('positive', .8, 4.4, 4.))),
-    'C / C-sharp sides', 'cathedral_neutral', -1.5)
+    'C / C-sharp sides', -1.5)
 
 ENGLISH = GenericOrgan(
     InstrumentSpec(
-        '09 English Romantic - 1900 - Three manuals', '', '07 Bath Abbey Inspired', (
+        '09 English Romantic - 1900 - Three manuals', '', '07 English Abbey Church', (
             division('great',
                      'Double Open Diapason 16|Principal Bass;Open Diapason I 8|Principal;'
                      'Open Diapason II 8|Principal;Hohl Flute 8|Open Flute;'
@@ -338,7 +337,7 @@ ENGLISH = GenericOrgan(
     # Case on the choir screen; the Swell box behind the Great, the Choir low in front.
     Placement((('great', 1.5, 2.5, 6.), ('swell', 1.3, 1.2, 8.), ('pedal', 3., 1.6, 4.),
                ('positive', 1.1, 3.2, 3.8))),
-    'Chromatic', 'church_neutral')
+    'Chromatic')
 
 NEOCLASSICAL = GenericOrgan(
     InstrumentSpec(
@@ -369,7 +368,7 @@ NEOCLASSICAL = GenericOrgan(
     # Positif in its own case at the gallery rail; Récit box high in the main case.
     Placement((('great', 1.5, 2.8, 5.5), ('swell', 1.1, 1.6, 8.), ('pedal', 2.8, 1.9, 3.5),
                ('positive', .9, 4.5, 4.))),
-    'C / C-sharp sides', 'church_clear', -1.)
+    'C / C-sharp sides', -1.)
 
 GENERIC = (GERMAN, SYMPHONIC, CLASSICAL, NORTH_GERMAN, FRENCH_ROMANTIC, GERMAN_ROMANTIC, ITALIAN,
            IBERIAN, ENGLISH, NEOCLASSICAL)
@@ -627,7 +626,6 @@ def fit_levels(folder=ROOT / 'organs', workers=3, organs=GENERIC):
 
 def finish_layout(generic):
     def finish(layout):
-        room = replace(layout.room, sdn_space=generic.sdn_space, sdn_decay='room')
         zones = []
         for zone in layout.zones:
             mode, width = generic.pipe_layout, 50. if generic.pipe_layout != 'Chromatic' else 32.
@@ -637,7 +635,7 @@ def finish_layout(generic):
                 mode = 'Reverse chromatic'
             zones.append(replace(zone, pipe_layout=mode, stereo_width=width,
                                  rank_offsets=(0., -.08, .08, -.16, .16)))
-        return replace(layout, room=room, zones=tuple(zones), stereo_width=75.)
+        return replace(layout, zones=tuple(zones), stereo_width=75.)
     return finish
 
 

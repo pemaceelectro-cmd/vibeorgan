@@ -9,12 +9,12 @@ Run export_compositions.py afterwards: the composition demos copy organ 07.
 import json
 from pathlib import Path
 from catalogue_stereo import catalogue_stereo
-from export_organs import RECIPES, example_sdn_layout
+from export_organs import RECIPES
 from instrument_placement import instrument_zones
 from json_io import write_json_atomic
 from organ_layout import Layout, load_preset
 from organ_model import Organ
-from shared_fdn_calibration import calibrate
+from late_calibration import calibrate
 
 ROOT = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 
@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parent.parent / 'bonus' / 'organs'
 def acoustics(recipe):
     room = load_preset(recipe.church)
     layout, result = calibrate(Layout(room, instrument_zones(recipe, room), recipe.church))
-    layout = example_sdn_layout(recipe.name, layout)
     return catalogue_stereo(layout, recipe.name).encode(), result
 
 
@@ -39,8 +38,7 @@ def run(root=ROOT):
         Organ.decode(doc)
         write_json_atomic(path, doc, final_newline=True)
         changed += 1
-        print(f'{recipe.name}: {old} -> {encoded["preset"]} '
-              f'({encoded["room"]["sdn_space"]})', flush=True)
+        print(f'{recipe.name}: {old} -> {encoded["preset"]}', flush=True)
     return changed
 
 

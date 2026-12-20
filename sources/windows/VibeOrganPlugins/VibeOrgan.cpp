@@ -41,10 +41,10 @@ VibeOrgan::VibeOrgan(const InstanceInfo &info) : iplug::Plugin(info, MakeConfig(
                     "Pythagorean", "Fifth-comma meantone", "Sixth-comma meantone",
                     "Kirnberger III", "Kellner", "Young II", "Lehman Bach"},
                    IParam::kFlagCannotAutomate);
-    // The SDN is the only late engine. The parameter keeps its index and two
-    // values so that saved sessions keep their layout; both select the SDN.
+    // Values of organ::LateNetwork. Sessions of versions 0.4 to 0.6 store 1 (their
+    // only late engine, with coupled volumes) and open with the coupled volumes.
     GetParam(LateEngine)
-        ->InitEnum("Late engine", 1, {"Architectural SDN", "Architectural SDN"},
+        ->InitEnum("Late reverberation", 1, {"Single volume", "Coupled volumes"},
                    IParam::kFlagCannotAutomate);
     GetParam(DirectLevel)->InitDouble("Direct level", 0., -80., 12., .1, "dB");
     GetParam(EarlyLevel)->InitDouble("Early level", 0., -80., 12., .1, "dB");
@@ -96,13 +96,6 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
     if (next) {
         if (rate > 0) next->setOutputRate(rate);
         next->enableFixedLatency(true);
-        // Build the SDN here, off the audio thread (Engine::load normally has
-        // already). A failure is reported in the header.
-        std::string sdnError;
-        if (!next->prepareLateReverb(&sdnError)) {
-            std::lock_guard<std::mutex> e(errorMutex);
-            error = "Architectural SDN unavailable: " + sdnError;
-        }
         // Opt-in per instance, to avoid oversubscribing DAW worker threads.
         if (const char *workers = std::getenv("VIBEORGAN_RT_THREADS")) {
             char *end = nullptr;
@@ -111,7 +104,6 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
                 next->prepareWorkers(int(count));
         }
     }
-    const bool sdnReady = !next || next->lateReverbPrepared();
     auto nextControls = next ? std::make_shared<organ::ConsoleControls>(*next) : nullptr;
     auto nextBank = std::make_shared<const std::string>(std::move(bytes));
     std::shared_ptr<const SaveState> snapshot =
@@ -121,7 +113,7 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
     exchange.publish(std::move(state));
     std::atomic_store(&saveState, std::move(snapshot));
     std::atomic_store(&controls, std::move(nextControls));
-    if (sdnReady) {
+    {
         std::lock_guard<std::mutex> e(errorMutex);
         error.clear();
     }
@@ -140,7 +132,7 @@ bool VibeOrgan::LoadBank(const char *path) {
             e->setStop(stop, false);
         auto wet = e->defaultWetDb();
         const auto width = e->defaultStereoWidth();
-        const double late = double(e->defaultLateReverbModel());
+        const double late = double(e->defaultLateNetwork());
         GetParam(StereoWidth)->Set(width);
         GetParam(LateEngine)->Set(late);
         Install(std::move(e), std::move(bytes));
@@ -229,7 +221,7 @@ void VibeOrgan::ProcessBlock(sample **, sample **out, int n) {
     engine->setWetDb(GetParam(Wet)->Value());
     engine->setGainDb(GetParam(Gain)->Value());
     engine->setStereoWidth(GetParam(StereoWidth)->Value());
-    engine->setLateReverbModel(organ::LateReverbModel::ScatteringDelayNetwork);
+    engine->setLateNetwork(organ::LateNetwork(int(GetParam(LateEngine)->Value() + .5)));
     engine->setAcousticBalanceDb(GetParam(DirectLevel)->Value(), GetParam(EarlyLevel)->Value(),
                                  GetParam(LateLevel)->Value());
     std::array<float, 256> a{}, b{};
@@ -406,7 +398,7 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
         }
 
         // Older states hold fewer parameters; the new ones take their defaults
-        // (the late engine selected by the document).
+        // (the late network selected by the document).
         if (marker == legacyMagic || marker == fiveParameterMagic) {
             const int stored = marker == legacyMagic ? StereoWidth : LateEngine;
             double values[LateEngine];
@@ -420,7 +412,7 @@ int VibeOrgan::UnserializeState(const IByteChunk &chunk, int pos) {
             if (marker == legacyMagic)
                 GetParam(StereoWidth)->Set(0.);
             GetParam(LateEngine)
-                ->Set(restored ? double(restored->defaultLateReverbModel()) : 0.);
+                ->Set(restored ? double(restored->defaultLateNetwork()) : 1.);
             for (int i : {DirectLevel, EarlyLevel, LateLevel})
                 GetParam(i)->Set(0.);
             OnParamReset(kPresetRecall);

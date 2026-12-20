@@ -1,3 +1,4 @@
+#include "reverb/LegacySpaces.h"
 #include "Documents.h"
 #include "OrganDocument.h"
 #include "OrganSchema.h"
@@ -48,10 +49,18 @@ namespace studio {
         if (n <= 0 || n > 64*1024*1024)
             throw std::runtime_error("Invalid document size: " + path.u8string());
         in.seekg(0);
-        return Json::parse(in, [](int depth, Json::parse_event_t event, Json&) {
+        auto document=Json::parse(in, [](int depth, Json::parse_event_t event, Json&) {
             if(depth>64&&(event==Json::parse_event_t::array_start||event==Json::parse_event_t::object_start)) throw std::runtime_error("Document too deeply nested");
             return true;
         });
+        // Rooms of versions 0.4 to 0.6 lose the settings of the retired late engine.
+        for(const char* path:{"/acoustics/room","/organ/acoustics/room"}){
+            const Json::json_pointer room(path);
+            if(!document.contains(room))continue;
+            const auto problem=organ::reverb::upgradeLegacyRoom(document[room]);
+            if(!problem.empty())throw std::runtime_error(problem);
+        }
+        return document;
     }
     void writeAtomically(const fs::path& path,
                          const std::function<void(const fs::path&)>& writeStaged) {

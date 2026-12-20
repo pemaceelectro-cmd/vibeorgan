@@ -12,10 +12,9 @@ from catalogue_voicing import extend_voices, SPECIAL as CATALOGUE_SPECIAL
 from organ_model import Organ
 from dataclasses import replace
 from organ_layout import Layout, load_preset
-from vibeverb_dsp import default_sdn_space
 from instrument_placement import instrument_zones
 from room_assignments import assign_room
-from shared_fdn_calibration import calibrate
+from late_calibration import calibrate
 from section_stop import Stop
 from json_io import read_json
 from gain_ui import db_to_gain
@@ -69,50 +68,16 @@ def model_stop(model, files, voices):
     return Stop.decode(read_json(files[model.replace('/', '-')]))
 
 
-def example_sdn_layout(name, layout):
-    """Use the assigned building's dimensions and decay with a compatible SDN graph."""
-    if name == '06 French Neoclassical - Paris - Notre Dame choir':
-        # The measured room changes the box. Keep the existing case positions
-        # relative to its dimensions, with the original divisions and pipe spread.
-        preset = '27 SDN France - Notre-Dame de Paris 1987'
-        room = load_preset(preset)
-        old = layout.room
-        zones = tuple(replace(z, x=z.x/old.width*room.width, y=z.y/old.depth*room.depth,
-                              z=z.z/old.height*room.height) for z in layout.zones)
-        return replace(layout, room=room, zones=zones, preset=preset)
-
-    room = layout.room
-    template = layout.preset[:2]
-    low = name.lower()
-    if template == '01' and 'chamber' in low:
-        family = 'chamber'
-    elif template in ('01', '09', '10', '11'):
-        # Compact gallery, timber-roofed or single-nave buildings.
-        family = 'chapel'
-    elif template in ('05', '06', '07', '08'):
-        family = 'cathedral'
-    else:
-        family = default_sdn_space(room.width, room.depth, room.height).rsplit('_', 1)[0]
-    if ('baroque' in low and 'neo-baroque' not in low) or 'classical' in low:
-        character = 'clear'
-    elif 'romantic' in low:
-        character = 'warm'
-    else:
-        character = 'neutral'
-    room = replace(room, sdn_space=f'{family}_{character}', sdn_decay='room')
-    return replace(layout, room=room)
-
-
 def build_organ(recipe, files, voices, placement=None, finish_layout=None, absent_keys=None,
                 flue_trim_db=0.):
     """Catalogue organ by default. The generic examples (generic_organs.py) pass their own
-    placement, layout finishing (SDN graph and pipe stereo), absent keys and flue trim, since
+    placement, layout finishing (pipe stereo), absent keys and flue trim, since
     the catalogue tables are keyed by the two-digit organ number."""
     room = load_preset(recipe.church)
     zones = instrument_zones(recipe, room, placement)
     layout, _ = calibrate(Layout(room, zones, recipe.church))
     if finish_layout is None:
-        layout = catalogue_stereo(example_sdn_layout(recipe.name, layout), recipe.name)
+        layout = catalogue_stereo(layout, recipe.name)
     else:
         layout = finish_layout(layout)
     if absent_keys is None:

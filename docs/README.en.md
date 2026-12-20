@@ -6,8 +6,6 @@ For maintenance of the current code, see the [module guide](MAINTAINER_GUIDE.md)
 
 VibeOrgan synthesizes a pipe organ from physical models. The same instrument can be edited in Studio, played in real time in a native application, or used to render a MIDI score to WAV.
 
-> **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](../PATENTS.md).
-
 ## Download
 
 Windows x64 installers: **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** (plug-ins and standalone 0.6.6, Studio 0.6.6, VPO 0.6.6, with `SHA256SUMS.txt`). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
@@ -56,9 +54,7 @@ MIDI note or console key
   → shared late reverberation, then stereo output
 ```
 
-Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. The late reverberation is a scattering delay network (SDN) shared by every zone: nodes placed on the surfaces of the room, joined by delay lines with absorption and all-pass filters, and volumes coupled through their openings ([SDN_IMPLEMENTATION.md](SDN_IMPLEMENTATION.md)).
-
-**US patent.** The SDN is patented in the United States: US 8,908,875 B2 (De Sena, Cvetković, Hacıhabiboğlu). According to Google Patents it is active until about 2032-11-28 and has no family member outside the United States. The claims, the comparison with VibeOrgan's SDN and the consequences for distribution are in [US patent on the SDN](SDN_IMPLEMENTATION.md#us-patent-on-the-sdn). Before any commercial use in the United States, ask a patent attorney for an opinion.
+Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. Each zone has its own image sources, computed for both ends of its windchest, and its pipes are spread in stereo. The late reverberation is common to every zone: two feedback delay networks (FDN) for coupled volumes, or a single one as an option ([REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md)).
 
 ### Python preview and rendering
 

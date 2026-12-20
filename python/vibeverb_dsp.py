@@ -40,50 +40,19 @@ PARAM_LIMITS = dict(width=(2, 80), depth=(2, 80), height=(2, 35), sx=(0, 1), sy=
               dry_delay_scale=(1, 3), dry_delay_ms=(0, 150),
               modulation=(0, 1), spin=(.05, 3), wander=(0, 2))
 DSP_LIMITS = {**PARAM_LIMITS, "sz": (0, 35), "mz": (0, 35)}
-# Optional late-engine fields of acoustics.room (mirror of schema::roomOptional
-# in sources/windows/VibeOrganPlugins/src/OrganSchema.h): (low, high, default, integer). For the
-# four SDN diffusion fields, -1 means "default of the selected space". The
-# Python reference DSP ignores them; the native engine renders them.
-ROOM_OPTIONAL = dict(direct_gain=(0, 4, 1., False),
-                     sdn_line_allpass=(-1, .9, -1., False),
-                     sdn_output_allpass_stages=(-1, 6, -1, True),
-                     sdn_output_allpass_gain=(-1, .9, -1., False),
-                     sdn_output_allpass_scale=(-1, 3, -1., False),
-                     air_temperature=(-10, 40, 20., False),
-                     air_humidity=(10, 100, 50., False))
-# The 24 SDN spaces: eight families in three characters, in the order of
-# organ::sdn::SdnPreset (sources/windows/VibeOrganPlugins/src/sdn/SdnPresetId.h).
-SDN_FAMILIES = (('studio', 'Studio'), ('small_room', 'Small Room'), ('chamber', 'Chamber'),
-                ('concert_hall', 'Concert Hall'), ('large_hall', 'Large Hall'),
-                ('chapel', 'Chapel'), ('church', 'Church'), ('cathedral', 'Cathedral'))
-SDN_CHARACTERS = (('clear', 'Clear'), ('neutral', 'Neutral'), ('warm', 'Warm'))
-SDN_SPACES = {f'{family}_{character}': f'{family_name} {character_name}'
-              for family, family_name in SDN_FAMILIES for character, character_name in SDN_CHARACTERS}
-# Keys of the first five spaces, still accepted when a document is read.
-SDN_LEGACY_SPACES = {'chamber': 'chamber_neutral', 'chapel': 'chapel_neutral',
-                     'small_church': 'church_clear', 'large_church': 'church_neutral',
-                     'cathedral': 'cathedral_neutral'}
-SDN_DECAY = {'space': 'Space (calibrated decay and size)', 'room': 'Room (RT60 bands, scaled space)'}
-# Output diffusers of each family in SdnPresets.cpp: (stages, gain, delay scale).
-_SDN_FAMILY_DIFFUSERS = {'studio': (1, .5, .4), 'small_room': (2, .5, .5), 'chamber': (2, .55, .6),
-                         'concert_hall': (3, .55, .9), 'large_hall': (3, .6, 1.), 'chapel': (3, .55, .8),
-                         'church': (4, .6, 1.), 'cathedral': (4, .6, 1.3)}
+# Optional fields of acoustics.room (mirror of schema::roomOptional in
+# sources/windows/VibeOrganPlugins/src/OrganSchema.h): (low, high, default).
+# The Python reference DSP ignores them; the native engine renders them.
+ROOM_OPTIONAL = dict(direct_gain=(0, 4, 1.), coupled_decay_ratio=(1, 4, 1.6),
+                     coupled_level_db=(-40, 0, -9.), air_temperature=(-10, 40, 20.),
+                     air_humidity=(10, 100, 50.))
+LATE_NETWORKS = {'single': 'Single volume (one FDN)', 'coupled': 'Coupled volumes (two FDNs)'}
 
 
-def sdn_space_diffusion(key):
-    """Defaults of a space: (line all-pass gain, output stages, output gain, delay scale)."""
-    key = SDN_LEGACY_SPACES.get(key, key)
-    family, character = key.rsplit('_', 1)
-    step = ('clear', 'neutral', 'warm').index(character) - 1
-    stages, gain, scale = _SDN_FAMILY_DIFFUSERS[family]
-    return round(.5 + .05 * step, 2), stages, round(gain + .05 * step, 2), scale
+def default_late_network(width, depth, height):
+    """Network used when a document names none: by room volume (same rule as C++)."""
+    return 'single' if width * depth * height < 2500 else 'coupled'
 
-
-def default_sdn_space(width, depth, height):
-    """Space used when a document names none: by room volume (same rule as C++)."""
-    volume = width * depth * height
-    family = 'small_room' if volume < 400 else 'chapel' if volume < 2500 else         'church' if volume < 25000 else 'cathedral'
-    return family + '_neutral'
 
 def rt_curve(base, hf):
     # Broad default trend; each band can subsequently be edited independently.
@@ -180,15 +149,11 @@ class Params:
     modulation: float = 0.
     spin: float = .65
     wander: float = .6
-    # The late reverberation is always the Architectural SDN (the C++ engine);
-    # the FDN of this module is the Python reference path only.
-    sdn_space: str = 'church_neutral'
-    sdn_decay: str = 'space'
+    # Late network of the C++ engine; the FDN of this module is the Python reference path only.
+    late_network: str = 'single'
+    coupled_decay_ratio: float = 1.6
+    coupled_level_db: float = -9.
     direct_gain: float = 1.
-    sdn_line_allpass: float = -1.
-    sdn_output_allpass_stages: int = -1
-    sdn_output_allpass_gain: float = -1.
-    sdn_output_allpass_scale: float = -1.
     air_temperature: float = 20.
     air_humidity: float = 50.
 

@@ -1,0 +1,137 @@
+# Room acoustics: image sources and coupled volumes
+
+How the native engine renders the church, since the scattering delay network (SDN) of versions
+0.4 to 0.6 was replaced (December 2026). The design values and their sources are in
+[REVERB_RESEARCH.md](REVERB_RESEARCH.md); the SDN documents (`SDN_*.md`) are historical.
+
+## Signal path
+
+```
+pipes of a zone -> stereo bus of the chest (C end, C-sharp end, positions of the pipes)
+    -> direct sound
+    -> image sources, orders 1 and 2, of both ends of the chest to both microphones
+    -> late send
+sum of the late sends -> three all-pass diffusers per channel
+    -> LateReverb: one network, or two in parallel
+    -> microphone coherence, width, band gains -> wet mix
+```
+
+| File (`sources/windows/VibeOrganPlugins/src`, mirrored in `sources/linux/core/engine/src`) | Role |
+| --- | --- |
+| `dsp/RoomAcoustics.h` | Direct sound and image sources of each zone. |
+| `reverb/LateReverb.*` | Shared late field: both modes, switching, microphone coherence. |
+| `reverb/FeedbackDelayNetwork.*`, `Float4.h` | One 32-line network, four lines at a time. |
+| `reverb/BandFilter.*`, `Bands.h` | Eight-band filters (gain and seven shelves). |
+| `reverb/Atmosphere.*` | Air absorption, ISO 9613-1. |
+| `reverb/LegacySpaces.h` | Decays of the 24 retired SDN spaces, document upgrade. |
+| `RoomCompiler.cpp` | Geometry and gains written in the bank. |
+
+## Image sources of each zone
+
+Every zone (one side of a division) has its own position in the room, hence its own direct sound
+and its own reflections from the walls, floor and ceiling (24 images of orders 1 and 2).
+
+A windchest is wide. The zone is therefore a stereo source: the pipe layout spreads the pipes
+between the two ends of the chest, and the images are computed separately for each end and each
+microphone (four lists per zone). Pipes at the two ends reach the listener with different delays
+and levels, in the reflections as well as in the direct sound. With both ends fed equally the
+early energy is the one of a point source.
+
+The optional zone field `source_width` gives the distance between the two ends, 0 to 20 m. When
+it is absent, the distance to the other side of the division is used, limited to 0.5 to 6 m
+(2 m for a zone without a partner). The stereo width settings of the zone and of the organ keep
+their meaning (see [PIPE_STEREO.md](PIPE_STEREO.md)).
+
+## Late reverberation
+
+All the zones share one late field. `acoustics.room.late_network` selects it:
+
+| Value | Networks | Decay |
+| --- | --- | --- |
+| `"single"` | One feedback delay network (FDN) | One exponential: chapels, single naves, hall churches. |
+| `"coupled"` | Two FDNs in parallel | Sum of two exponentials: a nave coupled to aisles, transepts, choir or domes. |
+
+Without the field, rooms of at least 2 500 m³ are coupled. The mode can be changed while
+playing, without a click: the previous network fades out and the other one takes the input.
+
+Two diffuse volumes joined by an opening have exactly this solution: each decay is a sum of two
+exponentials. The second, slower one belongs mostly to the volume behind the arches. It starts
+below the first and dominates the end of the decay.
+
+| Field | Range | Default | Meaning |
+| --- | --- | --- | --- |
+| `coupled_decay_ratio` | 1 to 4 | 1.6 | Decay time of the second volume relative to the first, without air absorption. |
+| `coupled_level_db` | −40 to 0 | −9 | Level of the slow decay relative to the fast one, at the start. |
+| `direct_gain` | 0 to 4 | 1 | Level of the direct sound. |
+| `air_temperature`, `air_humidity` | °C, % | 20, 50 | Air absorption shared by both volumes. |
+
+- **Decay.** `rt60_bands` is the T30 (−5 to −35 dB) of the late field in both modes. In the
+  coupled mode the two decay times are solved per octave so that their sum has this T30. Air
+  absorption is common to both volumes, so their decays converge at 8 kHz.
+- **Level.** Both modes have the same late energy per octave band. `late_gain` and
+  `band_gain_db` scale it.
+- **Network.** 32 delays with a short all-pass each, an eight-band attenuation filter per line,
+  random signs and a 32 × 32 Hadamard matrix. The matrix is constant: the FDN is not modulated,
+  because a moving matrix made held notes fluctuate by 5 to 6 dB (less than 2 dB here).
+- **Stereo.** The two outputs are decorrelated. A mid/side stage then restores, below the
+  frequency set by the microphone spacing, the coherence that the two microphone patterns have
+  in a diffuse field. `stereo` scales the width.
+- **Silence.** A network stops computing after its tail (1.4 times the longest decay plus one
+  second), so an idle room costs nothing.
+
+`size`, `diffusion`, `modulation`, `spin` and `wander` only drive the Python reference path
+(`vibeverb_dsp.py`, one modulated FDN); the editors hide them.
+
+## Cost
+
+Intel i7-7700HQ, 48 kHz, every zone sounding: direct sound, image sources and late field of an
+example organ, share of one core. Pipes are not included.
+
+| Late reverberation | One core |
+| --- | ---: |
+| One FDN | 5 to 6 % |
+| Coupled volumes | 7 to 8 % |
+| SDN (0.6.6) | 13 to 19 % |
+
+`organ_late_reverb_benchmark` measures it.
+
+## Level compared with 0.6.6
+
+Six chords on the full Great of the ten example organs, A-weighted: the mean level is the same as
+in 0.6.6 (0.1 dB), each organ within 3 dB because most rooms changed. An unweighted meter can
+read up to 5 dB less: the SDN amplified the content below 20 Hz, which is inaudible, by about
+20 dB.
+
+## Using it
+
+- **Plug-in:** Acoustics page, *Single volume (one FDN)* or *Coupled volumes (two FDNs)*. The
+  parameter keeps its index. Sessions saved by 0.4 to 0.6 open with the coupled volumes.
+- **VibeOrgan Studio (Windows, Linux, Python):** acoustics window, *Late reverberation* tab. The
+  *Chest width* field is with the selected source.
+- **VPO:** the room and zone forms of the organ editor.
+- **C++:** `Engine::setLateNetwork`, `lateNetwork`, `defaultLateNetwork`. **C ABI 5 and Python:**
+  `vo_late_network`, `vo_late_default`, `NativeEngine.set_late_network`.
+
+## Documents and banks of earlier versions
+
+Organ documents need no change. At loading, `late_engine`, `sdn_space`, `sdn_decay` and the
+`sdn_*allpass*` fields are removed. If the document used the decay of its SDN space, this decay is
+written in `rt60_bands` (`legacySpaces`); otherwise the RT60 bands already describe the room. The
+volumes then follow the size of the room. The result sounds close, not identical.
+
+Compiled banks are now `ORGAN_NATIVE_8`. Banks of versions 1 to 7, stored in the sessions of the
+plug-in, still load. Earlier releases cannot open documents saved with the new fields.
+
+## Tests
+
+- `reverb_regression`: T30 per band in both modes, level, coherence, independence from the block
+  size, silence, live switching, legacy documents.
+- `acoustic_integration`: image sources of the two ends of a chest, equal loudness of the two
+  modes, older banks, switching while playing.
+- `python python/test_zones.py --measure`: T30 and C80 of the 40 presets on the native engine.
+
+## Adding or changing a preset
+
+Edit `PROFILES` in `python/church_presets.py`, build `vibeorgan_native`, run the module
+(it calibrates the late gain on the C80 target), then `python/update_example_rooms.py` to copy
+the rooms into the example organs.

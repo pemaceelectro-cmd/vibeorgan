@@ -131,33 +131,29 @@ input diffusers).
 - **Cited.** ISO 9613-1:1993, air absorption; ISO 3382-1 and 3382-2, room-acoustic parameters;
   M. Barron, early, late and total levels; L. Beranek's bass ratio.
 
-### Late reverberation: scattering delay network (SDN)
+### Late reverberation: coupled volumes
 
-Code: `src/sdn/` (topology, geometry, network, coupling, decay fit, presets).
+Code: `src/reverb/`. Replaces the scattering delay network of versions 0.4 to 0.6.
 
-- **Cited.** E. De Sena, H. Hacıhabiboğlu, Z. Cvetković, J. O. Smith III, *Efficient synthesis
-  of room acoustics via scattering delay networks*, IEEE/ACM TASLP 23 (2015),
-  [arXiv 1502.05751](https://arxiv.org/abs/1502.05751), and the reference implementation
-  [sdn-matlab](https://github.com/enzodesena/sdn-matlab).
-- **Cited.** T. B. Atalay, Z. Sü Gül, E. De Sena, Z. Cvetković, H. Hacıhabiboğlu, *Scattering
-  delay network simulator of coupled volume acoustics*, IEEE/ACM TASLP (2022): coupled
-  volumes and openings.
+- **Cited.** J. S. Anderson and M. Bratos-Anderson, *Acoustic coupling effects in St Paul's
+  Cathedral, London*, Journal of Sound and Vibration (2000), 209–225: the decay of a
+  church as the sum of the exponentials of its coupled volumes.
+- **Background.** L. Cremer and H. A. Müller, *Principles and Applications of Room Acoustics*
+  (1982): statistical theory of coupled rooms.
 - **Background.** C. F. Eyring, *Reverberation time in "dead" rooms*, JASA 1 (2A), 217–241
-  (1930), [doi 10.1121/1.1915175](https://doi.org/10.1121/1.1915175): the decay targets of
-  each volume.
-- **Cited.** Echo density (J. S. Abel and P. Huang), mixing time (A. Lindau et al.), and the
-  church measurements used for the presets.
-- **Patent.** The SDN is patented in the United States: see [PATENTS.md](PATENTS.md).
+  (1930), [doi 10.1121/1.1915175](https://doi.org/10.1121/1.1915175).
+- **Data used in the study.** F. Zerwas and Kayku, impulse responses of Aachen Cathedral,
+  [doi 10.5281/zenodo.20428705](https://doi.org/10.5281/zenodo.20428705), CC BY 4.0: used to
+  check that two networks follow a measured cathedral better than one. No recording is included
+  in VibeOrgan.
 
-Documents: [SDN_ACOUSTIC_RESEARCH.md](docs/SDN_ACOUSTIC_RESEARCH.md) (full list of sources),
-[SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md),
-[SDN_EUROPEAN_CHURCHES.md](docs/SDN_EUROPEAN_CHURCHES.md),
-[SDN_PORTUGUESE_CHURCHES.md](docs/SDN_PORTUGUESE_CHURCHES.md),
-[REVERB_RESEARCH.md](docs/REVERB_RESEARCH.md).
+Documents: [REVERB_IMPLEMENTATION.md](docs/REVERB_IMPLEMENTATION.md),
+[REVERB_RESEARCH.md](docs/REVERB_RESEARCH.md). The documents of the former SDN, including its
+list of church measurements, remain in `docs/SDN_*.md`.
 
-### Feedback delay network (internal reference)
+### Feedback delay network
 
-Code: `src/dsp/RoomAcoustics.h`. No longer offered to users.
+Code: `src/reverb/FeedbackDelayNetwork.*`; `python/vibeverb_dsp.py` for the reference path.
 
 - **Background.** J.-M. Jot and A. Chaigne, *Digital delay networks for designing artificial
   reverberators*, AES 90th Convention, paper 3030 (1991),

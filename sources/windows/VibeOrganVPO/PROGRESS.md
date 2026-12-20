@@ -1201,3 +1201,14 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - The 0.6.5 notes said the engine was unchanged, but 0.6.5 already contained the bellows model,
   unused by the example organs. The 0.6.6 notes correct this.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.6.6.md`.
+
+## Coupled reverberation (2026-12-20)
+
+- User request: replace the SDN with coupled FDNs, with a single FDN as an option; stereo image
+  sources per zone; new presets and example organs set on generic churches; documentation.
+- Engine (both trees): `src/reverb/` replaces `src/sdn/`, bank `ORGAN_NATIVE_8`, C ABI 5. See
+  `docs/REVERB_IMPLEMENTATION.md`.
+- VPO: the room form offers **Late reverberation** (single or coupled volumes) with the decay and
+  level of the second volume; the zone form offers **Chest width**. Rooms of earlier documents
+  are upgraded when the form is opened or the organ is loaded (`JsonForm.*`, `UiTest.cpp`).
+- Not released: the version is still 0.6.6.

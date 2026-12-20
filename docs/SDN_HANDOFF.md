@@ -1,5 +1,8 @@
 # SDN work: handoff notes (updated 2026-12-16)
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 This page is for an agent (Codex or Claude) taking over the SDN work. Read it first,
 then `docs/SDN_IMPLEMENTATION.md` (architecture, "Step 4" and "Step 6") and
 `docs/SDN_ACOUSTIC_RESEARCH.md` (sources, conventions, calibration results).

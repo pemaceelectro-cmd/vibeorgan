@@ -46,7 +46,7 @@ int main() {
         std::vector<Rect> header{l::open, l::panic, l::brand, l::instrument, l::status};
         for (int i = 0; i < l::tabCount; ++i)
             header.push_back(l::tab(i));
-        std::vector<Rect> acoustics{l::lateEngine};
+        std::vector<Rect> acoustics{l::lateNetwork(0), l::lateNetwork(1)};
         for (int i = 0; i < 3; ++i)
             acoustics.push_back(l::acousticLevel(i));
         disjoint(acoustics);

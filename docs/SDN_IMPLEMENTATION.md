@@ -1,5 +1,8 @@
 # Scattering delay network (SDN) with all-pass lines
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 Status (December 2026), step 6 of the SDN work: coupled volumes, and the SDN as the only
 late engine offered (see [Step 6](#step-6-coupled-volumes-sdn-only)). See
 [SDN_FINAL_REPORT.md](SDN_FINAL_REPORT.md) for the audit, matched late-field comparison,

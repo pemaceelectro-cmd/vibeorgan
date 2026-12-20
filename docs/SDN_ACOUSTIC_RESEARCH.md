@@ -1,5 +1,8 @@
 # Architectural SDN: acoustic research, presets and calibration
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 This note records the sources consulted for the 24 SDN presets, the conventions
 taken from them, and what the calibration tool measures. Values are only
 attributed to a source when they were read in it. Everything else is a design

@@ -139,62 +139,34 @@ inline constexpr Bound room[] = {
     {"spin", 0.050000000000000003, 3},
     {"wander", 0, 2},
 };
-// Optional acoustics.room fields (docs/SDN_IMPLEMENTATION.md). A missing field
-// takes the fallback, which reproduces the previous output. For the four SDN
-// diffusion fields, -1 means "default of the selected space". Mirrored in
-// python/vibeverb_dsp.py (ROOM_OPTIONAL).
+// Optional acoustics.room fields (docs/REVERB_IMPLEMENTATION.md). A missing
+// field takes the fallback. Mirrored in python/vibeverb_dsp.py (ROOM_OPTIONAL).
 struct OptionalBound {
     const char *name;
     double lo, hi, fallback;
     bool integer;
 };
+// Decay of the second volume relative to the first, and level of its decay.
+inline constexpr double defaultDecayRatio = 1.6, defaultCoupledLevelDb = -9;
 inline constexpr OptionalBound roomOptional[] = {
     {"direct_gain", 0, 4, 1, false},
-    {"sdn_line_allpass", -1, .9, -1, false},
-    {"sdn_output_allpass_stages", -1, 6, -1, true},
-    {"sdn_output_allpass_gain", -1, .9, -1, false},
-    {"sdn_output_allpass_scale", -1, 3, -1, false},
+    {"coupled_decay_ratio", 1, 4, defaultDecayRatio, false},
+    {"coupled_level_db", -40, 0, defaultCoupledLevelDb, false},
     {"air_temperature", -10, 40, 20, false},
     {"air_humidity", 10, 100, 50, false},
 };
-// The late reverberation is always the Architectural SDN. "late_engine" is
-// obsolete: documents no longer write it; "sdn" and the retired "fdn" are still
-// read. "sdn_space": an organ::sdn::sdnPresetKeys entry (legacy keys of the
-// first five spaces are accepted), by default the Neutral variant of a family
-// chosen from the room volume (< 400, 2500, 25000 m3: Small Room, Chapel,
-// Church, else Cathedral). "sdn_decay": "space" (the space's own calibrated
-// decay, at its own size) or "room" (the room's RT60 bands, the space scaled
-// to the room box). Without "sdn_decay", a document that names an
-// "sdn_space" gets "space", any other gets "room": a document written for the
-// retired FDN keeps its RT60 bands.
-inline constexpr const char *lateEngineKeys[2] = {"fdn", "sdn"};
-inline constexpr const char *sdnDecayKeys[2] = {"space", "room"};
-inline int defaultSdnDecay(bool namesSpace, bool selectsSdn) {
-    return namesSpace && selectsSdn ? 0 : 1;
+// "late_network": one feedback delay network, or two coupled volumes.
+inline constexpr const char *lateNetworkKeys[2] = {"single", "coupled"};
+inline constexpr const char *lateNetworkNames[2] = {"Single volume (one FDN)",
+                                                    "Coupled volumes (two FDNs)"};
+// Without the key: one volume below 2500 m3 (chapels), coupled volumes above.
+// Mirrored in python/vibeverb_dsp.py default_late_network.
+inline int defaultLateNetwork(double width, double depth, double height) {
+    return width * depth * height < 2500 ? 0 : 1;
 }
-// Index into organ::sdn::sdnPresetKeys when the document names no space.
-// Mirrored in python/vibeverb_dsp.py default_sdn_space.
-inline int defaultSdnSpace(double width, double depth, double height) {
-    const double volume = width * depth * height;
-    const int neutral = 1; // index of the Neutral character within a family
-    const int family = volume < 400 ? 1 : volume < 2500 ? 5 : volume < 25000 ? 6 : 7;
-    return family * 3 + neutral;
-}
-inline constexpr std::array<double, 64> roomRandom = {
-    -0.88429838103515657,  0.67713539707383275,  0.11301634763577284,   0.12233151286908184,
-    -0.77011774834831614,  0.77265757758382048,  -0.16877786699547515,  -0.62843813666087001,
-    -0.40486373620314842,  0.79291920579106678,  0.61084246257531394,   -0.64589810101401435,
-    0.068129561922508408,  0.98495097610705473,  -0.26258160874832814,  0.47158990017622293,
-    -0.95790041641370238,  0.49595820751669728,  0.25459700929824725,   0.87576110269979757,
-    0.74824051588842755,   0.22358358025786185,  0.017641354246072272,  -0.59715332115427056,
-    0.030888964498331228,  -0.97226416383198,    0.1903105099768021,    -0.84635384078608089,
-    0.86229859930297037,   -0.80310179564995199, 0.83319684909551328,   0.175994121754804,
-    0.55251896444694037,   0.63179601330098367,  0.42615842249424229,   0.65098983306692104,
-    0.41008166063598317,   -0.63548826463035524, -0.38042221369599538,  -0.94171913938418195,
-    -0.53491728254412108,  0.57289119473379468,  0.54738012157296767,   -0.69711171468146516,
-    0.64917793211062302,   -0.61416316352110512, 0.2589844441112803,    0.93368757964005855,
-    -0.56288110143602932,  -0.23535680411461857, -0.021125772198753001, 0.43063902845494817,
-    -0.24552123075494214,  -0.93031967905041135, 0.49875146179439067,   0.42731634058217027,
-    0.95037370029893808,   0.33552273751429529,  -0.30192203491725489,  -0.36524128281628077,
-    0.0036109105857073942, -0.12108536757327615, 0.68097415551437668,   -0.80212766921694945};
+// Largest "source_width" of a zone, in metres.
+inline constexpr double maximumSourceWidth = 20;
+// Keys of acoustics.room that only the Python reference DSP uses. Editors hide them.
+inline constexpr const char *referenceRoomKeys[] = {"size", "diffusion", "modulation", "spin",
+                                                    "wander"};
 }

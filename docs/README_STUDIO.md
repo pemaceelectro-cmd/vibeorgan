@@ -172,12 +172,12 @@ python retune_extensions.py
 python church_presets.py
 python reassign_rooms.py
 python export_compositions.py
-python recalibrate_examples.py
+python update_example_rooms.py
 python test_zones.py --measure
 python export_presets.py
 ```
 
-`church_presets.py` fits each template's nominal FDN decays to its T30 targets (`room_metrics.fit_decay`) and calibrates its late gain on the C80 target. `reassign_rooms.py` and `export_compositions.py` copy the rooms into the 50 example organs and the eight compositions, `recalibrate_examples.py` recalibrates their late gains, and `test_zones.py --measure` checks the templates against their targets.
+`church_presets.py` writes the 40 reverb presets and calibrates their late gain on the C80 target with the native engine. `update_example_rooms.py` copies the rooms into the ten example organs and the eight compositions, and `test_zones.py --measure` checks the presets against their targets.
 
 `retune_factory.py` attempts calibration and independently verifies each playable row; a failed validation prevents replacement of the factory. `retuning_report.json` records per-register results, and `factory_independent_validation.json` holds per-note measurements. `python build_factory.py --workers 4` remains available for a more radical revoicing/physical calibration search, but was not run for this release. `export_presets.py` deterministically rebuilds 31 neutral voices, 44 neutral stops, both tonal libraries and ten documented organs. Run `python validate_tonal.py --workers 4` after regeneration to check all 6,740 playable style-bank rows. See [ORGAN_RESEARCH.md](ORGAN_RESEARCH.md) and `examples/README.md` for sources, actual compositions and approximations. `render_comparison.py` can render current dry character/bypass examples.
 

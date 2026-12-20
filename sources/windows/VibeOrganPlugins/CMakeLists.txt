@@ -66,51 +66,31 @@ add_library(organ_core STATIC
     src/dsp/PipeModel.h
     src/dsp/RoomAcoustics.h
     src/dsp/Tremulant.h
-    src/sdn/SdnPresetId.h
-    src/sdn/SdnTopology.h
-    src/sdn/SdnTopology.cpp
-    src/sdn/SdnGeometry.h
-    src/sdn/SdnGeometry.cpp
-    src/sdn/SdnCoupling.h
-    src/sdn/SdnCoupling.cpp
-    src/sdn/SdnScattering.h
-    src/sdn/SdnBands.h
-    src/sdn/SdnMaterials.h
-    src/sdn/SdnAtmosphere.h
-    src/sdn/SdnAtmosphere.cpp
-    src/sdn/SdnFilters.h
-    src/sdn/SdnFilters.cpp
-    src/sdn/SdnDecayAnalysis.h
-    src/sdn/SdnDecayAnalysis.cpp
-    src/sdn/SdnNetwork.h
-    src/sdn/SdnNetwork.cpp
-    src/sdn/SdnPresets.h
-    src/sdn/SdnPresets.cpp
-    src/sdn/SdnPresetCalibration.inc
-    src/sdn/SdnRoomMetrics.h
-    src/sdn/SdnRoomMetrics.cpp)
+    src/reverb/Atmosphere.cpp
+    src/reverb/Atmosphere.h
+    src/reverb/BandFilter.cpp
+    src/reverb/BandFilter.h
+    src/reverb/Bands.h
+    src/reverb/FeedbackDelayNetwork.cpp
+    src/reverb/FeedbackDelayNetwork.h
+    src/reverb/Float4.h
+    src/reverb/LateReverb.cpp
+    src/reverb/LateReverb.h
+    src/reverb/LegacySpaces.h)
 # Keep every translation unit that uses the private engine layout in sync,
 # including on localized MSVC/Ninja installations that miss showIncludes dependencies.
 set_source_files_properties(src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
     PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/OrganEngineState.h")
-# These files share the concrete SDN object layout across translation units.
 set_property(SOURCE
     src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
-    src/sdn/SdnNetwork.cpp src/sdn/SdnPresets.cpp
-    tests/sdn_test.cpp tests/sdn_audit.cpp tools/sdn_calibration/sdn_calibrate.cpp
+    src/reverb/FeedbackDelayNetwork.cpp src/reverb/LateReverb.cpp tests/reverb_test.cpp
     APPEND PROPERTY OBJECT_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnNetwork.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnPresets.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnTopology.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnCoupling.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnFilters.h")
-set_property(SOURCE src/sdn/SdnPresets.cpp APPEND PROPERTY OBJECT_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/sdn/SdnPresetCalibration.inc")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/BandFilter.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/FeedbackDelayNetwork.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/LateReverb.h")
+set_property(SOURCE src/OrganEngine.cpp src/OrganEngineControls.cpp src/OrganEngineRender.cpp
+    APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/RoomAcoustics.h")
 target_include_directories(organ_core PUBLIC src)
-option(ORGAN_SDN_PROFILE "Sample acoustic stage timings for the offline audit" OFF)
-if(ORGAN_SDN_PROFILE)
-    target_compile_definitions(organ_core PUBLIC ORGAN_SDN_PROFILE)
-endif()
 target_link_libraries(organ_core PRIVATE nlohmann_json::nlohmann_json PUBLIC Threads::Threads)
 set_target_properties(organ_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(MSVC)
@@ -154,13 +134,8 @@ organ_tool(organ_pipe_profile profile_pipe.cpp LINK organ_core nlohmann_json::nl
 organ_tool(organ_jet_benchmark benchmark_jet_drive.cpp LINK organ_core nlohmann_json::nlohmann_json)
 # A/B measurement of the jet-drive mouth couplings (docs/jet_drive/06_IMPEDANCE_COUPLING.md).
 organ_tool(jet_coupling_ab jet_coupling_ab.cpp LINK organ_core)
-# Shared FDN versus SDN late field on a real instrument (cost and finite output).
+# One FDN against coupled volumes on a real instrument: cost and levels.
 organ_tool(organ_late_reverb_benchmark benchmark_late_reverb.cpp LINK organ_core)
-organ_tool(sdn_audit sdn_audit.cpp LINK organ_core nlohmann_json::nlohmann_json)
-# Offline calibration and measurement of the SDN presets (docs/SDN_IMPLEMENTATION.md).
-add_executable(sdn_calibrate tools/sdn_calibration/sdn_calibrate.cpp)
-target_link_libraries(sdn_calibrate PRIVATE organ_core nlohmann_json::nlohmann_json)
-target_include_directories(sdn_calibrate PRIVATE src)
 
 # --- Regression tests --------------------------------------------------------
 
@@ -176,7 +151,7 @@ if(BUILD_TESTING)
     target_include_directories(pitch_resampler_test PRIVATE src)
     organ_tool(fast_tanh_test fast_tanh_test.cpp TEST)
     target_include_directories(fast_tanh_test PRIVATE src)
-    organ_tool(sdn_test sdn_test.cpp LINK organ_core TEST)
+    organ_tool(reverb_test reverb_test.cpp LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(acoustic_integration_test acoustic_integration_test.cpp
                LINK organ_core nlohmann_json::nlohmann_json TEST)
     organ_tool(character_test character_test.cpp
@@ -189,17 +164,12 @@ if(BUILD_TESTING)
     add_test(NAME realtime_exchange_regression COMMAND realtime_exchange_test)
     add_test(NAME pitch_resampler_regression COMMAND pitch_resampler_test)
     add_test(NAME fast_tanh_regression COMMAND fast_tanh_test)
-    add_test(NAME sdn_regression COMMAND sdn_test)
+    add_test(NAME reverb_regression COMMAND reverb_test)
     add_test(NAME jet_drive_regression COMMAND jet_drive_test)
     # With the test instrument, also checks that it still compiles and loads.
     add_test(NAME resonator_impedance_regression
              COMMAND resonator_impedance_test "${ORGAN_TEST_BANK}")
     add_test(NAME jet_coupling_regression COMMAND jet_coupling_test)
-    # The calibration tool on one family: renders, measures and checks the
-    # Clear / Neutral / Warm orderings (the full run is documented, not a test).
-    add_test(NAME sdn_calibration_studio
-             COMMAND sdn_calibrate --strict --only studio_clear,studio_neutral,studio_warm
-                     --report "${CMAKE_CURRENT_BINARY_DIR}/sdn_calibration_studio.json")
     if(ORGAN_TEST_BANK)
         add_test(NAME render_tile_regression COMMAND render_tile_test "${ORGAN_TEST_BANK}")
         add_test(NAME organ_core_regression COMMAND organ_core_test "${ORGAN_TEST_BANK}")

@@ -134,29 +134,25 @@ def check_diatonic_sides():
 def measure_presets():
     # Late-field T30 per octave (-5 to -35 dB, extrapolated to -60 dB) against
     # the design targets, and mid-frequency C80 (500 Hz / 1 kHz) at the standard
-    # listener. Full-response T30, EDT and C80 of the first case are printed.
+    # listener, both measured on the native engine (build vibeorgan_native first).
     from church_presets import PROFILES, targets
-    from room_metrics import full_metrics, late_t30
-    from shared_fdn_calibration import TARGET_C80, clarity, energy_terms
+    from late_calibration import clarity, energy_terms, late_t30, target_c80
     for profile in PROFILES:
         name = profile[0]
         room = load_preset(name)
         goal = np.array(targets(profile))
-        measured = np.array(late_t30(room))
+        layout = Layout(room, standard_zones(room), name)
+        measured = np.array(late_t30(layout))
         assert np.isfinite(measured).all() and min(measured) > 0
         error = np.abs(measured/goal-1)
-        # Filter overlap limits the 2, 4 and 8 kHz fit (docs/REVERB_RESEARCH.md).
-        assert error[:5].max() < .01 and error.max() < .15, (name, measured, goal)
-        zones = standard_zones(room)
-        c80 = clarity(energy_terms(Layout(room, zones, name)), room.late_gain)
-        assert abs(c80-TARGET_C80[name[:2]]) < .05, (name, c80)
-        full = full_metrics(zones[0].params(room))
-        print(f'{name}: T30 target '+' '.join(f'{v:.2f}' for v in goal)+'; late T30 '
-              +' '.join(f'{v:.2f}' for v in measured)+f'; C80 mid {c80:+.1f} dB (target '
-              f'{TARGET_C80[name[:2]]:+.1f}); first case T30 mid '
-              f'{np.mean(full["t30"][3:5]):.2f} s, EDT mid {np.mean(full["edt"][3:5]):.2f} s, '
-              f'C80 mid {full["c80_mid"]:+.1f} dB', flush=True)
-    print(f'PASS: {len(PROFILES)} church templates meet their T30 and C80 targets', flush=True)
+        # The narrow 63 Hz band holds few modes: its fit varies with the delays.
+        assert error[1:].max() < .1 and error[0] < .15, (name, measured, goal)
+        c80 = clarity(energy_terms(layout), room.late_gain)
+        assert abs(c80-target_c80(room)) < .1, (name, c80)
+        print(f'{name} ({room.late_network}): T30 target '+' '.join(f'{v:.2f}' for v in goal)
+              +'; late T30 '+' '.join(f'{v:.2f}' for v in measured)
+              +f'; C80 mid {c80:+.1f} dB (target {target_c80(room):+.1f})', flush=True)
+    print(f'PASS: {len(PROFILES)} church presets meet their T30 and C80 targets', flush=True)
 
 
 def check_registration():

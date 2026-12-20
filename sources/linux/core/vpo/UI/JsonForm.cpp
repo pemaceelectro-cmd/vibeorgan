@@ -1,11 +1,13 @@
 #include "UI/JsonForm.h"
-#include "sdn/SdnPresetId.h"
+#include "OrganSchema.h"
+#include "reverb/LegacySpaces.h"
 
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iterator>
 #include <locale>
 #include <map>
 #include <set>
@@ -57,11 +59,10 @@ std::string label(const std::string &key) {
         {"rt60_bands", "RT60 per band (s)"}, {"band_gain_db", "Band gains (dB)"},
         {"gain_db", "Gain (dB)"}, {"output_db", "Output (dB)"}, {"predelay", "Predelay (s)"},
         {"dry_delay_ms", "Dry delay (ms)"}, {"rank_offsets", "Rank offsets"},
-        {"sdn_space", "SDN space"}, {"sdn_decay", "SDN decay"},
-        {"direct_gain", "Direct gain"}, {"sdn_line_allpass", "SDN line all-pass (-1 auto)"},
-        {"sdn_output_allpass_stages", "SDN out stages (-1 auto)"},
-        {"sdn_output_allpass_gain", "SDN out all-pass (-1 auto)"},
-        {"sdn_output_allpass_scale", "SDN out delay (-1 auto)"},
+        {"late_network", "Late reverberation"}, {"direct_gain", "Direct gain"},
+        {"coupled_decay_ratio", "2nd volume decay (x)"},
+        {"coupled_level_db", "2nd volume level (dB)"},
+        {"source_width", "Chest width (m, empty auto)"},
         {"air_temperature", "Air temperature (C)"}, {"air_humidity", "Air humidity (%)"}};
     if (const auto found = names.find(key); found != names.end())
         return found->second;
@@ -76,15 +77,13 @@ std::string label(const std::string &key) {
 
 // Text members with a fixed set of values, as {label, value}.
 std::vector<std::pair<std::string, std::string>> choicesFor(const std::string &key) {
-    if (key == "sdn_space") {
-        std::vector<std::pair<std::string, std::string>> spaces;
-        for (int i = 0; i < organ::sdn::sdnPresetCount; ++i)
-            spaces.emplace_back(organ::sdn::sdnPresetNames[i], organ::sdn::sdnPresetKeys[i]);
-        return spaces;
+    if (key == "late_network") {
+        std::vector<std::pair<std::string, std::string>> networks;
+        for (int i = 0; i < 2; ++i)
+            networks.emplace_back(organ::schema::lateNetworkNames[i],
+                                  organ::schema::lateNetworkKeys[i]);
+        return networks;
     }
-    if (key == "sdn_decay")
-        return {{"Space (calibrated decay and size)", "space"},
-                {"Room (RT60 bands, scaled space)", "room"}};
     if (key == "mic_l" || key == "mic_r") {
         std::vector<std::pair<std::string, std::string>> patterns;
         for (const char *name : {"Omni", "Wide cardioid", "Cardioid", "Supercardioid",
@@ -113,30 +112,48 @@ Json numberValue(double value, const Json &original) {
         return static_cast<std::int64_t>(value);
     return value;
 }
+
+bool isRoom(const Json &object) { return object.contains("rt60_bands"); }
+bool isZone(const Json &object) {
+    return object.contains("id") && object.contains("x") && object.contains("gain_db");
+}
+
+// Upgrade the settings of the retired late engine, and write the defaults of the
+// late reverberation so that a form shows them all.
+void completeRoom(Json &room) {
+    if (const auto problem = organ::reverb::upgradeLegacyRoom(room); !problem.empty())
+        throw std::invalid_argument(problem);
+    for (const auto &option : organ::schema::roomOptional)
+        if (!room.contains(option.name))
+            room[option.name] = option.fallback;
+    const auto size = [&](const char *key) {
+        return room.contains(key) && room[key].is_number() ? room[key].get<double>() : 0.;
+    };
+    if (!room.contains("late_network"))
+        room["late_network"] = organ::schema::lateNetworkKeys[organ::schema::defaultLateNetwork(
+            size("width"), size("depth"), size("height"))];
+}
 }
 
 std::vector<FormEntry> formEntries(const std::string &document, int element) {
     auto json = parse(document);
-    const auto &object = target(json, element);
-    // A room hides the obsolete late_engine key and the parameters of the
-    // retired FDN: the Architectural SDN is the only late engine. They stay in
-    // the document untouched.
-    const bool room = object.contains("rt60_bands");
-    static const std::set<std::string> retired{"late_engine", "size", "diffusion",
-                                               "modulation", "spin", "wander"};
+    auto &object = target(json, element);
+    // A room hides the parameters of the Python reference path. They stay in the
+    // document untouched.
+    const bool room = isRoom(object);
+    if (room)
+        completeRoom(object);
+    static const std::set<std::string> hidden(std::begin(organ::schema::referenceRoomKeys),
+                                              std::end(organ::schema::referenceRoomKeys));
     std::vector<FormEntry> entries;
     for (const auto &[key, value] : object.items()) {
-        if (room && retired.count(key))
+        if (room && hidden.count(key))
             continue;
         if (value.is_number()) {
             entries.push_back({key, label(key), value.dump(), FormEntry::Kind::Number});
         } else if (value.is_string()) {
             auto choices = choicesFor(key);
-            auto text = value.get<std::string>();
-            // Keys of the first five SDN spaces are shown as their current key.
-            if (key == "sdn_space" && organ::sdn::sdnPresetIndex(text) >= 0)
-                text = organ::sdn::sdnPresetKeys[organ::sdn::sdnPresetIndex(text)];
-            entries.push_back({key, label(key), text,
+            entries.push_back({key, label(key), value.get<std::string>(),
                                choices.empty() ? FormEntry::Kind::Text : FormEntry::Kind::Choice,
                                key == "id", std::move(choices)});
         } else if (numberList(value)) {
@@ -146,6 +163,8 @@ std::vector<FormEntry> formEntries(const std::string &document, int element) {
             entries.push_back({key, label(key), text, FormEntry::Kind::NumberList});
         }
     }
+    if (isZone(object) && !object.contains("source_width"))
+        entries.push_back({"source_width", label("source_width"), "", FormEntry::Kind::Number});
     return entries;
 }
 
@@ -153,7 +172,16 @@ std::string applyForm(const std::string &document, const std::vector<FormEntry> 
                       int element) {
     auto json = parse(document);
     auto &object = target(json, element);
+    if (isRoom(object))
+        completeRoom(object);
     for (const auto &entry : entries) {
+        if (entry.key == "source_width" && isZone(object)) { // optional: empty is automatic
+            if (entry.text.find_first_not_of(" \t") == std::string::npos)
+                object.erase("source_width");
+            else
+                object["source_width"] = number(entry.text, entry.label);
+            continue;
+        }
         if (!object.contains(entry.key))
             throw std::invalid_argument(entry.label + ": unknown setting");
         auto &value = object[entry.key];

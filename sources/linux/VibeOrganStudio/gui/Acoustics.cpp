@@ -231,7 +231,8 @@ void StudioWindow::acousticsDialog() {
     int row = 0;
     for (auto [key, label] :
          {std::pair{"id", "Zone ID"}, {"name", "Name"}, {"x", "X (m)"}, {"y", "Y (m)"},
-          {"z", "Height (m)"}, {"gain_db", "Gain (dB)"}, {"stereo_width", "Zone stereo width (%)"}}) {
+          {"z", "Height (m)"}, {"gain_db", "Gain (dB)"}, {"stereo_width", "Zone stereo width (%)"},
+          {"source_width", "Chest width (m, empty = auto)"}}) {
         auto* entry = new Entry({}, 20);
         entry->setObjectName(q(std::string("zone_") + key));
         if (std::string(key) == "id")
@@ -377,9 +378,8 @@ void StudioWindow::acousticsDialog() {
         ++i;
     }
     decayLayout->addWidget(mix);
-    auto* note = new QLabel("RT60 targets set the SDN decay in the \"room\" decay mode, for the "
-                            "listener's volume; the coupled volumes of the space keep their own "
-                            "ratios.");
+    auto* note = new QLabel("RT60 targets are the T30 of the late field, with one volume or with "
+                            "coupled volumes.");
     note->setWordWrap(true);
     decayLayout->addWidget(note);
     decayLayout->addStretch(1);
@@ -400,12 +400,12 @@ void StudioWindow::acousticsDialog() {
     advancedLayout->addStretch(1);
     tabs->addTab(advanced, "Advanced");
 
-    // Late engine.
+    // Late reverberation.
     auto* lateTab = new QWidget;
     auto* lateLayout = new QVBoxLayout(lateTab);
     a->applyLate = buildLateEngine(d, lateLayout);
     lateLayout->addStretch(1);
-    tabs->addTab(lateTab, "Late engine");
+    tabs->addTab(lateTab, "Late reverberation");
 
     auto* bottom = new QHBoxLayout;
     layout->addLayout(bottom);
@@ -481,6 +481,8 @@ void StudioWindow::applyAcousticsZone() {
         args.insert(args.end(), {"/acoustics/zones/" + index + "/" + key, s(text)});
     }
     safe(args);
+    safe({"zone_source_width", index,
+          s(editorText(a->zone.at("source_width")).trimmed().replace(',', '.'))});
     invalidate();
     refreshOrgan();
     refreshAcousticsZones();

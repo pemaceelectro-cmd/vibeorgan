@@ -504,7 +504,8 @@ void testJsonForm() {
     const std::string room = R"({"width": 14, "wet": 0.45, "mic_l": "Wide cardioid",
         "rt60_bands": [4.0, 3.8], "nested": {"kept": true}})";
     auto entries = formEntries(room);
-    check(entries.size() == 4, "Form lists numbers, text and number lists only");
+    // The four fields, then the late network and its five options with their defaults.
+    check(entries.size() == 10, "Form lists numbers, text and number lists only");
     for (auto &entry : entries) {
         if (entry.key == "width")
             entry.text = "20";
@@ -530,36 +531,36 @@ void testJsonForm() {
         rejected = true;
     }
     check(rejected, "A non-numeric value is rejected");
-    // SDN space, decay and microphone patterns are drop-down choices; only listed
-    // values apply. A room hides the obsolete late engine and the FDN parameters.
+    // The late network and the microphone patterns are drop-down choices; only listed
+    // values apply. A room hides the parameters of the reference path, and the settings
+    // of the retired late engine become RT60 bands.
     const std::string late =
-        R"({"late_engine": "fdn", "rt60_bands": [2, 2, 2, 2, 2, 2, 2, 2], "size": 1.1,)"
-        R"( "spin": 0.6, "sdn_space": "chapel", "sdn_decay": "space", "mic_l": "Cardioid"})";
+        R"({"late_engine": "sdn", "rt60_bands": [2, 2, 2, 2, 2, 2, 2, 2], "size": 1.1,)"
+        R"( "spin": 0.6, "sdn_space": "chapel", "sdn_decay": "space", "mic_l": "Cardioid",)"
+        R"( "width": 10, "depth": 20, "height": 8})";
     auto choices = formEntries(late);
-    check(std::none_of(choices.begin(), choices.end(),
-                       [](const auto &e) {
-                           return e.key == "late_engine" || e.key == "size" || e.key == "spin";
-                       }),
-          "The late engine and the FDN parameters are hidden in a room");
-    check(std::all_of(choices.begin(), choices.end(),
-                      [](const auto &e) {
-                          return e.key == "rt60_bands" || e.kind == FormEntry::Kind::Choice;
-                      }),
-          "SDN space, SDN decay and microphone pattern are choices");
-    for (auto &entry : choices)
-        if (entry.key == "sdn_decay")
-            entry.text = "room";
+    const auto choice = [&](const std::string &key) {
+        return std::find_if(choices.begin(), choices.end(),
+                            [&](const auto &e) { return e.key == key; });
+    };
+    check(choice("size") == choices.end() && choice("spin") == choices.end() &&
+              choice("sdn_space") == choices.end() && choice("late_engine") == choices.end(),
+          "Reference parameters and retired settings are hidden in a room");
+    check(choice("rt60_bands")->text.rfind("4.15, 3.5, ", 0) == 0,
+          "The decay of a retired space becomes RT60 bands");
+    check(choice("late_network")->kind == FormEntry::Kind::Choice &&
+              choice("late_network")->text == "single" &&
+              choice("late_network")->choices.size() == 2 &&
+              choice("mic_l")->kind == FormEntry::Kind::Choice &&
+              choice("coupled_decay_ratio") != choices.end(),
+          "Late network and microphone pattern are choices, with default values");
+    choice("late_network")->text = "coupled";
     const auto appliedLate = applyForm(late, choices);
-    check(appliedLate.find("\"room\"") != std::string::npos &&
-              appliedLate.find("\"late_engine\"") != std::string::npos,
-          "Selecting the room decay applies; hidden keys are kept");
-    for (const auto &entry : choices)
-        if (entry.key == "sdn_space")
-            check(entry.choices.size() == 24 && entry.text == "chapel_neutral",
-                  "24 SDN spaces; a legacy space key is shown as its current key");
-    for (auto &entry : choices)
-        if (entry.key == "sdn_space")
-            entry.text = "barn";
+    check(appliedLate.find("\"coupled\"") != std::string::npos &&
+              appliedLate.find("\"size\"") != std::string::npos &&
+              appliedLate.find("sdn_") == std::string::npos,
+          "Selecting the coupled volumes applies; hidden keys are kept");
+    choice("late_network")->text = "barn";
     rejected = false;
     try {
         applyForm(late, choices);

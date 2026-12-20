@@ -1,8 +1,106 @@
 // Engine lifetime and validated native-bank loading.
 #include "OrganEngineState.h"
 #include "OrganSchema.h"
+#include "reverb/LegacySpaces.h"
 
 namespace organ {
+
+// Acoustic layout of versions 6 and later. The defaults serve older banks.
+struct Engine::Impl::Acoustics {
+    double width = 16, depth = 30, height = 12;
+    double decayRatio = schema::defaultDecayRatio, coupledLevelDb = schema::defaultCoupledLevelDb;
+    double temperature = 20, humidity = 50;
+    struct Microphone {
+        double x = 0, y = 0, z = 0, azimuth = 0, omni = 1, dipole = 0;
+    } microphone[2];
+    const reverb::LegacySpace *space = nullptr; // decay of a retired SDN space
+};
+
+void Engine::Impl::prepareLate(const Acoustics &a) {
+    const auto &room = rooms.front().parameters;
+    reverb::LateReverbSettings s;
+    s.sampleRate = sr;
+    for (int b = 0; b < reverb::bandCount; ++b) {
+        s.rt60[b] = a.space ? a.space->rt60[b] : room[RoomParam::RT60Start + b];
+        s.bandGains[b] = std::clamp(room[RoomParam::BandGainStart + b], 0., 4.);
+    }
+    // late_gain was calibrated on a network whose level fell with the room size
+    // parameter; it keeps that meaning (docs/REVERB_IMPLEMENTATION.md).
+    s.level = 1 / room[RoomParam::Size];
+    s.meanFreePath = 2 * a.width * a.depth * a.height /
+                     (a.width * a.depth + a.width * a.height + a.depth * a.height);
+    s.decayRatio = a.decayRatio;
+    s.coupledLevelDb = a.coupledLevelDb;
+    s.atmosphere.temperatureCelsius = a.temperature;
+    s.atmosphere.relativeHumidityPercent = a.humidity;
+    // Coherence of two first-order microphones in a diffuse field: their patterns
+    // set it at low frequencies, their spacing d ends it around c / (3.3 d).
+    const auto &l = a.microphone[0], &r = a.microphone[1];
+    const double turn = (l.azimuth - r.azimuth) * pi / 180;
+    const auto power = [](const Acoustics::Microphone &m) {
+        return m.omni * m.omni + m.dipole * m.dipole / 3;
+    };
+    s.coherence = (l.omni * r.omni + l.dipole * r.dipole * std::cos(turn) / 3) /
+                  std::sqrt(std::max(1e-12, power(l) * power(r)));
+    const double spacing =
+        std::sqrt((l.x - r.x) * (l.x - r.x) + (l.y - r.y) * (l.y - r.y) + (l.z - r.z) * (l.z - r.z));
+    s.coherenceFrequency = 104 / std::max(spacing, .004);
+    s.width = room[RoomParam::Stereo];
+    s.microphoneGain[0] = room[RoomParam::MicLeft];
+    s.microphoneGain[1] = room[RoomParam::MicRight];
+    late.prepare(s);
+    late.setCoupled(authoredNetwork == LateNetwork::Coupled);
+}
+
+void Engine::Impl::readAcoustics(Reader &r, bool chests) {
+    Acoustics a;
+    int space = 0, decay = 1;
+    if (chests) {
+        authoredNetwork = LateNetwork(r.integer(0, 1));
+        for (const auto &b : schema::roomOptional) {
+            const double value = r.real(b.lo, b.hi);
+            if (b.name == std::string_view("direct_gain")) directGain = value;
+            if (b.name == std::string_view("coupled_decay_ratio")) a.decayRatio = value;
+            if (b.name == std::string_view("coupled_level_db")) a.coupledLevelDb = value;
+            if (b.name == std::string_view("air_temperature")) a.temperature = value;
+            if (b.name == std::string_view("air_humidity")) a.humidity = value;
+        }
+    } else { // trailer of the retired SDN, versions 6 and 7
+        r.integer(0, 1);
+        space = r.integer(0, reverb::legacySpaceCount - 1);
+        decay = r.integer(0, 1);
+        r.real(0, sr * .15 + 1);
+        directGain = r.real(0, 4);
+        for (int i = 0; i < 4; ++i)
+            r.real(-1, 6); // all-passes
+        a.temperature = r.real(-10, 40);
+        a.humidity = r.real(10, 100);
+    }
+    a.width = r.real(2, 80);
+    a.depth = r.real(2, 80);
+    a.height = r.real(2, 35);
+    for (auto &m : a.microphone) {
+        m.x = r.real(0, a.width);
+        m.y = r.real(0, a.depth);
+        m.z = r.real(0, a.height);
+        m.azimuth = r.real(-180, 180);
+        m.omni = r.real(0, 1);
+        m.dipole = r.real(0, 1);
+    }
+    const int nz = int(rooms.size());
+    r.integer(nz, nz);
+    if (chests) {
+        for (auto &room : rooms)
+            room.readReflections(r, sr);
+    } else {
+        for (int i = 0; i < 3 * nz; ++i)
+            r.real(0, 80); // zone positions
+        authoredNetwork = LateNetwork(schema::defaultLateNetwork(a.width, a.depth, a.height));
+        if (decay == 0)
+            a.space = &reverb::legacySpaces[space];
+    }
+    prepareLate(a);
+}
 
 Engine::Engine(std::unique_ptr<Impl> a) : p(std::move(a)) {}
 Engine::~Engine() = default;
@@ -14,7 +112,9 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     // Version 5 starts with the wind-model flag and adds per-pipe character.
     // Version 6 adds the acoustic layout trailer before END.
     // Version 7 adds the jet drive record of each pipe.
-    const bool jetDrive = version == "ORGAN_NATIVE_7";
+    // Version 8 replaces the trailer: late network and images of both ends of each zone.
+    const bool chests = version == "ORGAN_NATIVE_8";
+    const bool jetDrive = chests || version == "ORGAN_NATIVE_7";
     const bool layout = jetDrive || version == "ORGAN_NATIVE_6";
     const bool character = layout || version == "ORGAN_NATIVE_5";
     // Wind flag 2 (versions 5+) adds the bellows record of each reservoir.
@@ -75,7 +175,7 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
         }
     for (int i = 0; i < nz; ++i) {
         Room a;
-        a.read(r, p->sr, nd, np, i == 0);
+        a.read(r, p->sr, nd, np, !chests);
         if (spatial) {
             auto &placement = p->placements[i];
             placement.width = r.real(0, 100);
@@ -85,12 +185,13 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
             for (double &x : placement.rankOffsets)
                 x = r.real(-1, 1);
         }
-        r.allocate(a.hist.size() * sizeof(double));
-        a.rightHist.resize(a.hist.size());
         p->rooms.push_back(std::move(a));
     }
     p->updateActivePan();
-    p->wetDb = dbFromWet(p->rooms[0].parameters[RoomParam::Wet]);
+    p->wet = p->targetWet = p->rooms[0].parameters[RoomParam::Wet];
+    p->wetSmooth = 1 - std::exp(-1 / (.035 * p->sr));
+    p->updateWetGains();
+    p->wetDb = dbFromWet(p->wet);
     for (int s = 0; s < ns; ++s) {
         StopInfo st;
         st.name = r.name();
@@ -123,34 +224,13 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
     if (layout) {
         if (word != "ACOUSTICS")
             r.fail();
-        auto &a = p->acoustic;
-        a.present = true;
-        a.model = r.integer(0, 1);
-        a.space = r.integer(0, sdn::sdnPresetCount - 1);
-        a.decay = r.integer(0, 1);
-        a.extraPredelay = r.real(0, p->sr * .15 + 1);
-        double *options[] = {&a.directGain,  &a.lineAllpass, &a.outputStages, &a.outputGain,
-                             &a.outputScale, &a.temperature, &a.humidity};
-        int option = 0;
-        for (const auto &b : schema::roomOptional)
-            *options[option++] = r.real(b.lo, b.hi);
-        a.size = {r.real(2, 80), r.real(2, 80), r.real(2, 35)};
-        for (int ear = 0; ear < 2; ++ear) {
-            a.microphone[ear] = {r.real(0, a.size.x), r.real(0, a.size.y), r.real(0, a.size.z)};
-            a.pattern[ear].azimuthDegrees = r.real(-180, 180);
-            a.pattern[ear].omni = r.real(0, 1);
-            a.pattern[ear].dipole = r.real(0, 1);
-        }
-        if (r.integer(nz, nz) != nz)
-            r.fail();
-        for (int z = 0; z < nz; ++z)
-            a.zones.push_back({r.real(0, a.size.x), r.real(0, a.size.y), r.real(0, a.size.z)});
-        for (auto &room : p->rooms)
-            room.sdnPredelay = Room::preparePath(std::max(1., a.extraPredelay));
-        a.model = 1; // the retired FDN value of older banks selects the SDN too
-        p->requestedLate.store(1);
+        p->readAcoustics(r, chests);
         word = r.word();
+    } else {
+        p->prepareLate({});
     }
+    for (auto &room : p->rooms)
+        room.prepare(r);
     if (word != "END")
         r.fail();
     std::string extra;
@@ -165,20 +245,7 @@ std::unique_ptr<Engine> Engine::load(std::istream &stream) {
         p->pitchGroups[k].reserve(k == 0 ? p->pipes.size() : groupSizes[k]);
     for (int c = 0; c < 16; ++c)
         p->routes[c] = c < nd ? c : -1;
-    std::unique_ptr<Engine> engine(new Engine(std::move(p)));
-    // The SDN is the late engine of every instrument; it is built before
-    // publication. A bank without the version 6 trailer uses the preset's own
-    // geometry with the room's RT60 bands.
-    engine->p->acoustic.model = 1;
-    engine->p->requestedLate.store(1);
-    {
-        std::string error;
-        if (!engine->prepareLateReverb(&error))
-            throw std::runtime_error("Architectural SDN: " + error);
-        engine->p->sdnInputMix = 1.;
-        engine->p->secondOrder = 0.;
-    }
-    return engine;
+    return std::unique_ptr<Engine>(new Engine(std::move(p)));
 }
 
 } // namespace organ

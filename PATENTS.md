@@ -11,10 +11,10 @@ not a legal finding; check any date that matters on the patent office's own regi
 
 | Technique in VibeOrgan | Patent | Holder | Status (Google Patents) | Assessment |
 | --- | --- | --- | --- | --- |
-| Late reverberation: scattering delay network (SDN) | [US 8,908,875 B2](https://patents.google.com/patent/US8908875B2/en) | E. De Sena, Z. Cvetković, H. Hacıhabiboğlu | Active, United States only, until about 2032-11-28 | **Closest risk.** See [the SDN patent](#the-sdn-patent-us-8908875-b2). |
+| Scattering delay network (SDN): late reverberation of versions 0.4.0 to 0.6.6, since removed | [US 8,908,875 B2](https://patents.google.com/patent/US8908875B2/en) | E. De Sena, Z. Cvetković, H. Hacıhabiboğlu | Active, United States only, until about 2032-11-28 | Concerns those versions only. See [the SDN patent](#the-sdn-patent-us-8908875-b2). |
 | Parameter fitting of the pipe models | [US 11,615,774 B2](https://patents.google.com/patent/US11615774B2/en) and family (EP 3837680 B1, CN, JP, KR) | Viscount International, Università Politecnica delle Marche | Active until about 2040-04-18 | Not used: VibeOrgan has no neural network and does not fit parameters to recordings. |
 | Physical model of the flue pipes | [US 7,442,869 B2](https://patents.google.com/patent/US7442869B2/en), [EP 1609133 B1](https://patents.google.com/patent/EP1609133B1/en) | Viscount International | Expired on 2024-03-25; lapsed in every European state | Free. |
-| Feedback delay network (internal reference only) | [US 5,491,754](https://patents.google.com/patent/US5491754) | France Telecom (J.-M. Jot, A. Chaigne) | Expired (filed in 1993) | Free. |
+| Late reverberation: feedback delay networks (FDN), one or two in parallel | [US 5,491,754](https://patents.google.com/patent/US5491754) | France Telecom (J.-M. Jot, A. Chaigne) | Expired (filed in 1993) | Free. |
 | Digital waveguides (resonators, delay lines) | Stanford and Yamaha portfolio (Sondius) | Stanford University, Yamaha | Early patents expired | Free for the classic techniques. |
 | Wind supply and its pitch effects | [US 5,508,472](https://patents.google.com/patent/US5508472A/en) | (1996 patent) | Expired | Free. |
 | Other active reverberation patents found | [US 8,204,240 B2](https://patents.google.com/patent/US8204240B2/en), [US 10,043,509 B2](https://patents.google.com/patent/US20170323632A1/en), [US 11,049,482 B1](https://patents.google.com/patent/US11049482B1/en) | B. Neunaber; Fraunhofer; J. S. Abel | Active until 2031, about 2030 and 2034 | Other structures; not used by VibeOrgan. |
@@ -27,6 +27,9 @@ public more than one year before its filing, but it can claim a later improvemen
 
 ## The SDN patent (US 8,908,875 B2)
 
+The source code of VibeOrgan no longer contains an SDN: feedback delay networks replaced it in
+December 2026. The notes below concern versions 0.4.0 to 0.6.6, which remain published.
+
 - *Electronic device with digital reverberator and method*, filed on 2012-02-02 by King's
   College London, granted on 2014-12-09, assigned to the three inventors in 2018. The
   12th-year maintenance fee was paid on 2026-06-03, so no fee is left to pay. The 2015
@@ -36,9 +39,9 @@ public more than one year before its filing, but it can claim a later improvemen
 - The independent claims require surfaces with junctions, each junction connected to every
   other junction by a bidirectional delay line, a source node and a receiver node connected
   by unidirectional delay lines, and absorption filters on the lines.
-- VibeOrgan's SDN has nodes on the surfaces, injection and output taps, and absorption
-  filters on every line. Its presets do not connect every node to every other node (2 to
-  8 connections per node), its lines carry all-pass sections and its volumes are coupled
+- VibeOrgan's SDN had nodes on the surfaces, injection and output taps, and absorption
+  filters on every line. Its presets did not connect every node to every other node (2 to
+  8 connections per node), its lines carried all-pass sections and its volumes were coupled
   through openings. These differences do not settle the question (a court may also apply
   the doctrine of equivalents).
 - The coupled-volume SDN (Atalay et al., 2022) and the later SDN papers of the same
@@ -93,10 +96,12 @@ Full note: [docs/SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md#us-patent-on-
 ### Room acoustics
 
 - **Image sources** for the early reflections (Allen and Berkley 1979), **Schroeder
-  all-pass diffusers** (1961), **Householder scattering**, **Eyring decay** and **ISO 9613-1
+  all-pass diffusers** (1961), **Hadamard and Householder mixing**, **Eyring decay** and **ISO 9613-1
   air absorption**: published decades ago; no patent in force.
 - **Feedback delay network**, US 5,491,754 (Jot and Chaigne, France Telecom, filed in 1993):
-  expired. The FDN remains in the engine as an internal reference.
+  expired. VibeOrgan uses one such network, or two in parallel for coupled volumes. The
+  parallel sum of two reverberators is an old technique; no patent on it was searched for
+  specifically.
 - **US 8,204,240 B2** (Neunaber, until 2031): a specific topology of N-1 filtered delay
   branches summed in an amplifier that feeds the branches back, plus a separate output
   chain. Not VibeOrgan's structure.
@@ -128,12 +133,10 @@ Full note: [docs/SDN_IMPLEMENTATION.md](docs/SDN_IMPLEMENTATION.md#us-patent-on-
 
 ## Before a commercial release in the United States
 
-1. Ask a patent attorney for a freedom-to-operate opinion on US 8,908,875 B2 at least.
-2. Otherwise, ask the three holders of US 8,908,875 B2 for a licence. Because VibeOrgan is
-   under the GPL v3, a licence that does not cover every recipient cannot be used
-   (section 12 of the GPL).
-3. Or offer a late engine that is not an SDN in the United States until the patent expires
-   (about 2032-11-28). The FDN is still in the engine.
+1. Ask a patent attorney for a freedom-to-operate opinion on the version to be released.
+2. Do not release versions 0.4.0 to 0.6.6 there without an opinion on US 8,908,875 B2, or a
+   licence. Because VibeOrgan is under the GPL v3, a licence that does not cover every
+   recipient cannot be used (section 12 of the GPL).
 
 Sources:
 [Google Patents](https://patents.google.com/) (pages linked above);

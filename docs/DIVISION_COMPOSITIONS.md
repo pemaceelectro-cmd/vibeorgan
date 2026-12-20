@@ -23,7 +23,7 @@ Huit démonstrations dans examples/organs/compositions, générées avec
 python/export_compositions.py. Elles reprennent deux jeux par division de
 l'exemple de Sézanne, avec un jeu actif par division. Ce ne sont pas des
 reconstitutions historiques. Elles reprennent la salle de l'exemple source ;
-python/recalibrate_examples.py règle ensuite leur gain tardif sur la cible
+python/update_example_rooms.py règle ensuite leur gain tardif sur la cible
 C80 de cette salle, car leurs boîtiers diffèrent. Les dix exemples historiques
 restent inchangés.
 

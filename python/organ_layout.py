@@ -8,12 +8,14 @@ import math
 from json_io import read_json
 from pipe_stereo import LAYOUTS
 from division_routing import zone_id, split_zone, key_zone
-from vibeverb_dsp import (Params, BANDS, PARAM_LIMITS, ROOM_OPTIONAL, SDN_SPACES,
-                          SDN_LEGACY_SPACES, SDN_DECAY, default_sdn_space, make_targets)
+from legacy_spaces import upgrade_legacy_room
+from vibeverb_dsp import (Params, BANDS, PARAM_LIMITS, ROOM_OPTIONAL, LATE_NETWORKS,
+                          default_late_network, make_targets)
 
 ROOT = Path(__file__).resolve().parent
 PRESET_DIR = ROOT.parent / 'examples/presets' / 'reverb'
 ORGAN_EXTENSION = '.organ.json'
+MAX_SOURCE_WIDTH = 20.  # schema::maximumSourceWidth
 MAX_ZONES = 10  # organ::maxZones: five divisions, C and C-sharp sides
 ORGAN_FORMAT = "organ-studio-organ"
 ORGAN_VERSION = 6
@@ -33,28 +35,14 @@ def label(value):
 
 
 def with_room_defaults(data):
-    """Documents written before the late-engine options get their defaults.
-
-    The SDN is the only late engine; the obsolete "late_engine" key is dropped.
-    Without "sdn_decay", a document that selected the SDN and named its space
-    keeps the space's own decay; any other (made for the retired FDN, or older)
-    gets "room", so its RT60 bands still set the decay. Same rule as C++
-    (OrganSchema.h defaultSdnDecay).
-    """
+    """Fill the optional fields of older documents and drop the retired ones (legacy_spaces.py)."""
     if not isinstance(data, dict):
         return data
-    filled = dict(data)
-    for key, (_, _, default, _) in ROOM_OPTIONAL.items():
+    filled = upgrade_legacy_room(data)
+    for key, (_, _, default) in ROOM_OPTIONAL.items():
         filled.setdefault(key, default)
-    engine = filled.pop('late_engine', None)
-    if engine not in (None, 'fdn', 'sdn'):
-        raise ValueError('late_engine: expected "sdn" (obsolete key)')
-    if 'sdn_decay' not in filled:
-        filled['sdn_decay'] = 'space' if engine == 'sdn' and 'sdn_space' in filled else 'room'
-    if filled.get('sdn_space') in SDN_LEGACY_SPACES:
-        filled['sdn_space'] = SDN_LEGACY_SPACES[filled['sdn_space']]
-    if 'sdn_space' not in filled and all(type(filled.get(k)) in (int, float) for k in ('width', 'depth', 'height')):
-        filled['sdn_space'] = default_sdn_space(filled['width'], filled['depth'], filled['height'])
+    if 'late_network' not in filled and all(type(filled.get(k)) in (int, float) for k in ('width', 'depth', 'height')):
+        filled['late_network'] = default_late_network(filled['width'], filled['depth'], filled['height'])
     return filled
 
 
@@ -65,14 +53,10 @@ def decode_room(data):
     p = Params(**{**data, 'rt60_bands': tuple(data['rt60_bands']), 'band_gain_db': tuple(data['band_gain_db'])})
     for key, bounds in PARAM_LIMITS.items():
         number(getattr(p, key), *bounds, key)
-    for key, (low, high, _, integer) in ROOM_OPTIONAL.items():
-        value = number(getattr(p, key), low, high, key)
-        if integer and value != int(value):
-            raise ValueError(f'{key}: expected an integer')
-    if p.sdn_space not in SDN_SPACES:
-        raise ValueError('sdn_space: unknown space')
-    if p.sdn_decay not in SDN_DECAY:
-        raise ValueError('sdn_decay: expected "space" or "room"')
+    for key, (low, high, _) in ROOM_OPTIONAL.items():
+        number(getattr(p, key), low, high, key)
+    if p.late_network not in LATE_NETWORKS:
+        raise ValueError('late_network: expected "single" or "coupled"')
     if not .1 <= p.mz < p.height or not .1 <= p.sz < p.height:
         raise ValueError('Source and listener height must be inside the room')
     make_targets(p, 48000)
@@ -103,9 +87,7 @@ def shared_room(room):
 
 
 def encode_shared_room(room):
-    data = {key: value for key, value in asdict(room).items() if key not in SOURCE_FIELDS}
-    data['sdn_output_allpass_stages'] = int(data['sdn_output_allpass_stages'])
-    return data
+    return {key: value for key, value in asdict(room).items() if key not in SOURCE_FIELDS}
 
 
 def decode_shared_room(data):
@@ -128,6 +110,9 @@ class Zone:
     pipe_layout: str = 'Centered'
     pipe_positions: tuple[float, ...] = ()
     rank_offsets: tuple[float, ...] = ()
+    # Width of the windchest along the microphone axis, m: its two ends have their own image
+    # sources. None: the distance to the other side of the division (0.5 to 6 m).
+    source_width: float | None = None
 
     def __post_init__(self):
         if not isinstance(self.pipe_positions, (list, tuple)) or not isinstance(self.rank_offsets, (list, tuple)):
@@ -143,6 +128,8 @@ class Zone:
         number(self.z, .1, min(34., room.height-.05), 'Source Z (m)')
         number(self.gain_db, -60., 12., 'Zone gain (dB)')
         number(self.stereo_width, 0., 100., 'Zone stereo width (%)')
+        if self.source_width is not None:
+            number(self.source_width, 0., MAX_SOURCE_WIDTH, 'Source width (m)')
         if self.pipe_layout not in LAYOUTS or len(self.pipe_positions) not in (0, 128) or len(self.rank_offsets) > 32:
             raise ValueError('Invalid pipe layout, MIDI positions or rank offsets')
         for position in self.pipe_positions + self.rank_offsets:
@@ -294,7 +281,8 @@ class Layout:
         self.validate()
         return {'engine': 'VibeVerb 5.1', 'bands_hz': list(BANDS), 'preset': self.preset,
                 'room': encode_shared_room(self.room), 'stereo_width': self.stereo_width,
-                'zones': [asdict(z) for z in self.zones]}
+                'zones': [{key: value for key, value in asdict(z).items()
+                           if key != 'source_width' or value is not None} for z in self.zones]}
 
     @classmethod
     def decode(cls, data):

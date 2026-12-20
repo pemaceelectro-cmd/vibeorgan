@@ -1,5 +1,8 @@
 # Dix presets SDN du Portugal
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 Les fichiers 14 à 23 dans [examples/presets/reverb](../examples/presets/reverb) s'appliquent à l'orgue ouvert. Dans Studio Native, utiliser **Charger un preset de salle** dans **Orgue et acoustique**. Dans Studio Python, choisir un preset **SDN Portugal** dans l'éditeur d'acoustique. Les fichiers utilisent le catalogue SDN existant et sélectionnent le mode de décroissance **salle**.
 
 Les largeurs, longueurs et volumes proviennent du tableau 1 de l'étude de Carvalho et al. Les six cibles de décroissance de 125 Hz à 4 kHz viennent du tableau 2, qui rassemble les mesures dans les églises vides. Les valeurs à 63 Hz et à 8 kHz sont estimées, respectivement égales au temps à 125 Hz et à 70 % du temps à 4 kHz. [Acoustics of Portuguese Romanesque churches, ICA 2019](https://pub.dega-akustik.de/ICA2019/data/articles/000249.pdf)

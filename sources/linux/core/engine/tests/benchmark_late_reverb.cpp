@@ -1,21 +1,25 @@
-// Shared late FDN (reference) versus the scattering delay network presets on a
-// real instrument: render cost, output level and finite output. Not calibrated.
+// One feedback delay network against coupled volumes on a real instrument:
+// render cost (with and without pipes), output level and finite output.
 #include "OrganDocument.h"
 #include "OrganEngine.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace {
-struct Measurement {
-    double prepare = 0, seconds = 0, rmsHeld = 0, rmsTail = 0;
-};
+std::unique_ptr<organ::Engine> load(const std::string &bank, organ::LateNetwork network) {
+    std::istringstream input(bank);
+    auto engine = organ::Engine::load(input);
+    engine->setLateNetwork(network);
+    return engine;
+}
 
 double rms(const std::vector<float> &l, const std::vector<float> &r) {
     double sum = 0;
@@ -24,95 +28,71 @@ double rms(const std::vector<float> &l, const std::vector<float> &r) {
     return std::sqrt(sum / (2. * l.size()));
 }
 
-Measurement measure(const std::string &bank, organ::LateReverbModel model,
-                    organ::sdn::SdnPreset preset, std::ofstream *raw) {
-    std::istringstream input(bank);
-    auto engine = organ::Engine::load(input);
-    const auto selected = std::chrono::steady_clock::now();
-    if (!engine->selectLateReverb(model, preset))
-        throw std::runtime_error("Late reverb selection failed");
-    Measurement result;
-    result.prepare =
-        std::chrono::duration<double>(std::chrono::steady_clock::now() - selected).count();
+using Clock = std::chrono::steady_clock;
+double percent(Clock::time_point start, double seconds) {
+    return 100 * std::chrono::duration<double>(Clock::now() - start).count() / seconds;
+}
+
+void measure(const std::string &bank, organ::LateNetwork network, const char *name) {
+    auto engine = load(bank, network);
     for (int i = 0; i < int(engine->stops().size()); ++i)
         engine->setStop(i, true);
-    for (int d = 0; d < int(engine->divisions().size()); ++d) {
-        engine->noteOnDivision(d, 48);
-        engine->noteOnDivision(d, 60);
-        engine->noteOnDivision(d, 67);
-    }
-    engine->setWetDb(-6);
+    for (int d = 0; d < int(engine->divisions().size()); ++d)
+        for (int note : {48, 60, 67})
+            engine->noteOnDivision(d, note);
     std::vector<float> left(48000), right(48000);
+    double held = 0, tail = 0, cost = 0;
     for (int second = 0; second < 4; ++second) {
         if (second == 2)
             engine->allOff();
-        const auto start = std::chrono::steady_clock::now();
+        const auto start = Clock::now();
         engine->render(left.data(), right.data(), 48000);
-        result.seconds +=
-            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        if (second == 1) {
+            cost = percent(start, 1);
+            held = rms(left, right);
+        }
+        if (second == 3)
+            tail = rms(left, right);
         for (int i = 0; i < 48000; ++i)
             if (!std::isfinite(left[i]) || !std::isfinite(right[i]))
                 throw std::runtime_error("Nonfinite output");
-        if (second == 1)
-            result.rmsHeld = rms(left, right);
-        if (second == 3)
-            result.rmsTail = rms(left, right);
-        if (raw)
-            for (int i = 0; i < 48000; ++i) {
-                raw->write(reinterpret_cast<const char *>(&left[i]), sizeof(float));
-                raw->write(reinterpret_cast<const char *>(&right[i]), sizeof(float));
-            }
     }
-    return result;
+    // Acoustics alone: noise in every zone, without pipes. Median of 7 runs.
+    auto monitor = load(bank, network);
+    const int channels = 2 * monitor->zoneCount(), frames = 48000;
+    std::vector<double> sources(std::size_t(frames) * channels), out(2 * frames), costs;
+    std::mt19937 random(1);
+    std::normal_distribution<double> noise(0, .1);
+    for (auto &x : sources)
+        x = noise(random);
+    for (int run = 0; run < 8; ++run) {
+        const auto start = Clock::now();
+        monitor->renderMonitor(sources.data(), frames, out.data());
+        if (run)
+            costs.push_back(percent(start, 1));
+    }
+    std::sort(costs.begin(), costs.end());
+    std::cout << std::setw(10) << name << std::setw(16) << costs[3] << std::setw(18) << cost
+              << std::setw(12) << held << tail << '\n';
 }
 } // namespace
 
 int main(int argc, char **argv) {
+    if (argc != 2) {
+        std::cerr << "Usage: organ_late_reverb_benchmark instrument.organ.json\n";
+        return 2;
+    }
     try {
-        if (argc != 2 && argc != 3) {
-            std::cerr << "Usage: organ_late_reverb_benchmark instrument.organ.json "
-                         "[output_prefix]\n"
-                         "Writes interleaved stereo float32 at 48 kHz per model when a prefix "
-                         "is given.\n";
-            return 2;
-        }
         const auto bank = organ::compileDocument(std::filesystem::u8path(argv[1]), 48000);
-        struct Case {
-            const char *name;
-            organ::LateReverbModel model;
-            organ::sdn::SdnPreset preset;
-        };
-        const Case cases[] = {
-            {"fdn", organ::LateReverbModel::SharedFdn, organ::sdn::SdnPreset::ChapelNeutral},
-            {"sdn_chamber", organ::LateReverbModel::ScatteringDelayNetwork,
-             organ::sdn::SdnPreset::ChamberNeutral},
-            {"sdn_chapel", organ::LateReverbModel::ScatteringDelayNetwork,
-             organ::sdn::SdnPreset::ChapelNeutral},
-            {"sdn_small_church", organ::LateReverbModel::ScatteringDelayNetwork,
-             organ::sdn::SdnPreset::ChurchClear},
-            {"sdn_large_church", organ::LateReverbModel::ScatteringDelayNetwork,
-             organ::sdn::SdnPreset::ChurchNeutral},
-            {"sdn_cathedral", organ::LateReverbModel::ScatteringDelayNetwork,
-             organ::sdn::SdnPreset::CathedralNeutral},
-        };
-        std::cout << std::left << std::setw(18) << "model" << std::setw(12) << "prepare s"
-                  << std::setw(16) << "s per 4 s"
-                  << std::setw(14) << "rms held" << "rms tail (2 s after release)\n";
-        for (const auto &c : cases) {
-            std::ofstream raw;
-            if (argc == 3) {
-                raw.open(std::string(argv[2]) + c.name + ".f32", std::ios::binary);
-                if (!raw)
-                    throw std::runtime_error("Cannot open output");
-            }
-            const auto m = measure(bank, c.model, c.preset, argc == 3 ? &raw : nullptr);
-            std::cout << std::setw(18) << c.name << std::setw(12) << m.prepare << std::setw(16)
-                      << m.seconds << std::setw(14)
-                      << m.rmsHeld << m.rmsTail << '\n';
-        }
-        return 0;
+        std::cout << "Cost in % of one core, real time at 48 kHz\n"
+                  << std::left << std::setprecision(4) << std::setw(10) << "network"
+                  << std::setw(16) << "room alone" << std::setw(18) << "tutti, 3 notes"
+                  << std::setw(12) << "rms held" << "rms 1 s after release\n";
+        measure(bank, organ::LateNetwork::Single, "single");
+        measure(bank, organ::LateNetwork::Coupled, "coupled");
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }

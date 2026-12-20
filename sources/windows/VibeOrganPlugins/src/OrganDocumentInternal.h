@@ -2,6 +2,7 @@
 // Private contract between the JSON validator and coefficient writers.
 #include "OrganDocument.h"
 #include "PipeStereo.h"
+#include "reverb/LegacySpaces.h"
 #include "OrganSchema.h"
 #include "CoefficientDesign.h"
 #include <nlohmann/json.hpp>
@@ -154,9 +155,10 @@ struct Image {
     std::array<int, 3> n, s;
 };
 std::vector<Image> images();
-void room(std::ostream &out, const J &r, const J &z, int sr,
-          const std::vector<Image> &imgs, const Sos &filters);
+void room(std::ostream &out, const J &r, const J &z, int sr, const std::vector<Image> &imgs);
 // Optional late-engine fields of acoustics.room, and the version 6 trailer.
 void validateRoomOptions(const J &r);
-void acousticLayout(std::ostream &out, const J &r, const A &zones, int sr);
+int lateNetwork(const std::string &key);
+void acousticLayout(std::ostream &out, const J &r, const A &zones, int sr,
+                    const std::vector<Image> &imgs);
 } // namespace organ::document

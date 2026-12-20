@@ -12,7 +12,7 @@
 
 ## Topic Guides
 
-- For late reverberation, read `docs/SDN_HANDOFF.md` first, then `docs/SDN_IMPLEMENTATION.md` for the production scattering delay network.
+- For room acoustics, read `docs/REVERB_IMPLEMENTATION.md` (stereo image sources, coupled FDNs), then `docs/REVERB_RESEARCH.md` for the presets. The `docs/SDN_*.md` files describe the engine of versions 0.4 to 0.6 and are historical.
 - For jet-drive flues, start with `docs/jet_drive/JET_DRIVE_REPORT.md`. For factory instruments, use `examples/README.md`, `docs/GENERIC_ORGANS.md` and `docs/GENERIC_TUNING.json`. The older catalogue reports are historical. Do not rerun the one-time `character_revision.py` migration.
 - See `REFERENCES.md` for technical sources and `PATENTS.md` for patent notes. Follow the release checklist in `docs/MAINTAINER_GUIDE.md` when packaging a release.
 

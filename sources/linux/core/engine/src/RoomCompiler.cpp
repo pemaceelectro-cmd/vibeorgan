@@ -1,6 +1,5 @@
 #include "OrganDocumentInternal.h"
 #include "OrganSchema.h"
-#include "sdn/SdnPresetId.h"
 
 namespace organ::document {
 // Enumerate image sources up to second order, direct path first.
@@ -64,104 +63,134 @@ double optional(const J &r, const schema::OptionalBound &b) {
 }
 } // namespace
 
+// Index of a "late_network" value.
+int lateNetwork(const std::string &key) {
+    for (int i = 0; i < 2; ++i)
+        if (key == schema::lateNetworkKeys[i])
+            return i;
+    fail("late_network: expected \"single\" or \"coupled\"");
+}
+
 void validateRoomOptions(const J &r) {
     for (const auto &b : schema::roomOptional)
         optional(r, b);
-    if (r.contains("late_engine")) {
-        const auto engine = text(r, "late_engine");
-        if (engine != schema::lateEngineKeys[0] && engine != schema::lateEngineKeys[1])
-            fail("late_engine: expected \"sdn\" (obsolete key)");
-    }
-    if (r.contains("sdn_space")) {
-        const auto space = text(r, "sdn_space");
-        if (sdn::sdnPresetIndex(space) < 0)
-            fail("sdn_space: unknown space");
-    }
-    if (r.contains("sdn_decay")) {
-        const auto decay = text(r, "sdn_decay");
-        if (decay != schema::sdnDecayKeys[0] && decay != schema::sdnDecayKeys[1])
-            fail("sdn_decay: expected \"space\" or \"room\"");
-    }
+    if (r.contains("late_network"))
+        lateNetwork(text(r, "late_network"));
 }
 
-// Version 6 trailer: everything the engine needs to place the shared SDN in the
-// room (dimensions, microphones, zone positions) and the late-engine options.
-void acousticLayout(std::ostream &out, const J &r, const A &zones, int sr) {
-    validateRoomOptions(r);
-    const auto key = [&](const char *name, const char *fallback) {
-        return r.contains(name) ? text(r, name) : std::string(fallback);
-    };
-    // The SDN is the only late engine: the field stays in the trailer (1).
-    const int engine = 1;
-    const bool namesSpace = r.contains("sdn_space");
-    const int space = namesSpace ? sdn::sdnPresetIndex(text(r, "sdn_space"))
-                                 : schema::defaultSdnSpace(val(r, "width"), val(r, "depth"),
-                                                           val(r, "height"));
-    // Without "late_engine": "sdn" the document predates the SDN or was made
-    // for the retired FDN (where "sdn_space" was only a stored preference).
-    const bool selectsSdn = key("late_engine", "") == schema::lateEngineKeys[1] ||
-                            r.contains("sdn_decay");
-    const int decay = r.contains("sdn_decay")
-                          ? (text(r, "sdn_decay") == "room" ? 1 : 0)
-                          : schema::defaultSdnDecay(namesSpace, selectsSdn);
-    out << "ACOUSTICS " << engine << ' ' << space << ' ' << decay << ' '
-        << sr * val(r, "predelay") * .001;
+namespace {
+// Delay in samples and signed gain of every image of a source towards one
+// microphone, direct path first.
+std::vector<double> imagePaths(const J &r, const Vec &source, const Microphones &mics, int ch,
+                               int sr, const std::vector<Image> &imgs) {
+    auto p = [&](const char *k) { return val(r, k); };
+    const Vec dim{p("width"), p("depth"), p("height")};
+    const double walls = std::sqrt(1 - p("wall_absorption")),
+                 ground = std::sqrt(1 - p("floor_absorption")),
+                 vault = std::sqrt(1 - p("ceiling_absorption"));
+    const auto [a, b] = mics.pattern[ch];
+    const double angle = mics.azimuth[ch] * pi / 180;
+    std::vector<double> paths;
+    for (auto &im : imgs) {
+        Vec delta{};
+        double d2 = 0;
+        for (int k = 0; k < 3; ++k) {
+            delta[k] = 2 * im.n[k] * dim[k] +
+                       im.s[k] * std::clamp(source[k], .05, dim[k] - .05) - mics.position[ch][k];
+            d2 += delta[k] * delta[k];
+        }
+        const double dist = std::sqrt(d2);
+        const double cosang =
+            dist < 1e-8 ? 1
+                        : (delta[0] * std::cos(angle) + delta[1] * std::sin(angle)) / dist;
+        const int wallHits =
+            std::abs(2 * im.n[0] - (im.s[0] < 0)) + std::abs(2 * im.n[1] - (im.s[1] < 0));
+        const int order = std::abs(2 * im.n[2] - (im.s[2] < 0)),
+                  floorHits = order / 2 + (order % 2 && im.n[2] <= 0);
+        const double refl = std::pow(walls, wallHits) * std::pow(ground, floorHits) *
+                            std::pow(vault, order - floorHits);
+        paths.push_back(std::max(1., dist * sr / 343));
+        paths.push_back((a + b * cosang) * refl / std::max(.5, dist));
+    }
+    return paths;
+}
+
+Vec zonePosition(const J &r, const J &z) {
+    const double w = val(r, "width"), d = val(r, "depth"), h = val(r, "height");
+    return {val(z, "x", .05, w - .05), val(z, "y", .05, d - .05),
+            val(z, "z", .1, std::min(34., h - .05))};
+}
+} // namespace
+
+// Width in metres of the windchest of a zone, along the microphone axis: the
+// authored "source_width", or the distance to the other side of the division,
+// so that the C and C-sharp chests meet in the middle of the case.
+double sourceWidth(const J &r, const A &zones, size_t index) {
+    const auto &z = zones[index];
+    if (z.contains("source_width"))
+        return val(z, "source_width", 0, schema::maximumSourceWidth);
+    const auto own = zonePosition(r, z);
+    for (size_t i = 0; i < zones.size(); ++i)
+        if (i != index && division(text(zones[i], "id")) == division(text(z, "id"))) {
+            const auto other = zonePosition(r, zones[i]);
+            return std::clamp(std::hypot(own[0] - other[0], own[1] - other[1]), .5, 6.);
+        }
+    return 2;
+}
+
+// Version 8 trailer: late network and its options, room, microphones, then the
+// image sources of both ends of every windchest.
+void acousticLayout(std::ostream &out, const J &r, const A &zones, int sr,
+                    const std::vector<Image> &imgs) {
+    const double w = val(r, "width"), d = val(r, "depth"), h = val(r, "height");
+    out << "ACOUSTICS "
+        << (r.contains("late_network") ? lateNetwork(text(r, "late_network"))
+                                       : schema::defaultLateNetwork(w, d, h));
     for (const auto &b : schema::roomOptional)
         out << ' ' << optional(r, b);
-    out << '\n' << val(r, "width") << ' ' << val(r, "depth") << ' ' << val(r, "height") << '\n';
+    out << '\n' << w << ' ' << d << ' ' << h << '\n';
     const auto mics = microphones(r);
     for (int ch = 0; ch < 2; ++ch) {
         const auto &m = mics.position[ch];
         out << m[0] << ' ' << m[1] << ' ' << m[2] << ' ' << mics.azimuth[ch] << ' '
             << mics.pattern[ch].first << ' ' << mics.pattern[ch].second << '\n';
     }
+    const double axis = val(r, "pair_angle") * pi / 180;
+    // A negative spacing exchanges the microphones: keep the left end on the
+    // side of the left microphone.
+    const double sense = val(r, "spacing") < 0 ? -1 : 1;
     out << zones.size() << '\n';
-    for (const auto &z : zones)
-        out << val(z, "x") << ' ' << val(z, "y") << ' ' << val(z, "z") << '\n';
+    for (size_t i = 0; i < zones.size(); ++i) {
+        const double half = .5 * sense * sourceWidth(r, zones, i);
+        for (int end : {-1, 1}) {
+            auto source = zonePosition(r, zones[i]);
+            source[0] += end * half * std::cos(axis);
+            source[1] += end * half * std::sin(axis);
+            for (int ch = 0; ch < 2; ++ch) {
+                auto paths = imagePaths(r, source, mics, ch, sr, imgs);
+                paths.erase(paths.begin(), paths.begin() + 2); // the direct path is the centre's
+                array(out, paths);
+            }
+        }
+    }
 }
 
-// Prepare two path lists (delay in samples, signed gain), then
-// the 32 acoustic parameters and FDN filter coefficients.
-void room(std::ostream &out, const J &r, const J &z, int sr, const std::vector<Image> &imgs,
-          const Sos &filters) {
+// Room record of a zone: paths from the centre of its windchest to each
+// microphone (delay in samples, signed gain), then the 32 acoustic parameters.
+void room(std::ostream &out, const J &r, const J &z, int sr, const std::vector<Image> &imgs) {
     auto p = [&](const char *k) { return val(r, k); };
-    Vec dim{p("width"), p("depth"), p("height")};
-    Vec src{val(z, "x", .05, dim[0] - .05), val(z, "y", .05, dim[1] - .05),
-            val(z, "z", .1, std::min(34., dim[2] - .05))};
     const auto mics = microphones(r);
     std::vector<double> paths;
     double diffuse[2];
     for (int ch = 0; ch < 2; ++ch) {
-        auto [a, b] = mics.pattern[ch];
+        const auto [a, b] = mics.pattern[ch];
         diffuse[ch] = std::sqrt(a * a + b * b / 3);
-        double angle = mics.azimuth[ch] * pi / 180;
-        const Vec &mic = mics.position[ch];
-        for (auto &im : imgs) {
-            Vec delta{};
-            double d2 = 0;
-            for (int k = 0; k < 3; ++k) {
-                delta[k] =
-                    2 * im.n[k] * dim[k] + im.s[k] * std::clamp(src[k], .05, dim[k] - .05) - mic[k];
-                d2 += delta[k] * delta[k];
-            }
-            double dist = std::sqrt(d2),
-                   cosang = dist < 1e-8
-                                ? 1
-                                : (delta[0] * std::cos(angle) + delta[1] * std::sin(angle)) / dist;
-            int walls =
-                std::abs(2 * im.n[0] - (im.s[0] < 0)) + std::abs(2 * im.n[1] - (im.s[1] < 0));
-            int order = std::abs(2 * im.n[2] - (im.s[2] < 0)),
-                floor = order / 2 + (order % 2 && im.n[2] <= 0);
-            double refl = std::pow(std::sqrt(1 - p("wall_absorption")), walls) *
-                          std::pow(std::sqrt(1 - p("floor_absorption")), floor) *
-                          std::pow(std::sqrt(1 - p("ceiling_absorption")), order - floor);
-            paths.push_back(std::max(1., dist * sr / 343));
-            paths.push_back((a + b * cosang) * refl / std::max(.5, dist));
-        }
+        const auto list = imagePaths(r, zonePosition(r, z), mics, ch, sr, imgs);
+        paths.insert(paths.end(), list.begin(), list.end());
     }
-    size_t right = 2 * imgs.size();
-    double flight = (paths[0] + paths[right]) / 2,
-           adjust = (p("dry_delay_scale") - 1) * flight + sr * p("dry_delay_ms") * .001;
+    const size_t right = 2 * imgs.size();
+    const double flight = (paths[0] + paths[right]) / 2,
+                 adjust = (p("dry_delay_scale") - 1) * flight + sr * p("dry_delay_ms") * .001;
     paths[0] += adjust;
     paths[right] += adjust;
     array(out, paths);
@@ -185,8 +214,5 @@ void room(std::ostream &out, const J &r, const J &z, int sr, const std::vector<I
     for (auto k : {"modulation", "spin", "wander"})
         knobs.push_back(p(k));
     array(out, knobs);
-    for (auto &f : filters)
-        array(out, f);
-    array(out, schema::roomRandom);
 }
 } // namespace organ::document

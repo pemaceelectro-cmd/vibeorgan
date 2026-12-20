@@ -2,8 +2,6 @@
 
 VibeOrgan VPO is a standalone virtual pipe organ built on the C++17 VibeOrgan engine. It opens the same self-contained `.organ.json` instruments as VibeOrgan Studio. The Windows application uses Win32 and GDI+ for the interface, WinMM for MIDI, and optional PortAudio v19 for live playback. Both VPO executables run without Python or iPlug2.
 
-> **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](../../../docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](../../../PATENTS.md).
-
 ## Download
 
 The Windows x64 installer `VibeOrgan-VPO-Setup-0.6.6-Windows-x64.exe` is in the **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** release, with `SHA256SUMS.txt`. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub. See the [screenshots](docs/README.md) of the six tabs.

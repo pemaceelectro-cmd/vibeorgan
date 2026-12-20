@@ -107,13 +107,13 @@ int main(int argc, char **argv) {
             doc["wind_supply"]={{"enabled",true},{"division_reservoirs",mapping},{"reservoirs",nlohmann::json::array({reservoir})}};
             const auto path=std::filesystem::temp_directory_path()/"vo_upgrade_bellows.organ.json";
             std::ofstream(path,std::ios::binary)<<doc.dump();
-            check(organ::compileDocument(path,48000).rfind("ORGAN_NATIVE_7 1 ",0)==0,"regulator bank flag changed");
+            check(organ::compileDocument(path,48000).rfind("ORGAN_NATIVE_8 1 ",0)==0,"regulator bank flag changed");
             doc["wind_supply"]["reservoirs"][0]["bellows"]={{"volume_l",3000.},{"plate_area_m2",2.5},{"damping",.2},
                 {"trunk_length_m",1.5},{"trunk_diameter_cm",40.},{"chest_volume_l",1000.}};
             std::ofstream(path,std::ios::binary|std::ios::trunc)<<doc.dump();
             const auto text=organ::compileDocument(path,48000);
             std::filesystem::remove(path);
-            check(text.rfind("ORGAN_NATIVE_7 2 ",0)==0,"bellows bank flag missing");
+            check(text.rfind("ORGAN_NATIVE_8 2 ",0)==0,"bellows bank flag missing");
             std::istringstream input(text); auto e=Engine::load(input);
             for(int s=0;s<int(e->stops().size());++s) e->setStop(s,true);
             std::array<float,256> l{},r{};

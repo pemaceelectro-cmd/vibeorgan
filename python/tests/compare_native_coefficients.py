@@ -17,12 +17,13 @@ def parse(path):
         return np.array([float(next(it)) for _ in range(n)])
     version = next(it)
     assert version in ('ORGAN_NATIVE_1', 'ORGAN_NATIVE_2', 'ORGAN_NATIVE_3', 'ORGAN_NATIVE_5',
-                       'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
-    character = version in ('ORGAN_NATIVE_5', 'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
-    jet_drive = version == 'ORGAN_NATIVE_7'
+                       'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7', 'ORGAN_NATIVE_8')
+    character = version in ('ORGAN_NATIVE_5', 'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7', 'ORGAN_NATIVE_8')
+    chests = version == 'ORGAN_NATIVE_8'
+    jet_drive = chests or version == 'ORGAN_NATIVE_7'
     if character:
         assert next(it) == '0', 'wind-model banks are not supported by this comparison'
-    spatial = version in ('ORGAN_NATIVE_3', 'ORGAN_NATIVE_5', 'ORGAN_NATIVE_6', 'ORGAN_NATIVE_7')
+    spatial = character or version == 'ORGAN_NATIVE_3'
     sr = int(next(it))
     if version != 'ORGAN_NATIVE_1':
         output_rate = int(next(it))
@@ -36,7 +37,7 @@ def parse(path):
     meta.extend(take(nd * nd))
     rooms = []
     for _ in range(nz):
-        rooms.append((next(it), take(2 + 4*np_ + 32), take(8*8*6).reshape(8, 8, 6), take(64)))
+        rooms.append((next(it), take(2 + 4*np_ + 32), *(() if chests else (take(8*8*6).reshape(8, 8, 6), take(64)))))
         if spatial:
             take(2 + 128 + 32)  # Zone width, layout, custom positions and rank offsets
     pipes, stops = [], []
@@ -66,6 +67,12 @@ def parse(path):
         take(4 + 7 + 3 + 12)  # engine, space, decay, predelay; options; box; microphones
         take(3 * int(next(it)))
         word = next(it)
+    elif chests:
+        # Late network and five options, box, microphones, images of both ends of each chest.
+        assert word == 'ACOUSTICS'
+        take(6 + 3 + 12)
+        take(int(next(it)) * 4 * 2 * (np_ - 1))
+        word = next(it)
     assert word == 'END'
     assert next(it, None) is None
     return meta, rooms, stops, pipes
@@ -87,9 +94,10 @@ def compare(a, b):
     for x, y in zip(a[1], b[1]):
         assert x[0] == y[0]
         update('room', x[1], y[1])
-        update('random', x[3], y[3])
-        for i, j in zip(x[2], y[2]):
-            response('room_filters', i, j, w)
+        if len(x) > 2 and len(y) > 2:
+            update('random', x[3], y[3])
+            for i, j in zip(x[2], y[2]):
+                response('room_filters', i, j, w)
     for x, y in zip(a[3], b[3]):
         # Delay capacity is not a coefficient: the native compiler reserves jet
         # headroom for a voice with wind pitch (docs/PIPE_CHARACTER.md).

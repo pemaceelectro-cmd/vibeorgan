@@ -6,16 +6,16 @@ repository: `python python/export_organs.py` writes them to `bonus/organs`, whic
 
 | File | Style | Divisions | Stops | Room |
 | --- | --- | --- | --- | --- |
-| `01 Central German Baroque - 1740 - Three manuals` | Silbermann, Hildebrandt, Trost | Hauptwerk, Rückpositiv, Oberwerk, Pedal | 38 | 09 Lutheran Gallery Church, SDN `church_clear` |
-| `02 French Symphonic - 1880 - Three manuals` | Cavaillé-Coll | Grand-Orgue, Positif, Récit expressif, Pédale | 50 | 05 Gothic Cathedral Occupied, SDN `cathedral_warm` |
-| `03 French Classical - 1750 - Four manuals` | Clicquot, Dom Bedos | Positif de dos, Grand-Orgue, Récit, Écho, Pédale | 40 | 12 Baroque Abbey Church, SDN `church_clear` |
-| `04 North German Baroque - 1690 - Three manuals` | Schnitger | Hauptwerk, Rückpositiv, Brustwerk, Pedal | 42 | 13 Gothic Collegiate Church, SDN `church_neutral` |
-| `05 French Romantic - 1850 - Two manuals` | early Cavaillé-Coll, Merklin | Grand-Orgue, Récit expressif, Pédale | 25 | 03 Parish Church Stone, SDN `church_warm` |
-| `06 German Romantic - 1890 - Three manuals` | Sauer, Walcker, Ladegast | Hauptwerk, Oberwerk, Schwellwerk, Pedal | 45 | 32 SDN Allemagne - Johanneskirche Stuttgart, SDN `church_neutral` |
-| `07 Italian Renaissance - 1600 - One manual` | Antegnati | Manuale, Pedale | 12 | 11 Southern Single-Nave Church, SDN `church_neutral` |
-| `08 Iberian Baroque - 1750 - Two manuals` | Echevarría, Ortega | Órgano mayor, Cadereta, Contras | 28 | 38 SDN Espagne - Cathédrale de Murcie, SDN `cathedral_neutral` |
-| `09 English Romantic - 1900 - Three manuals` | Willis, Hill, Harrison | Great, Swell, Choir, Pedal | 45 | 07 Bath Abbey Inspired, SDN `church_neutral` |
-| `10 French Neoclassical - 1960 - Three manuals` | Gonzalez, Beuchet-Debierre | Grand-Orgue, Positif, Récit expressif, Pédale | 40 | 04 Romanesque Abbey, SDN `church_clear` |
+| `01 Central German Baroque - 1740 - Three manuals` | Silbermann, Hildebrandt, Trost | Hauptwerk, Rückpositiv, Oberwerk, Pedal | 38 | 09 Lutheran Gallery Church, single volume |
+| `02 French Symphonic - 1880 - Three manuals` | Cavaillé-Coll | Grand-Orgue, Positif, Récit expressif, Pédale | 50 | 05 Gothic Cathedral Occupied, coupled volumes |
+| `03 French Classical - 1750 - Four manuals` | Clicquot, Dom Bedos | Positif de dos, Grand-Orgue, Récit, Écho, Pédale | 40 | 12 Baroque Abbey Church, coupled volumes |
+| `04 North German Baroque - 1690 - Three manuals` | Schnitger | Hauptwerk, Rückpositiv, Brustwerk, Pedal | 42 | 13 Gothic Collegiate Church, coupled volumes |
+| `05 French Romantic - 1850 - Two manuals` | early Cavaillé-Coll, Merklin | Grand-Orgue, Récit expressif, Pédale | 25 | 03 Parish Church Stone, coupled volumes |
+| `06 German Romantic - 1890 - Three manuals` | Sauer, Walcker, Ladegast | Hauptwerk, Oberwerk, Schwellwerk, Pedal | 45 | 33 Neo-Gothic Town Church, coupled volumes |
+| `07 Italian Renaissance - 1600 - One manual` | Antegnati | Manuale, Pedale | 12 | 11 Southern Single-Nave Church, single volume |
+| `08 Iberian Baroque - 1750 - Two manuals` | Echevarría, Ortega | Órgano mayor, Cadereta, Contras | 28 | 37 Iberian Cathedral with Nave Choir, coupled volumes |
+| `09 English Romantic - 1900 - Three manuals` | Willis, Hill, Harrison | Great, Swell, Choir, Pedal | 45 | 07 English Abbey Church, coupled volumes |
+| `10 French Neoclassical - 1960 - Three manuals` | Gonzalez, Beuchet-Debierre | Grand-Orgue, Positif, Récit expressif, Pédale | 40 | 04 Romanesque Abbey, coupled volumes |
 
 The stop lists, compasses, placements and corrections are in `python/generic_organs.py`. The
 document IDs follow the editor's division names:
@@ -151,10 +151,9 @@ and reverberation of the churches the style was written for:
 - English: a large abbey church, after Bath Abbey (about 4.7 s).
 - Neoclassical: a Romanesque abbey church (about 4.7 s).
 
-The late reverberation is the SDN of the matching family and character, with the room's own
-decay (`sdn_decay: room`). The rooms of the German romantic and Iberian organs are SDN church
-presets (`32` and `38`); `shared_fdn_calibration.py` sets their clarity (C80) with the same fit
-on T30 as the other presets, since those targets were only tabulated for presets 01 to 13.
+The late reverberation is the one of the matching reverb preset: coupled volumes, or a single
+volume for the gallery church and the single nave. `late_calibration.py` sets the clarity (C80)
+of each organ with the fit on T30 of [REVERB_RESEARCH.md](REVERB_RESEARCH.md).
 
 The positive divisions sit at the gallery rail (Rückpositiv, Positif de dos, Cadereta, the
 neoclassical Positif). The exceptions are the Symphonic organ, whose Positif is inside the main

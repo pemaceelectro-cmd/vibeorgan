@@ -5,8 +5,6 @@ The Linux port of **VibeOrgan VPO** (the virtual pipe organ console) and **VibeO
 the documents and the application logic are the ones of the Windows applications in
 `sources/windows`, which this port leaves untouched.
 
-> **US patent.** The late reverberation of VibeOrgan is a scattering delay network (SDN), patented in the United States (US 8,908,875 B2, until about 2032 according to Google Patents). In the United States, using, distributing or building on VibeOrgan may require a licence from the patent holders. Whether VibeOrgan falls under the claims has not been assessed by a patent attorney. Details: [US patent on the SDN](../../docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn); other patents: [PATENTS.md](../../PATENTS.md).
-
 | Folder | Contents |
 | --- | --- |
 | `core/` | Libraries shared by both applications: the engine (`organ_core`, `vibeorgan_native`), the VPO model and console logic, the Studio documents, MIDI, analysis and playback |

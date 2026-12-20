@@ -1,16 +1,5 @@
 VibeOrgan VPO - Windows x64
 
-US patent
-  The late reverberation of VibeOrgan is a scattering delay network
-  (SDN), patented in the United States (US 8,908,875 B2, until about
-  2032 according to Google Patents). In the United States, using,
-  distributing or building on VibeOrgan may require a licence from the
-  patent holders. Whether VibeOrgan falls under the claims has not been
-  assessed by a patent attorney. Details:
-  https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn
-  Other patents:
-  https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/PATENTS.md
-
 Installed location
   Installation for all users:
     C:\Program Files\VibeOrgan VPO\VibeOrganVPOApp.exe

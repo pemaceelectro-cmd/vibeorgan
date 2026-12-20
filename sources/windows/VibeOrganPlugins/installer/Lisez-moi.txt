@@ -1,16 +1,5 @@
 VibeOrgan - application autonome et plugins VST3 / CLAP - Windows x64
 
-Brevet americain
-  La reverberation tardive de VibeOrgan est un reseau de delais a
-  diffusion (SDN), brevete aux Etats-Unis (US 8,908,875 B2, jusqu'en 2032
-  environ selon Google Patents). Aux Etats-Unis, utiliser, diffuser ou
-  developper VibeOrgan peut necessiter une licence des titulaires du
-  brevet. Aucun conseil en brevets n'a verifie si VibeOrgan entre dans
-  le champ des revendications. Details (en anglais) :
-  https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/docs/SDN_IMPLEMENTATION.md#us-patent-on-the-sdn
-  Autres brevets (en anglais) :
-  https://github.com/pemaceelectro-cmd/vibeorgan/blob/main/PATENTS.md
-
 Emplacements installes
   Installation pour tous les utilisateurs :
     Application  C:\Program Files\VibeOrgan\VibeOrgan.exe

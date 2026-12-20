@@ -20,11 +20,11 @@ The organs include deterministic stereo positions for individual pipes: C and C-
 
 The Windows x64 installers of the **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** release install the ten example organs and the composition templates: the plug-in and VPO installers in their `Organs` folder, and the Studio installer with the voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
-The [SDN church collections for France, Germany, and Spain](../docs/SDN_EUROPEAN_CHURCHES.md) add seventeen room presets with published acoustic references.
+The 40 room presets of `presets/reverb` are generic European churches, from a chapel to a domed cathedral: see [the list and its sources](../docs/REVERB_RESEARCH.md#the-40-presets).
 
 ## 01 Central German Baroque - 1740 - Three manuals — 38 stops
 
-Room: 09 Lutheran Gallery Church, SDN `church_clear`. Tonal style: **Classical**.
+Room: 09 Lutheran Gallery Church, single volume. Tonal style: **Classical**.
 
 ### Hauptwerk (`great`) — 49 keys, MIDI 36–84, 12 stops
 
@@ -44,7 +44,7 @@ Principalbass 16, Subbass 16, Violon 16, Octavbass 8, Octavbass 4, Mixtur VI, Po
 
 ## 02 French Symphonic - 1880 - Three manuals — 50 stops
 
-Room: 05 Gothic Cathedral Occupied, SDN `cathedral_warm`. Tonal style: **Romantic**.
+Room: 05 Gothic Cathedral Occupied, coupled volumes. Tonal style: **Romantic**.
 
 ### Grand-Orgue (`great`) — 56 keys, MIDI 36–91, 15 stops
 
@@ -64,7 +64,7 @@ Soubasse 32, Contrebasse 16, Soubasse 16, Flûte 8, Violoncelle 8, Flûte 4, Bom
 
 ## 03 French Classical - 1750 - Four manuals — 40 stops
 
-Room: 12 Baroque Abbey Church, SDN `church_clear`. Tonal style: **Classical**.
+Room: 12 Baroque Abbey Church, coupled volumes. Tonal style: **Classical**.
 
 ### Positif de dos (`positive`) — 51 keys, MIDI 36–86, 12 stops
 
@@ -88,7 +88,7 @@ Flûte 16, Flûte 8, Flûte 4, Bombarde 16, Trompette 8, Clairon 4.
 
 ## 04 North German Baroque - 1690 - Three manuals — 42 stops
 
-Room: 13 Gothic Collegiate Church, SDN `church_neutral`. Tonal style: **Classical**.
+Room: 13 Gothic Collegiate Church, coupled volumes. Tonal style: **Classical**.
 
 ### Hauptwerk (`great`) — 49 keys, MIDI 36–84, 12 stops
 
@@ -108,7 +108,7 @@ Principal 16, Subbass 16, Octava 8, Octava 4, Nachthorn 2, Rauschpfeife II, Mixt
 
 ## 05 French Romantic - 1850 - Two manuals — 25 stops
 
-Room: 03 Parish Church Stone, SDN `church_warm`. Tonal style: **Romantic**.
+Room: 03 Parish Church Stone, coupled volumes. Tonal style: **Romantic**.
 
 ### Grand-Orgue (`great`) — 54 keys, MIDI 36–89, 12 stops
 
@@ -124,7 +124,7 @@ Contrebasse 16, Flûte 8, Bombarde 16, Trompette 8.
 
 ## 06 German Romantic - 1890 - Three manuals — 45 stops
 
-Room: 32 SDN Allemagne - Johanneskirche Stuttgart, SDN `church_neutral`. Tonal style: **Romantic**.
+Room: 33 Neo-Gothic Town Church, coupled volumes. Tonal style: **Romantic**.
 
 ### Hauptwerk (I) (`great`) — 54 keys, MIDI 36–89, 13 stops
 
@@ -144,7 +144,7 @@ Untersatz 32, Principalbass 16, Zartbass 16, Subbass 16, Quintbass 10 2/3, Octav
 
 ## 07 Italian Renaissance - 1600 - One manual — 12 stops
 
-Room: 11 Southern Single-Nave Church, SDN `church_neutral`. Tonal style: **Classical**.
+Room: 11 Southern Single-Nave Church, single volume. Tonal style: **Classical**.
 
 ### Manuale (`great`) — 46 keys, MIDI 36–81, 11 stops
 
@@ -156,7 +156,7 @@ Contrabbassi 16.
 
 ## 08 Iberian Baroque - 1750 - Two manuals — 28 stops
 
-Room: 38 SDN Espagne - Cathédrale de Murcie, SDN `cathedral_neutral`. Tonal style: **Classical**.
+Room: 37 Iberian Cathedral with Nave Choir, coupled volumes. Tonal style: **Classical**.
 
 ### Órgano mayor (`great`) — 49 keys, MIDI 36–84, 15 stops
 
@@ -172,7 +172,7 @@ Contras 16, Contras 8.
 
 ## 09 English Romantic - 1900 - Three manuals — 45 stops
 
-Room: 07 Bath Abbey Inspired, SDN `church_neutral`. Tonal style: **Romantic**.
+Room: 07 English Abbey Church, coupled volumes. Tonal style: **Romantic**.
 
 ### Great (`great`) — 61 keys, MIDI 36–96, 12 stops
 
@@ -192,7 +192,7 @@ Acoustic Bass 32, Open Wood 16, Bourdon 16, Echo Bourdon 16, Quint 10 2/3, Octav
 
 ## 10 French Neoclassical - 1960 - Three manuals — 40 stops
 
-Room: 04 Romanesque Abbey, SDN `church_clear`. Tonal style: **Classical**.
+Room: 04 Romanesque Abbey, coupled volumes. Tonal style: **Classical**.
 
 ### Grand-Orgue (`great`) — 56 keys, MIDI 36–91, 12 stops
 
@@ -210,6 +210,6 @@ Flûte 8, Viole de gambe 8, Voix céleste 8, Principal 4, Flûte 4, Plein-Jeu IV
 
 Soubasse 16, Flûte 16, Flûte 8, Flûte 4, Bombarde 16, Trompette 8, Clairon 4.
 
-## SDN in the example organs
+## Acoustics of the example organs
 
-Architectural SDN is the only late reverberation engine: the ten example organs, the eight composition demos and the 40 room presets use it. The example organs keep the RT60 bands of their room template (`"sdn_decay": "room"`) and use the SDN graph of their building, listed with each organ above: Church for the parish, abbey and collegiate churches, Cathedral for the Gothic and Spanish cathedrals. Chapels, churches and cathedrals couple their volumes through their arches, which gives the double-slope decays of large churches. [Room assignments](../docs/REVERB_RESEARCH.md#assignments)
+The ten example organs and the eight composition demos use the rooms listed above. Each side of each division has its own place, its own reflections and its own stereo image. All the zones share the late reverberation: coupled volumes for churches with aisles, transepts or a deep choir, a single volume for chapels, single naves and hall churches. Both can be switched in the editors and in the plug-in. [Room assignments](../docs/REVERB_RESEARCH.md#assignments), [how the acoustics work](../docs/REVERB_IMPLEMENTATION.md).

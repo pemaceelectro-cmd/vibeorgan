@@ -737,7 +737,7 @@ proc organTools {} {
     dialog .organTools "Organ and acoustics" 510x350
     foreach {id label cmd} {
         room {Room, microphones, 8-band decay and absorption} {fieldsDialog organ /acoustics/room {Room settings}}
-        late {Late reverberation (Architectural SDN)} lateEngineDialog
+        late {Late reverberation} lateEngineDialog
         preset {Load room preset} loadRoomPreset
         zones {Zone placement / pipe stereo} zoneDialog
         stereo {Global stereo width} {fieldsDialog organ /acoustics/stereo_width {Stereo width}}
@@ -747,14 +747,11 @@ proc organTools {} {
         name {Organ name} {fieldsDialog organ /name {Organ name}}
     } {ttk::button .organTools.$id -text $label -command $cmd; pack .organTools.$id -fill x -padx 5 -pady 2}
 }
-# Late reverberation (the Architectural SDN, the only engine): space and decay
-# source, direct level, all-pass diffusion and air. Each continuous value has a slider and a
-# synchronised entry. Diffusion values of -1 follow the selected space; the
-# spaces and their defaults come from the C++ preset library (sdn_spaces).
-array set ::sdnDecayNames {space {Space (calibrated decay and size)} room {Room (RT60 bands, scaled space)}}
-set ::sdnDiffusionKeys {sdn_line_allpass sdn_output_allpass_stages sdn_output_allpass_gain sdn_output_allpass_scale}
+# Late reverberation: one or two coupled volumes, direct level and air. Each continuous
+# value has a slider and a synchronised entry.
+array set ::lateNetworkNames {single {Single volume (one FDN)} coupled {Coupled volumes (two FDNs)}}
 proc lateEngineDialog {} {
-    dialog .late "Late reverberation: Architectural SDN" 600x500
+    dialog .late "Late reverberation" 600x400
     set f [ttk::frame .late.form -padding 8]; pack $f -fill both -expand 1
     buildLateEngine $f
     ttk::frame .late.buttons; pack .late.buttons -fill x -padx 8 -pady 4
@@ -764,51 +761,32 @@ proc lateEngineDialog {} {
 }
 proc buildLateEngine {f} {
     set ::lateForm $f
-    set ::sdnSpaceOrder {}
-    foreach row [studio sdn_spaces] {
-        lassign $row key name line stages gain scale
-        set ::sdnSpaceNames($key) $name
-        set ::sdnSpaceDiffusion($key) [list $line $stages $gain $scale]
-        lappend ::sdnSpaceOrder $key
-    }
     foreach row [studio room_options] {
-        lassign $row name value lo hi integer
+        lassign $row name value lo hi
         set ::lateOption($name) $value
-        set ::lateBounds($name) [list $lo $hi $integer]
+        set ::lateBounds($name) [list $lo $hi]
     }
-    set ::lateSpace $::sdnSpaceNames($::lateOption(sdn_space))
-    set ::lateDecay $::sdnDecayNames($::lateOption(sdn_decay))
-    ttk::label $f.spaceLabel -text {SDN space}
-    ttk::combobox $f.space -textvariable ::lateSpace -state readonly -width 24         -values [lmap k $::sdnSpaceOrder {set ::sdnSpaceNames($k)}] -height 12
-    bind $f.space <<ComboboxSelected>> lateDefaultsChanged
-    ttk::label $f.decayLabel -text {SDN decay}
-    ttk::combobox $f.decay -textvariable ::lateDecay -state readonly -width 34         -values [list $::sdnDecayNames(space) $::sdnDecayNames(room)]
-    grid $f.spaceLabel -row 1 -column 0 -sticky w; grid $f.space -row 1 -column 1 -sticky w -pady 2
-    grid $f.decayLabel -row 2 -column 0 -sticky w; grid $f.decay -row 2 -column 1 -columnspan 2 -sticky w -pady 2
+    set ::lateNetwork $::lateNetworkNames($::lateOption(late_network))
+    ttk::label $f.networkLabel -text {Volumes}
+    ttk::combobox $f.network -textvariable ::lateNetwork -state readonly -width 30 \
+        -values [list $::lateNetworkNames(single) $::lateNetworkNames(coupled)]
+    bind $f.network <<ComboboxSelected>> lateNetworkChanged
+    grid $f.networkLabel -row 1 -column 0 -sticky w; grid $f.network -row 1 -column 1 -sticky w -pady 2
     set direct $::lateOption(direct_gain)
     set ::lateOption(direct_gain) [expr {$direct > 0 ? 20 * log10($direct) : -80}]
-    set ::lateBounds(direct_gain) {-24 12 0}
-    set row 3
-    foreach {name label} {direct_gain {Direct level (dB)}} {lateSlider $f [incr row] $name $label}
-    set ::lateDefaults [expr {[lsearch -exact [lmap k $::sdnDiffusionKeys {expr {$::lateOption($k) < 0}}] 0] < 0}]
-    ttk::checkbutton $f.defaults -text {Use the all-pass defaults of the selected space}         -variable ::lateDefaults -command lateDefaultsChanged
-    grid $f.defaults -row [incr row] -column 0 -columnspan 3 -sticky w -pady {8 2}
+    set ::lateBounds(direct_gain) {-24 12}
+    set row 1
     foreach {name label} {
-        sdn_line_allpass {Line all-pass gain (0 = off)} sdn_output_allpass_stages {Output all-pass stages}
-        sdn_output_allpass_gain {Output all-pass gain} sdn_output_allpass_scale {Output delay scale}
+        coupled_decay_ratio {Decay of the second volume (× the first)}
+        coupled_level_db {Level of the second volume (dB)} direct_gain {Direct level (dB)}
         air_temperature {Air temperature (°C)} air_humidity {Relative humidity (%)}
-    } {
-        if {$name eq "sdn_line_allpass" || $name eq "sdn_output_allpass_gain"} {set ::lateBounds($name) [list 0 0.9 0]}
-        if {$name eq "sdn_output_allpass_stages"} {set ::lateBounds($name) [list 0 6 1]}
-        if {$name eq "sdn_output_allpass_scale"} {set ::lateBounds($name) [list 0.25 3 0]}
-        lateSlider $f [incr row] $name $label
-    }
-    lateDefaultsChanged
-    ttk::label $f.tip -wraplength 560 -text "Space: the calibrated decay and size of the space, zones and microphones placed proportionally in it. Room: the room's RT60 bands, the space scaled to the room box. Chapels, churches and cathedrals couple their volumes through their arches; the listener's volume follows the decay. Gain bands apply at the output. Wet at 100 % removes the direct sound."
+    } {lateSlider $f [incr row] $name $label}
+    lateNetworkChanged
+    ttk::label $f.tip -wraplength 560 -text "A single volume decays evenly. Coupled volumes (nave with choir, transepts or galleries) start with a faster decay and end with the slower, weaker one of the volumes behind the arches. Both modes keep the RT60 bands of the room as T30, and the same late energy. Wet at 100 % removes the direct sound."
     grid $f.tip -row [incr row] -column 0 -columnspan 3 -sticky w -pady 6
 }
 proc lateSlider {f row name label} {
-    lassign $::lateBounds($name) lo hi integer
+    lassign $::lateBounds($name) lo hi
     set ::lateScale($name) [expr {max($lo, min($hi, $::lateOption($name)))}]
     set ::lateText($name) [lateFormat $name $::lateOption($name)]
     ttk::label $f.l$name -text $label
@@ -821,38 +799,29 @@ proc lateSlider {f row name label} {
     grid $f.e$name -row $row -column 2 -sticky w
 }
 proc lateFormat {name value} {
-    lassign $::lateBounds($name) lo hi integer
-    if {$integer} {return [expr {int(round($value))}]}
     return [format %.3g $value]
 }
 proc lateScaleMoved {name value} {set ::lateText($name) [lateFormat $name $value]}
 proc lateTextEntered {name} {
-    lassign $::lateBounds($name) lo hi integer
+    lassign $::lateBounds($name) lo hi
     if {![string is double -strict $::lateText($name)]} {set ::lateText($name) [lateFormat $name $::lateScale($name)]; return}
     set value [expr {max($lo, min($hi, $::lateText($name)))}]
     set ::lateScale($name) $value
     set ::lateText($name) [lateFormat $name $value]
 }
-proc lateSpaceKey {} {
-    foreach {key label} [array get ::sdnSpaceNames] {if {$label eq $::lateSpace} {return $key}}
-    return church_neutral
-}
-proc lateDefaultsChanged {} {
-    set state [expr {$::lateDefaults ? "disabled" : "!disabled"}]
-    foreach name $::sdnDiffusionKeys value $::sdnSpaceDiffusion([lateSpaceKey]) {
+proc lateNetworkKey {} {return [expr {$::lateNetwork eq $::lateNetworkNames(single) ? "single" : "coupled"}]}
+proc lateNetworkChanged {} {
+    set state [expr {[lateNetworkKey] eq "single" ? "disabled" : "!disabled"}]
+    foreach name {coupled_decay_ratio coupled_level_db} {
         $::lateForm.s$name state $state; $::lateForm.e$name state $state
-        if {$::lateDefaults || $::lateOption($name) < 0} {
-            set ::lateScale($name) $value; set ::lateText($name) [lateFormat $name $value]
-        }
     }
 }
 proc applyLateEngine {} {
     foreach name [array names ::lateText] {lateTextEntered $name}
-    set pairs [list sdn_space [lateSpaceKey] sdn_decay [expr {$::lateDecay eq $::sdnDecayNames(room) ? "room" : "space"}]]
+    set pairs [list late_network [lateNetworkKey]]
     set db $::lateScale(direct_gain)
     lappend pairs direct_gain [expr {min(4.0, pow(10, $db / 20.0))}]
-    foreach name $::sdnDiffusionKeys {lappend pairs $name [expr {$::lateDefaults ? -1 : $::lateScale($name)}]}
-    foreach name {air_temperature air_humidity} {lappend pairs $name $::lateScale($name)}
+    foreach name {coupled_decay_ratio coupled_level_db air_temperature air_humidity} {lappend pairs $name $::lateScale($name)}
     if {[catch {safe room_options_set {*}$pairs}]} {return 0}
     invalidate; refreshAll
     return 1
@@ -1989,7 +1958,7 @@ proc acousticsDialog {} {
     ttk::label $base.bottom.note -text "Shared room • one common late network" -style Section.TLabel
     pack $base.bottom.note -side left
     set tabs [ttk::notebook $base.tabs]; pack $tabs -fill both -expand 1
-    foreach {id title} {space {Source zones & listener} decay {Decay & room} advanced Advanced late {Late engine}} {
+    foreach {id title} {space {Source zones & listener} decay {Decay & room} advanced Advanced late {Late reverberation}} {
         $tabs add [ttk::frame $tabs.$id -padding 8] -text $title
     }
     array unset ::acousticsText
@@ -2040,7 +2009,7 @@ proc buildAcousticsSpace {f} {
     bind $::acousticsZoneTable <<TreeviewSelect>> loadAcousticsZone
     set edit [ttk::labelframe $right.edit -text "Selected source" -padding 5]; pack $edit -fill x -pady 5
     set row 0
-    foreach {key label} {id {Zone ID} name Name x {X (m)} y {Y (m)} z {Height (m)} gain_db {Gain (dB)} stereo_width {Zone stereo width (%)}} {
+    foreach {key label} {id {Zone ID} name Name x {X (m)} y {Y (m)} z {Height (m)} gain_db {Gain (dB)} stereo_width {Zone stereo width (%)} source_width {Chest width (m, empty = auto)}} {
         ttk::label $edit.l$key -text $label
         ttk::entry $edit.e$key -textvariable ::acousticsZone($key) -width 23
         grid $edit.l$key -row $row -column 0 -sticky w
@@ -2086,7 +2055,7 @@ proc buildAcousticsDecay {f} {
     foreach key {wet output_db early_gain late_gain wall_absorption floor_absorption ceiling_absorption predelay} {
         acousticsField $mix [expr {$i/2}] [expr {2*($i%2)}] $key; incr i
     }
-    ttk::label $f.note -wraplength 750 -text "RT60 targets set the SDN decay in the \"room\" decay mode, for the listener's volume; the coupled volumes of the space keep their own ratios."
+    ttk::label $f.note -wraplength 750 -text "RT60 targets are the T30 of the late field, with one volume or with coupled volumes."
     pack $f.note -anchor w -pady 8
 }
 proc buildAcousticsAdvanced {f} {
@@ -2116,6 +2085,7 @@ proc loadAcousticsZone {} {
     if {![llength [$::acousticsZoneTable selection]]} {return}
     set zone [dict get $::acousticsZones [selected $::acousticsZoneTable]]
     foreach key {id name x y z gain_db stereo_width} {set ::acousticsZone($key) [dict get $zone $key]}
+    set ::acousticsZone(source_width) [studio zone_source_width [selected $::acousticsZoneTable]]
     set ::acousticsZone(pipe_layout) [expr {[dict exists $zone pipe_layout] ? [dict get $zone pipe_layout] : "Centered"}]
     drawAcousticsPlan
 }
@@ -2126,6 +2096,7 @@ proc applyAcousticsZone {} {
         lappend pairs /acoustics/zones/$i/$key [string map {, .} $::acousticsZone($key)]
     }
     if {[catch {safe fields_apply organ {*}$pairs}]} {return}
+    if {[catch {safe zone_source_width $i [string map {, .} [string trim $::acousticsZone(source_width)]]}]} {return}
     invalidate; refreshOrgan; refreshAcousticsZones
 }
 proc addAcousticsPair {division} {

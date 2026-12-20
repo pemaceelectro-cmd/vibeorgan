@@ -1,5 +1,8 @@
 # Presets d’églises SDN de France, d’Allemagne et d’Espagne
 
+> **Historical.** This document describes the scattering delay network of versions 0.4.0 to 0.6.6. Coupled
+> feedback delay networks replaced it: see [REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md).
+
 Les fichiers 24 à 40 dans [examples/presets/reverb](../examples/presets/reverb) s’appliquent à l’orgue ouvert. Dans Studio Native, utiliser **Load room preset** dans **Organ and acoustics**. Dans Studio Python, choisir un preset dans l’éditeur d’acoustique. Tous activent **Architectural SDN** en mode de décroissance **salle**.
 
 ## France
