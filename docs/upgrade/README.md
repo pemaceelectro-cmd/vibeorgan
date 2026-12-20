@@ -10,7 +10,7 @@ This source snapshot is based on the supplied latest archive `VibeOrgan(1).zip`.
 - [Wind supply](WIND_SUPPLY_MODEL.md), [acoustic validation](ACOUSTIC_VALIDATION_REPORT.md)
 - [Regression and outstanding work](FINAL_REGRESSION_REPORT.md)
 
-The native worker pool is opt-in. The Python native backend is now the default (see migration follow-up below). The dynamic wind model is disabled unless explicitly enabled in the organ document. The plugin uses fixed algorithmic latency compensation. The shared late FDN, individual pipe stereo and organ catalogue remain in place. No blanket reduction in oversampling quality, voice stealing or acoustic parameter changes was used to improve benchmarks.
+The native worker pool is opt-in. The Python native backend is now the default (see migration follow-up below). The dynamic wind model is disabled unless explicitly enabled in the organ document (since 0.6.5 the ten example organs enable a physical bellows reservoir per division; since 0.6.6 the reservoirs are shared between source clocks). VPO enables the worker pool by default (see the threading report). The plugin uses fixed algorithmic latency compensation. The shared late FDN, individual pipe stereo and organ catalogue remain in place. No blanket reduction in oversampling quality, voice stealing or acoustic parameter changes was used to improve benchmarks.
 
 ## Python migration and tuning audit (follow-up)
 

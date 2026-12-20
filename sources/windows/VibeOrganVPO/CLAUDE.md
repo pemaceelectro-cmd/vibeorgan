@@ -77,6 +77,7 @@ test waits; `VPO_TEST_TRACE=1` prints its phases. Benchmark: `vibeorgan_vpo_benc
 | --- | --- |
 | `Engine/VpoEngineBridge.*` | Control→audio state queue, organ hand-off, render entry. Real-time critical. |
 | `Audio/VpoAudioHost.*` | PortAudio stream and callback telemetry. Real-time critical. |
+| `Audio/WavRecorder.*` | WAV recording of the final mix: lock-free ring filled by the callback, writer thread. |
 | `Console/OrganConsole.*` | Console model: keys, stops, couplers, pistons, crescendo. |
 | `MIDI/` | WinMM backend, per-port queues, router, learn, feedback, monitor. |
 | `Configuration/` | JSON formats (`FORMATS.md`), atomic save, session bindings. |

@@ -44,6 +44,8 @@ sources/windows/VibeOrganPlugins/src/
   ConsoleControls.h          Commandes et instantanés de touches
   RealtimeExchange.h         Publication et récupération des moteurs
   FastTanh.h                 Non-linéarité rationnelle
+  RenderWorkers.h            Pool de threads de rendu (facultatif)
+  PitchResampler.h           Horloges source (diapason, tempérament)
   dsp/
     DspMath.h                Constantes et bornage
     NativeBankReader.h       Lecture du flux natif interne
@@ -52,6 +54,7 @@ sources/windows/VibeOrganPlugins/src/
     PipeModel.h              Jet Drive et anches
     RoomAcoustics.h          Réflexions et FDN commun
     Tremulant.h              Oscillateur de pression du vent
+    WindSupply.h             Régulateur et soufflerie physique (Bellows)
 ```
 
 ### Flux des données
@@ -72,7 +75,7 @@ MIDI + commandes console -> Engine::updateNote -> tuyaux actifs
                                    gain, sortie stéréo, conversion FIR
 ```
 
-Le flux natif intermédiaire (actuellement `ORGAN_NATIVE_6` ; les versions 1 à 5 se chargent encore) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
+Le flux natif intermédiaire (actuellement `ORGAN_NATIVE_7`, avec l'indicateur de vent 2 quand un réservoir a un soufflet physique ; les versions 1 à 6 se chargent encore) est un détail de mise en œuvre ; ce n'est pas le format éditable. Le format public reste `.organ.json`.
 
 ## 3. Conventions des algorithmes DSP
 
@@ -136,6 +139,8 @@ Le rendu par tuiles de 64 échantillons améliore la localité mémoire. Ne pas 
 
 - **Thread de contrôle / GUI** : charger les fichiers, préparer les coefficients, construire un nouveau moteur, publier un état, gérer les messages d'erreur. Le chargement actuel reste synchrone côté appelant.
 - **Thread audio** : seul propriétaire des états DSP vivants ; consommer un moteur publié, appliquer les commandes, traiter les événements MIDI aux frontières de leurs segments et produire les échantillons. Pas d'accès disque, d'allocation de nouveaux tuyaux ou de verrou bloquant dans `ProcessBlock`.
+- **Pool de rendu** (`RenderWorkers.h`) : threads créés à la préparation, jamais dans le rendu. Le thread audio participe et réduit les tampons des workers dans un ordre fixe. Un groupe n'est parallélisé qu'à partir de 48 tuyaux et 32 échantillons. VPO utilise par défaut la moitié des processeurs logiques (1 à 4, `render_threads` dans la session) ; les plugins restent sur un thread sauf `VIBEORGAN_RT_THREADS` (2 à 8). Le vent, la salle et le mixage restent sur le thread audio. C'est du temps réel souple : voir `upgrade/REALTIME_THREADING_REPORT.md`.
+- **Vent** : les réservoirs avancent une fois par échantillon de l'horloge de sortie (`fillWind`) et alimentent un historique de 1024 échantillons, lu par les horloges source (`fillPitchWind`). Voir `upgrade/WIND_SUPPLY_MODEL.md`.
 - **ConsoleControls** : métadonnées fixes et commandes atomiques ; la vue ne modifie pas directement `Engine`. La révision des touches évite les redessins inutiles.
 - **RealtimeExchange** : producteur de contrôle sérialisé, consommateur audio unique. `publish` et `reclaim` sont hors audio ; `consume` ne détruit pas les moteurs retirés. Arrêter le consommateur avant destruction de l'échange.
 - **Python** : les objets DSP sont détenus par leur moteur ou bus ; les tableaux de paramètres publiés ne sont pas modifiés en place par l'interface. Certains chemins Python allouent lorsqu'une taille de bloc change ; ils ne sont pas équivalents à une garantie temps réel stricte C++.
