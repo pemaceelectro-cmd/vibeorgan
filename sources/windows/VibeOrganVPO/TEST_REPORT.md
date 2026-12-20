@@ -423,3 +423,29 @@ The wind supply was not compared by ear with a real organ.
 | Installers | Plug-ins, Studio and VPO 0.7.0 | Built with ISCC; not test-installed. |
 
 The reverberation was measured (T30 and C80 of the 40 presets, levels), not validated by ear.
+
+## Engine optimisation, version 0.7.1 (2026-12-20, not released)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Output identity | 0.7.0 (`8f7f48b`) and 0.7.1 built with the same MSVC; banks of the ten example organs, then 4 s renders: equal and unequal temperament, 1 and 4 threads, block 512; organ 02 also block 333 with fixed latency | 54/54 comparisons identical bit for bit. |
+| Core tree | `build/core`; `ctest` | 15/15 passed. |
+| Release tree | `build/release`; `ctest` | 26/26 passed (`vibeorgan_vpo_benchmark_smoke` after a relink: the first link could not open the locked executable). |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.7.1. |
+| VPO tree | `build/vpo`; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio`; `ctest` | 20/20 passed. |
+| Python | `run_regression.py --gui` (the close question of `test_character_panel.py` answered Yes by a wrapper) | 33/33 suites passed. |
+| Linux | `build/linux-release` (WSL Debian 13); `ctest` in two runs | 36/36 passed: 27, then the 9 load-sensitive ones on an idle machine. |
+
+Windows timing, organ 02 with every stop and 343 pipes, block 256, median of five alternated
+runs, processor time per second of audio while the chord is held / during the release:
+
+| Temperament | Threads | 0.7.0 | 0.7.1 |
+| --- | ---: | --- | --- |
+| Equal | 1 | 5.20 / 1.08 s | 5.19 / 1.09 s |
+| Equal | 4 | 1.76 / 0.45 s | 1.78 / 0.46 s |
+| Unequal | 1 | 5.09 / 1.23 s | 5.10 / 1.21 s |
+| Unequal | 4 | 2.72 / 0.99 s | 1.83 / 0.51 s (−33 % / −49 %) |
+
+With MSVC, only unequal temperaments with several threads gain; the other cases are unchanged
+within 2.5 %, which is within the spread of the runs.

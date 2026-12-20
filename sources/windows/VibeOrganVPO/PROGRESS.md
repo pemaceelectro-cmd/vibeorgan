@@ -1220,3 +1220,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Every product moved to 0.7.0. Minor version: new late reverberation, bank `ORGAN_NATIVE_8`,
   C ABI 5, new example rooms.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.0.md`.
+
+## Engine optimisation, version 0.7.1 (2026-12-20)
+
+- User request: optimise the engine without changing the sound (one dispatch for the twelve
+  pitch groups, block rendering of the pipes, room of the previous tile beside the pipes),
+  then commit and push. Pushed to a working branch only: not released, not merged into `main`.
+- `std::stable_sort` in `mixSegments` allocated on the audio thread with libstdc++
+  (`vibeorgan_vpo_audio` failed on Linux); replaced by an in-place insertion sort.
+- Every product moved to 0.7.1. Checks in `TEST_REPORT.md`.

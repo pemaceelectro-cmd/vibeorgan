@@ -1,5 +1,12 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Lower processor load with the same sound: one multicore dispatch for all
+    pitch groups, block rendering of the pipes, room rendered beside the pipes.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Sun, 20 Dec 2026 21:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.0) unstable; urgency=medium
+
   * Coupled feedback delay networks replace the scattering delay network, with
     a single network as an option. Lower processor load.
   * Stereo image sources for each zone, from both ends of its windchest.
