@@ -407,3 +407,19 @@ WAV recording was not tried by ear in the application.
 | Installers | Plug-ins, Studio and VPO 0.6.6 | Built with ISCC; not test-installed. |
 
 The wind supply was not compared by ear with a real organ.
+
+## Release 0.7.0 (2026-12-20)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` | 33/33 suites passed. |
+| Core tree | `build/core` rebuilt from clean at 0.7.0; `ctest` | 15/15 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.7.0; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.7.0. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.7.0; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.0; `ctest` in two runs | 36/36 passed: 27 tests during the Windows tests, then the 9 load-sensitive ones on an idle machine. |
+| Debian packages | `cpack`, `lintian`, `dpkg-deb -x` | `vibeorgan-vpo_0.7.0_amd64.deb` and `vibeorgan-studio_0.7.0_amd64.deb`, each with the ten example organs identical to `examples/organs`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.0 | Built with ISCC; not test-installed. |
+
+The reverberation was measured (T30 and C80 of the 40 presets, levels), not validated by ear.

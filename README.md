@@ -1,12 +1,12 @@
-# VibeOrgan 0.6.6
+# VibeOrgan 0.7.0
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.6.6 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.7.0 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md) · [References](REFERENCES.md) · [Patents](PATENTS.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.6.6](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.6.6)** (plug-ins and standalone 0.6.6, Studio 0.6.6, VPO 0.6.6, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.6.6_amd64.deb` and `vibeorgan-studio_0.6.6_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.7.0](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.0)** (plug-ins and standalone 0.7.0, Studio 0.7.0, VPO 0.7.0, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.7.0_amd64.deb` and `vibeorgan-studio_0.7.0_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -153,6 +153,13 @@ Each side of each division has its own place in the church, with its own direct 
 Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray et al. 2016): foot pressure, jet velocity, convected jet deflection at the labium and nonlinear mouth losses, coupled to the resonator. Attack transients, mode competition (the octave or twelfth that may lead the fundamental) and the speech of each tonal style come from the jet itself. The model is chosen per voice (`character.jet_drive`); the original loop model remains available and unchanged. Rendering costs 13 to 34 % more CPU than the original loop and about 45 % more memory. See [docs/jet_drive/JET_DRIVE_REPORT.md](docs/jet_drive/JET_DRIVE_REPORT.md) (French). Voices and banks saved by 0.4.0 cannot be opened by earlier releases.
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
+
+## What's new in 0.7.0
+
+- **New late reverberation.** Two coupled feedback delay networks replace the scattering delay network (SDN): a nave and the volumes open to it, each with its own decay. One network alone is an option, switchable while playing. It takes 7 to 8 % of one core (5 to 6 % with one network) instead of 13 to 19 % ([docs/REVERB_IMPLEMENTATION.md](docs/REVERB_IMPLEMENTATION.md)).
+- **Stereo image sources.** Each zone has its own wall reflections, computed from both ends of its windchest. The chest width can be set (`source_width`).
+- **Generic churches.** The 40 reverb presets are generic European church types set from published measurements; the example organs use them ([docs/REVERB_RESEARCH.md](docs/REVERB_RESEARCH.md)).
+- **Compatibility.** 0.7.0 opens the organs, banks and session states of 0.6.x; their SDN settings are converted, so they sound close, not identical. Banks and C ABI have new versions (`ORGAN_NATIVE_8`, 5): earlier releases cannot open new ones.
 
 ## What's new in 0.6.6
 

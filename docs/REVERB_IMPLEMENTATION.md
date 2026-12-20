@@ -102,6 +102,17 @@ in 0.6.6 (0.1 dB), each organ within 3 dB because most rooms changed. An unweigh
 read up to 5 dB less: the SDN amplified the content below 20 Hz, which is inaudible, by about
 20 dB.
 
+The same 14 seconds of music, with the same stops, on three example organs (0.7.0 against 0.6.6):
+
+| Organ | Level, A-weighted | Final decay | Left/right correlation, 100 to 200 Hz |
+| --- | ---: | ---: | ---: |
+| 02 French Symphonic, cathedral | −1.6 dB | 7.0 s (6.3 s) | 0.77 (0.56) |
+| 01 Central German Baroque, gallery church | +0.6 dB | 2.4 s (2.3 s) | 0.57 (0.28) |
+| 05 French Romantic, stone church | −1.7 dB | 3.5 s (3.3 s) | 0.80 (0.41) |
+
+The bass is more centred than before, because two microphones close to each other receive nearly
+the same long waves. Higher bands vary with the organ. These are measurements, not a listening test.
+
 ## Using it
 
 - **Plug-in:** Acoustics page, *Single volume (one FDN)* or *Coupled volumes (two FDNs)*. The

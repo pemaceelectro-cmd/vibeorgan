@@ -79,7 +79,7 @@ build/linux-release/VibeOrganStudio/vibeorgan_studio [examples-folder]
 
 ```sh
 cpack --config build/linux-release/CPackConfig.cmake -B ~/vibeorgan-packages
-sudo apt install ~/vibeorgan-packages/vibeorgan-vpo_0.6.6_amd64.deb     ~/vibeorgan-packages/vibeorgan-studio_0.6.6_amd64.deb
+sudo apt install ~/vibeorgan-packages/vibeorgan-vpo_0.7.0_amd64.deb     ~/vibeorgan-packages/vibeorgan-studio_0.7.0_amd64.deb
 ```
 
 | Package | Contents (under `/usr`) |

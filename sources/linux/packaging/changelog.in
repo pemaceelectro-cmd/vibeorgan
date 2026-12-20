@@ -1,5 +1,14 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Coupled feedback delay networks replace the scattering delay network, with
+    a single network as an option. Lower processor load.
+  * Stereo image sources for each zone, from both ends of its windchest.
+  * 40 generic church presets, used by the example organs.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Sun, 20 Dec 2026 18:00:00 +0000
+
+@PACKAGE_NAME@ (0.6.6) unstable; urgency=medium
+
   * Physical wind supply (bellows, curtain valve, wind trunk, windchest) in
     the ten example organs, sized for each division.
   * The reservoirs run once for all source clocks, with any temperament or A4.

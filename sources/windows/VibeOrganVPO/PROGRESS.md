@@ -1211,4 +1211,12 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - VPO: the room form offers **Late reverberation** (single or coupled volumes) with the decay and
   level of the second volume; the zone form offers **Chest width**. Rooms of earlier documents
   are upgraded when the form is opened or the organ is loaded (`JsonForm.*`, `UiTest.cpp`).
-- Not released: the version is still 0.6.6.
+- Released in 0.7.0.
+
+## Release 0.7.0 (2026-12-20)
+
+- User request: update the documentation, commit, push and make a release, after the coupled
+  reverberation (`29107cb`).
+- Every product moved to 0.7.0. Minor version: new late reverberation, bank `ORGAN_NATIVE_8`,
+  C ABI 5, new example rooms.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.0.md`.
