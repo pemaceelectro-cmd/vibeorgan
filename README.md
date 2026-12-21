@@ -146,7 +146,7 @@ A voice can carry an optional, voice-wide `character` object. It holds a fixed-f
 
 ## Church acoustics
 
-Each side of each division has its own place in the church, with its own direct sound and wall reflections, and its pipes are spread in stereo along the windchest. All the zones share the late reverberation: two coupled volumes (a nave with its choir, transepts or aisles), or one single volume as an option. The 40 [reverb presets](docs/REVERB_RESEARCH.md#the-40-presets) are generic European church types, from a 400 m³ chapel to a domed cathedral, set from published measurements. See [docs/REVERB_IMPLEMENTATION.md](docs/REVERB_IMPLEMENTATION.md). Organs of earlier versions open as before; their SDN settings are converted.
+Each side of each division has its own place in the church, with its own direct sound and wall reflections, and its pipes are spread in stereo along the windchest. All the zones share the late reverberation: two coupled volumes (a nave with its choir, transepts or aisles), or one single volume as an option. Each zone enters it on its own inputs, so the tails of two zones are uncorrelated, and an early diffuse field makes it diffuse from the direct sound on (since 0.7.2). The 40 [reverb presets](docs/REVERB_RESEARCH.md#the-40-presets) are generic European church types, from a 400 m³ chapel to a domed cathedral, set from published measurements. See [docs/REVERB_IMPLEMENTATION.md](docs/REVERB_IMPLEMENTATION.md). Organs of earlier versions open as before; their SDN settings are converted.
 
 ## Jet-drive flue pipes (0.4.0)
 

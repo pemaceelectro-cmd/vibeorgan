@@ -32,7 +32,7 @@ This is the current source map, following the native Python migration and the ma
 | `sources/windows/VibeOrganPlugins/src/dsp/PipeModel.h` | Hot individual Flue/Reed simulation and release; inline for optimization. |
 | `sources/windows/VibeOrganPlugins/src/dsp/DspPrimitives.h` | Fractional delays, filters and envelopes. |
 | `sources/windows/VibeOrganPlugins/src/dsp/RoomAcoustics.h` | Direct sound and image sources of each zone, from both ends of its windchest to both microphones. |
-| `sources/windows/VibeOrganPlugins/src/reverb/` | Shared late reverberation: one 32-line FDN, or two for coupled volumes (`LateReverb.*`, `FeedbackDelayNetwork.*`), band filters, air absorption and the decays of the retired SDN spaces (`LegacySpaces.h`, mirrored in `python/legacy_spaces.py`). See `REVERB_IMPLEMENTATION.md`. |
+| `sources/windows/VibeOrganPlugins/src/reverb/` | Shared late reverberation: one 32-line FDN, or two for coupled volumes (`LateReverb.*`, `FeedbackDelayNetwork.*`), with its own input vectors per zone and an early diffuse field (velvet noise filling `earlyFieldShare` = 35 % of the energy the networks have not built yet), band filters, air absorption and the decays of the retired SDN spaces (`LegacySpaces.h`, mirrored in `python/legacy_spaces.py`). See `REVERB_IMPLEMENTATION.md`. |
 | `sources/windows/VibeOrganPlugins/src/PitchResampler.h`, `OutputRateConverter.h` | Source clock and host output conversion. |
 | `sources/windows/VibeOrganPlugins/src/RenderWorkers.h` | Optional persistent worker pool (at most 8 threads, the audio caller included). `mixSegments` mixes every pitch group, and the room of the previous tile, in one dispatch; it uses the workers from 48 sounding pipes in all, and splits a pitch group only from 48 pipes and 32 frames. VPO prepares half the logical processors, 1 to 4, unless the session sets `render_threads`; the plug-ins stay on one thread unless `VIBEORGAN_RT_THREADS` is 2 to 8. Wind, pitch conversion and mixdown stay on the audio thread; the room runs as a job of the dispatch, in tile order and without added latency. |
 | `sources/windows/VibeOrganPlugins/src/dsp/WindSupply.h`, `dsp/Tremulant.h` | Wind supply: first-order regulator or physical bellows (`Bellows`: weighted plate, curtain valve, trunk, windchest), and the tremulant. See `docs/upgrade/WIND_SUPPLY_MODEL.md`. |
@@ -49,7 +49,8 @@ This is the current source map, following the native Python migration and the ma
 MIDI -> Engine controls -> held keys -> active physical pipes
     -> renderInternal -> fillWind (reservoirs, output clock) -> fillPitchWind (source clocks)
     -> mixSegments -> mixPipe -> Pipe::render -> pitch conversion
-    -> image sources -> shared late reverberation -> gain -> output-rate conversion
+    -> image sources -> shared late reverberation (per-zone inputs, early diffuse field)
+    -> gain -> output-rate conversion
 ```
 
 The private bank format is a positional stream (currently `ORGAN_NATIVE_8`, which adds the late network and the image sources of both ends of each chest; its wind flag is 2 when a reservoir has physical bellows; versions 1 to 7 still load). Any change in its write order must be coordinated with `Pipe::read`, the room reader and `Engine::load`, not merely the JSON schema. The compiler comparison tool detects any byte change in the supplied banks.
@@ -111,6 +112,7 @@ In the C++ Studio, `sources/windows/VibeOrganStudio/ui/editors.tcl` draws the ac
 | VPO WAV recording | `sources/windows/VibeOrganVPO/Audio/WavRecorder.*`, tap in `VpoEngineBridge::render`; same files under `sources/linux/core/vpo` | CTest `vibeorgan_vpo_recording` |
 | Performance | `OrganEngineRender.cpp`, `RenderWorkers.h` | `organ_stereo_benchmark`, `organ_upgrade_regression`, `vibeorgan_vpo_benchmark --threads N` |
 | Acoustics | `RoomCompiler.cpp`, `dsp/RoomAcoustics.h` | `render_tile_regression`, native monitor comparison |
+| Late reverberation (networks, zone inputs, early diffuse field) | `reverb/LateReverb.*`, `reverb/FeedbackDelayNetwork.h`, in both trees; see `REVERB_IMPLEMENTATION.md` | CTest `reverb_regression`; then, on Windows, rebuild `build/core` and run `python python/update_example_rooms.py` to put the example organs back on their C80 target, and `test_generic_organs.py` |
 | Python binding | `NativeApi.h/.cpp`, `native_abi.py` | `test_native_migration.py`, `test_maintenance_refactor.py` |
 | Voice library | `voice_library.py`, `bank_io.py` | `test_maintenance_refactor.py`, GUI bridge test |
 | Piano roll | `piano_roll.py`, `midi_score.py` | `gui_smoke.py`, `test_offline.py` |

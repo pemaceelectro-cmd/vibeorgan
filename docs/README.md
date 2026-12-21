@@ -51,7 +51,7 @@ Note MIDI ou touche de la console
   → synthèse des tuyaux à bouche ou à anche
   → mélange des tuyaux par zone acoustique
   → son direct et premières réflexions par zone
-  → réverbération tardive partagée, puis sortie stéréo
+  → réverbération tardive partagée (entrées propres à chaque zone, champ diffus précoce), puis sortie stéréo
 ```
 
 Le routage tient compte des étendues des divisions. Une note peut faire parler plusieurs tuyaux, avec une hauteur relative et un gain propres à chacun. Les filtres, délais et enveloppes gardent leur état entre les blocs de rendu. Chaque zone a ses propres sources images, calculées pour les deux extrémités du sommier, et ses tuyaux sont répartis en stéréo. La réverbération tardive est commune à toutes les zones : deux réseaux de délais à rétroaction (FDN) pour des volumes couplés, ou un seul au choix ([REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md), en anglais).

@@ -51,7 +51,7 @@ MIDI note or console key
   → flue or reed pipe synthesis
   → pipe mix per acoustic zone
   → direct sound and early reflections per zone
-  → shared late reverberation, then stereo output
+  → shared late reverberation (own inputs per zone, early diffuse field), then stereo output
 ```
 
 Routing takes the division compasses into account. A note can make several pipes speak, each with its own relative pitch and gain. Filters, delays and envelopes keep their state between render blocks. Each zone has its own image sources, computed for both ends of its windchest, and its pipes are spread in stereo. The late reverberation is common to every zone: two feedback delay networks (FDN) for coupled volumes, or a single one as an option ([REVERB_IMPLEMENTATION.md](REVERB_IMPLEMENTATION.md)).

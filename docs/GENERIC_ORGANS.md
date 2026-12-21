@@ -152,8 +152,10 @@ and reverberation of the churches the style was written for:
 - Neoclassical: a Romanesque abbey church (about 4.7 s).
 
 The late reverberation is the one of the matching reverb preset: coupled volumes, or a single
-volume for the gallery church and the single nave. `late_calibration.py` sets the clarity (C80)
-of each organ with the fit on T30 of [REVERB_RESEARCH.md](REVERB_RESEARCH.md).
+volume for the gallery church and the single nave. Each zone enters it on its own inputs, and an
+early diffuse field fills its start (0.7.2). `late_calibration.py` sets the clarity (C80) of each
+organ with the fit on T30 of [REVERB_RESEARCH.md](REVERB_RESEARCH.md); after a change to the late
+reverberation, run `python python/update_example_rooms.py` on Windows with a fresh `build/core`.
 
 The positive divisions sit at the gallery rail (Rückpositiv, Positif de dos, Cadereta, the
 neoclassical Positif). The exceptions are the Symphonic organ, whose Positif is inside the main

@@ -151,7 +151,7 @@ Le rendu par tuiles de 64 échantillons améliore la localité mémoire. Ne pas 
 | Modifier la non-linéarité | `FastTanh.h`, `fast_tanh.py` | Comparaison des deux approximations, accord et stabilité |
 | Modifier la physique d'un tuyau | `PipeModel.h` et modèle Python associé | Rendu individuel sur l'étendue, répétitions, extinction |
 | Modifier les paramètres de salle | `organ_layout.py`, `vibeverb_dsp.py`, compilateur natif | Impulsions, superposition, continuité par blocs |
-| Modifier la réverbération tardive | `reverb/`, `REVERB_IMPLEMENTATION.md` | Stabilité de boucle, RT60, niveau, mémoire, benchmarks ; recalibrer `late_gain` sur les cibles C80 si l'énergie précoce change |
+| Modifier la réverbération tardive | `reverb/`, `REVERB_IMPLEMENTATION.md` | Stabilité de boucle, RT60, niveau, mémoire, benchmarks ; recalibrer `late_gain` sur les cibles C80 si l'énergie précoce ou le champ tardif changent : sous Windows, recompiler `build/core` puis lancer `python python/update_example_rooms.py` |
 | Modifier l'interface clavier | `KeyboardLayout.h`, `ConsolePanel.cpp`, `ConsoleControls.h` | 16 512 étendues/types, MIDI et souris, Panic |
 | Modifier le format JSON | `OrganSchema.h`, `OrganDocument.cpp` et modèles Python | Lecture/écriture des exemples et versions de schéma |
 | Modifier le callback | `VibeOrgan.cpp`, `RealtimeExchange.h` | Concurrence, timing MIDI, plusieurs fréquences audio |
