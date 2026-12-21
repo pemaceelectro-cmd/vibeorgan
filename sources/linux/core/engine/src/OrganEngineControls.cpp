@@ -257,6 +257,8 @@ void Engine::reset() noexcept {
     for (auto &r : p->rooms)
         r.reset();
     p->late.reset();
+    for (auto &s : p->scatter)
+        s.reset();
     for (auto &t : p->trem)
         t.reset();
 }

@@ -2,9 +2,11 @@
 // of the retired scattering delay network, older banks, the stereo image sources of
 // each zone, live switching of the late network, direct / early / late balance.
 #include "OrganDocument.h"
+#include "OrganDocumentInternal.h"
 #include "OrganEngine.h"
 #include "OrganSchema.h"
 #include "reverb/LegacySpaces.h"
+#include "dsp/RoomAcoustics.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -322,6 +324,35 @@ void testLateLevel(const Fixture &f) {
 }
 } // namespace
 
+// Scattered early reflections: the engine counts the bounces of each image in the
+// order the compiler writes them, and no specular image is as loud as the direct sound.
+void testEarlyScattering(const Fixture &f) {
+    const auto images = organ::document::images();
+    for (std::size_t i = 0; i < images.size(); ++i) {
+        const auto &im = images[i];
+        const int walls =
+            std::abs(2 * im.n[0] - (im.s[0] < 0)) + std::abs(2 * im.n[1] - (im.s[1] < 0));
+        const int vertical = std::abs(2 * im.n[2] - (im.s[2] < 0));
+        const int floor = vertical / 2 + (vertical % 2 && im.n[2] <= 0);
+        const std::array<int, 3> expected{walls, floor, vertical - floor};
+        check(organ::detail::imageBounces(int(i)) == expected,
+              "bounces of image " + std::to_string(i) + " match the compiler");
+    }
+    auto engine = load(compileWith(f, f.room));
+    const auto out = impulse(*engine, 48000);
+    std::size_t onset = 0;
+    double direct = 0;
+    for (std::size_t i = 0; i < out.size(); i += 2)
+        if (std::abs(out[i]) > direct) {
+            direct = std::abs(out[i]);
+            onset = i / 2;
+        }
+    double strongest = 0;
+    for (std::size_t i = onset + 48; i < onset + 4800; ++i)
+        strongest = std::max({strongest, std::abs(out[2 * i]), std::abs(out[2 * i + 1])});
+    check(strongest < .4 * direct, "early reflections stay 8 dB below the direct sound");
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         std::cerr << "Usage: acoustic_integration_test instrument.organ.json\n";
@@ -338,6 +369,7 @@ int main(int argc, char **argv) {
         testNonfiniteMonitorInput(f);
         testOlderBank(f);
         testImageSources(f);
+        testEarlyScattering(f);
         testLiveSwitch(f);
         testBalance(f);
         testLateLevel(f);

@@ -24,6 +24,7 @@ namespace organ {
 using detail::Reader;
 using detail::Pipe;
 using detail::Room;
+using detail::EarlyScatter;
 using detail::Trem;
 using detail::bound;
 using detail::pi;
@@ -124,6 +125,8 @@ struct Engine::Impl {
     std::vector<Room> rooms;
     // Late reverberation of all zones, prepared on load.
     reverb::LateReverb late;
+    // Scattered part of the early reflections, per microphone.
+    EarlyScatter scatter[2];
     LateNetwork authoredNetwork = LateNetwork::Coupled;
     struct Acoustics; // layout trailer of the bank (OrganEngine.cpp)
     void readAcoustics(Reader &r, bool chests);

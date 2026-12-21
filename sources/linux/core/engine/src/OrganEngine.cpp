@@ -49,6 +49,8 @@ void Engine::Impl::prepareLate(const Acoustics &a) {
     s.microphoneGain[0] = room[RoomParam::MicLeft];
     s.microphoneGain[1] = room[RoomParam::MicRight];
     late.prepare(s);
+    for (int c = 0; c < 2; ++c)
+        scatter[c].prepare(c, s.meanFreePath, sr);
     late.setCoupled(authoredNetwork == LateNetwork::Coupled);
 }
 

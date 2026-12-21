@@ -10,6 +10,8 @@ How the native engine renders the church, since the scattering delay network (SD
 pipes of a zone -> stereo bus of the chest (C end, C-sharp end, positions of the pipes)
     -> direct sound
     -> image sources, orders 1 and 2, of both ends of the chest to both microphones
+       specular part -> early reflections
+       scattered part -> five all-passes per microphone -> early reflections
     -> late send
 sum of the late sends -> three all-pass diffusers per channel
     -> LateReverb: one network, or two in parallel
@@ -18,7 +20,7 @@ sum of the late sends -> three all-pass diffusers per channel
 
 | File (`sources/windows/VibeOrganPlugins/src`, mirrored in `sources/linux/core/engine/src`) | Role |
 | --- | --- |
-| `dsp/RoomAcoustics.h` | Direct sound and image sources of each zone. |
+| `dsp/RoomAcoustics.h` | Direct sound and image sources of each zone, scattering of the early reflections. |
 | `reverb/LateReverb.*` | Shared late field: both modes, switching, microphone coherence. |
 | `reverb/FeedbackDelayNetwork.*`, `Float4.h` | One 32-line network, four lines at a time. |
 | `reverb/BandFilter.*`, `Bands.h` | Eight-band filters (gain and seven shelves). |
@@ -41,6 +43,35 @@ The optional zone field `source_width` gives the distance between the two ends, 
 it is absent, the distance to the other side of the division is used, limited to 0.5 to 6 m
 (2 m for a zone without a partner). The stereo width settings of the zone and of the organ keep
 their meaning (see [PIPE_STEREO.md](PIPE_STEREO.md)).
+
+### Scattering
+
+A church is not a box with smooth walls. Piers, vaults, mouldings, chapels and pews scatter part
+of the sound at every bounce. Purely specular images of a box sounded boxy (December 2026): the
+floor reflection reached the microphones 2 to 4 ms after the direct sound and only 0.5 to 1.5 dB
+below it, a comb filter with notches between 130 and 400 Hz, and the first 50 ms were a handful of
+isolated echoes.
+
+Each image keeps a specular part, `(1 - s)^k` of its energy for `k` bounces, with `s` = 0.5 for
+walls and ceiling and 0.85 for the floor (pews and chairs at grazing incidence). The rest keeps its
+delay but goes to a separate sum per microphone, which five Schroeder all-passes (gain 0.6,
+1.3 to 14 ms, scaled by the mean free path / 12 m, between 0.6 and 1) spread into a dense cluster of
+the same energy. The two microphones use different lengths, so the scattered field is
+decorrelated. The early energy is kept, the late field and the decay times are unchanged; C80
+falls by 0.4 to 0.7 dB because the clusters reach past 80 ms.
+
+Example organs 02 (cathedral) and 05 (stone church), impulse on the Great:
+
+| | Strongest reflection | Coloration, 0 to 20 ms (1/6 octave, std) | Echo density, 0 to 50 ms | C80 |
+| --- | ---: | ---: | ---: | ---: |
+| 02, specular (0.7.0) | −6 dB | 3.8 dB | 0.09 | −1.3 dB |
+| 02, scattered | −8 dB | 1.7 dB | 0.44 | −2.0 dB |
+| 05, specular (0.7.0) | −0.5 dB | 2.8 dB | 0.26 | +2.5 dB |
+| 05, scattered | −6 dB | 1.7 dB | 0.65 | +2.1 dB |
+
+Echo density is the normalised echo density of Abel and Huang (1 for a diffuse field). In the
+cathedral the music is about 2.5 dB quieter (RMS) than in 0.7.0, because the floor reflection no
+longer doubles the bass of the direct sound.
 
 ## Late reverberation
 

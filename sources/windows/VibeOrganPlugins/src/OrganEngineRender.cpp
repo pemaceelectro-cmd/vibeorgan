@@ -78,7 +78,7 @@ void Engine::Impl::renderRoom(const PitchResampler::Frame *zones, const ZoneActi
                   PitchResampler::tile <= reverb::LateReverb::maximumFrames);
     Room::Output sum;
     for (int c = 0; c < 2; ++c)
-        for (auto *bus : {sum.direct[c], sum.early[c], sum.late[c]})
+        for (auto *bus : {sum.direct[c], sum.early[c], sum.late[c], sum.scattered[c]})
             std::fill_n(bus, frames, 0.f);
     bool sounding[PitchResampler::tile]{};
     const bool reflections = wetGain != 0. || targetWet != 0.;
@@ -86,6 +86,9 @@ void Engine::Impl::renderRoom(const PitchResampler::Frame *zones, const ZoneActi
     for (std::size_t z = 0; z < rooms.size(); ++z)
         rooms[z].process(zones[0].data() + z, zones[0].data() + z + PitchResampler::zones, stride,
                          used[z], frames, reflections, sum, sounding);
+    // Before the bypass: it silences the late field only.
+    for (int c = 0; c < 2; ++c)
+        scatter[c].process(sum.scattered[c], sounding, sum.early[c], frames);
     if (reverbBypass)
         std::fill_n(sounding, frames, false);
     float tail[2][PitchResampler::tile];
