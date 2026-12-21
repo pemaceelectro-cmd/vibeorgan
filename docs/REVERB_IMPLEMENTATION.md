@@ -58,7 +58,9 @@ delay but goes to a separate sum per microphone, which five Schroeder all-passes
 1.3 to 14 ms, scaled by the mean free path / 12 m, between 0.6 and 1) spread into a dense cluster of
 the same energy. The two microphones use different lengths, so the scattered field is
 decorrelated. The early energy is kept, the late field and the decay times are unchanged; C80
-falls by 0.4 to 0.7 dB because the clusters reach past 80 ms.
+falls by 0.4 to 0.7 dB because the clusters reach past 80 ms. To keep the example organs on their
+C80 target, release 0.7.1 calibrated their `late_gain` again: 5 to 9 % lower (0.3 to 0.8 dB), and
+12 % lower for the composition demos. The table below was measured before that recalibration.
 
 Example organs 02 (cathedral) and 05 (stone church), impulse on the Great:
 

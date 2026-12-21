@@ -449,3 +449,21 @@ runs, processor time per second of audio while the chord is held / during the re
 
 With MSVC, only unequal temperaments with several threads gain; the other cases are unchanged
 within 2.5 %, which is within the spread of the runs.
+
+## Release 0.7.1 (2026-12-21)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Python | `run_regression.py --gui` (the close question of `test_character_panel.py` answered Yes by a wrapper) | 33/33 suites passed after the recalibration of the example organs; before it, `test_generic_organs.py` failed (late gain off its C80 target). |
+| Core tree | `build/core` rebuilt from clean at 0.7.1; `ctest` | 15/15 passed. |
+| Release tree | `build/release` rebuilt from clean at 0.7.1; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank | 24 passed checks each, 0 failures; the plug-in reports 0.7.1. |
+| VPO tree | `build/vpo` rebuilt from clean at 0.7.1; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.1; `ctest` in two runs | 36/36 passed: 27 tests during the Windows tests, then the 9 load-sensitive ones on an idle machine. |
+| Debian packages | `cpack`, `lintian`, `dpkg-deb -x` | `vibeorgan-vpo_0.7.1_amd64.deb` and `vibeorgan-studio_0.7.1_amd64.deb`, each with the ten example organs identical to `examples/organs`; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.1 | Built with ISCC; not test-installed. |
+
+All C++ and Python suites ran twice: after the clean build, and again after the recalibration
+(incremental build). The scattering was checked by measurement and short A/B renders, not in a
+full listening test.

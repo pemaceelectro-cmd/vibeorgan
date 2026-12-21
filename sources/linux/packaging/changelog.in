@@ -1,9 +1,12 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
-  * Lower processor load with the same sound: one multicore dispatch for all
-    pitch groups, block rendering of the pipes, room rendered beside the pipes.
+  * Less boxy rooms: part of each early reflection is scattered into a short,
+    dense cluster of echoes; the floor echo is at least 8 dB lower. The late
+    level of the example organs is recalibrated on their C80 target.
+  * Lower processor load in unequal temperaments: one multicore dispatch for
+    all pitch groups and the room.
 
- -- @VIBEORGAN_DEB_MAINTAINER@  Sun, 20 Dec 2026 21:00:00 +0000
+ -- @VIBEORGAN_DEB_MAINTAINER@  Mon, 21 Dec 2026 09:00:00 +0000
 
 @PACKAGE_NAME@ (0.7.0) unstable; urgency=medium
 

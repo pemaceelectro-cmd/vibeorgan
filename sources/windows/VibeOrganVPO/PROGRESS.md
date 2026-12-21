@@ -1229,3 +1229,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - `std::stable_sort` in `mixSegments` allocated on the audio thread with libstdc++
   (`vibeorgan_vpo_audio` failed on Linux); replaced by an in-place insertion sort.
 - Every product moved to 0.7.1. Checks in `TEST_REPORT.md`.
+
+## Release 0.7.1 (2026-12-21)
+
+- User request: commit and push the engine optimisation and the reverberation change to `main`,
+  then make a release.
+- Scattered early reflections (`97becca`, both trees): part of each image source is spread by
+  all-passes into a dense cluster; see `docs/REVERB_IMPLEMENTATION.md`, Scattering.
+- `test_generic_organs.py` failed after the scattering: the export calibrates `late_gain` on the
+  C80 target, and the scattered clusters lowered C80 by 0.3 to 0.45 dB. On the user's choice,
+  `python/update_example_rooms.py` recalibrated the ten example organs (late gain 5 to 9 % lower)
+  and the composition demos (12 % lower); only `late_gain` changed.
+- The root `README.md` and the Debian changelog had kept 0.7.0 text; updated.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.1.md`.
