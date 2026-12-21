@@ -30,8 +30,8 @@ in `PROGRESS.md`.
 - Audio callback (`VpoAudioHost::Impl::render` → `VpoEngineBridge::render` → `organ::Engine`):
   no allocation, free, disk, JSON, blocking lock, device I/O, UI call or logging.
 - Velocity must not change pipe level (it only distinguishes on/off).
-- Do not delete uncommitted work. The whole `sources/windows/VibeOrganVPO/` tree and the shared-core edits
-  in `sources/windows/VibeOrganPlugins/src` were uncommitted at takeover; commit only when the user asks.
+- Do not delete uncommitted work, and commit only when the user asks. Shared-engine edits in
+  `sources/windows/VibeOrganPlugins/src` must also be made in `sources/linux/core/engine/src`.
 - English only for code, comments, docs and UI. Four-space indent, `.clang-format`, LF.
 - Never report a test as passed without running it. Never claim hardware compatibility
   with a commercial console that was not tested.
@@ -75,7 +75,7 @@ test waits; `VPO_TEST_TRACE=1` prints its phases. Benchmark: `vibeorgan_vpo_benc
 
 | Path | Role |
 | --- | --- |
-| `Engine/VpoEngineBridge.*` | Control→audio state queue, organ hand-off, render entry. Real-time critical. |
+| `Engine/VpoEngineBridge.*` | Control→audio state queue, organ hand-off, render entry, render thread count (`resolvedRenderThreads`: session `stream.render_threads`, else half the logical processors, 1 to 4). Real-time critical. |
 | `Audio/VpoAudioHost.*` | PortAudio stream and callback telemetry. Real-time critical. |
 | `Audio/WavRecorder.*` | WAV recording of the final mix: lock-free ring filled by the callback, writer thread. |
 | `Console/OrganConsole.*` | Console model: keys, stops, couplers, pistons, crescendo. |
