@@ -61,6 +61,9 @@ decorrelated. The early energy is kept, the late field and the decay times are u
 falls by 0.4 to 0.7 dB because the clusters reach past 80 ms. To keep the example organs on their
 C80 target, release 0.7.1 calibrated their `late_gain` again: 5 to 9 % lower (0.3 to 0.8 dB), and
 12 % lower for the composition demos. The table below was measured before that recalibration.
+The per-zone inputs of the late networks (see below) changed the late level at the microphones
+by organ, so the example organs were calibrated once more: `late_gain` moved by -13 % to +10 %
+(0.05 to 1.2 dB), and by -6 % for the composition demos.
 
 Example organs 02 (cathedral) and 05 (stone church), impulse on the Great:
 
