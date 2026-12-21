@@ -1242,3 +1242,17 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   and the composition demos (12 % lower); only `late_gain` changed.
 - The root `README.md` and the Debian changelog had kept 0.7.0 text; updated.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.1.md`.
+
+## Release 0.7.2 (2026-12-21)
+
+- User request: give each zone its own inputs to the late networks, fill the start of the late
+  field with an early diffuse field, recalibrate the rooms, then push to `main` and release.
+- Per-zone late inputs (`e8a3204`, both trees): uncorrelated zone tails.
+- Early diffuse field (`461537b`, `012582c`, both trees): velvet noise fills 35 % of the energy
+  the network has not built yet (`LateReverb::earlyFieldShare`). A full fill kept C80 1.5 to
+  2.8 dB above the target whatever `late_gain`: `update_example_rooms.py` drove most rooms to
+  the 4.0 ceiling. On the user's choice the share was lowered to 35 %.
+- `update_example_rooms.py` then recalibrated the example organs (`b248d1c`): `late_gain` 12 to
+  50 % higher than in 0.7.1, 29 % for the composition demos; C80 on target in every room, no room
+  at the ceiling. Only `late_gain` changed.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.2.md`.

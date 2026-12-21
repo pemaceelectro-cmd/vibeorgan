@@ -467,3 +467,22 @@ within 2.5 %, which is within the spread of the runs.
 All C++ and Python suites ran twice: after the clean build, and again after the recalibration
 (incremental build). The scattering was checked by measurement and short A/B renders, not in a
 full listening test.
+
+## Release 0.7.2 (2026-12-21)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Room calibration | `update_example_rooms.py`, then C80 of each room from `late_calibration` | C80 on target in the ten example organs and the composition demos (-2.0 to -7.5 dB); no `late_gain` at the 4.0 ceiling. `test_generic_organs.py` and `test_tonal_styles.py` passed. |
+| Core tree | `build/core` rebuilt from clean at 0.7.2; `ctest` | 15/15 passed. |
+| Release tree | `build/release` deleted and configured again at 0.7.2; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank from `organ_compile_test.exe` | 24 passed checks each, 0 failures; the plug-in reports 0.7.2. |
+| VPO tree | `build/vpo` deleted and configured again at 0.7.2; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Python | `run_regression.py --gui` | 33/33 suites passed. |
+| Linux | `build/linux-release` (WSL Debian 13) at 0.7.2; `ctest` on an idle machine | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.2_amd64.deb` and `vibeorgan-studio_0.7.2_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.2 | Built with ISCC; not test-installed. |
+
+All C++ and Python suites also passed on the working branch before the version change. The
+per-zone inputs and the early diffuse field were checked by measurement, not in a full listening
+test.
