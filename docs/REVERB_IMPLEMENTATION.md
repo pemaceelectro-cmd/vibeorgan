@@ -121,15 +121,16 @@ below the first and dominates the end of the decay.
   the mean free path), and its echo density builds up over a few passes: alone, the late field
   starts 20 to 45 ms after the direct sound and is sparse until then. At `prepare`, the impulse
   response of each network is analysed in octave bands against the exponential of the band's
-  own decay, fitted where the network is mixed. The missing energy is filled with velvet noise
-  (pulses of random place and sign, 0.5 ms apart for the first 10 ms, then up to 2 ms apart) fed
-  by the inputs before the diffusers and coloured by the network's output filter. The fill stops
-  where the network reaches 95 % of its asymptote (75 to 300 ms in the example organs). The
-  late field then follows its exponential within about 1 dB from the first millisecond. The
-  coupled mode has one field for the fast and slow networks together. In the example organs,
-  the echo density of the first 20 ms rises from 0.27–0.35 to 0.36–0.59 (the image sources still
-  dominate there) and C80 rises by 0.7 to 1 dB before `late_gain` is recalibrated. Cost: about
-  0.6 % of one core.
+  own decay, fitted where the network is mixed. 35 % of the missing energy
+  (`LateReverb::earlyFieldShare`) is filled with velvet noise (pulses of random place and sign,
+  0.5 ms apart for the first 10 ms, then up to 2 ms apart) fed by the inputs before the diffusers
+  and coloured by the network's output filter. The fill stops where the network reaches 95 % of
+  its asymptote (75 to 300 ms in the example organs). The coupled mode has one field for the fast
+  and slow networks together. A full fill would make the late field a whole exponential from the
+  direct sound on; with the direct sound and the image sources, C80 would then stay 1.5 to 2.8 dB
+  above the trend of measured churches whatever `late_gain`. With 35 %, the echo density of the
+  first 20 ms of the example organs rises from 0.27–0.35 to 0.36–0.50 (the image sources still
+  dominate there). Cost: about 0.6 % of one core.
 - **Stereo.** The two outputs are decorrelated. A mid/side stage then restores, below the
   frequency set by the microphone spacing, the coherence that the two microphone patterns have
   in a diffuse field. `stereo` scales the width.

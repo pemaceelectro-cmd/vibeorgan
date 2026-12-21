@@ -298,7 +298,7 @@ void LateReverb::prepareEarlyField(int index, const FeedbackDelayNetwork &first,
             const int at = std::min(length - 1, start + int(next() % unsigned(spacing)));
             const double sign = next() & 1 ? 1. : -1.;
             const unsigned char input = (next() >> 3) & 1;
-            const double a = std::sqrt(deficit[std::size_t(at)] * spacing / power);
+            const double a = std::sqrt(earlyFieldShare * deficit[std::size_t(at)] * spacing / power);
             if (a > 0) {
                 field.position[c].push_back(at);
                 field.amplitude[c].push_back(float(sign * a));

@@ -67,6 +67,11 @@ public:
     void processZones(const float (*in)[2][maximumFrames], const bool (*sounding)[maximumFrames],
                       int zones, float *outLeft, float *outRight, int frames) noexcept;
     double tailSeconds() const noexcept { return double(tail_) / sampleRate_; }
+    // Share of the network's missing early energy that the early diffuse field
+    // fills. A full fill makes the late field a whole exponential from the direct
+    // sound on; with the direct sound and the image sources added, C80 would then
+    // be 1.5 to 2.8 dB above the trend of measured churches whatever late_gain.
+    static constexpr double earlyFieldShare = .35;
     // Length of the early diffuse field of a network (Single or Fast), seconds.
     double earlyFieldSeconds(bool coupled) const noexcept {
         return double(early_[coupled ? 1 : 0].length) / sampleRate_;

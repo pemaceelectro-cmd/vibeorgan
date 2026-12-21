@@ -258,8 +258,8 @@ void testLegacy() {
 
 void testEarlyField() {
     // The lines return the input only after the shortest of them: the early
-    // field fills the start, so the response is diffuse from the first
-    // millisecond at the level of its own decay.
+    // field fills a share of the start, so the response is diffuse from the
+    // first millisecond, below the level of its own decay by that share.
     for (bool coupled : {false, true}) {
         const std::string name = coupled ? "coupled " : "single ";
         LateReverb reverb;
@@ -275,7 +275,8 @@ void testEarlyField() {
         };
         const double reference = power(.06, .1);
         for (auto [from, to] : {std::pair{.001, .01}, {.01, .025}, {.025, .045}}) {
-            const double level = decibels(power(from, to) / reference);
+            const double level =
+                decibels(power(from, to) / reference / LateReverb::earlyFieldShare);
             std::cout << name << "early field " << from * 1000 << "-" << to * 1000 << " ms: " << level
                       << " dB\n";
             check(level > -1.5 && level < 3, name + "early field level");
