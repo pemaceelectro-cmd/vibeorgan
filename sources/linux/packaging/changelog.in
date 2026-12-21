@@ -1,5 +1,13 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Each zone enters the late networks on its own inputs: uncorrelated tails.
+  * Early diffuse field: the late field is diffuse from the direct sound on.
+    The late level of the example organs is recalibrated on their C80 target.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Mon, 21 Dec 2026 15:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.1) unstable; urgency=medium
+
   * Less boxy rooms: part of each early reflection is scattered into a short,
     dense cluster of echoes; the floor echo is at least 8 dB lower. The late
     level of the example organs is recalibrated on their C80 target.

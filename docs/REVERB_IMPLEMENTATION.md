@@ -63,7 +63,11 @@ C80 target, release 0.7.1 calibrated their `late_gain` again: 5 to 9 % lower (0.
 12 % lower for the composition demos. The table below was measured before that recalibration.
 The per-zone inputs of the late networks (see below) changed the late level at the microphones
 by organ, so the example organs were calibrated once more: `late_gain` moved by -13 % to +10 %
-(0.05 to 1.2 dB), and by -6 % for the composition demos.
+(0.05 to 1.2 dB), and by -6 % for the composition demos. The early diffuse field of the late networks
+(see below) raised C80, so release 0.7.2 calibrated them again: `late_gain` is 12 to 50 % higher
+than in 0.7.1 (1.0 to 3.5 dB), and 29 % higher for the composition demos. The example rooms are
+calibrated on Windows, with `python python/update_example_rooms.py` on the native library of
+`build/core`.
 
 Example organs 02 (cathedral) and 05 (stone church), impulse on the Great:
 
