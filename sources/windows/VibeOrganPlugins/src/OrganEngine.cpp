@@ -45,6 +45,16 @@ void Engine::Impl::prepareLate(const Acoustics &a) {
     const double spacing =
         std::sqrt((l.x - r.x) * (l.x - r.x) + (l.y - r.y) * (l.y - r.y) + (l.z - r.z) * (l.z - r.z));
     s.coherenceFrequency = 104 / std::max(spacing, .004);
+    // Lateral position of each zone: the time difference of its direct sound
+    // between the microphones, relative to the largest one their spacing allows.
+    const double largest = std::max(spacing, .05) * sr / reverb::speedOfSound(a.temperature);
+    const auto arrival = [](const Room::Path &p) {
+        const double gain = double(p.a) + p.b;
+        return double(p.delay) + (gain != 0 ? p.b / gain : 0.);
+    };
+    for (const auto &zone : rooms)
+        s.zonePans.push_back(
+            std::clamp((arrival(zone.direct[1]) - arrival(zone.direct[0])) / largest, -1., 1.));
     s.width = room[RoomParam::Stereo];
     s.microphoneGain[0] = room[RoomParam::MicLeft];
     s.microphoneGain[1] = room[RoomParam::MicRight];

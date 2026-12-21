@@ -31,6 +31,8 @@ struct LateReverbSettings {
     // frequency above which it is lost (spacing). The side signal is scaled by `width`.
     double coherence = 0, coherenceFrequency = 200, width = 1;
     double microphoneGain[2] = {1, 1};
+    // Lateral position of each zone, -1 (right) to 1 (left); see FdnSettings.
+    std::vector<double> zonePans;
 };
 
 // T30 (-5 to -35 dB) of e(t) = exp(-13.8 t / fast) + ratio exp(-13.8 t / slow).
@@ -58,6 +60,12 @@ public:
     static constexpr int maximumFrames = 64;
     void process(const float *left, const float *right, const bool *sounding, float *outLeft,
                  float *outRight, int frames) noexcept;
+    // The late sends of every zone, each on its own input vectors (at most the
+    // zone count given at prepare). `sounding[z]` tells which samples of zone z
+    // may differ from zero.
+    static constexpr int maximumZones = 10;
+    void processZones(const float (*in)[2][maximumFrames], const bool (*sounding)[maximumFrames],
+                      int zones, float *outLeft, float *outRight, int frames) noexcept;
     double tailSeconds() const noexcept { return double(tail_) / sampleRate_; }
     const CoupledDecay &decay() const noexcept { return decay_; }
     const FeedbackDelayNetwork &network(int index) const noexcept { return networks_[index]; }
@@ -70,6 +78,16 @@ private:
     float diffuse(int bus, float x) noexcept;
     void run(int index, const float *left, const float *right, const bool *sounding,
              float *outLeft, float *outRight, int frames) noexcept;
+    template <class Process>
+    void runSpans(int index, const bool *sounding, int frames, Process process) noexcept;
+    void output(const float *l, const float *r, float *outLeft, float *outRight,
+                int frames) noexcept;
+    struct ZoneDiffusers {
+        std::array<std::array<Diffuser, 3>, 2> bus;
+        int remaining = 0;
+    };
+    std::vector<ZoneDiffusers> zoneDiffusers_;
+    float diffuse(std::array<Diffuser, 3> &chain, float x) noexcept;
 
     enum Network { Single, Fast, Slow, networkCount };
     std::array<FeedbackDelayNetwork, networkCount> networks_;

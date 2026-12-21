@@ -85,6 +85,7 @@ void LateReverb::prepare(const LateReverbSettings &s) {
         f.sampleRate = s.sampleRate;
         f.rt60 = rt60;
         f.seed = seed;
+        f.zonePans = s.zonePans;
         const double mid = .5 * (rt60[3] + rt60[4]);
         f.meanDelay = std::clamp(std::max(scale * flight, .6 * mid / fdnLines), .004, .15);
         for (int b = 0; b < bandCount; ++b)
@@ -103,6 +104,12 @@ void LateReverb::prepare(const LateReverbSettings &s) {
             diffusers_[bus][k].memory.assign(
                 std::size_t(std::lround(diffuserDelay[bus][k] * s.sampleRate)), 0.f);
     diffuserTail_ = int(.25 * s.sampleRate);
+    zoneDiffusers_.assign(std::min<std::size_t>(s.zonePans.size(), maximumZones), {});
+    for (auto &zone : zoneDiffusers_)
+        for (int bus = 0; bus < 2; ++bus)
+            for (int k = 0; k < 3; ++k)
+                zone.bus[bus][k].memory.assign(
+                    std::size_t(std::lround(diffuserDelay[bus][k] * s.sampleRate)), 0.f);
     // Left and right arrive with equal energy and no correlation. Below the
     // coherence frequency, mid and side get sqrt(1 + c) and sqrt(1 - c).
     const double c = std::clamp(s.coherence, -1., 1.);
@@ -127,12 +134,22 @@ void LateReverb::reset() noexcept {
         }
     remaining_.fill(0);
     diffuserRemaining_ = 0;
+    for (auto &zone : zoneDiffusers_) {
+        for (auto &bus : zone.bus)
+            for (auto &d : bus) {
+                std::fill(d.memory.begin(), d.memory.end(), 0.f);
+                d.cursor = 0;
+            }
+        zone.remaining = 0;
+    }
     midState_ = sideState_ = 0;
     settled_ = false;
 }
 
-inline float LateReverb::diffuse(int bus, float x) noexcept {
-    for (auto &d : diffusers_[bus]) { // Schroeder all-pass
+inline float LateReverb::diffuse(int bus, float x) noexcept { return diffuse(diffusers_[bus], x); }
+
+inline float LateReverb::diffuse(std::array<Diffuser, 3> &chain, float x) noexcept {
+    for (auto &d : chain) { // Schroeder all-pass
         const float stored = d.memory[d.cursor];
         const float fed = x + diffuserGain * stored;
         x = stored - diffuserGain * fed;
@@ -143,8 +160,8 @@ inline float LateReverb::diffuse(int bus, float x) noexcept {
     return x;
 }
 
-void LateReverb::run(int index, const float *left, const float *right, const bool *sounding,
-                     float *outLeft, float *outRight, int frames) noexcept {
+template <class Process>
+void LateReverb::runSpans(int index, const bool *sounding, int frames, Process process) noexcept {
     // Stop and restart on exact samples, whatever the block boundaries.
     int &remaining = remaining_[index];
     int i = 0;
@@ -155,8 +172,77 @@ void LateReverb::run(int index, const float *left, const float *right, const boo
         for (; i < frames && (sounding[i] || remaining > 0); ++i)
             remaining = sounding[i] ? tail_ : remaining - 1;
         if (i > begin)
-            networks_[index].process(left + begin, right + begin, outLeft + begin,
-                                     outRight + begin, i - begin);
+            process(begin, i - begin);
+    }
+}
+
+void LateReverb::run(int index, const float *left, const float *right, const bool *sounding,
+                     float *outLeft, float *outRight, int frames) noexcept {
+    runSpans(index, sounding, frames, [&](int begin, int count) noexcept {
+        networks_[index].process(left + begin, right + begin, outLeft + begin, outRight + begin,
+                                 count);
+    });
+}
+
+void LateReverb::processZones(const float (*in)[2][maximumFrames],
+                              const bool (*sounding)[maximumFrames], int zones, float *outLeft,
+                              float *outRight, int frames) noexcept {
+    zones = std::min(zones, int(zoneDiffusers_.size()));
+    const double target = coupled() ? 1. : 0.;
+    if (!settled_) {
+        mix_ = target;
+        settled_ = true;
+    }
+    float a[maximumZones][maximumFrames]{}, b[maximumZones][maximumFrames]{};
+    bool active[maximumZones]{};
+    float narrow[maximumFrames]{}, wide[maximumFrames]{};
+    bool toSingle[maximumFrames]{}, toPair[maximumFrames]{};
+    float l[maximumFrames]{}, r[maximumFrames]{};
+    for (int i = 0; i < frames; ++i) {
+        mix_ = std::abs(target - mix_) < 1e-6 ? target : mix_ + smooth_ * (target - mix_);
+        bool any = false;
+        for (int z = 0; z < zones; ++z) {
+            auto &zone = zoneDiffusers_[std::size_t(z)];
+            if (sounding[z][i])
+                zone.remaining = diffuserTail_;
+            else if (zone.remaining == 0)
+                continue;
+            else
+                --zone.remaining;
+            // Each input carries half the energy of a centred pipe.
+            a[z][i] = diffuse(zone.bus[0], .70710678f * in[z][0][i]);
+            b[z][i] = diffuse(zone.bus[1], .70710678f * in[z][1][i]);
+            active[z] = any = true;
+        }
+        if (!any)
+            continue;
+        wide[i] = float(mix_);
+        narrow[i] = float(1 - mix_);
+        toSingle[i] = narrow[i] > 0;
+        toPair[i] = wide[i] > 0;
+    }
+    runSpans(Single, toSingle, frames, [&](int begin, int count) noexcept {
+        networks_[Single].processZones(a, b, active, zones, narrow + begin, begin, l + begin,
+                                       r + begin, count);
+    });
+    for (int index : {int(Fast), int(Slow)})
+        runSpans(index, toPair, frames, [&](int begin, int count) noexcept {
+            networks_[index].processZones(a, b, active, zones, wide + begin, begin, l + begin,
+                                          r + begin, count);
+        });
+    output(l, r, outLeft, outRight, frames);
+}
+
+void LateReverb::output(const float *l, const float *r, float *outLeft, float *outRight,
+                        int frames) noexcept {
+    for (int i = 0; i < frames; ++i) {
+        double mid = .5 * (double(l[i]) + r[i]), side = .5 * (double(l[i]) - r[i]);
+        midState_ += pole_ * (mid - midState_);
+        sideState_ += pole_ * (side - sideState_);
+        mid += midBoost_ * midState_;
+        side = width_ * (side + sideBoost_ * sideState_);
+        outLeft[i] = float(gain_[0] * (mid + side));
+        outRight[i] = float(gain_[1] * (mid - side));
     }
 }
 
@@ -191,15 +277,7 @@ void LateReverb::process(const float *left, const float *right, const bool *soun
     run(Single, single[0], single[1], toSingle, l, r, frames);
     run(Fast, pair[0], pair[1], toPair, l, r, frames);
     run(Slow, pair[0], pair[1], toPair, l, r, frames);
-    for (int i = 0; i < frames; ++i) {
-        double mid = .5 * (double(l[i]) + r[i]), side = .5 * (double(l[i]) - r[i]);
-        midState_ += pole_ * (mid - midState_);
-        sideState_ += pole_ * (side - sideState_);
-        mid += midBoost_ * midState_;
-        side = width_ * (side + sideBoost_ * sideState_);
-        outLeft[i] = float(gain_[0] * (mid + side));
-        outRight[i] = float(gain_[1] * (mid - side));
-    }
+    output(l, r, outLeft, outRight, frames);
 }
 
 } // namespace organ::reverb

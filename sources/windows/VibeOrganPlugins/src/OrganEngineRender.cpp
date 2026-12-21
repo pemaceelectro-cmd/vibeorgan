@@ -76,23 +76,34 @@ void Engine::Impl::renderRoom(const PitchResampler::Frame *zones, const ZoneActi
                               int frames, double *left, double *right) noexcept {
     static_assert(PitchResampler::tile <= Room::maximumFrames &&
                   PitchResampler::tile <= reverb::LateReverb::maximumFrames);
+    static_assert(PitchResampler::zones == Room::maximumZones);
     Room::Output sum;
-    for (int c = 0; c < 2; ++c)
-        for (auto *bus : {sum.direct[c], sum.early[c], sum.late[c], sum.scattered[c]})
+    const int nz = int(rooms.size());
+    for (int c = 0; c < 2; ++c) {
+        for (auto *bus : {sum.direct[c], sum.early[c], sum.scattered[c]})
             std::fill_n(bus, frames, 0.f);
+        for (int z = 0; z < nz; ++z)
+            std::fill_n(sum.late[z][c], frames, 0.f);
+    }
     bool sounding[PitchResampler::tile]{};
+    bool zoneSounding[Room::maximumZones][PitchResampler::tile]{};
     const bool reflections = wetGain != 0. || targetWet != 0.;
     const std::size_t stride = std::tuple_size<PitchResampler::Frame>::value;
-    for (std::size_t z = 0; z < rooms.size(); ++z)
-        rooms[z].process(zones[0].data() + z, zones[0].data() + z + PitchResampler::zones, stride,
-                         used[z], frames, reflections, sum, sounding);
+    for (int z = 0; z < nz; ++z) {
+        rooms[std::size_t(z)].process(zones[0].data() + z,
+                                      zones[0].data() + z + PitchResampler::zones, stride, used[z],
+                                      frames, reflections, z, sum, zoneSounding[z]);
+        for (int i = 0; i < frames; ++i)
+            sounding[i] = sounding[i] || zoneSounding[z][i];
+    }
     // Before the bypass: it silences the late field only.
     for (int c = 0; c < 2; ++c)
         scatter[c].process(sum.scattered[c], sounding, sum.early[c], frames);
     if (reverbBypass)
-        std::fill_n(sounding, frames, false);
+        for (int z = 0; z < nz; ++z)
+            std::fill_n(zoneSounding[z], frames, false);
     float tail[2][PitchResampler::tile];
-    late.process(sum.late[0], sum.late[1], sounding, tail[0], tail[1], frames);
+    late.processZones(sum.late, zoneSounding, nz, tail[0], tail[1], frames);
     // Smoothed wet fraction and direct / early / late trims, per sample.
     for (int i = 0; i < frames; ++i) {
         if (wet != targetWet) {

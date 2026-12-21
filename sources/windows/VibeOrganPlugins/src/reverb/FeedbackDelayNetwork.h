@@ -6,6 +6,12 @@
 // back into the delays with the two inputs. The outputs are two rows of the
 // Hadamard product, hence orthogonal: left and right are decorrelated.
 //
+// Every zone of the organ has its own pair of input vectors (seeded by the zone,
+// leaning towards the output on the zone's side): two zones excite different
+// combinations of lines, so their tails are uncorrelated and the first passes
+// keep a trace of where the sound came from. All input vectors have unit norm,
+// so every zone puts the same energy in the network.
+//
 // The matrix is orthogonal and constant, the all-passes are lossless and every
 // attenuation filter stays below 1 over the complete frequency range, so the
 // network is stable. It is not modulated: a moving matrix or moving delays make
@@ -30,7 +36,10 @@ struct FdnSettings {
     BandArray energy = uniformBands(1);
     double meanDelay = .05; // seconds
     std::uint32_t seed = 1; // delays and signs
+    // Lateral position of each zone, -1 (right) to 1 (left), from its direct sound.
+    std::vector<double> zonePans;
 };
+inline constexpr int fdnMaximumFrames = 64;
 
 class FeedbackDelayNetwork {
 public:
@@ -39,6 +48,17 @@ public:
     // Adds `frames` stereo samples to the outputs.
     void process(const float *left, const float *right, float *outLeft, float *outRight,
                  int frames) noexcept;
+    // Per-zone inputs: samples [offset, offset + frames) of left[z] and right[z],
+    // times gain[i], enter on the vectors of zone z. `active[z]` false skips a
+    // zone whose input is zero over these samples.
+    void processZones(const float (*left)[fdnMaximumFrames], const float (*right)[fdnMaximumFrames],
+                      const bool *active, int zones, const float *gain, int offset,
+                      float *outLeft, float *outRight, int frames) noexcept;
+    int zoneCount() const noexcept { return int(zoneInput_.size() / 2); }
+    // Input vector of one end (0 left, 1 right) of a zone, for the tests.
+    const float *zoneInput(int zone, int end) const noexcept {
+        return zoneInput_[std::size_t(2 * zone + end)].v;
+    }
 
     double totalDelay() const noexcept { return totalDelay_; } // seconds, all lines
     std::size_t delay(int line) const noexcept { return delay_[line]; }
@@ -51,7 +71,10 @@ private:
     struct Section {
         Lines b0, b1, b2, a1, a2, z1, z2;
     };
+    template <class Inject>
+    void run(int frames, float *outLeft, float *outRight, Inject inject) noexcept;
     std::array<Section, shelfCount> sections_;
+    std::vector<Lines> zoneInput_; // left end, right end of each zone
     Lines gain_, inputLeft_, inputRight_, sign_;
     std::array<std::uint32_t, fdnLines> delay_{}, allpassDelay_{}, offset_{}, allpassOffset_{},
         mask_{}, allpassMask_{};

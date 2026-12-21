@@ -353,6 +353,31 @@ void testEarlyScattering(const Fixture &f) {
     check(strongest < .4 * direct, "early reflections stay 8 dB below the direct sound");
 }
 
+// Each zone enters the late networks on its own vectors: the tails of the two
+// sides of a division are no longer the same filter, at any lag.
+void testZoneInputs(const Fixture &f) {
+    auto engine = load(compileWith(f, f.room));
+    const int frames = 96000, skip = 9600;
+    const auto a = impulse(*engine, frames, 0), b = impulse(*engine, frames, 1);
+    std::vector<double> x, y;
+    for (int i = skip; i < frames; ++i) {
+        x.push_back(a[2 * std::size_t(i)]);
+        y.push_back(b[2 * std::size_t(i)]);
+    }
+    double xx = 0, yy = 0, best = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        xx += x[i] * x[i];
+        yy += y[i] * y[i];
+    }
+    for (int lag = -480; lag <= 480; ++lag) {
+        double xy = 0;
+        for (std::size_t i = 480; i + 480 < x.size(); ++i)
+            xy += x[i] * y[std::size_t(int(i) + lag)];
+        best = std::max(best, std::abs(xy));
+    }
+    check(best < .3 * std::sqrt(xx * yy), "the late tails of two zones are uncorrelated");
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         std::cerr << "Usage: acoustic_integration_test instrument.organ.json\n";
@@ -370,6 +395,7 @@ int main(int argc, char **argv) {
         testOlderBank(f);
         testImageSources(f);
         testEarlyScattering(f);
+        testZoneInputs(f);
         testLiveSwitch(f);
         testBalance(f);
         testLateLevel(f);

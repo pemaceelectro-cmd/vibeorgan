@@ -131,6 +131,27 @@ void FeedbackDelayNetwork::prepare(const FdnSettings &settings) {
         inputLeft_.v[line] = float(first);
         inputRight_.v[line] = float(first * parity(unsigned(line) & 19u));
     }
+    // Zone vectors: random signs of the zone, its orthogonal partner (as above),
+    // plus a lean towards the first pass to the output on the zone's side: the
+    // lines that reach that output through the next Hadamard product.
+    zoneInput_.assign(2 * settings.zonePans.size(), Lines{});
+    for (std::size_t z = 0; z < settings.zonePans.size(); ++z) {
+        auto state = (settings.seed + 977u * std::uint32_t(z + 1)) * 2654435761u + 7;
+        const double lean = .5 * std::clamp(settings.zonePans[z], -1., 1.);
+        for (int end = 0; end < 2; ++end) {
+            double v[fdnLines], norm = 0;
+            for (int line = 0; line < fdnLines; ++line) {
+                const double random = nextRandom(state) & 1 ? 1. : -1.;
+                const double partner = end ? parity(unsigned(line) & 19u) : 1.;
+                const double towards = sign_.v[line] * (parity(unsigned(line) & unsigned(outputRow[0])) -
+                                                        parity(unsigned(line) & unsigned(outputRow[1])));
+                v[line] = random * partner + lean * towards / std::sqrt(2.);
+                norm += v[line] * v[line];
+            }
+            for (int line = 0; line < fdnLines; ++line)
+                zoneInput_[2 * z + std::size_t(end)].v[line] = float(v[line] / std::sqrt(norm));
+        }
+    }
     // A unit impulse spreads evenly over the total delay D and decays with T:
     // each output receives T / (6 ln 10 D) of its energy.
     BandArray level{};
@@ -155,6 +176,38 @@ void FeedbackDelayNetwork::reset() noexcept {
 
 void FeedbackDelayNetwork::process(const float *left, const float *right, float *outLeft,
                                    float *outRight, int frames) noexcept {
+    run(frames, outLeft, outRight, [&](int n, float *x) noexcept {
+        const auto l = Float4::all(left[n]), r = Float4::all(right[n]);
+        for (int i = 0; i < fdnLines; i += 4)
+            (Float4::load(x + i) + l * Float4::load(inputLeft_.v + i) +
+             r * Float4::load(inputRight_.v + i))
+                .store(x + i);
+    });
+}
+
+void FeedbackDelayNetwork::processZones(const float (*left)[fdnMaximumFrames],
+                                        const float (*right)[fdnMaximumFrames], const bool *active,
+                                        int zones, const float *gain, int offset, float *outLeft,
+                                        float *outRight, int frames) noexcept {
+    zones = std::min(zones, zoneCount());
+    run(frames, outLeft, outRight, [&](int n, float *x) noexcept {
+        for (int z = 0; z < zones; ++z) {
+            if (!active[z])
+                continue;
+            const auto l = Float4::all(gain[n] * left[z][offset + n]),
+                       r = Float4::all(gain[n] * right[z][offset + n]);
+            const float *a = zoneInput_[std::size_t(2 * z)].v,
+                        *b = zoneInput_[std::size_t(2 * z + 1)].v;
+            for (int i = 0; i < fdnLines; i += 4)
+                (Float4::load(x + i) + l * Float4::load(a + i) + r * Float4::load(b + i))
+                    .store(x + i);
+        }
+    });
+}
+
+template <class Inject>
+void FeedbackDelayNetwork::run(int frames, float *outLeft, float *outRight,
+                               Inject inject) noexcept {
     float *const memory = memory_.data(), *const allpassMemory = allpassMemory_.data();
     const auto g = Float4::all(allpassGain);
     for (int n = 0; n < frames; ++n) {
@@ -183,11 +236,7 @@ void FeedbackDelayNetwork::process(const float *left, const float *right, float 
         hadamard(x);
         outLeft[n] += float(output_[0].tick(x[outputRow[0]]));
         outRight[n] += float(output_[1].tick(x[outputRow[1]]));
-        const auto l = Float4::all(left[n]), r = Float4::all(right[n]);
-        for (int i = 0; i < fdnLines; i += 4)
-            (Float4::load(x + i) + l * Float4::load(inputLeft_.v + i) +
-             r * Float4::load(inputRight_.v + i))
-                .store(x + i);
+        inject(n, x);
         for (int i = 0; i < fdnLines; ++i) {
             allpassMemory[allpassOffset_[i] + (at & allpassMask_[i])] = fed[i];
             memory[offset_[i] + (at & mask_[i])] = x[i];

@@ -106,6 +106,14 @@ below the first and dominates the end of the decay.
 - **Network.** 32 delays with a short all-pass each, an eight-band attenuation filter per line,
   random signs and a 32 × 32 Hadamard matrix. The matrix is constant: the FDN is not modulated,
   because a moving matrix made held notes fluctuate by 5 to 6 dB (less than 2 dB here).
+- **Inputs of the zones.** Each zone enters the networks on its own pair of unit input vectors
+  (random signs seeded by the zone, leaning towards the output on its side by half its lateral
+  position, measured by the time difference of its direct sound). The tails of two zones are
+  therefore uncorrelated (largest cross-correlation 0.05 to 0.10 against 0.88 to 0.95 with one
+  shared input), as from two places in a real church, and each zone puts the same energy in the
+  network. The lean is small in practice: seen from the microphones, the zones of a case are close
+  together (0.1 to 0.3 dB between left and right in the first 300 ms). Cost: about 0.7 % of one
+  core more with eight zones sounding.
 - **Stereo.** The two outputs are decorrelated. A mid/side stage then restores, below the
   frequency set by the microphone spacing, the coherence that the two microphone patterns have
   in a diffuse field. `stereo` scales the width.

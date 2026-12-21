@@ -207,15 +207,20 @@ struct Room {
         remaining = 0;
     }
 
+    static constexpr int maximumZones = 10;
+    // Direct sound and early reflections are summed over the zones; the late send
+    // stays per zone, because each zone enters the late networks on its own lines.
     struct Output {
-        float direct[2][maximumFrames], early[2][maximumFrames], late[2][maximumFrames],
-            scattered[2][maximumFrames];
+        float direct[2][maximumFrames], early[2][maximumFrames], scattered[2][maximumFrames];
+        float late[maximumZones][2][maximumFrames];
     };
-    // Adds `frames` samples to the sums of all zones. `mid` and `side` are read
-    // with the given stride; `used` tells which input samples may differ from
-    // zero, and `sounding` receives the samples where this zone may be heard.
+    // Adds `frames` samples to the sums of all zones and writes the late send of
+    // zone `zone`. `mid` and `side` are read with the given stride; `used` tells
+    // which input samples may differ from zero, and `sounding` receives the
+    // samples where this zone may be heard.
     void process(const double *mid, const double *side, std::size_t stride, const bool *used,
-                 int frames, bool withReflections, Output &out, bool *sounding) noexcept {
+                 int frames, bool withReflections, int zone, Output &out,
+                 bool *sounding) noexcept {
         int last = -1;
         for (int i = 0; i < frames; ++i) {
             if (used[i])
@@ -239,7 +244,7 @@ struct Room {
         }
         for (int c = 0; c < 2; ++c) {
             add(direct[c], history[c].data(), frames, out.direct[c]);
-            add(predelay, history[c].data(), frames, out.late[c]);
+            add(predelay, history[c].data(), frames, out.late[zone][c]);
         }
         if (withReflections)
             for (int end = 0; end < 2; ++end)
