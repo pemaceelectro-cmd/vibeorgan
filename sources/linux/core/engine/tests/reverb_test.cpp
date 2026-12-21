@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 #include <random>
 #include <string>
+#include <utility>
 
 using namespace organ::reverb;
 
@@ -255,9 +256,38 @@ void testLegacy() {
 }
 } // namespace
 
+void testEarlyField() {
+    // The lines return the input only after the shortest of them: the early
+    // field fills the start, so the response is diffuse from the first
+    // millisecond at the level of its own decay.
+    for (bool coupled : {false, true}) {
+        const std::string name = coupled ? "coupled " : "single ";
+        LateReverb reverb;
+        reverb.prepare(settings());
+        reverb.setCoupled(coupled);
+        const auto out = impulse(reverb, 2, .2);
+        const auto power = [&](double from, double to) {
+            double sum = 0;
+            const int a = int(from * rate), b = int(to * rate);
+            for (int i = a; i < b; ++i)
+                sum += .5 * (double(out.left[i]) * out.left[i] + double(out.right[i]) * out.right[i]);
+            return sum / (b - a);
+        };
+        const double reference = power(.06, .1);
+        for (auto [from, to] : {std::pair{.001, .01}, {.01, .025}, {.025, .045}}) {
+            const double level = decibels(power(from, to) / reference);
+            std::cout << name << "early field " << from * 1000 << "-" << to * 1000 << " ms: " << level
+                      << " dB\n";
+            check(level > -1.5 && level < 3, name + "early field level");
+        }
+        check(reverb.earlyFieldSeconds(coupled) < .3, name + "early field length");
+    }
+}
+
 int main() {
     testDecayDesign();
     testResponses();
+    testEarlyField();
     testCoherence();
     testBlocksAndSwitch();
     testStability();

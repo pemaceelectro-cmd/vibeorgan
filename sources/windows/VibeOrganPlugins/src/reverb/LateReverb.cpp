@@ -104,6 +104,18 @@ void LateReverb::prepare(const LateReverbSettings &s) {
             diffusers_[bus][k].memory.assign(
                 std::size_t(std::lround(diffuserDelay[bus][k] * s.sampleRate)), 0.f);
     diffuserTail_ = int(.25 * s.sampleRate);
+    earlyFilterTail_ = int(.1 * s.sampleRate);
+    prepareEarlyField(0, networks_[Single], s.rt60, nullptr, s.rt60, 101);
+    prepareEarlyField(1, networks_[Fast], decay_.fast, &networks_[Slow], decay_.slow, 211);
+    {
+        const int longestField = std::max(early_[0].length, early_[1].length);
+        std::size_t size = 1;
+        while (size < std::size_t(longestField + maximumFrames + 1))
+            size *= 2;
+        for (auto &history : earlyHistory_)
+            history.assign(size, 0.f);
+        earlyMask_ = size - 1;
+    }
     zoneDiffusers_.assign(std::min<std::size_t>(s.zonePans.size(), maximumZones), {});
     for (auto &zone : zoneDiffusers_)
         for (int bus = 0; bus < 2; ++bus)
@@ -124,6 +136,214 @@ void LateReverb::prepare(const LateReverbSettings &s) {
     reset();
 }
 
+// Energy the network has not built yet, for the response to `left` and `right`
+// (the diffused unit impulse of a centred source). In each octave band the
+// response is compared with the exponential of the band's own decay, fitted
+// where the network is mixed; the bands decay at different rates, so a single
+// broadband fit would misjudge the start. `length` is where the network reaches
+// 95 % of its asymptote.
+static std::vector<double> networkDeficit(const FeedbackDelayNetwork &model,
+                                          const BandArray &rt60,
+                                          const std::vector<float> &left,
+                                          const std::vector<float> &right, double rate,
+                                          int &length) {
+    const int span = int(left.size());
+    const std::size_t size = left.size();
+    FeedbackDelayNetwork network = model;
+    network.reset();
+    std::vector<double> outLeft(size), outRight(size);
+    for (int at = 0; at < span; at += fdnMaximumFrames) {
+        const int n = std::min(fdnMaximumFrames, span - at);
+        float l[fdnMaximumFrames]{}, r[fdnMaximumFrames]{};
+        network.process(left.data() + at, right.data() + at, l, r, n);
+        for (int i = 0; i < n; ++i) {
+            outLeft[std::size_t(at + i)] = l[i];
+            outRight[std::size_t(at + i)] = r[i];
+        }
+    }
+    // Centred moving average.
+    const auto average = [span](const std::vector<double> &energy, int window) {
+        std::vector<double> out(std::size_t(span), 0.);
+        double sum = 0;
+        for (int i = 0; i < span + window / 2; ++i) {
+            if (i < span)
+                sum += energy[std::size_t(i)];
+            if (i >= window)
+                sum -= energy[std::size_t(i - window)];
+            if (i >= window / 2)
+                out[std::size_t(i - window / 2)] = sum / window;
+        }
+        return out;
+    };
+    const int shortWindow = int(.005 * rate), longWindow = int(.01 * rate);
+    const int from = int(2 * network.longestLine());
+    const int to = std::min(span - longWindow, from + int(.3 * rate));
+    std::vector<double> broadband(size), missing(size, 0.), target(size, 0.),
+        missingSlow(size, 0.), targetSlow(size, 0.), bandSum(size, 0.);
+    for (int i = 0; i < span; ++i)
+        broadband[std::size_t(i)] = .5 * (outLeft[std::size_t(i)] * outLeft[std::size_t(i)] +
+                                          outRight[std::size_t(i)] * outRight[std::size_t(i)]);
+    for (int b = 0; b < bandCount; ++b) {
+        // Two band-passes an octave wide (RBJ, 0 dB peak).
+        const double w = 2 * 3.14159265358979323846 * bandCentres[b] / rate;
+        const double alpha = std::sin(w) / (2 * 1.4142135623730951), norm = 1 + alpha;
+        const double b0 = alpha / norm, a1 = -2 * std::cos(w) / norm, a2 = (1 - alpha) / norm;
+        std::vector<double> energy(size, 0.);
+        for (const auto *channel : {&outLeft, &outRight}) {
+            double x1[2]{}, x2[2]{}, y1[2]{}, y2[2]{};
+            for (int i = 0; i < span; ++i) {
+                double v = (*channel)[std::size_t(i)];
+                for (int k = 0; k < 2; ++k) {
+                    const double y = b0 * (v - x2[k]) - a1 * y1[k] - a2 * y2[k];
+                    x2[k] = x1[k];
+                    x1[k] = v;
+                    y2[k] = y1[k];
+                    y1[k] = v = y;
+                }
+                energy[std::size_t(i)] += .5 * v * v;
+            }
+        }
+        const auto smooth = average(energy, shortWindow), slow = average(energy, longWindow);
+        const double k = decayRate / (std::max(.05, rt60[b]) * rate); // per sample
+        double level = 0;
+        for (int i = from; i < to; ++i)
+            level += smooth[std::size_t(i)] * std::exp(k * i);
+        level = to > from ? level / (to - from) : 0;
+        for (int i = 0; i < span; ++i) {
+            const double t = level * std::exp(-k * i);
+            target[std::size_t(i)] += t;
+            missing[std::size_t(i)] += std::max(0., t - smooth[std::size_t(i)]);
+            targetSlow[std::size_t(i)] += t;
+            missingSlow[std::size_t(i)] += std::max(0., t - slow[std::size_t(i)]);
+            bandSum[std::size_t(i)] += energy[std::size_t(i)];
+        }
+    }
+    // The bands overlap: scale their sum to the broadband energy where mixed.
+    double whole = 0, parts = 0;
+    for (int i = from; i < to; ++i) {
+        whole += broadband[std::size_t(i)];
+        parts += bandSum[std::size_t(i)];
+    }
+    const double scale = parts > 0 ? whole / parts : 0;
+    std::vector<double> deficit(std::size_t(span), 0.);
+    length = 0;
+    for (int i = 0; i < to; ++i) {
+        if (i > int(.001 * rate) && missingSlow[std::size_t(i)] <= .05 * targetSlow[std::size_t(i)])
+            break;
+        deficit[std::size_t(i)] = scale * missing[std::size_t(i)];
+        length = i + 1;
+    }
+    return deficit;
+}
+
+void LateReverb::prepareEarlyField(int index, const FeedbackDelayNetwork &first,
+                                   const BandArray &rt60, const FeedbackDelayNetwork *second,
+                                   const BandArray &secondRt60, std::uint32_t seed) {
+    auto &field = early_[std::size_t(index)];
+    const double rate = sampleRate_;
+    std::size_t longest = first.longestLine();
+    if (second)
+        longest = std::max(longest, second->longestLine());
+    const int span = int(std::min(2.5 * double(longest) + .2 * rate, 1.2 * rate));
+    // A unit impulse on each input, through the input diffusers.
+    std::vector<float> diffused[2];
+    for (int bus = 0; bus < 2; ++bus) {
+        auto chain = diffusers_[bus];
+        for (auto &d : chain) {
+            std::fill(d.memory.begin(), d.memory.end(), 0.f);
+            d.cursor = 0;
+        }
+        diffused[bus].resize(std::size_t(span));
+        for (int i = 0; i < span; ++i)
+            diffused[bus][std::size_t(i)] = diffuse(chain, i == 0 ? 1.f : 0.f);
+    }
+    int length = 0;
+    auto deficit = networkDeficit(first, rt60, diffused[0], diffused[1], rate, length);
+    if (second) {
+        int more = 0;
+        const auto other = networkDeficit(*second, secondRt60, diffused[0], diffused[1], rate, more);
+        for (std::size_t i = 0; i < deficit.size(); ++i)
+            deficit[i] += other[i];
+        length = std::max(length, more);
+    }
+    field.length = length;
+    // Velvet noise through the output filter of the network: for a white input of
+    // unit energy per sample, the filter returns `power`.
+    auto filter = first.outputFilter();
+    double power = 0;
+    {
+        auto probe = filter;
+        for (int i = 0; i < int(rate); ++i) {
+            const double y = probe.tick(i == 0 ? 1. : 0.);
+            power += y * y;
+        }
+    }
+    // Each pulse reads one input, chosen at random: a centred source (two unit
+    // impulses) then gives the energy of the network's response, and so does a
+    // source on one side, the inputs of the network adding in energy. One pulse
+    // in each 0.5 ms for the first 10 ms, then sparser in proportion to time, at
+    // most 2 ms apart: by then the network's own echoes keep the sum dense.
+    const double dense = .0005 * rate, onset = .01 * rate;
+    auto state = seed * 2654435761u + 12345u;
+    const auto next = [&state] {
+        state = state * 1664525u + 1013904223u;
+        return state >> 8;
+    };
+    for (int c = 0; c < 2; ++c) {
+        field.position[c].clear();
+        field.amplitude[c].clear();
+        field.input[c].clear();
+        for (int start = 0, spacing = 0; start < length; start += spacing) {
+            spacing = std::max(1, int(std::lround(dense * std::clamp(start / onset, 1., 4.))));
+            const int at = std::min(length - 1, start + int(next() % unsigned(spacing)));
+            const double sign = next() & 1 ? 1. : -1.;
+            const unsigned char input = (next() >> 3) & 1;
+            const double a = std::sqrt(deficit[std::size_t(at)] * spacing / power);
+            if (a > 0) {
+                field.position[c].push_back(at);
+                field.amplitude[c].push_back(float(sign * a));
+                field.input[c].push_back(input);
+            }
+        }
+        field.filter[c] = filter;
+    }
+}
+
+void LateReverb::addEarlyField(const float *a, const float *b, const float *mix,
+                               const bool *sounding, float *l, float *r, int frames) noexcept {
+    const std::size_t lengthOf = std::size_t(std::max(early_[0].length, early_[1].length));
+    if (lengthOf == 0)
+        return;
+    for (int i = 0; i < frames; ++i) {
+        if (sounding[i])
+            earlyRemaining_ = int(lengthOf) + earlyFilterTail_;
+        else if (earlyRemaining_ == 0)
+            continue;
+        else
+            --earlyRemaining_;
+        earlyHistory_[0][earlyCursor_] = a[i];
+        earlyHistory_[1][earlyCursor_] = b[i];
+        const float weight[2] = {1 - mix[i], mix[i]};
+        for (int f = 0; f < 2; ++f) {
+            auto &field = early_[std::size_t(f)];
+            if (weight[f] <= 0 || field.length == 0)
+                continue;
+            for (int c = 0; c < 2; ++c) {
+                const auto &position = field.position[c];
+                const auto &amplitude = field.amplitude[c];
+                const auto &input = field.input[c];
+                float y = 0;
+                for (std::size_t t = 0; t < position.size(); ++t)
+                    y += amplitude[t] *
+                         earlyHistory_[input[t]][(earlyCursor_ - std::size_t(position[t])) &
+                                                 earlyMask_];
+                (c ? r : l)[i] += weight[f] * float(field.filter[c].tick(y));
+            }
+        }
+        earlyCursor_ = (earlyCursor_ + 1) & earlyMask_;
+    }
+}
+
 void LateReverb::reset() noexcept {
     for (auto &network : networks_)
         network.reset();
@@ -134,6 +354,13 @@ void LateReverb::reset() noexcept {
         }
     remaining_.fill(0);
     diffuserRemaining_ = 0;
+    for (auto &history : earlyHistory_)
+        std::fill(history.begin(), history.end(), 0.f);
+    earlyCursor_ = 0;
+    earlyRemaining_ = 0;
+    for (auto &field : early_)
+        for (auto &f : field.filter)
+            f.reset();
     for (auto &zone : zoneDiffusers_) {
         for (auto &bus : zone.bus)
             for (auto &d : bus) {
@@ -196,15 +423,19 @@ void LateReverb::processZones(const float (*in)[2][maximumFrames],
     float a[maximumZones][maximumFrames]{}, b[maximumZones][maximumFrames]{};
     bool active[maximumZones]{};
     float narrow[maximumFrames]{}, wide[maximumFrames]{};
-    bool toSingle[maximumFrames]{}, toPair[maximumFrames]{};
-    float l[maximumFrames]{}, r[maximumFrames]{};
+    bool toSingle[maximumFrames]{}, toPair[maximumFrames]{}, anyZone[maximumFrames]{};
+    float sumA[maximumFrames]{}, sumB[maximumFrames]{};
+    float l[maximumFrames]{}, r[maximumFrames]{}, mixes[maximumFrames]{};
     for (int i = 0; i < frames; ++i) {
         mix_ = std::abs(target - mix_) < 1e-6 ? target : mix_ + smooth_ * (target - mix_);
+        mixes[i] = float(mix_);
         bool any = false;
         for (int z = 0; z < zones; ++z) {
             auto &zone = zoneDiffusers_[std::size_t(z)];
-            if (sounding[z][i])
+            if (sounding[z][i]) {
                 zone.remaining = diffuserTail_;
+                anyZone[i] = true;
+            }
             else if (zone.remaining == 0)
                 continue;
             else
@@ -212,15 +443,19 @@ void LateReverb::processZones(const float (*in)[2][maximumFrames],
             // Each input carries half the energy of a centred pipe.
             a[z][i] = diffuse(zone.bus[0], .70710678f * in[z][0][i]);
             b[z][i] = diffuse(zone.bus[1], .70710678f * in[z][1][i]);
+            sumA[i] += .70710678f * in[z][0][i];
+            sumB[i] += .70710678f * in[z][1][i];
             active[z] = any = true;
         }
         if (!any)
             continue;
+
         wide[i] = float(mix_);
         narrow[i] = float(1 - mix_);
         toSingle[i] = narrow[i] > 0;
         toPair[i] = wide[i] > 0;
     }
+    addEarlyField(sumA, sumB, mixes, anyZone, l, r, frames);
     runSpans(Single, toSingle, frames, [&](int begin, int count) noexcept {
         networks_[Single].processZones(a, b, active, zones, narrow + begin, begin, l + begin,
                                        r + begin, count);
@@ -253,11 +488,12 @@ void LateReverb::process(const float *left, const float *right, const bool *soun
         mix_ = target;
         settled_ = true;
     }
-    float single[2][maximumFrames]{}, pair[2][maximumFrames]{};
-    bool toSingle[maximumFrames]{}, toPair[maximumFrames]{};
-    float l[maximumFrames]{}, r[maximumFrames]{};
+    float single[2][maximumFrames]{}, pair[2][maximumFrames]{}, raw[2][maximumFrames]{};
+    bool toSingle[maximumFrames]{}, toPair[maximumFrames]{}, active[maximumFrames]{};
+    float l[maximumFrames]{}, r[maximumFrames]{}, mixes[maximumFrames]{};
     for (int i = 0; i < frames; ++i) {
         mix_ = std::abs(target - mix_) < 1e-6 ? target : mix_ + smooth_ * (target - mix_);
+        mixes[i] = float(mix_);
         if (sounding[i])
             diffuserRemaining_ = diffuserTail_;
         else if (diffuserRemaining_ == 0)
@@ -266,6 +502,9 @@ void LateReverb::process(const float *left, const float *right, const bool *soun
             --diffuserRemaining_;
         // Each input carries half the energy of a centred pipe.
         const float a = diffuse(0, .70710678f * left[i]), b = diffuse(1, .70710678f * right[i]);
+        raw[0][i] = .70710678f * left[i];
+        raw[1][i] = .70710678f * right[i];
+        active[i] = sounding[i];
         const float wide = float(mix_), narrow = float(1 - mix_);
         toSingle[i] = narrow > 0;
         toPair[i] = wide > 0;
@@ -274,6 +513,7 @@ void LateReverb::process(const float *left, const float *right, const bool *soun
         pair[0][i] = wide * a;
         pair[1][i] = wide * b;
     }
+    addEarlyField(raw[0], raw[1], mixes, active, l, r, frames);
     run(Single, single[0], single[1], toSingle, l, r, frames);
     run(Fast, pair[0], pair[1], toPair, l, r, frames);
     run(Slow, pair[0], pair[1], toPair, l, r, frames);

@@ -67,6 +67,10 @@ public:
     void processZones(const float (*in)[2][maximumFrames], const bool (*sounding)[maximumFrames],
                       int zones, float *outLeft, float *outRight, int frames) noexcept;
     double tailSeconds() const noexcept { return double(tail_) / sampleRate_; }
+    // Length of the early diffuse field of a network (Single or Fast), seconds.
+    double earlyFieldSeconds(bool coupled) const noexcept {
+        return double(early_[coupled ? 1 : 0].length) / sampleRate_;
+    }
     const CoupledDecay &decay() const noexcept { return decay_; }
     const FeedbackDelayNetwork &network(int index) const noexcept { return networks_[index]; }
 
@@ -87,6 +91,32 @@ private:
         int remaining = 0;
     };
     std::vector<ZoneDiffusers> zoneDiffusers_;
+    // Early diffuse field: a network's lines return the input only after the
+    // shortest of them, and its echo density builds up over a few passes. Velvet
+    // noise (pulses of random place and sign, 0.5 ms apart at first) fills, band
+    // by band, the energy the network has not yet built, through the network's own
+    // output filter, so the field is diffuse from the direct sound on. It takes
+    // the inputs before the diffusers. [0] Single, [1] Fast; one tap set per
+    // microphone, each pulse reading one of the two inputs.
+    struct EarlyField {
+        int length = 0;
+        std::array<std::vector<int>, 2> position;
+        std::array<std::vector<float>, 2> amplitude;
+        std::array<std::vector<unsigned char>, 2> input; // 0 left input, 1 right
+        std::array<BandFilter, 2> filter;
+    };
+    std::array<EarlyField, 2> early_;
+    std::array<std::vector<float>, 2> earlyHistory_;
+    std::size_t earlyMask_ = 0, earlyCursor_ = 0;
+    int earlyRemaining_ = 0, earlyFilterTail_ = 0;
+    // The Fast field also fills the deficit of the Slow network.
+    void prepareEarlyField(int field, const FeedbackDelayNetwork &network, const BandArray &rt60,
+                           const FeedbackDelayNetwork *second, const BandArray &secondRt60,
+                           std::uint32_t seed);
+    // Adds the early field of the inputs a and b to l and r; mix is the weight
+    // of the coupled networks at each sample.
+    void addEarlyField(const float *a, const float *b, const float *mix, const bool *sounding,
+                       float *l, float *r, int frames) noexcept;
     float diffuse(std::array<Diffuser, 3> &chain, float x) noexcept;
 
     enum Network { Single, Fast, Slow, networkCount };

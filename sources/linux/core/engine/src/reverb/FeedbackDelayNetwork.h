@@ -20,6 +20,7 @@
 // prepare() designs and allocates. process() and reset() never allocate.
 // Filters run in single precision, four lines at a time (Float4.h).
 #include "BandFilter.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -61,6 +62,19 @@ public:
     }
 
     double totalDelay() const noexcept { return totalDelay_; } // seconds, all lines
+    // Longest line, all-pass included, in samples.
+    std::size_t longestLine() const noexcept {
+        std::size_t longest = 0;
+        for (int i = 0; i < fdnLines; ++i)
+            longest = std::max<std::size_t>(longest, delay_[i] + allpassDelay_[i]);
+        return longest;
+    }
+    // The output filter of one channel, at rest.
+    BandFilter outputFilter() const noexcept {
+        auto filter = output_[0];
+        filter.reset();
+        return filter;
+    }
     std::size_t delay(int line) const noexcept { return delay_[line]; }
     double peakGain(int line) const noexcept { return peak_[line]; }
 
