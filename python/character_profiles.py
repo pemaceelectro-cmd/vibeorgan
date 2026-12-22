@@ -20,7 +20,8 @@ PROFILES = {
     'Nazard':         (-17, -12, -31, -34, -45, -49, -55),
     'Salicional':     (-9, -10, -15, -19, -24, -29, -33),
     'Gambe':          (-3, -6, -9, -13, -16, -20, -24),
-    'Hautbois':       (-15, -5, -11, -7, -17, -22, -30),
+    # Conical resonator: every partial, even ones included (oboe_voicing.py).
+    'Hautbois':       (1, 1, 0, -6, -8, -10, -13),
     'Clairon':        (-4, -6, -8, -10, -12, -15, -18),
     'Tierce':         (-21, -19, -37, -37, -49, -52, -58),
     'Twelfth':        (-10, -14, -20, -25, -30, -33, -38),
