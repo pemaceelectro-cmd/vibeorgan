@@ -1,5 +1,13 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Reverb presets fitted to churches measured per octave: longer treble,
+    shorter bass in the smaller stone churches. The example organs and the
+    composition demos are regenerated; no engine change.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Tue, 22 Dec 2026 09:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.2) unstable; urgency=medium
+
   * Each zone enters the late networks on its own inputs: uncorrelated tails.
   * Early diffuse field: the late field is diffuse from the direct sound on.
     The late level of the example organs is recalibrated on their C80 target.

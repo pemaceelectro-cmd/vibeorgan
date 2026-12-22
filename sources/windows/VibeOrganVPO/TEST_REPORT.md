@@ -486,3 +486,25 @@ full listening test.
 All C++ and Python suites also passed on the working branch before the version change. The
 per-zone inputs and the early diffuse field were checked by measurement, not in a full listening
 test.
+
+## Release 0.7.3 (2026-12-22)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Reverb presets | `test_zones.py --measure` | The 40 presets meet their T30 and C80 targets. |
+| Core tree | `build/core` rebuilt from clean at 0.7.3; `ctest` | 15/15 passed (see below). |
+| Release tree | `build/release` deleted and configured again at 0.7.3; `ctest` | 26/26 passed (see below). |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank from `organ_compile_test.exe` | 24 passed checks each, 0 failures; the plug-in reports 0.7.3. |
+| VPO tree | `build/vpo` deleted and configured again at 0.7.3; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui` (see below). |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Python | The 33 suites of `run_regression.py --gui`, with its arguments and environment, in four parallel lanes | 33/33 suites passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.3; `ctest` on an idle machine | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.3_amd64.deb` and `vibeorgan-studio_0.7.3_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.3 | Built with ISCC; not test-installed. |
+
+The four Windows CTest suites first ran side by side, during the Linux build.
+`voice_character_regression` then failed in the core, release and VPO trees (shared temporary
+folder in use), and `vibeorgan_vpo_midi` in the release and VPO trees (1 ms wake-up measured under
+load). Run again one tree at a time, and on an idle machine for the MIDI test, they passed without
+any change. The new rooms were approved after three before/after renders (organs 01, 03 and 05),
+not after a full listening test.

@@ -1256,3 +1256,18 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   50 % higher than in 0.7.1, 29 % for the composition demos; C80 on target in every room, no room
   at the ceiling. Only `late_gain` changed.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.2.md`.
+
+## Release 0.7.3 (2026-12-22)
+
+- User request: merge the reverb presets fitted to measured churches into `main` and release.
+- Octave decay shapes of `church_presets.py` derived from churches measured per octave (`893f7c3`,
+  see `docs/REVERB_RESEARCH.md`): longer treble, shorter bass in the smaller stone churches. The 40
+  presets, the ten example organs and the eight composition demos were regenerated. Mid T30, room
+  sizes, coupling and C80 targets are unchanged. No C++ change.
+- `late_gain` moved by -5 to +2 % in the example organs and demos, and by up to +52 % in the
+  presets, which had not been recalibrated for the early diffuse field of 0.7.2.
+- Run `test_zones.py` and `test_couplers.py` with `VIBEORGAN_NATIVE=0`, as `run_regression.py`
+  does: without it they fail, on 0.7.2 as well.
+- Do not run `voice_character_regression` from two build trees at once: they share a temporary
+  folder.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.3.md`.
