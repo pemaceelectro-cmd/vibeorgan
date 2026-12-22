@@ -16,24 +16,29 @@ from vibeverb_dsp import surface_areas
 
 # Target T30 per octave band (63 Hz to 8 kHz) of the late field, -5 to -35 dB
 # extrapolated to -60 dB. Each target combines a surface decay, shaped by the
-# construction, with air absorption (ISO 9613-1, 20 degC, 50 % RH), which sets
-# the 4 and 8 kHz decay of large rooms.
+# construction, with air absorption (ISO 9613-1), which sets the 4 and 8 kHz decay
+# of large rooms. The shapes are surface decays derived from churches measured per
+# octave, relative to their 500 Hz / 1 kHz mean; docs/REVERB_RESEARCH.md lists them.
 BANDS = (63, 125, 250, 500, 1000, 2000, 4000, 8000)
 SHAPES = {
-    # Stone walls and vaults: the bass lasts longer than the mids (Notre-Dame,
-    # English cathedrals, St Paul's).
-    'stone': (1.08, 1.12, 1.1, 1.02, .98, .88, .82, .8),
-    # Seated congregation and pews: flatter bass, more mid and high absorption
-    # (Murcia cathedral, occupied).
-    'occupied': (1., 1.02, 1.03, 1.02, .98, .88, .8, .75),
-    # Timber roofs, wooden galleries or plaster on lath absorb the low bands.
-    'timber': (.85, .9, .97, 1.02, .98, .9, .8, .7),
-    # Plastered masonry, stucco and painted vaults: an even decay.
-    'plaster': (.95, 1., 1.03, 1.02, .98, .92, .82, .76),
+    # Large stone vaults, median of Notre-Dame, St Paul's, Toledo and the Aachen chapel.
+    'stone': (.85, 1., 1.02, 1.02, .98, .87, .8, .8),
+    # Small and medium stone churches with timber roofs or furniture: six Romanesque
+    # churches of Portugal and the Aachen chapel. The bass does not rise.
+    'parish': (.8, .92, .9, 1.01, .99, .95, .91, 1.),
+    # Large church with a congregation or full pews; after Murcia cathedral.
+    'occupied': (.85, .95, .98, 1.01, .99, .9, .87, 1.),
+    # Wooden galleries, timber roofs and panelling absorb the bass and leave the treble
+    # to the air: St. Jakobus, Ilmenau, measured from its organ, and the Thomaskirche.
+    'timber': (.8, .86, .91, .97, 1.03, 1.03, 1., 1.3),
+    # Plastered masonry, stucco and painted vaults: SS. Marcellino e Pietro, Cremona.
+    'plaster': (.85, 1.06, 1.08, 1.04, .96, .91, .95, 1.2),
     # Bare ashlar without furniture (Provencal Cistercian abbeys): long bass,
     # porous stone above 1 kHz.
     'bare': (1.25, 1.3, 1.22, 1.09, .91, .72, .6, .55),
 }
+# Air of an unheated church.
+CHURCH_AIR = dict(temperature=288.15, humidity=70.)
 
 
 def air_absorption(f, temperature=293.15, humidity=50.):
@@ -48,7 +53,7 @@ def air_absorption(f, temperature=293.15, humidity=50.):
 
 
 # Sabine limit 0.161 / 4m of a room without surface absorption, m in 1/m.
-AIR_DECAY = tuple(.161/(4*air_absorption(f)/(10*math.log10(math.e))) for f in BANDS)
+AIR_DECAY = tuple(.161/(4*air_absorption(f, **CHURCH_AIR)/(10*math.log10(math.e))) for f in BANDS)
 
 
 def decay_targets(mid, shape):
@@ -72,13 +77,13 @@ def decay_targets(mid, shape):
 # second decay of St Paul's, London, starts about 7 to 9 dB below the first
 # (Anderson and Bratos-Anderson); smaller arches give weaker coupling.
 PROFILES = (
- ('01 Intimate Chapel', (8, 14, 6), 1.45, 'stone', (.22, .23, .26), None),
+ ('01 Intimate Chapel', (8, 14, 6), 1.45, 'parish', (.22, .23, .26), None),
  ('02 Parish Church Occupied', (14, 28, 10), 2.25, 'occupied', (.14, .28, .17), None),
- ('03 Parish Church Stone', (14, 28, 10), 3.05, 'stone', (.12, .10, .14), (1.35, -12.)),
+ ('03 Parish Church Stone', (14, 28, 10), 3.05, 'parish', (.12, .10, .14), (1.35, -12.)),
  # Romanesque abbey churches of 7 000 to 15 000 m3 measure about 4 to 6 s.
  ('04 Romanesque Abbey', (19, 42, 16), 4.55, 'stone', (.08, .09, .11), (1.5, -10.)),
  # Large cathedrals measure 4.3 to 6 s occupied, 6.5 to 8 s empty.
- ('05 Gothic Cathedral Occupied', (28, 65, 28), 5.6, 'occupied', (.07, .18, .09), (1.6, -9.)),
+ ('05 Gothic Cathedral Occupied', (28, 65, 28), 5.6, 'stone', (.07, .18, .09), (1.6, -9.)),
  ('06 Gothic Cathedral Empty', (28, 65, 28), 7.3, 'stone', (.05, .06, .07), (1.6, -8.)),
  ('07 English Abbey Church', (22, 48, 20), 4.5, 'stone', (.09, .10, .11), (1.5, -10.)),
  ('08 Domed Baroque Cathedral', (35, 80, 35), 8.6, 'stone', (.045, .055, .06), (1.7, -8.)),
@@ -87,16 +92,17 @@ PROFILES = (
  ('10 Timber-Roofed Village Church', (10, 24, 9), 1.85, 'timber', (.15, .18, .28), None),
  # Wide stone-vaulted single nave of the Midi, with few soft surfaces.
  ('11 Southern Single-Nave Church', (13, 32, 15), 3.7, 'stone', (.07, .09, .08), None),
- # Empty Latin-cross Baroque churches of about 20 000 m3 average 4.4 s.
- ('12 Baroque Abbey Church', (18, 48, 19), 4.2, 'timber', (.08, .10, .09), (1.5, -10.)),
+ # Empty Latin-cross Baroque churches of about 20 000 m3 average 4.4 s; the Cremona church
+ # (18 000 m3, stucco) measures 4.0 s.
+ ('12 Baroque Abbey Church', (18, 48, 19), 4.2, 'plaster', (.08, .10, .09), (1.5, -10.)),
  ('13 Gothic Collegiate Church', (20, 56, 22), 5.15, 'stone', (.07, .12, .08), (1.6, -9.)),
- ('14 Small Romanesque Church', (7, 19, 7), 2.3, 'stone', (.08, .10, .20), None),
- ('15 Romanesque Church with Aisles', (14, 28, 9), 2.9, 'stone', (.08, .10, .16), (1.3, -12.)),
- ('16 Rural Stone Chapel', (6, 13, 5.5), 1.65, 'stone', (.10, .14, .24), None),
- ('17 Barrel-Vaulted Church', (9, 29, 11.5), 3.2, 'stone', (.08, .10, .08), None),
+ ('14 Small Romanesque Church', (7, 19, 7), 2.3, 'parish', (.08, .10, .20), None),
+ ('15 Romanesque Church with Aisles', (14, 28, 9), 2.9, 'parish', (.08, .10, .16), (1.3, -12.)),
+ ('16 Rural Stone Chapel', (6, 13, 5.5), 1.65, 'parish', (.10, .14, .24), None),
+ ('17 Barrel-Vaulted Church', (9, 29, 11.5), 3.2, 'parish', (.08, .10, .08), None),
  ('18 Plastered Village Church', (8, 22, 8), 2.1, 'plaster', (.10, .14, .14), None),
  ('19 Convent Chapel', (10, 21, 8), 1.9, 'plaster', (.10, .18, .14), None),
- ('20 Monastic Church', (16, 43, 11), 3.5, 'stone', (.08, .10, .12), (1.35, -11.)),
+ ('20 Monastic Church', (16, 43, 11), 3.5, 'parish', (.08, .10, .12), (1.35, -11.)),
  # Bare Cistercian abbeys of Provence measure 5 to 7 s at mid frequencies.
  ('21 Cistercian Abbey Church Bare', (20, 40, 15), 6.2, 'bare', (.05, .05, .05), (1.3, -11.)),
  ('22 Cistercian Abbey Church Furnished', (20, 40, 15), 4.3, 'stone', (.08, .14, .08), (1.35, -11.)),
@@ -117,7 +123,7 @@ PROFILES = (
  ('35 Modern Concrete Church', (18, 30, 12), 3.2, 'stone', (.07, .12, .14), None),
  ('36 Palace Chapel', (12, 22, 12), 1.95, 'timber', (.16, .16, .14), None),
  # The enclosed choir in the nave and its furniture shorten the decay.
- ('37 Iberian Cathedral with Nave Choir', (34, 75, 22), 4.7, 'plaster', (.09, .13, .08), (1.6, -8.)),
+ ('37 Iberian Cathedral with Nave Choir', (34, 75, 22), 4.7, 'occupied', (.09, .13, .08), (1.6, -8.)),
  ('38 Spanish Gothic Cathedral', (40, 80, 26), 6.1, 'stone', (.06, .09, .07), (1.6, -8.)),
  ('39 Domed Baroque Church', (22, 42, 22), 4.5, 'plaster', (.08, .10, .08), (1.7, -8.)),
  ('40 Neoclassical Basilica', (40, 80, 32), 8.0, 'stone', (.05, .06, .06), (1.6, -8.)),
@@ -136,7 +142,7 @@ def surface_absorption(room, proportions, mid):
     """
     areas = surface_areas(room)
     volume = room.width*room.depth*room.height
-    air = sum(4*air_absorption(f)/(10*math.log10(math.e)) for f in (500, 1000))/2
+    air = sum(4*air_absorption(f, **CHURCH_AIR)/(10*math.log10(math.e)) for f in (500, 1000))/2
     mean = 1-math.exp(-(.161*volume/mid-air*volume)/areas.sum())
     scale = mean*areas.sum()/sum(a*p for a, p in zip(areas, proportions))
     return tuple(round(float(min(.9, scale*p)), 3) for p in proportions)

@@ -7,29 +7,29 @@
 
 Since December 2026 every preset is a generic type of church, not a copy of a named building. The dimensions, decays and coupling are design estimates that follow the published ranges quoted in this document and in the surveys collected for the former SDN presets ([SDN_EUROPEAN_CHURCHES.md](SDN_EUROPEAN_CHURCHES.md), [SDN_PORTUGUESE_CHURCHES.md](SDN_PORTUGUESE_CHURCHES.md)). The presets that were named after real churches became the type they illustrated.
 
-- **T30** is the mean of 500 Hz and 1 kHz. The eight octave targets combine a surface decay, shaped by the construction, with air absorption. Five shapes: the three of the [decay targets](#decay-targets) below, *plaster* (0.95 1.00 1.03 1.02 0.98 0.92 0.82 0.76: even decay) and *bare stone* (1.25 1.30 1.22 1.09 0.91 0.72 0.60 0.55: long bass, after the Cistercian abbeys of Provence).
+- **T30** is the mean of 500 Hz and 1 kHz. The eight octave targets combine a surface decay, shaped by the construction, with the absorption of the air of an unheated church (15 °C, 70 % relative humidity). Six shapes, derived from churches measured per octave: see [Decay shapes from measured churches](#decay-shapes-from-measured-churches).
 - **Volumes.** *Single*: chapels, small churches, single naves and hall churches, with one even decay. *Coupled*: churches with aisles, transepts, a deep choir or domes; the table gives the decay of the second volume relative to the first and the level of its decay. St Paul's, London, starts its second decay about 7 to 9 dB below the first (Anderson and Bratos-Anderson, 2000); smaller arches couple more weakly.
 - **C80** (500 Hz and 1 kHz) follows 3.38 − 6.20 ln(T30), rounded to 0.5 dB ([clarity targets](#clarity-targets)). `church_presets.py` sets the late gain of each preset to meet it.
 
 | Preset | Room (m) | Volume (m³) | T30 (s) | Construction | Volumes | C80 (dB) |
 |---|---|---:|---:|---|---|---:|
-| 01 Intimate Chapel | 8 × 14 × 6 | 672 | 1.45 | stone | single | +1.0 |
-| 02 Parish Church Occupied | 14 × 28 × 10 | 3 920 | 2.25 | occupied | single | −1.5 |
-| 03 Parish Church Stone | 14 × 28 × 10 | 3 920 | 3.05 | stone | coupled, × 1.35, −12 dB | −3.5 |
-| 04 Romanesque Abbey | 19 × 42 × 16 | 12 768 | 4.55 | stone | coupled, × 1.5, −10 dB | −6.0 |
-| 05 Gothic Cathedral Occupied | 28 × 65 × 28 | 50 960 | 5.60 | occupied | coupled, × 1.6, −9 dB | −7.5 |
+| 01 Intimate Chapel | 8 × 14 × 6 | 672 | 1.45 | parish stone | single | +1.0 |
+| 02 Parish Church Occupied | 14 × 28 × 10 | 3 920 | 2.25 | occupied | parish stone | −1.5 |
+| 03 Parish Church Stone | 14 × 28 × 10 | 3 920 | 3.05 | parish stone | coupled, × 1.35, −12 dB | −3.5 |
+| 04 Romanesque Abbey | 19 × 42 × 16 | 12 768 | 4.55 | stone | coupled, × 1.5, −10 dB | plaster |
+| 05 Gothic Cathedral Occupied | 28 × 65 × 28 | 50 960 | 5.60 | stone | coupled, × 1.6, −9 dB | −7.5 |
 | 06 Gothic Cathedral Empty | 28 × 65 × 28 | 50 960 | 7.30 | stone | coupled, × 1.6, −8 dB | −9.0 |
 | 07 English Abbey Church | 22 × 48 × 20 | 21 120 | 4.50 | stone | coupled, × 1.5, −10 dB | −6.0 |
 | 08 Domed Baroque Cathedral | 35 × 80 × 35 | 98 000 | 8.60 | stone | coupled, × 1.7, −8 dB | −10.0 |
 | 09 Lutheran Gallery Church | 13 × 30 × 12 | 4 680 | 2.35 | timber, plaster on lath | single | −2.0 |
 | 10 Timber-Roofed Village Church | 10 × 24 × 9 | 2 160 | 1.85 | timber, plaster on lath | single | −0.5 |
 | 11 Southern Single-Nave Church | 13 × 32 × 15 | 6 240 | 3.70 | stone | single | −4.5 |
-| 12 Baroque Abbey Church | 18 × 48 × 19 | 16 416 | 4.20 | timber, plaster on lath | coupled, × 1.5, −10 dB | −5.5 |
-| 13 Gothic Collegiate Church | 20 × 56 × 22 | 24 640 | 5.15 | stone | coupled, × 1.6, −9 dB | −7.0 |
+| 12 Baroque Abbey Church | 18 × 48 × 19 | 16 416 | 4.20 | timber, plaster on lath | coupled, × 1.5, −10 dB | parish stone |
+| 13 Gothic Collegiate Church | 20 × 56 × 22 | 24 640 | 5.15 | stone | parish stone | −7.0 |
 | 14 Small Romanesque Church | 7 × 19 × 7 | 931 | 2.30 | stone | single | −2.0 |
-| 15 Romanesque Church with Aisles | 14 × 28 × 9 | 3 528 | 2.90 | stone | coupled, × 1.3, −12 dB | −3.0 |
+| 15 Romanesque Church with Aisles | 14 × 28 × 9 | 3 528 | 2.90 | parish stone | coupled, × 1.3, −12 dB | −3.0 |
 | 16 Rural Stone Chapel | 6 × 13 × 5.5 | 429 | 1.65 | stone | single | +0.5 |
-| 17 Barrel-Vaulted Church | 9 × 29 × 11.5 | 3 002 | 3.20 | stone | single | −4.0 |
+| 17 Barrel-Vaulted Church | 9 × 29 × 11.5 | 3 002 | 3.20 | parish stone | single | −4.0 |
 | 18 Plastered Village Church | 8 × 22 × 8 | 1 408 | 2.10 | plaster | single | −1.0 |
 | 19 Convent Chapel | 10 × 21 × 8 | 1 680 | 1.90 | plaster | single | −0.5 |
 | 20 Monastic Church | 16 × 43 × 11 | 7 568 | 3.50 | stone | coupled, × 1.35, −11 dB | −4.5 |
@@ -49,12 +49,48 @@ Since December 2026 every preset is a generic type of church, not a copy of a na
 | 34 Protestant Preaching Church | 18 × 30 × 13 | 7 020 | 2.80 | occupied | single | −3.0 |
 | 35 Modern Concrete Church | 18 × 30 × 12 | 6 480 | 3.20 | stone | single | −4.0 |
 | 36 Palace Chapel | 12 × 22 × 12 | 3 168 | 1.95 | timber, plaster on lath | single | −1.0 |
-| 37 Iberian Cathedral with Nave Choir | 34 × 75 × 22 | 56 100 | 4.70 | plaster | coupled, × 1.6, −8 dB | −6.0 |
+| 37 Iberian Cathedral with Nave Choir | 34 × 75 × 22 | 56 100 | 4.70 | occupied | coupled, × 1.6, −8 dB | −6.0 |
 | 38 Spanish Gothic Cathedral | 40 × 80 × 26 | 83 200 | 6.10 | stone | coupled, × 1.6, −8 dB | −8.0 |
 | 39 Domed Baroque Church | 22 × 42 × 22 | 20 328 | 4.50 | plaster | coupled, × 1.7, −8 dB | −6.0 |
 | 40 Neoclassical Basilica | 40 × 80 × 32 | 102 400 | 8.00 | stone | coupled, × 1.6, −8 dB | −9.5 |
 
-`python python/test_zones.py --measure` checks every preset on the native engine. Measured in December 2026 with third-octave filters: T30 within 8 % of its target from 125 Hz to 8 kHz and within 10 % at 63 Hz, C80 on its target.
+`python python/test_zones.py --measure` checks every preset on the native engine. Measured in December 2026 with third-octave filters: T30 within 6 % of its target from 63 Hz to 8 kHz (energy summed over the zones), C80 on its target.
+
+### Decay shapes from measured churches
+
+Until 0.7.2 the shapes were design estimates. Compared with measured churches, the treble of the presets died too early (4 kHz about 20 % and 8 kHz 25 to 40 % too short in the smaller rooms) and the bass of the stone parish church lasted about 35 % too long. The shapes now follow measurements. For each church the air absorption is removed, 1/T_surface = 1/T − 1/T_air, and the result is divided by its 500 Hz / 1 kHz mean:
+
+| Church | 125 Hz | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | Source of the T30 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| St. Jakobus, Ilmenau | 0.78 | 0.91 | 0.96 | 1.04 | 1.06 | 1.07 | 1.28 | Impulse responses from the organ loft to the nave, T30 computed here |
+| Thomaskirche, Leipzig | 0.95 | 0.90 | 0.97 | 1.03 | 1.00 | 0.97 | 2.3 | Calibrated model, present day, empty (Boren 2021, table 7) |
+| SS. Marcellino e Pietro, Cremona | 1.08 | 1.12 | 1.05 | 0.95 | 0.91 | 1.12 | air limit | ChurchIR, median of 90 responses, computed here |
+| Nikolauskapelle, Aachen | 0.93 | 0.99 | 1.01 | 0.99 | 0.91 | 0.85 | 1.04 | Impulse responses from the gallery, computed here |
+| Murcia cathedral | 0.95 | 0.99 | 1.02 | 0.98 | 0.88 | 0.87 | – | Girón et al., table 2 |
+| Toledo cathedral | 1.02 | 1.03 | 1.05 | 0.95 | 0.84 | 0.83 | – | Girón et al., table 2 |
+| Notre-Dame de Paris | 1.13 – 1.20 | 1.10 – 1.20 | 0.99 – 1.09 | 0.91 – 1.01 | 0.76 – 0.86 | 0.56 – 0.60 | – | Hamayon, Mercier |
+| St Paul's, London (1984, 2022) | 0.74 – 0.85 | 0.92 – 0.95 | 1.02 – 1.03 | 0.97 – 0.98 | 0.85 – 0.92 | 0.70 – 1.09 | 0.45 – air limit | Foteinou et al. |
+| Six Romanesque churches of Portugal, median | 0.82 | 0.83 | 1.00 | 1.00 | 0.98 | 0.93 | – | Carvalho et al., ICA 2019, table 2 |
+
+"Air limit" means that the measured decay is as long as the air alone would allow under the assumed climate.
+
+| Shape | 63 Hz | 125 Hz | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | Basis |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| stone | 0.85 | 1.00 | 1.02 | 1.02 | 0.98 | 0.87 | 0.80 | 0.80 | Median of the large vaulted churches |
+| parish stone | 0.80 | 0.92 | 0.90 | 1.01 | 0.99 | 0.95 | 0.91 | 1.00 | Portugal and Aachen |
+| occupied | 0.85 | 0.95 | 0.98 | 1.01 | 0.99 | 0.90 | 0.87 | 1.00 | Murcia |
+| timber | 0.80 | 0.86 | 0.91 | 0.97 | 1.03 | 1.03 | 1.00 | 1.30 | Ilmenau and Leipzig |
+| plaster | 0.85 | 1.06 | 1.08 | 1.04 | 0.96 | 0.91 | 0.95 | 1.20 | Cremona |
+| bare stone | 1.25 | 1.30 | 1.22 | 1.09 | 0.91 | 0.72 | 0.60 | 0.55 | Provençal Cistercian abbeys, unchanged |
+
+The 63 Hz values rest on few measurements (Aachen, Cremona, Ilmenau, St Paul's in 1984) and are the least certain. `05 Gothic Cathedral Occupied` moved to *stone*, `12 Baroque Abbey Church` to *plaster* and `37 Iberian Cathedral with Nave Choir` to *occupied*, after the measured church of their type. The mid T30, the room sizes, the coupling and the C80 targets did not change.
+
+The same responses check the rest of the reverberation:
+
+- **Clarity.** From its organ loft, Ilmenau measures T30 2.1 s and a mid C80 of about −0.9 dB; the trend used here gives −1.2 dB.
+- **Early echo density.** With an audible direct sound, the normalised echo density of the first 20 ms is 0.50 to 0.57 in Ilmenau (organ to nave) and 0.64 in Cremona, against 0.37 to 0.51 for the example organs. The value of 0.94 used as a reference until now came from `RI_aix_1_mesure.wav`. That file matches position S3-R4 of the Aachen data set, a source hidden by the gallery balustrade: without direct sound, the response is diffuse at once.
+
+Data: [St. Jakobus, Ilmenau](https://zenodo.org/records/19496982) (CC BY-NC-SA 4.0), [ChurchIR](https://zenodo.org/records/14901751) (CC BY 4.0), [Nikolauskapelle, Aachen](https://zenodo.org/records/23312556) (CC BY 4.0), [Boren, table 7](https://acta-acustica.edpsciences.org/articles/aacus/full_html/2021/01/aacus200072/T7.html), [Romanesque churches of Portugal](https://pub.dega-akustik.de/ICA2019/data/articles/000249.pdf). Only decay times were taken from them; no impulse response is distributed or used by the engine.
 
 ### Assignments of the example organs
 

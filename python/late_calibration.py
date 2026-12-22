@@ -43,17 +43,18 @@ def impulse_responses(layout, seconds=None, zones=None, balances=((0., 0., 0.),)
 
 
 def late_t30(layout):
-    """T30 at each band centre of the late field alone, from the first zone.
+    """T30 at each band centre of the late field alone, from the summed energy of the zones.
 
     Third-octave filters: octave ones let the longer decay of the band below leak
-    in the 4 and 8 kHz bands, whose decays fall steeply.
+    in the 4 and 8 kHz bands, whose decays fall steeply. A low band of a small room
+    holds few modes, which one zone excites unevenly: the sum averages them.
     """
-    zone = layout.zones[0].id
-    ir = impulse_responses(layout, zones=[zone], balances=((-80., -80., 0.),))[zone][0]
+    responses = impulse_responses(layout, balances=((-80., -80., 0.),))
     out = []
     for f in BANDS:
         sos = butter(4, [f*2**(-1/6), f*2**(1/6)], btype='bandpass', fs=SR, output='sos')
-        out.append(decay_slope(np.sum(sosfilt(sos, ir, axis=0)**2, axis=1), -5., -35.))
+        energy = sum(np.sum(sosfilt(sos, ir, axis=0)**2, axis=1) for ir, in responses.values())
+        out.append(decay_slope(energy, -5., -35.))
     return tuple(out)
 
 
