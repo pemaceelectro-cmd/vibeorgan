@@ -34,6 +34,10 @@ the Rohrflute C2 had its twelfth 6 dB above the fundamental (the regime check of
 `test_jet_drive_voicing.py` failed), while the bass of stopped pipes stays dominated by its
 fundamental.
 
+Since the note-by-note revision of December 2026, `python/compass_spectrum.py` adds the scale
+progression of each family to this common tilt, and gives reeds a tilt of their own: see
+`COMPASS_SPECTRUM.md`.
+
 ## Speech (item: flue pipes too slow)
 
 The attack time is set by the growth of the jet loop (about 1.5 dB per period at the default

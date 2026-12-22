@@ -29,7 +29,9 @@ def voice_key(multiplier, values, character=None):
     """Identity of a voice's acoustic content, as stored in documents. A jet-drive voice
     (docs/jet_drive/04_VOICING.md) also depends on its character; other voices keep the
     key of their bank alone."""
-    content = (float(multiplier), [[float(v) for v in row] for row in values])
+    # 12 significant digits: the last bits of a generated value differ from one platform
+    # (NumPy, libm) to another, and the same voice must keep the same key everywhere.
+    content = (float(multiplier), [[float(f'{float(v):.12g}') for v in row] for row in values])
     if character and character.get('jet_drive'):
         content += (sorted((k, float(v)) for k, v in character.items()),)
     return hashlib.sha1(repr(content).encode()).hexdigest()

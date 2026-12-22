@@ -1,5 +1,14 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * The timbre of the example stops changes along the keyboard, from recorded
+    pipes and published pipe scales: reeds close in the treble, open flutes
+    and strings get a richer bass and a softer treble. The example organs and
+    the composition demos are regenerated; no engine change.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Tue, 22 Dec 2026 11:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.3) unstable; urgency=medium
+
   * Reverb presets fitted to churches measured per octave: longer treble,
     shorter bass in the smaller stone churches. The example organs and the
     composition demos are regenerated; no engine change.

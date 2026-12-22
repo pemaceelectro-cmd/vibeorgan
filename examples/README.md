@@ -1,4 +1,4 @@
-# VibeOrgan 0.7.3 — examples
+# VibeOrgan 0.7.4 — examples
 
 English filenames and interface labels are used throughout the current examples. Historical stop names retain their original terminology. See [the current voicing review](../docs/VOICING_REVIEW.md).
 
@@ -18,7 +18,7 @@ The organs include deterministic stereo positions for individual pipes: C and C-
 
 ## Download
 
-The Windows x64 installers of the **[VibeOrgan 0.7.3](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.3)** release install the ten example organs and the composition templates: the plug-in and VPO installers in their `Organs` folder, and the Studio installer with the voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+The Windows x64 installers of the **[VibeOrgan 0.7.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.4)** release install the ten example organs and the composition templates: the plug-in and VPO installers in their `Organs` folder, and the Studio installer with the voices, stops, tonal libraries and reverb presets. The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 The 40 room presets of `presets/reverb` are generic European churches, from a chapel to a domed cathedral: see [the list and its sources](../docs/REVERB_RESEARCH.md#the-40-presets).
 

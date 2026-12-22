@@ -508,3 +508,26 @@ folder in use), and `vibeorgan_vpo_midi` in the release and VPO trees (1 ms wake
 load). Run again one tree at a time, and on an idle machine for the MIDI test, they passed without
 any change. The new rooms were approved after three before/after renders (organs 01, 03 and 05),
 not after a full listening test.
+
+## Release 0.7.4 (2026-12-22)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core tree | `build/core` rebuilt from clean at 0.7.4; `ctest` | 15/15 passed. |
+| Release tree | `build/release` deleted and configured again at 0.7.4; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank from `organ_compile_test.exe` | 24 passed checks each, 0 failures; the plug-in reports 0.7.4. |
+| VPO tree | `build/vpo` deleted and configured again at 0.7.4; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Python | The 33 suites of `run_regression.py --gui`, with its arguments and environment, in four parallel lanes | 33/33 suites passed (second run, see below). |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.4; `ctest` | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.4_amd64.deb` and `vibeorgan-studio_0.7.4_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.4 | Built with ISCC; not test-installed. |
+
+The CTest suites ran one tree at a time. In the first Python run 31 of 33 suites passed:
+`test_tonal_styles.py` and `test_generic_organs.py` failed on `assert generated == delivered`,
+because the exact keys of `flue_loudness.json` did not survive last-bit differences between
+machines. After the correction of `voice_key` the 33 suites were run again. No test, threshold,
+example or measured level was changed. The C++, host and Linux checks were not rerun: no C++ source
+or example file changed after them. Regeneration was checked on Windows only. The dialog of
+`test_character_panel.py` was answered "Yes" by a script. The new timbres were checked by
+measurement, not in a listening test.

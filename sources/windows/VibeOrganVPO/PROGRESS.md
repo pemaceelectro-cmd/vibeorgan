@@ -1271,3 +1271,17 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Do not run `voice_character_regression` from two build trees at once: they share a temporary
   folder.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.3.md`.
+
+## Release 0.7.4 (2026-12-22)
+
+- User request: timbres that change along the keyboard for flues and reeds, checked against
+  published values, then a release after the tests.
+- `python/compass_spectrum.py` changes the H2-H8 trims and `outputLevel` of the sources (see
+  `docs/COMPASS_SPECTRUM.md`). Voices, stops, tonal styles, the ten example organs and the eight
+  composition demos were regenerated; rooms unchanged. No C++ change.
+- `flue_level_curve.voice_key` rounds the values to 12 significant digits. The examples came from
+  another machine, and differences of about 1e-17 in `outputLevel` hid the styled voices from
+  `flue_loudness.json` when regenerating here. The table has new keys and the same 90 level sets.
+- Run the four Windows CTest suites one after another, not side by side.
+- `test_character_panel.py` waits for "Yes" in the dialog "Discard unexported voice edits?".
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.4.md`.
