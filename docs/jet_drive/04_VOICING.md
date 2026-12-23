@@ -88,7 +88,7 @@ Les rapports de famille (`mouth_width`, `cut_up`, `jet_height`…) sont constant
 
 ### 3.1 Valeurs retenues
 
-Valeurs de l'étape 4. Depuis 0.4.3, les principaux ont `jet_growth` 0,5 et les flûtes harmoniques la bouche de la flûte ouverte avec `node_hole` 0,5 : voir `../FLUE_COMPASS_VOICING.md` et `JET_DRIVE_REPORT.md` § 5.
+Valeurs de l'étape 4. Depuis 0.4.3, les principaux ont `jet_growth` 0,5 et les flûtes harmoniques la bouche de la flûte ouverte avec `node_hole` 0,5 : voir `../FLUE_COMPASS_VOICING.md` et `JET_DRIVE_REPORT.md` § 5. Après la 0.7.5, l'attaque est ralentie par famille (`pipe_character.JET_SPEECH`), et ces valeurs remplacent celles du tableau : voir `../FLUE_ATTACK_SPEED.md`.
 
 Seules les valeurs différentes des défauts physiques sont écrites dans les fichiers.
 

@@ -4,6 +4,7 @@ measured geometry. Octave ranks reuse parameters at the same sounding
 frequency, never a simple audio transposition.
 """
 import numpy as np
+import attack_speed
 from bank_io import MODELS, encode_bank
 from pipe_character import apply_to_voice
 from stop_io import Voice
@@ -37,6 +38,10 @@ def extend_voices(voices, derived=DERIVED):
         ratio = v.voice_ratio*2**octaves
         cols = [MODELS[v.kind].PARAM_INDEX[p] for p in VOICING_NAMES]
         bank[:, cols] = np.clip(bank[:, cols]+np.array(eq), -VOICING_TOOL_DB, VOICING_TOOL_DB)
+        slower = attack_speed.corrections(name)
+        if slower:
+            bank[:, cols] = np.clip(bank[:, cols]+slower[0], -VOICING_TOOL_DB, VOICING_TOOL_DB)
+            bank[:, MODELS[v.kind].PARAM_INDEX['outputLevel']] *= slower[1]
         data = encode_bank((v.kind, name), bank, native_references(ratio), ratio, dict(v.character))
         apply_to_voice(data)  # the derived voice's own family character
         voices[name] = Voice.from_data(data, english_file_label(name)+'.voice.organ')

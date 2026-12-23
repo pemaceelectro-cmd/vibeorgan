@@ -171,6 +171,44 @@ JET_FAMILIES = {
     'Salicional': _JET_STRING, 'Chamber Dulciana': _JET_STRING,
 }
 
+# Speed of the speech (docs/FLUE_ATTACK_SPEED.md): a jet whose waves grow less on their way to
+# the lip lets the note build up over more periods. Recorded pipes need 12 to 27 periods to
+# bring the fundamental within 6 dB of its held level; the values above gave 4 to 13. These
+# values replace those above. The trims and levels of the sources were compensated once
+# (attack_speed.py), so the held note keeps its partials and its level. Large pedal pipes,
+# whose periods are long, are slowed less; so are the small high flutes and the overblown
+# harmonic flutes, whose highest pipes would hardly speak otherwise.
+# The slower jet drives the mouth less hard and would lose the upper partials (15 to 20 dB on
+# H9-H12 of a Principal); a smaller vena contracta loss brings them back at the same speed.
+_SPEECH_PRINCIPAL = dict(jet_growth=.33, mouth_loss=1.)
+_SPEECH_PRINCIPAL_BASS = dict(jet_growth=.4, mouth_loss=1.6)
+_SPEECH_OPEN_FLUTE = dict(jet_growth=.3, mouth_loss=.9)
+# The small wide pipes (up to 10 kHz and more) fall silent below 0.36.
+_SPEECH_HIGH_FLUTE = dict(jet_growth=.4, mouth_loss=1.6)
+# The octave pipes of the harmonic flutes keep the partials of their source (_SPEECH_OPEN_FLUTE).
+_SPEECH_HARMONIC_FLUTE = dict(jet_growth=.36, mouth_loss=1.6)
+_SPEECH_STOPPED = dict(jet_growth=.15, labium_offset=.3, mouth_loss=1.)
+_SPEECH_BASS_WOOD = dict(jet_growth=.2, labium_offset=.2, mouth_loss=1.5)
+# The lower mouth lets the octave of a string speak with its fundamental or before it. Below
+# 0.36 the narrow Romantic strings lock on the octave when the wind rises by 10 %.
+_SPEECH_STRING = dict(jet_growth=.25, cut_up=.37, mouth_loss=.05)
+JET_SPEECH = {
+    **{name: speech for name, jet in JET_FAMILIES.items()
+       for family, speech in ((_JET_PRINCIPAL, _SPEECH_PRINCIPAL),
+                              (_JET_PRINCIPAL_BASS, _SPEECH_PRINCIPAL),
+                              (_JET_WOOD_PRINCIPAL, _SPEECH_OPEN_FLUTE),
+                              (_JET_OPEN_FLUTE, _SPEECH_OPEN_FLUTE),
+                              (_JET_CORNET, _SPEECH_HIGH_FLUTE),
+                              (_JET_HARMONIC_FLUTE, _SPEECH_HARMONIC_FLUTE),
+                              (_JET_STOPPED, _SPEECH_STOPPED),
+                              (_JET_QUINTADENA, _SPEECH_BASS_WOOD),
+                              (_JET_BASS_WOOD, _SPEECH_BASS_WOOD),
+                              (_JET_STRING, _SPEECH_STRING)) if jet is family},
+    # A derived voice takes the values of its parent, whose trims it copies.
+    'Principal Bass': _SPEECH_PRINCIPAL_BASS, 'Flute 4': _SPEECH_HIGH_FLUTE,
+    'Piccolo': _SPEECH_HIGH_FLUTE, 'Spitzflute4': _SPEECH_HIGH_FLUTE, 'Gemshorn2': _SPEECH_HIGH_FLUTE,
+}
+
 # Vox humana: formant and gentle tremulant response, by tonal style.
 _VOX_WIND = dict(wander_depth=.004, wander_rate_hz=1.2, wind_sensitivity=.6)
 VOX_HUMANA = {
@@ -198,13 +236,17 @@ def _mouth_tones():
     return json.loads((ROOT / 'mouth_tone.json').read_text(encoding='utf-8'))
 
 
-def character_for(kind, register):
-    """Factory character for a voice register; {} keeps the voice unchanged."""
+def character_for(kind, register, speech=True):
+    """Factory character for a voice register; {} keeps the voice unchanged.
+
+    speech=False gives the faster jet that the trims were fitted with (attack_speed.py)."""
     base, style = split_register(register)
     if base == 'Vox humana':
         character = dict(VOX_HUMANA.get(style, VOX_HUMANA[None]))
     else:
         character = dict(FAMILIES.get(base, {}), **(JET_FAMILIES.get(base, {}) if JET_ENABLED else {}))
+        if JET_ENABLED and speech:
+            character.update(JET_SPEECH.get(base, {}))
         if style in STYLE_CHIFF_DB and 'chiff_db' in character:
             character['chiff_db'] = max(-12., character['chiff_db'] + STYLE_CHIFF_DB[style])
     if kind == 'flue' and character.get('jet_drive'):

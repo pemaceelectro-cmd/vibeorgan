@@ -96,7 +96,7 @@ def residual(job):
     f = sounding_freq(note, multiplier)
     if frequency_status(f):
         return register, note, None, None
-    character = character_for('flue', register)
+    character = character_for('flue', register, speech=False)
     order = int(character.get('speaking_mode', 1))
     order = 2 * order - 1 if row[IX['closed']] > .5 else order
     target = f * order

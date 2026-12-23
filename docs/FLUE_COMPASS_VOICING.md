@@ -46,6 +46,9 @@ Principals (`pipe_character._JET_PRINCIPAL`, bass and wooden variants) now use `
 Time to -1 dB of the steady level, Principal: C4 127 to 53 ms, C3 259 to 126 ms, C2 610 to
 320 ms. A sweep from C1 to F#7 found no pipe that locks on its octave.
 
+After 0.7.5 the speech was slowed again on request, by family (`pipe_character.JET_SPEECH`), with
+the held tone kept: see `FLUE_ATTACK_SPEED.md`.
+
 ## Pitch at attack and release (item: glide too strong and too slow)
 
 Before: at attack the pitch started 30 to 50 cents sharp at low level for about 70 ms; at
@@ -82,4 +85,5 @@ The original (non jet-drive) loop has no hole and still overblows (`harmonic_flu
 
 `python jet_drive_trims.py fit --workers 8`, then the style pipeline of `MAINTAINER_GUIDE.md`
 (`style_levels.py fit`, exports, `pipe_character.py`, `revoice_flues.py table`, exports,
-`tune_catalogue.py --update`), then `reed_levels.py fit` and `export_presets.py`.
+`tune_catalogue.py --update`), then `reed_levels.py fit` and `export_presets.py`. Run
+`attack_speed.py revert` before `jet_drive_trims.py fit` and `attack_speed.py apply` after it.
