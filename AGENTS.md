@@ -13,8 +13,10 @@
 
 ## Topic Guides
 
-- For room acoustics, read `docs/REVERB_IMPLEMENTATION.md` (stereo image sources, scattered early reflections, one or two coupled FDNs with per-zone inputs, early diffuse field), then `docs/REVERB_RESEARCH.md` for the presets. The `docs/SDN_*.md` files describe the engine of versions 0.4 to 0.6 and are historical. After a change to the late reverberation, rebuild `build/core` on Windows and run `python python/update_example_rooms.py` so the example organs return to their C80 targets.
-- For the wind supply (regulator, physical bellows, reservoirs shared between source clocks), read `docs/upgrade/WIND_SUPPLY_MODEL.md`. For render workers and multithreading, read `docs/upgrade/REALTIME_THREADING_REPORT.md`. For voicing of specific families, see `docs/STRING_VOICING.md` and `docs/VOX_HUMANA_VOICING.md`.
+- For room acoustics, read `docs/REVERB_IMPLEMENTATION.md` (stereo image sources, scattered early reflections, one or two coupled FDNs with per-zone inputs, early diffuse field), then `docs/REVERB_RESEARCH.md` for the presets (`python/church_presets.py`; since 0.7.3 their decay shapes are fitted to measured churches). The `docs/SDN_*.md` files describe the engine of versions 0.4 to 0.6 and are historical. After a change to the late reverberation or to the presets, rebuild the native core and run `python python/update_example_rooms.py` so the example organs return to their C80 targets (a Linux GCC build reproduces the Windows result byte for byte).
+- For the wind supply (regulator, physical bellows, reservoirs shared between source clocks), read `docs/upgrade/WIND_SUPPLY_MODEL.md`. For render workers and multithreading, read `docs/upgrade/REALTIME_THREADING_REPORT.md`. For voicing of specific families, see `docs/STRING_VOICING.md`, `docs/VOX_HUMANA_VOICING.md` and `docs/OBOE_VOICING.md`.
+- For the timbre along the compass (flues and reeds, since 0.7.4), read `docs/COMPASS_SPECTRUM.md`. `python/compass_spectrum.py` adds offsets to the H2–H8 trims and `outputLevel` of the sources: run `compass_spectrum.py revert` before any tool that refits the sources (`jet_drive_trims.py fit`, `string_voicing.py`), then `apply`, otherwise the offsets are counted twice. The Hautbois profile is set in `python/character_profiles.py` and applied by `python/oboe_voicing.py`.
+- `python/export_presets.py` resets the tuned `reedOffset` of the Bombardes and Posaunes of the example organs: copy them back from `HEAD` afterwards. It also writes the gitignored `bonus/` catalogue, which some voicing tests then read; remove it before running them.
 - For jet-drive flues, start with `docs/jet_drive/JET_DRIVE_REPORT.md`. For factory instruments, use `examples/README.md`, `docs/GENERIC_ORGANS.md` and `docs/GENERIC_TUNING.json`. The older catalogue reports are historical. Do not rerun the one-time `character_revision.py` migration.
 - See `REFERENCES.md` for technical sources and `PATENTS.md` for patent notes. Follow the release checklist in `docs/MAINTAINER_GUIDE.md` when packaging a release.
 
@@ -41,7 +43,7 @@ Use four spaces for Python, C++, and CMake. Follow `.editorconfig` for UTF-8, LF
 
 ## Testing
 
-- Run `python python/run_regression.py` for Python regressions. Add `--gui` on a desktop with Tkinter. Name new Python tests `test_*.py`. For focused pytest checks, run `python -m pytest -q tests/test_offline.py` from `python/`. After a pipe DSP change, run `python python/test_python_synthesis.py` (Python and C++ pipes compared sample by sample).
+- Run `python python/run_regression.py` for Python regressions. Add `--gui` on a desktop with Tkinter. Name new Python tests `test_*.py`. For focused pytest checks, run `python -m pytest -q tests/test_offline.py` from `python/`. After a pipe DSP change, run `python python/test_python_synthesis.py` (Python and C++ pipes compared sample by sample). Run `test_zones.py` and `test_couplers.py` through `run_regression.py`, which sets `VIBEORGAN_NATIVE=0` for them.
 - For engine performance or threading changes, confirm that the output is bit-identical to the previous version on the example organs, with one and several render threads.
 - For instrument-loading changes, exercise a real example in both Python and native code. Run the core suite without iPlug2 from PowerShell with the following commands.
 
@@ -51,6 +53,7 @@ cmake --build build/core --config Release
 ctest --test-dir build/core -C Release --output-on-failure
 ```
 
+- Do not run several CTest suites at the same time: they share a temporary folder and one test measures timing.
 - For Windows application changes, run CTest against the corresponding build directory (`build/release`, `build/vpo` or `build/studio`). For plug-in changes, also run the CLAP and VST3 hosts under `build/hosts` with a bank compiled by `organ_compile_test.exe`.
 
 ## Commits and Pull Requests
