@@ -4935,7 +4935,7 @@
     "mouth_loss": 1.6,
     "mouth_tone_db": -38.0,
     "mouth_tone_periods": 14.0,
-    "mouth_tone_slope": 13.5,
+    "mouth_tone_slope": 8.5,
     "mouth_width": 0.22,
     "wander_depth": 0.005,
     "wander_rate_hz": 1.1,

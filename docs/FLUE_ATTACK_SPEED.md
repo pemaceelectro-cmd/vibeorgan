@@ -63,7 +63,11 @@ python revoice_flues.py table
 python export_presets.py && python export_compositions.py
 python mouth_tone.py --keep <dossier examples de la 0.7.5>
 python pipe_character.py
+python mouth_tone.py --soften <copie du dossier examples ainsi obtenu>
+python pipe_character.py
 ```
+
+La dernière étape rend le chiff plus discret dans l'aigu (`ATTACK_TRANSIENTS.md`).
 
 Remettre ensuite les `reedOffset` des Bombardes et des Posaunes (voir `AGENTS.md`).
 
@@ -78,7 +82,8 @@ travaillent avec le jet rapide (`character_for(..., speech=False)`).
   (2 dB), et les partiels à plus de 40 dB sous la fondamentale (quelques dB).
 - Vent à ±6 %, toutes les notes de do2 à do7 : aucune ne change de régime. Avec la 0.7.5, quelques
   notes de Rohrflûte, de Gedackt, de Flûte 4 et de Bourdon le faisaient.
-- Le chiff du jet garde un niveau proche de la 0.7.5 (5 dB au plus en général, 8 dB au plus).
+- Avant l'étape `--soften`, le chiff du jet garde un niveau proche de la 0.7.5 (5 dB au plus en
+  général, 8 dB au plus).
   `mouth_tone.py --check` : aucune note instable. Sa tolérance sur le retard de la fondamentale passe
   de 10 % à 25 %, et il commence à do2, première note des claviers.
 - Tests Python : 27 suites sur 27.

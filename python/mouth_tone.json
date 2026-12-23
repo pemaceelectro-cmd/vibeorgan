@@ -1,83 +1,83 @@
 {
   "Bourdon": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -33.0,
-    "mouth_tone_slope": 7.5
+    "mouth_tone_db": -35.0,
+    "mouth_tone_slope": 2.0
   },
   "Bourdon [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -40.0,
-    "mouth_tone_slope": 8.0
+    "mouth_tone_db": -41.0,
+    "mouth_tone_slope": 3.5
   },
   "Bourdon [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -34.0,
-    "mouth_tone_slope": 8.0
+    "mouth_tone_db": -35.0,
+    "mouth_tone_slope": 1.5
   },
   "Flute 4": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -27.0,
-    "mouth_tone_slope": 6.0
+    "mouth_tone_db": -28.0,
+    "mouth_tone_slope": 4.0
   },
   "Flute 4 [Classical]": {
     "mouth_tone_periods": 20.0,
     "mouth_tone_db": -33.0,
-    "mouth_tone_slope": 6.5
+    "mouth_tone_slope": 1.5
   },
   "Flute 4 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -33.0,
-    "mouth_tone_slope": 4.5
-  },
-  "Gambe [Classical]": {
-    "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -60.0,
-    "mouth_tone_slope": 15.0
-  },
-  "Gambe16 [Classical]": {
-    "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -56.0,
-    "mouth_tone_slope": 15.0
-  },
-  "Gedackt": {
-    "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -46.0,
-    "mouth_tone_slope": 2.0
-  },
-  "Gedackt [Classical]": {
-    "mouth_tone_periods": 20.0,
     "mouth_tone_db": -34.0,
     "mouth_tone_slope": 4.0
   },
+  "Gambe [Classical]": {
+    "mouth_tone_periods": 20.0,
+    "mouth_tone_db": -62.0,
+    "mouth_tone_slope": 9.0
+  },
+  "Gambe16 [Classical]": {
+    "mouth_tone_periods": 20.0,
+    "mouth_tone_db": -57.0,
+    "mouth_tone_slope": 8.5
+  },
+  "Gedackt": {
+    "mouth_tone_periods": 20.0,
+    "mouth_tone_db": -52.0,
+    "mouth_tone_slope": -1.0
+  },
+  "Gedackt [Classical]": {
+    "mouth_tone_periods": 20.0,
+    "mouth_tone_db": -39.0,
+    "mouth_tone_slope": 1.0
+  },
   "Gedackt [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -67.0,
-    "mouth_tone_slope": 0.0
+    "mouth_tone_db": -70.0,
+    "mouth_tone_slope": -1.5
   },
   "Gross Quint 10 2/3 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -49.0,
-    "mouth_tone_slope": 14.5
+    "mouth_tone_db": -50.0,
+    "mouth_tone_slope": 10.5
   },
   "HarmonicFlute": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -28.0,
-    "mouth_tone_slope": 2.0
+    "mouth_tone_db": -29.0,
+    "mouth_tone_slope": 1.5
   },
   "HarmonicFlute Overblown [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -57.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -65.0,
+    "mouth_tone_slope": 9.0
   },
   "HarmonicFlute Overblown [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -55.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -59.0,
+    "mouth_tone_slope": 12.0
   },
   "HarmonicFlute [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -32.0,
-    "mouth_tone_slope": 5.0
+    "mouth_tone_db": -33.0,
+    "mouth_tone_slope": 3.0
   },
   "HarmonicFlute [Romantic]": {
     "mouth_tone_periods": 14.0,
@@ -86,68 +86,68 @@
   },
   "HarmonicFlute4 Overblown [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -53.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -57.0,
+    "mouth_tone_slope": 11.0
   },
   "HarmonicFlute4 [Romantic]": {
     "mouth_tone_periods": 14.0,
     "mouth_tone_db": -28.0,
-    "mouth_tone_slope": 4.5
+    "mouth_tone_slope": 3.5
   },
   "Larigot": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -42.0,
-    "mouth_tone_slope": 11.0
+    "mouth_tone_db": -39.0,
+    "mouth_tone_slope": -1.5
   },
   "Larigot [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -42.0,
-    "mouth_tone_slope": 6.5
+    "mouth_tone_db": -44.0,
+    "mouth_tone_slope": 3.5
   },
   "Larigot [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -27.0,
-    "mouth_tone_slope": 10.0
+    "mouth_tone_db": -29.0,
+    "mouth_tone_slope": 5.5
   },
   "Nazard": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -28.0,
-    "mouth_tone_slope": 6.0
+    "mouth_tone_db": -29.0,
+    "mouth_tone_slope": 2.5
   },
   "Nazard [Classical]": {
     "mouth_tone_periods": 20.0,
     "mouth_tone_db": -42.0,
-    "mouth_tone_slope": 6.5
+    "mouth_tone_slope": 3.5
   },
   "Nazard [Romantic]": {
     "mouth_tone_periods": 14.0,
     "mouth_tone_db": -35.0,
-    "mouth_tone_slope": 7.0
+    "mouth_tone_slope": 5.5
   },
   "Octave": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -56.0,
-    "mouth_tone_slope": 14.0
+    "mouth_tone_db": -58.0,
+    "mouth_tone_slope": 4.5
   },
   "Octave [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -48.0,
-    "mouth_tone_slope": 12.5
+    "mouth_tone_db": -47.0,
+    "mouth_tone_slope": 9.0
   },
   "Octave [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -52.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -59.0,
+    "mouth_tone_slope": 7.5
   },
   "Open Flute": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -28.0,
-    "mouth_tone_slope": 2.0
+    "mouth_tone_db": -29.0,
+    "mouth_tone_slope": 1.0
   },
   "Open Flute [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -32.0,
-    "mouth_tone_slope": 5.0
+    "mouth_tone_db": -33.0,
+    "mouth_tone_slope": 2.5
   },
   "Open Flute [Romantic]": {
     "mouth_tone_periods": 14.0,
@@ -157,246 +157,246 @@
   "Piccolo": {
     "mouth_tone_periods": 20.0,
     "mouth_tone_db": -39.0,
-    "mouth_tone_slope": 11.5
+    "mouth_tone_slope": 4.0
   },
   "Piccolo [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -38.0,
-    "mouth_tone_slope": 8.5
+    "mouth_tone_db": -39.0,
+    "mouth_tone_slope": 3.0
   },
   "Piccolo [Romantic]": {
     "mouth_tone_periods": 14.0,
     "mouth_tone_db": -38.0,
-    "mouth_tone_slope": 13.5
+    "mouth_tone_slope": 8.5
   },
   "Principal": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -56.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -60.0,
+    "mouth_tone_slope": 4.0
   },
   "Principal 1": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -57.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -54.0,
+    "mouth_tone_slope": 6.5
   },
   "Principal 1 1/3": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -49.0,
-    "mouth_tone_slope": 10.5
+    "mouth_tone_db": -51.0,
+    "mouth_tone_slope": 2.0
   },
   "Principal 1 1/3 [Classical]": {
     "mouth_tone_periods": 20.0,
     "mouth_tone_db": -56.0,
-    "mouth_tone_slope": 14.5
+    "mouth_tone_slope": 5.0
   },
   "Principal 1 1/3 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -68.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -69.0,
+    "mouth_tone_slope": 7.0
   },
   "Principal 1 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -53.0,
-    "mouth_tone_slope": 11.0
+    "mouth_tone_db": -61.0,
+    "mouth_tone_slope": 6.5
   },
   "Principal 1 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -64.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -56.0,
+    "mouth_tone_slope": 4.5
   },
   "Principal 1/2": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -69.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -80.0,
+    "mouth_tone_slope": 13.0
   },
   "Principal 1/2 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -28.0,
-    "mouth_tone_slope": 2.0
+    "mouth_tone_db": -52.0,
+    "mouth_tone_slope": 5.5
   },
   "Principal 1/2 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -68.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -74.0,
+    "mouth_tone_slope": 9.0
   },
   "Principal 1/3": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -56.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -80.0,
+    "mouth_tone_slope": 14.5
   },
   "Principal 1/3 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -30.0,
-    "mouth_tone_slope": 11.0
+    "mouth_tone_db": -33.0,
+    "mouth_tone_slope": 1.0
   },
   "Principal 1/3 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -80.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -60.0,
+    "mouth_tone_slope": -5.5
   },
   "Principal 2/3": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -68.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -79.0,
+    "mouth_tone_slope": 13.0
   },
   "Principal 2/3 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -45.0,
-    "mouth_tone_slope": 9.0
+    "mouth_tone_db": -52.0,
+    "mouth_tone_slope": 5.0
   },
   "Principal 2/3 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -66.0,
+    "mouth_tone_db": -75.0,
     "mouth_tone_slope": 15.0
   },
   "Principal Bass": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -47.0,
-    "mouth_tone_slope": 9.5
+    "mouth_tone_db": -49.0,
+    "mouth_tone_slope": 4.5
   },
   "Principal Bass [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -41.0,
-    "mouth_tone_slope": 8.0
+    "mouth_tone_db": -42.0,
+    "mouth_tone_slope": 5.5
   },
   "Principal Bass [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -48.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -51.0,
+    "mouth_tone_slope": 6.0
   },
   "Principal [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -45.0,
-    "mouth_tone_slope": 10.5
+    "mouth_tone_db": -46.0,
+    "mouth_tone_slope": 6.0
   },
   "Principal [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -61.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -62.0,
+    "mouth_tone_slope": 9.0
   },
   "Quint 5 1/3": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -51.0,
-    "mouth_tone_slope": 9.5
+    "mouth_tone_db": -57.0,
+    "mouth_tone_slope": 5.5
   },
   "Quint 5 1/3 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -54.0,
-    "mouth_tone_slope": 14.5
+    "mouth_tone_db": -55.0,
+    "mouth_tone_slope": 8.5
   },
   "Quintadena [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -30.0,
-    "mouth_tone_slope": 8.0
+    "mouth_tone_db": -33.0,
+    "mouth_tone_slope": 3.0
   },
   "Quintadena16 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -30.0,
-    "mouth_tone_slope": 8.0
+    "mouth_tone_db": -33.0,
+    "mouth_tone_slope": 5.5
   },
   "Quintadena16 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -35.0,
-    "mouth_tone_slope": 8.5
+    "mouth_tone_db": -37.0,
+    "mouth_tone_slope": 5.0
   },
   "Rohrflute [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -42.0,
-    "mouth_tone_slope": 3.5
+    "mouth_tone_db": -54.0,
+    "mouth_tone_slope": 0.5
   },
   "Rohrflute [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -65.0,
-    "mouth_tone_slope": 0.0
+    "mouth_tone_db": -68.0,
+    "mouth_tone_slope": -1.5
   },
   "Rohrflute4 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -31.0,
-    "mouth_tone_slope": 1.0
+    "mouth_tone_db": -42.0,
+    "mouth_tone_slope": -2.0
   },
   "Rohrflute4 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -54.0,
-    "mouth_tone_slope": -2.0
+    "mouth_tone_db": -58.0,
+    "mouth_tone_slope": -4.0
   },
   "Salicional [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -45.0,
+    "mouth_tone_db": -46.0,
     "mouth_tone_slope": 6.5
   },
   "Spitzflute4 [Classical]": {
     "mouth_tone_periods": 20.0,
     "mouth_tone_db": -33.0,
-    "mouth_tone_slope": 6.5
+    "mouth_tone_slope": 2.0
   },
   "Spitzflute4 [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -34.0,
-    "mouth_tone_slope": 4.5
+    "mouth_tone_db": -35.0,
+    "mouth_tone_slope": 4.0
   },
   "Subbass": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -27.0,
+    "mouth_tone_db": -29.0,
     "mouth_tone_slope": 5.5
   },
   "Subbass [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -35.0,
-    "mouth_tone_slope": 5.5
+    "mouth_tone_db": -38.0,
+    "mouth_tone_slope": 3.5
   },
   "Subbass [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -25.0,
-    "mouth_tone_slope": 6.0
+    "mouth_tone_db": -27.0,
+    "mouth_tone_slope": 5.5
   },
   "Super Octave": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -61.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -64.0,
+    "mouth_tone_slope": 4.0
   },
   "Super Octave [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -57.0,
-    "mouth_tone_slope": 12.0
+    "mouth_tone_db": -58.0,
+    "mouth_tone_slope": 7.0
   },
   "Super Octave [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -60.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -61.0,
+    "mouth_tone_slope": 4.5
   },
   "Tierce": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -29.0,
-    "mouth_tone_slope": 7.5
+    "mouth_tone_db": -30.0,
+    "mouth_tone_slope": 2.0
   },
   "Tierce 4/5 [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -32.0,
-    "mouth_tone_slope": 4.5
+    "mouth_tone_db": -46.0,
+    "mouth_tone_slope": 9.5
   },
   "Tierce [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -35.0,
-    "mouth_tone_slope": 5.0
+    "mouth_tone_db": -37.0,
+    "mouth_tone_slope": 3.5
   },
   "Tierce [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -32.0,
-    "mouth_tone_slope": 10.0
+    "mouth_tone_db": -34.0,
+    "mouth_tone_slope": 8.5
   },
   "Twelfth": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -52.0,
-    "mouth_tone_slope": 8.5
+    "mouth_tone_db": -53.0,
+    "mouth_tone_slope": 1.5
   },
   "Twelfth [Classical]": {
     "mouth_tone_periods": 20.0,
-    "mouth_tone_db": -54.0,
-    "mouth_tone_slope": 14.5
+    "mouth_tone_db": -55.0,
+    "mouth_tone_slope": 8.5
   },
   "Twelfth [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -62.0,
-    "mouth_tone_slope": 15.0
+    "mouth_tone_db": -66.0,
+    "mouth_tone_slope": 0.0
   }
 }

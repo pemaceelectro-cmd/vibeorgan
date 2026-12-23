@@ -4930,9 +4930,9 @@
     "jet_drive": 1.0,
     "jet_growth": 0.4,
     "mouth_loss": 1.6,
-    "mouth_tone_db": -47.0,
+    "mouth_tone_db": -49.0,
     "mouth_tone_periods": 20.0,
-    "mouth_tone_slope": 9.5,
+    "mouth_tone_slope": 4.5,
     "wander_depth": 0.004,
     "wander_rate_hz": 1.3,
     "wind_pitch_cents": 0.6

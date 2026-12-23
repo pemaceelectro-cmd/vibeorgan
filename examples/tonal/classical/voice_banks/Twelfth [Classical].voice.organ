@@ -4931,9 +4931,9 @@
     "jet_drive": 1.0,
     "jet_growth": 0.33,
     "mouth_loss": 1.0,
-    "mouth_tone_db": -54.0,
+    "mouth_tone_db": -55.0,
     "mouth_tone_periods": 20.0,
-    "mouth_tone_slope": 14.5,
+    "mouth_tone_slope": 8.5,
     "wander_depth": 0.004,
     "wander_rate_hz": 1.6,
     "wind_pitch_cents": 0.55

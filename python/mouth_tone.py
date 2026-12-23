@@ -12,6 +12,8 @@ the tone lies near the target of the style, while every pipe keeps its speech an
     python mouth_tone.py --keep D   # after a change of the jet: keep the slope and the length, and
                                     # shift the strength so that the tone stays as loud as in the
                                     # older examples of folder D (git archive of a release)
+    python mouth_tone.py --soften D # softer treble: from the voices of the examples of folder D,
+                                    # keep the tone up to C4 and let it fall above (minutes)
     python mouth_tone.py --check    # every note of the stored table: levels and speech
 
 Then run pipe_character.py, which copies the table into the examples.
@@ -41,6 +43,13 @@ EXCESS_DB = 15.
 # A note is safe when the held level moves by less than 0.3 dB and the fundamental does not
 # speak later by more than a quarter and 3 ms (10 % and 1.5 ms before the speech was slowed).
 HELD_DB, DELAY, DELAY_MS = .3, .25, 3.
+# Softer treble [voiced]: fall of the tone above C4 (dB per octave), and how far under the plain
+# attack a bass tone is hidden (dB). One slope serves the whole compass, so the bass rises a little.
+FALL, HIDDEN_DB = 5., 6.
+# Strength and slope chosen by listening; the other voices follow the rule of soften().
+HEARD = {'Principal [Classical]': (-46., 6.), 'Bourdon [Classical]': (-41., 3.5),
+         'Open Flute [Classical]': (-33., 2.5), 'Gambe [Classical]': (-62., 9.),
+         'Principal [Romantic]': (-62., 9.)}
 
 
 def example_voices(examples):
@@ -216,11 +225,103 @@ def keep(pool, voices, older):
     return table
 
 
+def attack_peak(x, f):
+    """Strongest partial of an attack in the band of the tone (dB re the held fundamental)."""
+    held = np.median(fundamental(x, f)[-int(.1*SR):])
+    size = max(512, int(6*SR/f))
+    window, padded = np.hanning(size), max(4096, 2*size)
+    axis = np.fft.rfftfreq(padded, 1/SR)
+    band = (axis > 3.4*f) & (axis < min(10*f, 16000))
+    x = np.r_[np.zeros(size//2), x]
+    top = max(np.abs(np.fft.rfft(x[i:i+size]*window, padded))[band].max()
+              for i in range(0, min(len(x) - size, int(30/f*SR) + size), max(48, size//8)))
+    return 20*math.log10(top*4/size/held + 1e-9)
+
+
+def soften_scan(job):
+    """Level of the tone of one note at its present strength, then against the strength; level of
+    the plain attack; strongest safe setting."""
+    voice, note = job
+    f = sounding(voice, note)[1]
+    seconds = max(.35, 40/f)
+    periods, db, slope = (voice['character'][k] for k in FIELDS)
+    now = float(np.clip(db + slope*math.log2(f/261.6255653), -80, 20))
+    plain = {seed: render(voice, note, seed, seconds) for seed in (1, 2)}
+    rows = []
+    for strength in (now, *STRENGTHS):
+        found = [measure(plain[s], render(voice, note, s, seconds, (periods, float(strength), 0.)), f)
+                 for s in plain]
+        rows.append((np.mean([m[0] for m in found]), all(safe(m) for m in found)))
+    unsafe = [s for s, (_, ok) in zip(STRENGTHS, rows[1:]) if not ok and s > now]
+    return (f, rows[0][0], [level for level, _ in rows[1:]],
+            np.mean([attack_peak(x, f) for x in plain.values()]),
+            max(now, unsafe[0] - 6) if unsafe else STRENGTHS[-1])
+
+
+def soften_fit(rows, caps):
+    """Strength at C4 and slope: the tone keeps its level up to C4 and falls above."""
+    octaves = np.array([math.log2(f/261.6255653) for f, *_ in rows])
+    now, hidden, limits = (np.array([r[k] for r in rows]) for k in (1, 3, 4))
+    hidden = hidden - HIDDEN_DB
+    near = np.abs(octaves) < .7
+    # A mixture rank that lies wholly above starts from its lowest notes.
+    middle = np.median(now[near] if np.any(near) else now[:len(now)//3 + 1])
+    want = np.where(octaves <= 0, now, np.minimum(now, middle - FALL*octaves))
+    low = octaves < -.5
+    weight = np.select([low, octaves < .7, octaves > 1.95], [1., 4., .5], 1.)
+    best = None
+    for slope in np.arange(-6., 15.1, .5):
+        for db in np.arange(-80., 12.1, 1.):
+            strength = np.clip(db + slope*octaves, -80, 20)
+            if np.any(strength > limits) or any(db + slope*o > cap for o, cap in caps):
+                continue
+            got = np.array([np.interp(s, STRENGTHS, r[2]) for s, r in zip(strength, rows)])
+            error = np.where(low, np.maximum(got, hidden) - np.maximum(want, hidden), got - want)
+            cost = np.sum(weight*np.where(error > 0, .7*error, -error)**2)
+            if best is None or cost < best[0]:
+                best = cost, float(db), float(slope)
+    return best
+
+
+def soften(pool, voices):
+    """Table with a softer tone in the treble, from the voices' present one."""
+    table = {}
+    for register, voice in voices.items():
+        old = tuple(voice['character'].get(k, 0.) for k in FIELDS)
+        if not old[0]:
+            continue
+        notes = [n for n in range(36, 109) if usable(voice, n)]
+        rows, caps = None, []
+        for _ in range(ROUNDS):
+            if register in HEARD:
+                tone = (old[0], *HEARD[register])
+            else:
+                rows = rows or list(pool.map(soften_scan, [(voice, n) for n in notes[::4]]))
+                best = soften_fit(rows, caps)
+                if best is None:
+                    tone, results = old, None
+                    break
+                tone = (old[0], *best[1:])
+            results = list(pool.map(check, [(voice, n, tone) for n in notes], chunksize=4))
+            unsafe = [f for _, f, r in results if not all(safe(m) for m in r)]
+            if not unsafe:
+                break
+            octaves = [math.log2(f/261.6255653) for f in unsafe]
+            caps += [(o, tone[1] + tone[2]*o - 3) for o in octaves]
+        else:
+            tone = old  # no safe setting: unchanged
+        table[register] = dict(zip(FIELDS, tone))
+        print(f'{register:34s} {old[1]:5.0f} dB {old[2]:+5.1f} -> {tone[1]:5.0f} dB {tone[2]:+5.1f} dB/oct',
+              'unchanged' if tone == old else '', flush=True)
+    return table
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--examples', type=Path, default=ROOT.parent / 'examples')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--keep', type=Path, metavar='D')
+    parser.add_argument('--soften', type=Path, metavar='D')
     args = parser.parse_args()
     from pipe_character import split_register
     voices = example_voices(args.examples)
@@ -242,7 +343,9 @@ def main():
             return int(wrong > 0)
         if args.keep:
             table = keep(pool, voices, example_voices(args.keep))
-        for register, voice in voices.items() if not args.keep else ():
+        if args.soften:
+            table = soften(pool, example_voices(args.soften))
+        for register, voice in voices.items() if not (args.keep or args.soften) else ():
             target, periods = TARGETS.get(split_register(register)[1], TARGETS[None])
             notes = [n for n in range(36, 109) if usable(voice, n)]
             scanned = [n for n in NOTES if n in notes]

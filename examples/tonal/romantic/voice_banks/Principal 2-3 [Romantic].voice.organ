@@ -4929,7 +4929,7 @@
     "jet_drive": 1.0,
     "jet_growth": 0.33,
     "mouth_loss": 1.0,
-    "mouth_tone_db": -66.0,
+    "mouth_tone_db": -75.0,
     "mouth_tone_periods": 14.0,
     "mouth_tone_slope": 15.0,
     "wander_depth": 0.004,

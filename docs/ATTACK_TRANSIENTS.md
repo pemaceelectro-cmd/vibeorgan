@@ -75,10 +75,25 @@ Niveau mesuré du sifflement, médiane sur les notes (force au do4, pente) :
 
 Sans son de bouche : `Chamber Dulciana [Romantic]`, `Gambe`, `Gambe [Romantic]`, `Gambe4 [Romantic]`, `Gross Quint 10 2/3`, `Gross Quint 10 2/3 [Romantic]`, `Quint 5 1/3 [Romantic]`, `Salicional`, `Salicional [Romantic]`. Le jet des cordes romantiques est trop près d'un autre régime ; leurs dents serrées le suppriment de toute façon.
 
+### Un chiff plus discret dans l'aigu
+
+Ces deux tableaux décrivent la 0.7.5, où le sifflement garde à peu près la même force sur tout le clavier. Depuis, `mouth_tone.py --soften` le conserve jusqu'au do4 et le fait baisser d'environ 5 dB par octave au-dessus. Sur un Principal 8 enregistré (Friesach, un seul orgue), il baisse de 4 à 5 dB par octave. Cinq voix ont été choisies à l'écoute (`HEARD`), les autres suivent la même règle.
+
+| Voix (niveau médian, avant → après) | octave du do4 | octave du do5 | octave du do6 |
+| --- | --- | --- | --- |
+| Principal `[Classical]` | −21 → −24 dB | −18 → −26 dB | −20 → −31 dB |
+| Bourdon `[Classical]` | −26 → −29 dB | −20 → −28 dB | −17 → −29 dB |
+| Open Flute `[Classical]` | −21 → −23 dB | −21 → −25 dB | −26 → −33 dB |
+| Gambe `[Classical]` | −21 → −26 dB | −17 → −30 dB | −23 → −40 dB |
+| Principal `[Romantic]` | −39 → −40 dB | −32 → −41 dB | −54 → −55 dB |
+
+Une seule pente sert à tout le clavier : le sifflement de l'octave la plus grave monte donc de 2 à 7 dB sur ces voix.
+
 Commandes, depuis `python/` :
 
 ```text
 python mouth_tone.py            # mesure et ajuste, écrit mouth_tone.json
+python mouth_tone.py --soften D # chiff plus discret dans l'aigu, à partir des exemples du dossier D
 python mouth_tone.py --check    # contrôle toutes les notes de la table
 python pipe_character.py        # copie la table dans les exemples
 ```
