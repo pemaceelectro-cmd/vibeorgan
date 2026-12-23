@@ -1,0 +1,230 @@
+"""Mouth tone of the example flues: the jet's own whistle at the start of a note.
+
+The engine makes the tone (docs/ATTACK_TRANSIENTS.md): the flow at the upper lip pushes the jet
+back at the flue exit, so the jet whistles for the first periods of the note and the pipe takes
+over. The voice character sets its length in periods of the pitch (mouth_tone_periods), its
+strength at C4 (mouth_tone_db) and the change per octave (mouth_tone_slope). How loud the tone
+comes out depends on the pipe, so this tool measures it: for each voice of the examples it
+renders notes with and without the tone, and fits the strength and the slope so that the peak of
+the tone lies near the target of the style, while every pipe keeps its speech and its regime.
+
+    python mouth_tone.py            # fit every example voice, write mouth_tone.json (minutes)
+    python mouth_tone.py --check    # every note of the stored table: levels and speech
+
+Then run pipe_character.py, which copies the table into the examples.
+"""
+import argparse
+import json
+import math
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+TABLE = ROOT / 'mouth_tone.json'
+SR = 48000
+# Peak of the tone relative to the held fundamental (dB) and its length (periods), by style:
+# light for the Classical (Baroque) voices, very light for the Romantic and symphonic ones,
+# whose nicked languids suppress the mouth tones [voiced; sources in ATTACK_TRANSIENTS.md].
+TARGETS = {'classical': (-20., 20.), None: (-24., 20.), 'romantic': (-34., 14.)}
+STRENGTHS = np.arange(-78., 13., 6.)
+NOTES = range(24, 109, 4)
+ROUNDS = 8  # fits of a voice: each caps the strength of the notes the full check refused
+FIELDS = ('mouth_tone_periods', 'mouth_tone_db', 'mouth_tone_slope')
+# A voice whose tone would exceed the target by more than this on a note gets none: its jet is
+# close to another regime (the narrow Romantic strings, whose nicking kills the tone anyway).
+EXCESS_DB = 15.
+# A note is safe when the held level moves by less than 0.3 dB and the fundamental does not
+# speak later by more than 10 % and 1.5 ms.
+HELD_DB, DELAY, DELAY_MS = .3, .1, 1.5
+
+
+def example_voices(examples):
+    """The jet-drive voices of the examples, one per register."""
+    found = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            if (node.get('format') == 'organ-studio-bank' and node['type'] == 'flue'
+                    and node.get('character', {}).get('jet_drive')):
+                found.setdefault(node['register'], node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for path in sorted(examples.rglob('*.json')) + sorted(examples.rglob('*.voice.organ')):
+        if 'calibration' not in path.parts:
+            walk(json.loads(path.read_text(encoding='utf-8')))
+    return dict(sorted(found.items()))
+
+
+def sounding(voice, note):
+    """Frequency of the pipe and sounding pitch (the octave of an overblown harmonic flute)."""
+    f = 440*2**((note - 69)/12)*voice['frequency_multiplier']
+    return f, f*voice['character'].get('speaking_mode', 1.)
+
+
+def render(voice, note, seed, seconds, tone=None, wind=None):
+    from native_pipe import NativePipe
+    character = {k: v for k, v in voice['character'].items() if k not in FIELDS}
+    if tone:
+        character.update(zip(FIELDS, tone))
+    pipe = NativePipe('flue', voice['values'][note], sounding(voice, note)[0], seed, character)
+    pipe.gate = True
+    out = np.empty(int(seconds*SR))
+    return pipe.process_into(out, None if wind is None else np.full(len(out), wind))
+
+
+def fundamental(x, f):
+    """Envelope of the fundamental, over two periods."""
+    width = int(2*SR/f)
+    total = np.cumsum(np.r_[0, x*np.exp(-2j*np.pi*f*np.arange(len(x))/SR)])
+    return 2*np.abs(total[width:] - total[:-width])/width
+
+
+def measure(plain, toned, f):
+    """Peak of the added tone (dB re the held fundamental), its frequency / f and its length
+    (ms above -12 dB), change of the held level (dB), speech without and with the tone (ms).
+
+    The tone is the power that the plain attack does not have, two frames earlier or later
+    either: the difference of the two signals would also count the partials of the pipe, whose
+    phase and timing change a little with the tone."""
+    before, after = fundamental(plain, f), fundamental(toned, f)
+    tail = int(.1*SR)
+    held = np.median(before[-tail:])
+    size = max(512, int(6*SR/f))
+    window, padded = np.hanning(size), max(4096, 2*size)
+    hop = max(48, size//8)
+    starts = range(0, min(len(plain) - size, int(30/f*SR) + size), hop)
+    before_power, after_power = (
+        np.array([np.abs(np.fft.rfft(y[i:i+size]*window, padded))**2 for i in starts])
+        for y in (np.r_[np.zeros(size//2), x] for x in (plain, toned)))
+    around = np.pad(before_power, ((2, 2), (0, 0)), 'edge')
+    around = np.max([around[k:k+len(before_power)] for k in range(5)], axis=0)
+    spectra = np.sqrt(np.maximum(after_power - around, 0))*4/size
+    axis = np.fft.rfftfreq(padded, 1/SR)
+    band = (axis > 3.4*f) & (axis < min(10*f, 16000))
+    peaks = spectra[:, band].max(1)/held
+    top = peaks.argmax()
+    speech = [np.argmax(e > held/2)/SR*1000 for e in (before, after)]
+    return (20*math.log10(peaks[top] + 1e-9), axis[band][spectra[top][band].argmax()]/f,
+            np.count_nonzero(peaks > peaks[top]/4)*hop/SR*1000,
+            20*math.log10(np.median(after[-tail:])/held + 1e-9), *speech)
+
+
+def safe(m):
+    return abs(m[3]) < HELD_DB and m[5] <= m[4]*(1 + DELAY) + DELAY_MS
+
+
+def usable(voice, note):
+    pipe, pitch = sounding(voice, note)
+    return pipe > 21 and 30 < pitch < 3000
+
+
+def scan(job):
+    """Median level and safety of one note against the strength."""
+    voice, note, periods = job
+    f = sounding(voice, note)[1]
+    seconds = max(.35, 40/f)
+    plain = {seed: render(voice, note, seed, seconds) for seed in (1, 2)}
+    rows = []
+    for strength in STRENGTHS:
+        found = [measure(plain[s], render(voice, note, s, seconds, (periods, strength, 0.)), f)
+                 for s in plain]
+        rows.append((np.mean([m[0] for m in found]), all(safe(m) for m in found)))
+    return f, rows
+
+
+def fit(target, rows, caps):
+    """Strength at C4 and slope: levels nearest the target among those safe on every note.
+    caps holds the strengths allowed on the notes that failed the full check."""
+    best = None
+    octaves = np.array([math.log2(f/261.6255653) for f, _ in rows])
+    levels = np.array([[level for level, _ in r] for _, r in rows])
+    # Safe up to a strength: every weaker one is safe too.
+    limits = np.array([STRENGTHS[np.argmin(ok)] - 6 if not all(ok) else STRENGTHS[-1]
+                       for ok in ([s for _, s in r] for _, r in rows)])
+    limits = np.minimum(limits, caps)
+    for slope in np.arange(-6., 15.1, .5):
+        for db in np.arange(-78., 12.1, 1.):
+            strength = np.clip(db + slope*octaves, -78, 12)
+            if np.any(strength > limits):
+                continue
+            got = np.array([np.interp(s, STRENGTHS, row) for s, row in zip(strength, levels)])
+            error = got - target
+            cost = np.mean(np.where(error > 0, 1.5*error, -error)**2)
+            if best is None or cost < best[0]:
+                best = cost, float(db), float(slope), got
+    return best
+
+
+def check(job):
+    """One note with the stored tone, at three wind pressures; None when it is not used."""
+    voice, note, tone = job
+    f = sounding(voice, note)[1]
+    seconds = max(.5, 60/f)
+    out = []
+    for seed, wind in ((1, None), (5, .94), (9, 1.06)):
+        plain = render(voice, note, seed, seconds, None, wind)
+        out.append(measure(plain, render(voice, note, seed, seconds, tone, wind), f))
+    return note, f, out
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    parser.add_argument('--examples', type=Path, default=ROOT.parent / 'examples')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    from pipe_character import split_register
+    voices = example_voices(args.examples)
+    table = {} if not args.check else json.loads(TABLE.read_text(encoding='utf-8'))
+    with ProcessPoolExecutor() as pool:
+        if args.check:
+            wrong = 0
+            for register, tone in table.items():
+                voice = voices[register]
+                tone = tuple(tone[k] for k in FIELDS)
+                jobs = [(voice, n, tone) for n in range(24, 109) if usable(voice, n)]
+                results = list(pool.map(check, jobs, chunksize=4))
+                bad = [n for n, _, r in results if not all(safe(m) for m in r)]
+                wrong += len(bad)
+                levels = [np.median([m[0] for m in r]) for _, _, r in results]
+                print(f'{register:34s} tone {np.median(levels):5.0f} dB '
+                      f'({min(levels):.0f} to {max(levels):.0f})', 'unsafe notes' if bad else 'ok', bad or '')
+            print(f'{wrong} unsafe notes')
+            return int(wrong > 0)
+        for register, voice in voices.items():
+            target, periods = TARGETS.get(split_register(register)[1], TARGETS[None])
+            notes = [n for n in range(24, 109) if usable(voice, n)]
+            scanned = [n for n in NOTES if n in notes]
+            rows = list(pool.map(scan, [(voice, n, periods) for n in scanned]))
+            caps = [math.inf]*len(rows)
+            for _ in range(ROUNDS):
+                best = fit(target, rows, caps)
+                if best is None or max(best[3]) > target + EXCESS_DB:
+                    best = None
+                    break
+                tone = (periods, best[1], best[2])
+                failed = [(n, f) for n, f, r in pool.map(check, [(voice, n, tone) for n in notes], chunksize=4)
+                          if not all(safe(m) for m in r)]
+                if not failed:
+                    break
+                rows += pool.map(scan, [(voice, n, periods) for n, _ in failed])
+                caps += [best[1] + best[2]*math.log2(f/261.6255653) - 3 for _, f in failed]
+            else:
+                best = None
+            if best is None:
+                print(f'{register:34s} no safe tone: left out', flush=True)
+                continue
+            table[register] = dict(zip(FIELDS, tone))
+            print(f'{register:34s} {best[1]:5.0f} dB {best[2]:+5.1f} dB/oct  tone '
+                  f'{np.median(best[3]):.0f} dB ({min(best[3]):.0f} to {max(best[3]):.0f})', flush=True)
+    TABLE.write_text(json.dumps(table, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

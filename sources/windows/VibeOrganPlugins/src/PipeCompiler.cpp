@@ -84,6 +84,10 @@ struct JetDrive {
     // mouth radiation impedance, written after the delay capacity. Legacy: flag 1, zeros.
     int record = 1;
     double radiation = 0, radiationPole = 0;
+    // Mouth tone (docs/ATTACK_TRANSIENTS.md), written after the rest when toneLength > 0 (record
+    // flag + 2): feedback gain, amplitude limit (jet deflection at the flue), length in
+    // internal samples.
+    double toneGain = 0, toneLimit = 0, toneLength = 0;
 };
 namespace jet {
 constexpr double rho = air::density, c0 = air::soundSpeed, cd = .9;
@@ -106,6 +110,8 @@ constexpr double wallLoss = 2, radiationLoss = 3, stoppedRadiationLoss = 1;
 // radiation resistance rho w^2 / (4 pi c) per volume flow (the (k r)^2 / 2 per round trip
 // of the mouth end in the legacy bore loss).
 constexpr double mouthEnd = .6133;
+// Loop gain of the mouth tone: above 1 the jet whistles by itself [voiced].
+constexpr double toneLoop = 1.5;
 } // namespace jet
 // Harmonic balance of the held jet-drive regime: the round trip D (samples) that makes
 // the period exactly 1 / f, with the mouth velocity as a Fourier series of K harmonics
@@ -310,6 +316,47 @@ MouthRadiation mouthRadiation(double area, double u0, double rate) {
     return {a, delta, resistance * k / (resistance + k),
             std::clamp((k - resistance) / (k + resistance), -.999, .999)};
 }
+// Mouth tone (docs/ATTACK_TRANSIENTS.md): the flow that the jet sends to either side of the
+// upper lip pushes the jet back at the flue exit, one crossing earlier in the loop (edge
+// tone). The loop is the feedback high-pass (one cycle per crossing), the convection delay and
+// the jet band; it closes on the frequency where its phase is one turn. The gain is set for a
+// loop gain of toneLoop there, and the limit so that the free mouth (without the resonator)
+// moves mouthToneDb below the held fundamental, whose velocity amplitude is `held`.
+void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, double held) {
+    if (c.mouthTonePeriods <= 0 || held <= 0)
+        return;
+    using C = std::complex<double>;
+    const double lp = j.band / (1 + j.band), corner = std::tan(pi * std::min(.45, j.crossing));
+    auto path = [&](double om) {
+        const C e = std::polar(1., -om);
+        return lp / (1. - (1 - lp) * e) * std::polar(1., -om / j.crossing);
+    };
+    auto highpass = [&](double om) {
+        const C s(0, std::tan(om / 2) / corner);
+        return s * s / (s * s + std::sqrt(2.) * s + 1.);
+    };
+    // Phase of the loop plus one turn: decreasing between half a cycle and two per crossing.
+    auto phase = [&](double x) {
+        const double om = 2 * pi * x * j.crossing;
+        return std::arg(highpass(om)) - 2 * pi * (x - 1) +
+               std::arg(path(om) * std::polar(1., om / j.crossing));
+    };
+    double lo = .5, hi = 2;
+    if (hi * j.crossing > .45)
+        return; // the tone would lie above the range of the internal rate
+    for (int i = 0; i < 40; ++i)
+        (phase(.5 * (lo + hi)) > 0 ? lo : hi) = .5 * (lo + hi);
+    const double om = pi * (lo + hi) * j.crossing;
+    const C e = std::polar(1., -om);
+    const double slope = 1 - std::pow(std::tanh(j.offset), 2),
+                 jet = j.amp * slope * std::abs(path(om));
+    const C y = j.mass * (1. - e) + j.radiation * (1. - e) / (1. - j.radiationPole * e);
+    const double mouth = jet * j.source * std::abs((1. - e) / (j.z + y));
+    const double db = std::clamp(c.mouthToneDb + c.mouthToneSlope * std::log2(f / 261.6255653), -80., 20.);
+    j.toneGain = jet::toneLoop / (jet * std::abs(highpass(om)));
+    j.toneLimit = std::pow(10., db / 20) * held / mouth;
+    j.toneLength = c.mouthTonePeriods * rate / f;
+}
 JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed,
                   const ResonatorImpedance &resonator, double attenuation, bool impedance,
                   const std::array<double, 6> &boreLoss, int capacity) {
@@ -418,6 +465,7 @@ JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed,
     while (size < 8 * tau * rate + 8 && size < capacity)
         size *= 2;
     j.size = size;
+    mouthTone(j, c, fr, rate, amplitude);
     return j;
 }
 }
@@ -675,14 +723,17 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
         out << c.wanderDepth << ' ' << c.wanderRate << ' ' << c.windSensitivity << ' '
             << c.windPitchCents << '\n';
         // Version 7: jet drive flag (1, or 2 with the impedance coupling), then its
-        // coefficients (see Pipe::read).
+        // coefficients (see Pipe::read). Flags 3 and 4: 1 and 2 with a mouth tone.
         if (jd.on) {
-            out << jd.record << ' ' << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
+            const bool tone = jd.toneLength > 0;
+            out << jd.record + (tone ? 2 : 0) << ' ' << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
                 << ' ' << jd.z << ' ' << jd.mass << ' ' << jd.loss << ' ' << jd.band << ' '
                 << jd.foot << ' ' << jd.turbulence << ' ' << jd.output << ' ' << jd.attenuation
                 << ' ' << jd.hole << ' ' << jd.size;
             if (jd.record == 2)
                 out << ' ' << jd.radiation << ' ' << jd.radiationPole;
+            if (tone)
+                out << ' ' << jd.toneGain << ' ' << jd.toneLimit << ' ' << jd.toneLength;
             out << '\n';
         } else {
             out << "0\n";
@@ -734,10 +785,11 @@ J pipeDocument(const std::string &kind, const double *values, int count, double 
     // Callers built before chiff_db pass the first eight fields, before
     // chiff_periods the first nine, before fundamental_lock the first eleven,
     // before the jet drive the first twelve, before mouth_width the first 21, before
-    // node_hole the first 24.
+    // node_hole the first 24, before the mouth tone the first 25.
     if (characterCount != 0 &&
         (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
                         characterCount != 12 && characterCount != 21 && characterCount != 24 &&
+                        characterCount != 25 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

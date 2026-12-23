@@ -8,6 +8,8 @@
   within one cent and stay finite (the harmonic flute treble on its octave).
 - Coherence: a higher cut-up slows the speech; a slower foot slows it too; a narrower mouth
   couples more strongly (faster speech); speaking_mode 2 sounds the octave of the pipe.
+- Mouth tone (docs/ATTACK_TRANSIENTS.md): its length follows the pitch, it stays light, weaker
+  in the Romantic voices, and leaves the speech and the held note alone.
 """
 import copy
 import json
@@ -164,9 +166,34 @@ def test_coherence():
           f'mouth {narrow:.0f} -> {wide:.0f} ms, harmonic flute on its octave')
 
 
+def test_mouth_tone():
+    import mouth_tone
+    voices = mouth_tone.example_voices(ROOT / 'examples')
+    medians = {}
+    for style in ('Classical', 'Romantic'):
+        for base in ('Principal', 'Bourdon', 'Open Flute'):
+            voice = voices[f'{base} [{style}]']
+            tone = tuple(voice['character'][k] for k in mouth_tone.FIELDS)
+            found = [mouth_tone.check((voice, note, tone)) for note in (36, 48, 60, 72, 84)]
+            unsafe = [note for note, _, runs in found if not all(mouth_tone.safe(m) for m in runs)]
+            assert not unsafe, (base, style, unsafe)
+            medians[base, style] = np.median([m[0] for _, _, runs in found for m in runs])
+    assert -30 < medians['Principal', 'Classical'] < -12, medians
+    for base in ('Principal', 'Bourdon', 'Open Flute'):
+        assert medians[base, 'Romantic'] < medians[base, 'Classical'] - 6, medians
+    # The length is a number of periods: two octaves lower, the tone lasts about four times longer.
+    voice = voices['Principal [Classical]']
+    tone = tuple(voice['character'][k] for k in mouth_tone.FIELDS)
+    low, high = (np.median([m[2] for m in mouth_tone.check((voice, note, tone))[2]]) for note in (48, 72))
+    assert 2.5 < low / high < 7, (low, high)
+    print(f'PASS: mouth tone {low:.0f} ms at C3, {high:.0f} ms at C5; levels',
+          ', '.join(f'{" ".join(k)} {v:.0f} dB' for k, v in medians.items()))
+
+
 if __name__ == '__main__':
     test_serialization()
     test_documents()
     test_example_characters()
     test_families()
     test_coherence()
+    test_mouth_tone()

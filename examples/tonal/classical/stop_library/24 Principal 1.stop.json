@@ -4940,6 +4940,9 @@
           "chiff_spread_db": 2.0,
           "jet_drive": 1.0,
           "jet_growth": 0.5,
+          "mouth_tone_db": -59.0,
+          "mouth_tone_periods": 20.0,
+          "mouth_tone_slope": 11.0,
           "wander_depth": 0.004,
           "wander_rate_hz": 1.6,
           "wind_pitch_cents": 0.55

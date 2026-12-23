@@ -12,7 +12,8 @@ CHARACTER_ORDER = (('formant_hz', 0.), ('formant_slope', 0.), ('formant_gain_db'
                    ('cut_up', .7), ('labium_offset', .1), ('jet_convection', .5),
                    ('jet_growth', .3), ('foot_pressure_rise', 4.), ('mouth_loss', 2.8),
                    ('turbulence', .1), ('mouth_width', .25), ('speaking_mode', 1.),
-                   ('cut_up_slope', 0.), ('node_hole', 0.))
+                   ('cut_up_slope', 0.), ('node_hole', 0.),
+                   ('mouth_tone_periods', 0.), ('mouth_tone_db', -20.), ('mouth_tone_slope', 0.))
 
 
 class NativePipe(NativeHandle):

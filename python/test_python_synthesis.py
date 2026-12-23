@@ -111,6 +111,20 @@ def test_features():
                   flush=True)
 
 
+def test_mouth_tone():
+    """Attack whistle of the jet drive (docs/ATTACK_TRANSIENTS.md), with a quick repetition."""
+    banks, ratios, _ = load_factory_catalog()
+    characters = factory_characters()
+    wind = swing(HELD+RELEASED)
+    gates = ((True, HELD-4000), (False, 1000), (True, 3000), (False, RELEASED))
+    tone = dict(mouth_tone_periods=20., mouth_tone_db=-45., mouth_tone_slope=6.)
+    errors = [compare(f'{name} {note} mouth tone', 'flue', banks['flue', name][note],
+                      sounding_freq(note, ratios['flue', name]),
+                      dict(characters['flue', name], **tone), wind, gates)
+              for name in ('Principal', 'Bourdon', 'Open Flute') for note in (36, 60, 84)]
+    print(f'PASS: {len(errors)} pipes with a mouth tone, worst error {max(errors):.0f} dB', flush=True)
+
+
 def test_factory_voices():
     """Every factory voice with its own character (jet drive included)."""
     banks, ratios, _ = load_factory_catalog()
@@ -352,6 +366,7 @@ def test_block_sizes():
 if __name__ == '__main__':
     test_block_sizes()
     test_features()
+    test_mouth_tone()
     test_factory_voices()
     test_reopening()
     test_reservoirs()

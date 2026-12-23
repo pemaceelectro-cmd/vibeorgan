@@ -1,0 +1,93 @@
+# Transitoires d'attaque : le chiff du jet
+
+Le bruit d'attaque ajouté (`chiff_db`, [CHIFF_VOICING.md](CHIFF_VOICING.md)) est un souffle filtré. Un vrai tuyau à bouche fait autre chose : pendant ses premières périodes, le jet siffle sur la lèvre supérieure, à une fréquence plus haute que la note, puis le tuyau prend le dessus. Les acousticiens appellent ce sifflement « son de bouche » (*mouth tone*). Le modèle de jet (`jet_drive`) peut maintenant le produire lui-même.
+
+## Ce que disent les sources
+
+| Point | Valeurs | Source |
+| --- | --- | --- |
+| Fréquence du son de bouche | tuyau de 513 Hz : 2170, 2710 et 3250 Hz (4,2, 5,3 et 6,3 fois la note) ; viole de Serassi : environ 3500 Hz (7,2 fois) ; bourdon 8' : entre les harmoniques 7 et 8 ; flûte à cheminée : juste sous le 5e | [Castellengo 1999](https://www.lam.jussieu.fr/Membres/Castellengo/publications/1999a1-Flute%20transients%20Analysis.pdf) |
+| Durée du transitoire | environ 20 périodes sur le tuyau de 513 Hz (40 ms) ; en moyenne 25 à 30 périodes pour les flûtes, 50 pour les diapasons, plus de 40 pour les cordes (Keeler 1972, cité) | même article |
+| Effet de la soupape | tuyau de 475 Hz : transitoire de 160, 45 ou 26 ms selon la vitesse d'ouverture ; seuil de parole après 20, 4 ou 2 périodes | [Castellengo 2004](https://www.lam.jussieu.fr/Membres/Castellengo/publications/2004c-Transient_Pressure%20rise%20time-ISMA.pdf) |
+| Durée selon la hauteur | les équations du tuyau gardent la même forme si le temps est compté à l'échelle du tuyau ; la durée se compte donc en périodes | [Fletcher 1976](https://www.phys.unsw.edu.au/music/people/publications/Fletcher1976.pdf) |
+| Graves | attaque d'environ 45 périodes, soit 1 s, pour un Violone à 43,7 Hz | [Pykett, Violone](https://colinpykett.org.uk/violone.htm) |
+| Dents (*nicking*) | elles réduisent le transitoire ; pratique courante seulement à partir du XIXe siècle ; 5 à 6 dents par cm pour un Open Diapason, 12 pour un Salicional, 15 pour une Viole d'orchestre | [Pykett, voicing](https://colinpykett.org.uk/physics-of-voicing-organ-flue-pipes.htm) |
+
+D'où les deux choix de l'harmonisation : la durée est un nombre de périodes, et les voix romantiques, dentelées, n'ont presque pas de son de bouche.
+
+## Le modèle
+
+Le jet traverse la bouche en un temps `crossing`. Sa déviation à la lèvre partage le débit entre l'intérieur et l'extérieur du tuyau. Ce partage repousse le jet à la sortie de la lumière : c'est la boucle d'un son de biseau (*edge tone*).
+
+À chaque échantillon interne, tant que la durée n'est pas écoulée :
+
+```text
+split = tanh(déviation à la lèvre)
+tone  = fenêtre * min(u, 1) * limite * tanh(gain / limite * passe_haut(split))
+eta   = v / u + tone + turbulence      (déviation à la sortie de la lumière)
+```
+
+- Le passe-haut (Butterworth d'ordre 2) est accordé sur un cycle par traversée. Il laisse la fondamentale au tuyau.
+- `gain` donne un gain de boucle de 1,5 à la fréquence où la boucle se referme : le jet siffle seul. Le facteur 1,5 est un choix d'harmonisation, pas une mesure.
+- `limite` fixe l'amplitude. Sans elle, le niveau passait de presque rien à trop fort pour une très petite variation du gain.
+- La fenêtre vaut 1 pendant la première moitié de la durée, puis descend jusqu'à 0. Après, la branche ne s'exécute plus : la note tenue, son accord et son coût de calcul restent ceux d'avant.
+
+La fréquence du sifflement n'est pas imposée. Elle vient du jet, surtout vers 5 fois la note.
+
+## Les réglages d'une voix
+
+| Champ | Plage | Défaut | Rôle |
+| --- | --- | --- | --- |
+| `mouth_tone_periods` | 0 à 100 | 0 (désactivé) | durée en périodes de la note |
+| `mouth_tone_db` | −80 à 20 dB | −20 | force au do4 (261,6 Hz) |
+| `mouth_tone_slope` | −24 à 24 dB/octave | 0 | variation de la force par octave au-dessus du do4 |
+
+Ces champs n'agissent que si `jet_drive` vaut 1. À 0 période, la banque compilée est identique à celle d'une voix sans ces champs. La force est une commande : le niveau entendu dépend du tuyau, et doit être mesuré.
+
+20 périodes durent 306 ms au do2 (65 Hz), 76 ms au do4 et 19 ms au do6.
+
+## Les voix des exemples
+
+`python/mouth_tone.py` mesure chaque voix à bouche des exemples et choisit sa force et sa pente. Le niveau visé est la crête du sifflement par rapport à la fondamentale tenue. Seule compte la puissance que l'attaque sans sifflement n'a pas au même moment : une simple différence des deux signaux compterait aussi le décalage de phase des partiels. Cibles :
+
+| Style | Niveau visé | Durée |
+| --- | --- | --- |
+| `[Classical]` | −20 dB | 20 périodes |
+| sans style | −24 dB | 20 périodes |
+| `[Romantic]` | −34 dB | 14 périodes |
+
+Ces cibles sont des choix d'écoute, à valider à l'oreille. L'ajustement est refusé si, sur une note jouable de 24 à 108, à la pression nominale ou à ±6 %, le niveau tenu bouge de plus de 0,3 dB ou si la fondamentale parle plus tard de plus de 10 % et 1,5 ms. Une voix pour laquelle aucun réglage ne convient n'a pas de son de bouche.
+
+Niveau mesuré du sifflement, médiane sur les notes (force au do4, pente) :
+
+| Voix | `[Classical]` | `[Romantic]` |
+| --- | --- | --- |
+| Principal | −21 dB (−50 dB, +10,5 dB/octave) | −36 dB (−71 dB, +15,0 dB/octave) |
+| Octave | −19 dB (−55 dB, +12,5 dB/octave) | −36 dB (−73 dB, +15,0 dB/octave) |
+| Principal Bass | −20 dB (−43 dB, +8,0 dB/octave) | −34 dB (−64 dB, +15,0 dB/octave) |
+| Bourdon | −23 dB (−35 dB, +8,0 dB/octave) | −36 dB (−35 dB, +8,0 dB/octave) |
+| Subbass | −24 dB (−33 dB, +5,5 dB/octave) | −41 dB (−26 dB, +6,0 dB/octave) |
+| Open Flute | −22 dB (−32 dB, +5,0 dB/octave) | −34 dB (−34 dB, +2,5 dB/octave) |
+| Flute 4 | −23 dB (−33 dB, +6,5 dB/octave) | −39 dB (−35 dB, +4,5 dB/octave) |
+| Gambe | −21 dB (−78 dB, +15,0 dB/octave) | aucun |
+| Salicional | −24 dB (−58 dB, +6,5 dB/octave) | aucun |
+| Quintadena16 | −28 dB (−25 dB, +8,0 dB/octave) | −42 dB (−31 dB, +8,5 dB/octave) |
+
+Sans son de bouche : `Chamber Dulciana [Romantic]`, `Gambe`, `Gambe [Romantic]`, `Gambe4 [Romantic]`, `Gross Quint 10 2/3`, `Gross Quint 10 2/3 [Romantic]`, `Quint 5 1/3 [Romantic]`, `Salicional`, `Salicional [Romantic]`. Le jet des cordes romantiques est trop près d'un autre régime ; leurs dents serrées le suppriment de toute façon.
+
+Commandes, depuis `python/` :
+
+```text
+python mouth_tone.py            # mesure et ajuste, écrit mouth_tone.json
+python mouth_tone.py --check    # contrôle toutes les notes de la table
+python pipe_character.py        # copie la table dans les exemples
+```
+
+Relancer les trois après un changement du modèle de jet ou des valeurs de `JET_FAMILIES`.
+
+## Limites
+
+- Les documents qui contiennent ces champs ne s'ouvrent pas dans les versions 0.7.4 et antérieures.
+- Le sifflement varie d'une attaque à l'autre et d'une note à l'autre, comme dans un vrai tuyau, mais les écarts entre tuyaux voisins restent plus petits que sur les enregistrements.
+- L'extrême aigu siffle moins que la cible, et rien du tout quand la fréquence dépasserait la plage du calcul.
+- La vitesse d'ouverture de la soupape ne change pas le sifflement : la touche n'a pas de vélocité dans le moteur.

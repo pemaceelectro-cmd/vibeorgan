@@ -26,6 +26,7 @@ measurements of a named instrument. Run this module to apply them to the
 examples and the factory catalogue; it is idempotent.
 """
 import argparse
+import functools
 import json
 import math
 import re
@@ -191,6 +192,12 @@ def split_register(register):
     return (match[1], match[2].lower()) if match else (register, None)
 
 
+@functools.cache
+def _mouth_tones():
+    """Mouth tone of each flue register, measured and fitted by mouth_tone.py."""
+    return json.loads((ROOT / 'mouth_tone.json').read_text(encoding='utf-8'))
+
+
 def character_for(kind, register):
     """Factory character for a voice register; {} keeps the voice unchanged."""
     base, style = split_register(register)
@@ -200,6 +207,8 @@ def character_for(kind, register):
         character = dict(FAMILIES.get(base, {}), **(JET_FAMILIES.get(base, {}) if JET_ENABLED else {}))
         if style in STYLE_CHIFF_DB and 'chiff_db' in character:
             character['chiff_db'] = max(-12., character['chiff_db'] + STYLE_CHIFF_DB[style])
+    if kind == 'flue' and character.get('jet_drive'):
+        character.update(_mouth_tones().get(register, {}))
     if kind != 'flue':
         character.pop('wind_pitch_cents', None)
         for key in CHIFF_KEYS:

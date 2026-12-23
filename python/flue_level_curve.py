@@ -28,12 +28,13 @@ def target_db(key):
 def voice_key(multiplier, values, character=None):
     """Identity of a voice's acoustic content, as stored in documents. A jet-drive voice
     (docs/jet_drive/04_VOICING.md) also depends on its character; other voices keep the
-    key of their bank alone."""
+    key of their bank alone. The mouth tone ends before the held note, so it does not count."""
     # 12 significant digits: the last bits of a generated value differ from one platform
     # (NumPy, libm) to another, and the same voice must keep the same key everywhere.
     content = (float(multiplier), [[float(f'{float(v):.12g}') for v in row] for row in values])
     if character and character.get('jet_drive'):
-        content += (sorted((k, float(v)) for k, v in character.items()),)
+        content += (sorted((k, float(v)) for k, v in character.items()
+                           if not k.startswith('mouth_tone_')),)
     return hashlib.sha1(repr(content).encode()).hexdigest()
 
 

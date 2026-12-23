@@ -243,6 +243,8 @@ int main(int argc, char **argv) {
         expectFailure(withCharacter({{"mouth_width", .5}}), "mouth width");
         expectFailure(withCharacter({{"speaking_mode", 1.5}}), "speaking mode");
         expectFailure(withCharacter({{"speaking_mode", 4}}), "speaking mode range");
+        expectFailure(withCharacter({{"mouth_tone_periods", 101}}), "mouth tone length");
+        expectFailure(withCharacter({{"mouth_tone_db", 21}}), "mouth tone strength");
         expectFailure(withCharacter({{"cut_up_slope", .6}}), "cut-up slope");
         expectFailure(withCharacter(Json::array()), "non-object character");
 

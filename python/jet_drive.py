@@ -24,7 +24,8 @@ from pipe_runtime import release_limits, xorshift
 # Character fields read here, with their defaults (OrganSchema.h).
 CHARACTER_DEFAULTS = dict(
     jet_height=.35, cut_up=.7, labium_offset=.1, jet_convection=.5, jet_growth=.3, foot_pressure_rise=4., mouth_loss=2.8,
-    turbulence=.1, mouth_width=.25, speaking_mode=1., cut_up_slope=0., node_hole=0.)
+    turbulence=.1, mouth_width=.25, speaking_mode=1., cut_up_slope=0., node_hole=0.,
+    mouth_tone_periods=0., mouth_tone_db=-20., mouth_tone_slope=0.)
 # Engine parameters that the preparation depends on.
 PARAMETERS = ('pressure', 'jetRatio', 'jetOffset', 'lengthRatio', 'closed', 'boreDiameter',
               'boreTaper', 'noiseAttack', 'noiseSustain', 'windAttack', 'windRelease',
@@ -35,6 +36,7 @@ RHO, C0, CD = 1.2, 343., .9
 C_REF, P_REF, TOE = .4, 750., .5           # reference convection ratio, wind (Pa), toe loss
 TURBULENCE_SCALE, OUTPUT_PA = .05, 500.
 MOUTH_INERTIA, MOUTH_END = 1., .6133
+TONE_LOOP, TONE_DAMPING = 1.5, 1.41421356237309505   # mouth tone: loop gain, high-pass
 WALL_LOSS, RADIATION_LOSS, STOPPED_RADIATION_LOSS = 2., 3., 1.
 TOE_ROOT, SMOOTH, JET_FLOOR, FOOT_QUIET = .70710678118654752, 1e-4, .05, 2e-4
 RING, RING_FADE = .6, .15                  # longest ring-down and its fade (s)
@@ -42,12 +44,12 @@ WIND_LEVEL = .7                            # level ~ wind ** WIND_LEVEL
 MAX_SLOTS = 1 << 18
 
 # Indices of the float state, the integer state and the coefficients.
-PRESSURE, CROSSED, LOWPASS, ENTERING, VELOCITY, RADIATED, SPEED, SPEED_STEP, SPEED_TARGET = range(9)
-COUNT, EMITTED, FOOT_LEFT, FOOT_NEXT, BORE_POS, HOLE_POS, RNG = range(7)
+PRESSURE, CROSSED, LOWPASS, ENTERING, VELOCITY, RADIATED, SPEED, SPEED_STEP, SPEED_TARGET, TONE_LEFT, TONE_1, TONE_2 = range(12)
+COUNT, EMITTED, FOOT_LEFT, FOOT_NEXT, BORE_POS, HOLE_POS, RNG, TONE_GATE = range(8)
 (K_CROSSING, K_AMP, K_OFFSET, K_SOURCE, K_Z, K_MASS, K_LOSS, K_BAND, K_FOOT, K_TURBULENCE,
  K_OUTPUT, K_ATTENUATION, K_HOLE, K_RADIATION, K_POLE, K_CHEST, K_FOOT_STEP, K_RELEASE_DAMP,
  K_HOLE_K, K_HOLE_FRAC, K_CLOSED, K_NOISE, K_LEVEL, K_WA, K_WD, K_WS, K_WR, K_CA, K_CD, K_CS,
- K_CR) = range(31)
+ K_CR, K_TONE_GAIN, K_TONE_LIMIT, K_TONE_LENGTH, K_TONE_A1, K_TONE_A2, K_TONE_A3) = range(37)
 
 
 def uses_jet(engine):
@@ -242,7 +244,8 @@ def _mouth(amplitude, amp, offset, drag_loss, z, y, g, low):
 @njit(cache=True)
 def _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag_loss, band,
           radiation, pole, attenuation):
-    """Bore round trip (samples) that puts the held regime at the pitch f."""
+    """Bore round trip (samples) that puts the held regime at the pitch f, and the amplitude
+    of the mouth velocity in that regime."""
     om = 2*math.pi*fr/rate
     e = cmath.exp(-1j*om)
     loss = (lb[0] + lb[1]*e + lb[2]*e*e)/(1. + la[1]*e + la[2]*e*e)
@@ -271,7 +274,41 @@ def _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag_l
                                      source, z, mass, drag_loss, band, radiation, pole, attenuation)
         if balanced >= 3 and abs(balanced - bore) < .05*nominal:
             bore = balanced
-    return bore
+    return bore, amplitude
+
+
+def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole):
+    """Feedback of the lip on the jet during the attack, as mouthTone in PipeCompiler.cpp:
+    gain, amplitude limit, length (internal samples) and high-pass coefficients."""
+    off = (0., 1., 0., 0., 0., 0.)
+    if c['mouth_tone_periods'] <= 0 or held <= 0 or 2*crossing > .45:
+        return off
+    lp, corner = band/(1+band), math.tan(math.pi*min(.45, crossing))
+
+    def low(om):
+        return lp/(1. - (1-lp)*cmath.exp(-1j*om))
+
+    def highpass(om):
+        s = 1j*math.tan(om/2)/corner
+        return s*s/(s*s + math.sqrt(2.)*s + 1.)
+
+    lo, hi = .5, 2.
+    for _ in range(40):
+        mid = .5*(lo+hi)
+        om = 2*math.pi*mid*crossing
+        if cmath.phase(highpass(om)) - 2*math.pi*(mid-1) + cmath.phase(low(om)) > 0:
+            lo = mid
+        else:
+            hi = mid
+    om = math.pi*(lo+hi)*crossing
+    e = cmath.exp(-1j*om)
+    jet = amp*(1 - math.tanh(offset)**2)*abs(low(om))
+    y = mass*(1. - e) + radiation*(1. - e)/(1. - pole*e)
+    mouth = jet*source*abs((1. - e)/(z + y))
+    db = _clamp(c['mouth_tone_db'] + c['mouth_tone_slope']*math.log2(f/261.6255653), -80., 20.)
+    a1 = 1/(1 + corner*(corner + TONE_DAMPING))
+    return (TONE_LOOP/(jet*abs(highpass(om))), 10**(db/20)*held/mouth,
+            c['mouth_tone_periods']*rate/f, a1, corner*a1, corner*corner*a1)
 
 
 class JetCoefficients:
@@ -325,8 +362,9 @@ def prepare(sr, factor, f, values, character, register, note):
     drag = CD*CD*c['mouth_loss']
     band = u0/h/rate
     foot = 2*TOE/((1+TOE)*c['foot_pressure_rise']*.001*rate)
-    bore = _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag, band,
-                 radiation, pole, attenuation)
+    bore, held = _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag, band,
+                       radiation, pole, attenuation)
+    tone = _mouth_tone(c, fr, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole)
 
     period = 1000/f
     wind = (_clamp(period*2, 3, 30)*.001*p['windAttack'], _clamp(period*3, 5, 60)*.001*p['windDecay'],
@@ -345,7 +383,7 @@ def prepare(sr, factor, f, values, character, register, note):
         TURBULENCE_SCALE*c['turbulence'], amp*p0/OUTPUT_PA*4*width, attenuation, c['node_hole'],
         radiation, pole, 1/max(.05, p['windSustain']), _clamp(int(rise/16), 1, 8), release_damp,
         int(half), half - int(half), closed, attack*p['excitationScale'], p['outputLevel'],
-        *wind, *chiff), dtype=float)
+        *wind, *chiff, *tone), dtype=float)
     out.b, out.a, out.bore = lb, la, bore
     out.bore_size = _power_of_two(math.ceil(bore) + 6, 16)
     out.bore_k, out.bore_c = delay_coefficients(bore, out.bore_size)
@@ -384,6 +422,13 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
     pressure, crossed, lowpass, entered = s[PRESSURE], s[CROSSED], s[LOWPASS], s[ENTERING]
     velocity, radiated = s[VELOCITY], s[RADIATED]
     speed, speed_step, speed_target = s[SPEED], s[SPEED_STEP], s[SPEED_TARGET]
+    # Mouth tone: started by the key, off after its length.
+    if gate and not i[TONE_GATE]:
+        s[TONE_LEFT], s[TONE_1], s[TONE_2] = k[K_TONE_LENGTH], 0., 0.
+    i[TONE_GATE] = 1 if gate else 0
+    tone_left, tone_1, tone_2 = s[TONE_LEFT], s[TONE_1], s[TONE_2]
+    tone_limit, tone_length = k[K_TONE_LIMIT], k[K_TONE_LENGTH]
+    a1, a2, a3 = k[K_TONE_A1], k[K_TONE_A2], k[K_TONE_A3]
     for frame in range(len(level)):
         if not gate:
             if tail <= 0:
@@ -439,7 +484,16 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
             wc = band*u
             lowpass += wc/(1+wc)*(deflection - lowpass)
             # Flow split at the labium and its time derivative, the jet-drive source.
-            entering = u*(1 + fast_tanh(amp*lowpass - offset + breath))
+            split = fast_tanh(amp*lowpass - offset + breath)
+            entering = u*(1 + split)
+            tone = 0.
+            if tone_left > 0:
+                x = split - tone_2
+                lows, base = a1*tone_1 + a2*x, tone_2 + a2*tone_1 + a3*x
+                tone_1, tone_2 = 2*lows - tone_1, 2*base - tone_2
+                tone = (min(1., 2*tone_left/tone_length)*min(u, 1.)*tone_limit
+                        * fast_tanh(k[K_TONE_GAIN]/tone_limit*(split - TONE_DAMPING*lows - base)))
+                tone_left -= 1
             source = k[K_SOURCE]*(entering - entered)
             entered = entering
             # Returning wave of the bore.
@@ -463,7 +517,7 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
             velocity = mouth
             bore[pos] = impedance*mouth + incoming
             pos = (pos+1) & bore_mask
-            etas[at] = mouth/max(u, JET_FLOOR) + k[K_TURBULENCE]*min(u, 1.)*xorshift(i, RNG)
+            etas[at] = mouth/max(u, JET_FLOOR) + tone + k[K_TURBULENCE]*min(u, 1.)*xorshift(i, RNG)
             count += 1
             out[n] = fast_tanh(filter_tick(filter_tick(k[K_OUTPUT]*mouth, b, a, z, 2), b, a, z, 3))*k[K_LEVEL]
     i[COUNT], i[EMITTED] = count, emitted
@@ -471,6 +525,7 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
     s[PRESSURE], s[CROSSED], s[LOWPASS], s[ENTERING] = pressure, crossed, lowpass, entered
     s[VELOCITY], s[RADIATED] = velocity, radiated
     s[SPEED], s[SPEED_STEP], s[SPEED_TARGET] = speed, speed_step, speed_target
+    s[TONE_LEFT], s[TONE_1], s[TONE_2] = tone_left, tone_1, tone_2
 
 
 class JetPipe:
@@ -480,7 +535,7 @@ class JetPipe:
 
     def __init__(self, compact=False):
         self.compact = compact
-        self.s, self.i = np.zeros(9), np.zeros(7, dtype=np.int64)
+        self.s, self.i = np.zeros(12), np.zeros(8, dtype=np.int64)
         self.env, self.z = np.zeros((2, 4)), np.zeros((4, 2))
         self.b, self.a = np.zeros((4, 3)), np.zeros((4, 3))
         self.bore = self.phases = self.etas = self.hole = np.zeros(0)

@@ -98,6 +98,12 @@ struct Pipe {
         // p_rad[n] = radiation * (v[n] - v[n - 1]) + radiationPole * p_rad[n - 1].
         // Zero for the legacy coupling, which keeps the mouth radiation in BoreLoss.
         double radiation = 0, radiationPole = 0;
+        // Mouth tone of the attack (docs/ATTACK_TRANSIENTS.md): feedback gain, amplitude limit
+        // and length in internal samples (0 = off), high-pass coefficients (one cycle per
+        // mouth crossing), then its state: samples left, key state, filter memory.
+        double toneGain = 0, toneLimit = 0, toneLength = 0, toneA1 = 0, toneA2 = 0, toneA3 = 0;
+        double toneLeft = 0, tone1 = 0, tone2 = 0;
+        bool toneGate = false;
         // Chest pressure scale: the wind envelope divided by its held level.
         double chest = 1;
         // Per internal sample: accumulated convection phase (mouth crossings) and
@@ -141,11 +147,15 @@ struct Pipe {
             footLeft = 0;
             footNext = 1;
             speed = speedStep = speedTarget = 0;
+            toneLeft = tone1 = tone2 = 0;
+            toneGate = false;
         }
     } jd;
     // Foot model: toe loss (A_jet / A_toe)^2, its square root, and the smoothing
     // of sign(x) sqrt(|x|) near zero (normalised pressure).
     static constexpr double JetToe = .5, JetToeRoot = .70710678118654752, JetSmooth = 1e-4;
+    // Damping of the mouth-tone high-pass (Butterworth).
+    static constexpr double ToneDamping = 1.41421356237309505;
     // Lowest jet velocity used to convert the mouth velocity into a deflection.
     static constexpr double JetFloor = .05;
     // Largest foot pressure change per internal sample (normalised) still integrated
@@ -340,8 +350,11 @@ struct Pipe {
             const double cents = r.real(-5, 5);
             windPitch = reed ? 0. : .5 * cents / 2.1;
         }
-        // Jet record: 0 none, 1 jet drive, 2 jet drive with the impedance coupling.
-        const int jetRecord = jetDriveRecord ? r.integer(0, 2) : 0;
+        // Jet record: 0 none, 1 jet drive, 2 jet drive with the impedance coupling; 3 and 4
+        // the same with a mouth tone.
+        const int jetFlag = jetDriveRecord ? r.integer(0, 4) : 0;
+        const bool mouthTone = jetFlag > 2;
+        const int jetRecord = mouthTone ? jetFlag - 2 : jetFlag;
         if (jetRecord) {
             if (reed)
                 r.fail();
@@ -366,6 +379,15 @@ struct Pipe {
                 // Passive by construction: a positive gain and a stable pole.
                 jd.radiation = r.real(1e-12, 1e9);
                 jd.radiationPole = r.real(-.999999, .999999);
+            }
+            if (mouthTone) {
+                jd.toneGain = r.real(0, 1e9);
+                jd.toneLimit = r.real(1e-12, 1e9);
+                jd.toneLength = r.real(0, 1e9);
+                const double g = std::tan(3.14159265358979323846 * std::min(.45, jd.crossing));
+                jd.toneA1 = 1 / (1 + g * (g + ToneDamping));
+                jd.toneA2 = g * jd.toneA1;
+                jd.toneA3 = g * jd.toneA2;
             }
             r.allocate(std::size_t(n) * sizeof(JetDrive::Slot));
             jd.slots.assign(n, JetDrive::Slot{});
@@ -559,7 +581,28 @@ struct Pipe {
         // attack noise deflects the jet.
         jd.delay = double(jd.count - jd.emitted) - t;
         jd.deflection = jd.amp * jd.lowpass - jd.offset + breath;
-        const double entering = u * (1 + fastTanh(jd.deflection));
+        const double split = fastTanh(jd.deflection);
+        const double entering = u * (1 + split);
+        // Mouth tone: while the pipe starts to speak, the flow split at the lip pushes the jet
+        // back at the flue exit (edge tone), limited in amplitude. Full during the first half
+        // of its length, then faded out: the held note is that of the pipe alone.
+        if (gate != jd.toneGate) {
+            jd.toneGate = gate;
+            if (gate) {
+                jd.toneLeft = jd.toneLength;
+                jd.tone1 = jd.tone2 = 0;
+            }
+        }
+        double tone = 0;
+        if (jd.toneLeft > 0) {
+            const double x = split - jd.tone2, low = jd.toneA1 * jd.tone1 + jd.toneA2 * x,
+                         base = jd.tone2 + jd.toneA2 * jd.tone1 + jd.toneA3 * x;
+            jd.tone1 = 2 * low - jd.tone1;
+            jd.tone2 = 2 * base - jd.tone2;
+            tone = std::min(1., 2 * jd.toneLeft / jd.toneLength) * std::min(u, 1.) * jd.toneLimit *
+                   fastTanh(jd.toneGain / jd.toneLimit * (split - ToneDamping * low - base));
+            jd.toneLeft -= 1;
+        }
         const double source = jd.source * (entering - jd.entering);
         jd.entering = entering;
         // Mouth junction: p+ + p- = p_mouth, v = (p+ - p-) / z, with the mouth
@@ -593,7 +636,7 @@ struct Pipe {
         jd.velocity = mouth;
         bore.write(jd.z * mouth + incoming);
         // Deflection at the flue exit for the next crossings, with jet turbulence.
-        slot[at].eta = mouth / std::max(u, JetFloor) + jd.turbulence * std::min(u, 1.) * noise();
+        slot[at].eta = mouth / std::max(u, JetFloor) + tone + jd.turbulence * std::min(u, 1.) * noise();
         ++jd.count;
         // The attack noise is heard through the jet only (deflection above): adding it
         // to the output as well would count it twice.

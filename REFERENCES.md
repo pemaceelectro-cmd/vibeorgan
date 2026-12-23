@@ -90,6 +90,8 @@ Code: `python/generic_organs.py`, `tonal_styles.py`, `style_levels.py`, `reed_le
   ([colinpykett.org.uk](https://www.colinpykett.org.uk/)); the stop encyclopedia
   [organstops.com](https://www.organstops.com/); N. Fletcher's spectra
   ([UNSW](https://phys.unsw.edu.au/music/sound.spectrum.html)).
+- **Attack transients.** M. Castellengo (1999, 2004), N. Fletcher (1976) and C. Pykett; links and
+  values in [ATTACK_TRANSIENTS.md](docs/ATTACK_TRANSIENTS.md).
 - Documents: [CHARACTER_RESEARCH.md](docs/CHARACTER_RESEARCH.md),
   [TONAL_RESEARCH.md](docs/TONAL_RESEARCH.md) (classical and romantic profiles),
   [FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md),

@@ -39,6 +39,12 @@ inline constexpr CharacterBound character[] = {
     // that have a pressure maximum there (the odd ones, the fundamental included) and
     // leaves the even ones, which have a node there: 0.5 suppresses the odd modes.
     {"node_hole", 0, .5, 0, true},
+    // Mouth tone (docs/ATTACK_TRANSIENTS.md): the jet whistles on the upper lip while the pipe
+    // starts to speak. mouth_tone_periods: its length in periods of the sounding pitch (0 =
+    // off). mouth_tone_db: its strength at C4, relative to the held fundamental, and
+    // mouth_tone_slope the change per octave above C4 (dB).
+    {"mouth_tone_periods", 0, 100, 0, true}, {"mouth_tone_db", -80, 20, -20, true},
+    {"mouth_tone_slope", -24, 24, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 10},

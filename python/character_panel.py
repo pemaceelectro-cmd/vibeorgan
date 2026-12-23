@@ -57,6 +57,20 @@ FIELDS = (
      'resonances with a pressure maximum there, the fundamental and the odd ones, and leaves '
      'the even ones: 0.5 suppresses the odd resonances, so the pipe speaks its octave. '
      'Use it with speaking mode 2.' + _JET_NOTE),
+    ('mouth_tone_periods', 'Mouth tone length (periods, 0 = off)', 0., 100., 0., True, JET, 0.,
+     'Chiff made by the jet itself: at the start of the note the flow at the upper lip pushes '
+     'the jet back at the flue, and the jet whistles near the fifth partial until the pipe '
+     'takes over. The length is in periods of the note, so a low pipe whistles longer than a '
+     'high one: 20 periods are 76 ms at C4, 19 ms at C6. 0 turns it off. The held note does '
+     'not change.' + _JET_NOTE),
+    ('mouth_tone_db', 'Mouth tone strength at C4 (dB)', -80., 20., -20., True, JET, 0.,
+     'Drive of the mouth tone, at C4. How loud the whistle comes out depends on the pipe; too '
+     'strong a drive can delay the speech or throw the pipe into another regime. The examples '
+     'aim at 20 dB below the held fundamental for Classical voices and 34 dB for Romantic '
+     'ones.' + _JET_NOTE),
+    ('mouth_tone_slope', 'Mouth tone slope (dB per octave)', -24., 24., 0., True, JET, 0.,
+     'Change of the mouth tone strength per octave above C4. Bass pipes whistle more easily, '
+     'so the examples use positive slopes (weaker in the bass).' + _JET_NOTE),
     ('jet_height', 'Jet thickness (h / cut-up)', .05, 1., .35, True, JET, 0.,
      'Flue (windway) thickness relative to the cut-up, typically 0.15 to 0.5. A relatively '
      'thick jet follows only slow deflections, which steadies narrow pipes (strings 0.7); a '

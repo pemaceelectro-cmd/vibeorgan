@@ -2,6 +2,8 @@
 // flue start, hold and stop; the held pitch is in tune; zero wind is silent,
 // strong wind and fast re-attacks stay finite; jet_drive = 0 keeps the original
 // loop sample for sample; the output is deterministic; invalid flags are refused.
+// Mouth tone (docs/ATTACK_TRANSIENTS.md): absent by default, it whistles above the
+// fundamental for a number of periods, then leaves the held note alone.
 #include "OrganDocument.h"
 #include "ScopedDenormals.h"
 #include "dsp/PipeModel.h"
@@ -38,18 +40,25 @@ std::vector<double> character(double jet) {
     return {0, 0, 0, 4, 0, 1.5, 1, 0, 0, 0, 0, 1, jet, .35, .7, .1, .5, .3, 4, 2.8, .1};
 }
 
-Pipe make(std::array<double, 36> row, double f, double jet, int count = 21) {
+std::string compile(std::array<double, 36> row, double f, const std::vector<double> &values,
+                    int count) {
     // A narrower bore for higher notes (scale of the example voices).
     row[BoreDiameter] *= std::pow(261.6256 / f, .75);
-    const auto values = character(jet);
-    std::istringstream input(organ::compilePipe("flue", row.data(), int(row.size()), f,
-                                                values.data(), count));
+    return organ::compilePipe("flue", row.data(), int(row.size()), f, values.data(), count);
+}
+
+Pipe open(const std::string &bank) {
+    std::istringstream input(bank);
     organ::detail::Reader reader{input};
     Pipe p;
     p.read(reader, Rate, 1, true, false, true, true);
     p.rng = 12345;
     p.seedWander();
     return p;
+}
+
+Pipe make(const std::array<double, 36> &row, double f, double jet, int count = 21) {
+    return open(compile(row, f, character(jet), count));
 }
 
 // Gate handling of vo_pipe_render: a silent pipe is reset at the note-on, a
@@ -159,6 +168,40 @@ void pipeCase(const char *name, const std::array<double, 36> &row, double f) {
     check(!a.jd.on && render(a, .3, true) == render(b, .3, true), label + "original loop kept");
     std::cout << label << "level " << 20 * std::log10(level) << " dB, " << cents << " cents\n";
 }
+// Mouth tone: an open pipe with and without the whistle of the attack.
+void mouthTone(double f, double strength) {
+    const std::string label = "mouth tone " + std::to_string(int(f)) + " Hz: ";
+    constexpr double periods = 20;
+    auto values = character(1);
+    const std::string plain = compile(principal, f, values, 21);
+    values.insert(values.end(), {.25, 1, 0, 0}); // mouth_width to node_hole, defaults
+    values.insert(values.end(), {0, strength, 3});
+    check(compile(principal, f, values, 28) == plain, label + "0 periods leaves the bank alone");
+    check(compile(principal, f, values, 25) == plain, label + "older callers");
+    values[25] = periods;
+    const std::string toned = compile(principal, f, values, 28);
+    check(toned != plain, label + "written in the bank");
+    auto a = open(plain), b = open(toned);
+    check(a.jd.toneLength == 0 && b.jd.toneLength > 0, label + "read from the bank");
+    const auto x = render(a, 1.5, true), y = render(b, 1.5, true);
+    check(finite(y), label + "finite");
+    // The added sound: present during the attack, gone from the held note.
+    std::vector<double> added(x.size());
+    for (std::size_t i = 0; i < x.size(); ++i)
+        added[i] = y[i] - x[i];
+    const double held = rms(x, 1.1, 1.5), during = rms(added, 2 / f, periods / f);
+    check(during > .003 * held, label + "heard in the attack");
+    check(during < held, label + "below the note");
+    check(std::abs(20 * std::log10(rms(y, 1.1, 1.5) / held)) < .1, label + "held level kept");
+    const double cents = 1200 * std::log2(pitch(y, 1.1, 1.5, f) / pitch(x, 1.1, 1.5, f));
+    check(std::abs(cents) < .2, label + "held pitch kept");
+    check(b.jd.toneLeft <= 0, label + "off after its length");
+    // A quick re-attack whistles again and stays finite.
+    render(b, .02, false);
+    const auto again = render(b, .3, true);
+    check(finite(again) && rms(again, .2, .3) > .3 * held, label + "re-attack");
+    std::cout << label << "attack " << 20 * std::log10(during / held) << " dB\n";
+}
 } // namespace
 
 int main() {
@@ -168,6 +211,8 @@ int main() {
             pipeCase("open", principal, f);
         for (double f : {65.40639, 261.6256, 1046.502})
             pipeCase("stopped", bourdon, f);
+        for (double f : {130.8128, 261.6256, 1046.502})
+            mouthTone(f, -45);
         // The flag is 0 or 1.
         bool refused = false;
         try {

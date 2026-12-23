@@ -38,5 +38,9 @@ Dans les tuyaux bouchés, le jet répond à la douzième avec sa propre phase. L
 
 Détails et mesures : [PIPE_CHARACTER.md](PIPE_CHARACTER.md), section « Attack transient ».
 
+## Le sifflement du jet
+
+Le bruit d'attaque décrit ici est un souffle ajouté. Le son de bouche, produit par le jet lui-même, est décrit dans [ATTACK_TRANSIENTS.md](ATTACK_TRANSIENTS.md). Les valeurs de `chiff_db` n'ont pas changé.
+
 ## Validation
 188 fichiers JSON ou .organ modifiés (187 exemples et la banque usine), 636 banques de tuyaux à bouche, 81 408 lignes de paramètres, y compris les copies incorporées dans les jeux et orgues. Le produit `noiseAttack * noiseSustain` est identique sur chaque ligne. Les 26 presets usine ont été validés par le chargeur Python. Comparaison de synthèse Python à 48 kHz, MIDI 69, graine 42, une seconde de mise en régime puis une seconde mesurée : 18/18 jeux à bouche, variation fréquentielle maximale 0,005158 cent. La totalité des notes n'a pas été resynthétisée, ni la compilation iPlug2 effectuée. L'écoute réelle et le délai d'établissement de chaque tuyau restent à vérifier.

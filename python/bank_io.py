@@ -44,6 +44,9 @@ CHARACTER_BOUNDS = {
     'speaking_mode': (1., 3.),       # resonance the pipe speaks on (2: harmonic flute octave)
     'cut_up_slope': (-.5, .5),       # cut-up x (f / C4)^-slope above C4 (treble cut lower)
     'node_hole': (0., .5),           # share drained by a hole at mid-length (harmonic flutes)
+    'mouth_tone_periods': (0., 100.),  # jet whistle of the attack: length in periods; 0 = off
+    'mouth_tone_db': (-80., 20.),    # its strength at C4, relative to the held fundamental
+    'mouth_tone_slope': (-24., 24.),   # its change in dB per octave above C4
 }
 
 

@@ -83,7 +83,10 @@ const std::map<std::string, std::string> characterLabels = {
     {"jet_growth", "Jet growth (alpha_i h)"},
     {"foot_pressure_rise", "Foot pressure rise (ms)"},
     {"mouth_loss", "Mouth loss (1 / alpha_vc^2)"},
-    {"turbulence", "Jet turbulence (0 to 1)"}};
+    {"turbulence", "Jet turbulence (0 to 1)"},
+    {"mouth_tone_periods", "Mouth tone length (periods, 0 = off)"},
+    {"mouth_tone_db", "Mouth tone strength at C4 (dB)"},
+    {"mouth_tone_slope", "Mouth tone slope (dB per octave)"}};
 
 const std::vector<std::pair<std::string, std::vector<std::string>>> characterSections = {
     {"Pipe character (whole voice)",
@@ -92,7 +95,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>> characterSec
       "chiff_spread_db", "fundamental_lock"}},
     {"Air jet (jet drive, whole voice)",
      {"jet_drive", "mouth_width", "cut_up", "cut_up_slope", "jet_height", "speaking_mode",
-      "node_hole"}},
+      "node_hole", "mouth_tone_periods", "mouth_tone_db", "mouth_tone_slope"}},
     {"Air jet, advanced",
      {"labium_offset", "jet_convection", "jet_growth", "foot_pressure_rise", "mouth_loss",
       "turbulence"}}};
@@ -135,6 +138,20 @@ std::string characterTip(const std::string& name) {
          "resonances with a pressure maximum there (the fundamental and the odd ones) and leaves "
          "the even ones: 0.5 suppresses the odd resonances, so the pipe speaks its octave. Use "
          "it with speaking mode 2." + jetOnly},
+        {"mouth_tone_periods",
+         "Chiff made by the jet itself: at the start of the note the flow at the upper lip "
+         "pushes the jet back at the flue, and the jet whistles near the fifth partial until the "
+         "pipe takes over. The length is in periods of the note, so a low pipe whistles longer "
+         "than a high one: 20 periods are 76 ms at C4, 19 ms at C6. 0 turns it off. The held "
+         "note does not change." + jetOnly},
+        {"mouth_tone_db",
+         "Drive of the mouth tone, at C4. How loud the whistle comes out depends on the pipe; "
+         "too strong a drive can delay the speech or throw the pipe into another regime. The "
+         "examples aim at 20 dB below the held fundamental for Classical voices and 34 dB for "
+         "Romantic ones." + jetOnly},
+        {"mouth_tone_slope",
+         "Change of the mouth tone strength per octave above C4. Bass pipes whistle more easily, "
+         "so the examples use positive slopes (weaker in the bass)." + jetOnly},
         {"speaking_mode",
          "Resonance the pipe is voiced to speak on. 2 is the overblown treble of a harmonic "
          "flute: a double-length pipe sounding its octave, tuned on that regime (the note "
