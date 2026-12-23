@@ -1,12 +1,12 @@
-# VibeOrgan 0.7.4
+# VibeOrgan 0.7.5
 
-VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.7.4 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
+VibeOrgan Studio and MIDI Offline (Python), VibeOrgan CLAP, VST3 and standalone (C++17/iPlug2), VibeOrgan Studio Native (C++17/Tcl-Tk) and the VibeOrgan VPO virtual pipe organ console (C++17/Win32), with Linux ports of VPO and Studio Native (C++17/Qt 6). All use the same self-contained `.organ.json` instrument documents (schema version 6). Project release 0.7.5 is independent of the file schema version. Existing schema identifiers are retained to preserve compatibility with the instrument examples.
 
 Project architecture and operation: [English](docs/README.en.md), [French](docs/README.md) · [Current maintainer guide](docs/MAINTAINER_GUIDE.md) · [References](REFERENCES.md) · [Patents](PATENTS.md)
 
 ## Download
 
-Windows x64 installers: **[VibeOrgan 0.7.4](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.4)** (plug-ins and standalone 0.7.4, Studio 0.7.4, VPO 0.7.4, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.7.4_amd64.deb` and `vibeorgan-studio_0.7.4_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
+Windows x64 installers: **[VibeOrgan 0.7.5](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.5)** (plug-ins and standalone 0.7.5, Studio 0.7.5, VPO 0.7.5, with `SHA256SUMS.txt`). The same release has the Linux x64 Debian packages `vibeorgan-vpo_0.7.5_amd64.deb` and `vibeorgan-studio_0.7.5_amd64.deb` (Debian 13, Ubuntu 24.04 and later; install with `sudo apt install ./<package>.deb`, see [sources/linux/README.md](sources/linux/README.md#debian-packages)). The [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
 
 ## Layout
 - `python/`: editors, DSP, tests and dependencies. The former Python coefficient compiler is retained only as a developer reference in `python/tests/`.
@@ -153,6 +153,12 @@ Each side of each division has its own place in the church, with its own direct 
 Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray et al. 2016): foot pressure, jet velocity, convected jet deflection at the labium and nonlinear mouth losses, coupled to the resonator. Attack transients, mode competition (the octave or twelfth that may lead the fundamental) and the speech of each tonal style come from the jet itself. The model is chosen per voice (`character.jet_drive`); the original loop model remains available and unchanged. Rendering costs 13 to 34 % more CPU than the original loop and about 45 % more memory. See [docs/jet_drive/JET_DRIVE_REPORT.md](docs/jet_drive/JET_DRIVE_REPORT.md) (French). Voices and banks saved by 0.4.0 cannot be opened by earlier releases.
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
+
+## What's new in 0.7.5
+
+- **Chiff made by the jet.** The flue pipes of the examples whistle briefly on the upper lip at the start of a note, as real pipes do. The length is counted in periods, so a low pipe whistles longer than a high one. It is light for the Classical voices, very light for the Romantic ones, and absent from the Romantic strings. Held notes do not change. Three voice fields set it in the Air jet section of the voice editors ([docs/ATTACK_TRANSIENTS.md](docs/ATTACK_TRANSIENTS.md), in French).
+- **New Hautbois.** Its spectrum now has every partial of a conical resonator, instead of the hollow tone of a stopped cylinder ([docs/OBOE_VOICING.md](docs/OBOE_VOICING.md), in French).
+- **Compatibility.** Files of 0.7.4 open unchanged. Files that contain the new fields, including the new example organs, cannot be opened by 0.7.4 and earlier.
 
 ## What's new in 0.7.4
 

@@ -1285,3 +1285,14 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Run the four Windows CTest suites one after another, not side by side.
 - `test_character_panel.py` waits for "Yes" in the dialog "Discard unexported voice edits?".
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.4.md`.
+
+## Release 0.7.5 (2026-12-23)
+
+- User request: a light chiff made by the jet, very light on the symphonic and romantic organs, with
+  a length that follows the pitch; then a release.
+- Engine change in both trees (`PipeCompiler.cpp`, `dsp/PipeModel.h`, three `mouth_tone_*` voice
+  fields) with its Python port; see `docs/ATTACK_TRANSIENTS.md`. The example voices are fitted by
+  `python/mouth_tone.py`. The release also has the new Hautbois of `docs/OBOE_VOICING.md`.
+- 0.7.4 and earlier refuse files that contain the new fields, including the new example organs.
+- MSVC reports one new warning, C4458 at `PipeModel.h:598` (local `x` hides a member); no effect.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.5.md`.

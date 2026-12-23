@@ -531,3 +531,23 @@ example or measured level was changed. The C++, host and Linux checks were not r
 or example file changed after them. Regeneration was checked on Windows only. The dialog of
 `test_character_panel.py` was answered "Yes" by a script. The new timbres were checked by
 measurement, not in a listening test.
+
+## Release 0.7.5 (2026-12-23)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Core tree | `build/core` rebuilt from clean at 0.7.5; `ctest` | 15/15 passed. |
+| Release tree | `build/release` deleted and configured again at 0.7.5; `ctest` | 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank from `organ_compile_test.exe` | 24 passed checks each, 0 failures; the plug-in reports 0.7.5. |
+| VPO tree | `build/vpo` deleted and configured again at 0.7.5; `ctest` | 26/26 passed, including `vibeorgan_vpo_ui`. |
+| Studio Native | `build/studio` rebuilt from clean; `ctest` | 20/20 passed. |
+| Studio Native, voice editor | Editor smoke test, run on the same sources before the version change | The three mouth tone fields show in the Air jet section and accept a value; no Tcl error. |
+| Python | The 33 suites of `run_regression.py --gui`, with its arguments and environment, in parallel lanes; the export of `test_generic_organs.py` spread over processes | 33/33 suites passed. |
+| Older files | Example organs 02 and 03 of 0.7.4 compiled by `organ_compile_test.exe` 0.7.5 | Both open. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.5; `ctest` | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.5_amd64.deb` and `vibeorgan-studio_0.7.5_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.5 | Built with ISCC; not test-installed. |
+
+The CTest suites ran one tree at a time. The project owner listened to a build of the same sources
+before the release and approved the chiff; there was no full listening test of the ten organs. The
+plug-ins were not tried in a DAW.
