@@ -85,9 +85,9 @@ struct JetDrive {
     int record = 1;
     double radiation = 0, radiationPole = 0;
     // Mouth tone (docs/ATTACK_TRANSIENTS.md), written after the rest when toneLength > 0 (record
-    // flag + 2): feedback gain, amplitude limit (jet deflection at the flue), length in
-    // internal samples.
-    double toneGain = 0, toneLimit = 0, toneLength = 0;
+    // flag + 4): feedback gain, amplitude limit (jet deflection at the flue), length in
+    // internal samples, loop phase of the pipe (rad) and share of the turbulence.
+    double toneGain = 0, toneLimit = 0, toneLength = 0, tonePhase = 0, toneFlutter = 0;
 };
 namespace jet {
 constexpr double rho = air::density, c0 = air::soundSpeed, cd = .9;
@@ -112,6 +112,11 @@ constexpr double wallLoss = 2, radiationLoss = 3, stoppedRadiationLoss = 1;
 constexpr double mouthEnd = .6133;
 // Loop gain of the mouth tone: above 1 the jet whistles by itself [voiced].
 constexpr double toneLoop = 1.5;
+// Fixed irregularity of each mouth [voiced]: largest deviation of the loop phase (rad), level
+// (dB) and length (octaves). Share of the turbulence for open and stopped pipes, whose recorded
+// whistles are purer.
+constexpr double tonePhaseSpread = .9, toneDbSpread = 5, toneLengthSpread = .42;
+constexpr double toneFlutterOpen = 1, toneFlutterStopped = .5;
 } // namespace jet
 // Harmonic balance of the held jet-drive regime: the round trip D (samples) that makes
 // the period exactly 1 / f, with the mouth velocity as a Fourier series of K harmonics
@@ -316,13 +321,27 @@ MouthRadiation mouthRadiation(double area, double u0, double rate) {
     return {a, delta, resistance * k / (resistance + k),
             std::clamp((k - resistance) / (k + resistance), -.999, .999)};
 }
+// Fixed deviation (-1 to 1) of a mouth, drawn from the semitone and the bore of the pipe, so that
+// the voice editor and the organ play the same pipe. Mirrored by jet_drive._mouth_spread.
+double mouthSpread(double f, double diameter, std::uint32_t draw) {
+    const auto semitone = std::uint32_t(std::floor(12 * std::log2(f / 440) + 1000.5));
+    const auto bore = std::uint32_t(std::floor(diameter * 100 + .5));
+    std::uint32_t h = (semitone * 16777619u ^ bore) + draw * 0x9e3779b9u;
+    h ^= h >> 16;
+    h *= 0x85ebca6bu;
+    h ^= h >> 13;
+    h *= 0xc2b2ae35u;
+    h ^= h >> 16;
+    return 2 * (h / 4294967296.) - 1;
+}
 // Mouth tone (docs/ATTACK_TRANSIENTS.md): the flow that the jet sends to either side of the
 // upper lip pushes the jet back at the flue exit, one crossing earlier in the loop (edge
 // tone). The loop is the feedback high-pass (one cycle per crossing), the convection delay and
 // the jet band; it closes on the frequency where its phase is one turn. The gain is set for a
 // loop gain of toneLoop there, and the limit so that the free mouth (without the resonator)
 // moves mouthToneDb below the held fundamental, whose velocity amplitude is `held`.
-void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, double held) {
+void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, double held,
+               double diameter, bool closed) {
     if (c.mouthTonePeriods <= 0 || held <= 0)
         return;
     using C = std::complex<double>;
@@ -354,8 +373,12 @@ void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, doubl
     const double mouth = jet * j.source * std::abs((1. - e) / (j.z + y));
     const double db = std::clamp(c.mouthToneDb + c.mouthToneSlope * std::log2(f / 261.6255653), -80., 20.);
     j.toneGain = jet::toneLoop / (jet * std::abs(highpass(om)));
-    j.toneLimit = std::pow(10., db / 20) * held / mouth;
-    j.toneLength = c.mouthTonePeriods * rate / f;
+    j.toneLimit = std::pow(10., (db + jet::toneDbSpread * mouthSpread(f, diameter, 1)) / 20) *
+                  held / mouth;
+    j.toneLength = c.mouthTonePeriods * rate / f *
+                   std::pow(2., jet::toneLengthSpread * mouthSpread(f, diameter, 2));
+    j.tonePhase = jet::tonePhaseSpread * mouthSpread(f, diameter, 3);
+    j.toneFlutter = closed ? jet::toneFlutterStopped : jet::toneFlutterOpen;
 }
 JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed,
                   const ResonatorImpedance &resonator, double attenuation, bool impedance,
@@ -465,7 +488,7 @@ JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed,
     while (size < 8 * tau * rate + 8 && size < capacity)
         size *= 2;
     j.size = size;
-    mouthTone(j, c, fr, rate, amplitude);
+    mouthTone(j, c, fr, rate, amplitude, v.get(note, "boreDiameter"), closed);
     return j;
 }
 }
@@ -723,17 +746,19 @@ void pipe(std::ostream &out, const Voice &v, int note, double f, double gain, in
         out << c.wanderDepth << ' ' << c.wanderRate << ' ' << c.windSensitivity << ' '
             << c.windPitchCents << '\n';
         // Version 7: jet drive flag (1, or 2 with the impedance coupling), then its
-        // coefficients (see Pipe::read). Flags 3 and 4: 1 and 2 with a mouth tone.
+        // coefficients (see Pipe::read). Flags 5 and 6: 1 and 2 with a mouth tone
+        // (3 and 4: the regular tone of version 0.7.5, still read).
         if (jd.on) {
             const bool tone = jd.toneLength > 0;
-            out << jd.record + (tone ? 2 : 0) << ' ' << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
+            out << jd.record + (tone ? 4 : 0) << ' ' << jd.crossing << ' ' << jd.amp << ' ' << jd.offset << ' ' << jd.source
                 << ' ' << jd.z << ' ' << jd.mass << ' ' << jd.loss << ' ' << jd.band << ' '
                 << jd.foot << ' ' << jd.turbulence << ' ' << jd.output << ' ' << jd.attenuation
                 << ' ' << jd.hole << ' ' << jd.size;
             if (jd.record == 2)
                 out << ' ' << jd.radiation << ' ' << jd.radiationPole;
             if (tone)
-                out << ' ' << jd.toneGain << ' ' << jd.toneLimit << ' ' << jd.toneLength;
+                out << ' ' << jd.toneGain << ' ' << jd.toneLimit << ' ' << jd.toneLength << ' '
+                    << jd.tonePhase << ' ' << jd.toneFlutter;
             out << '\n';
         } else {
             out << "0\n";

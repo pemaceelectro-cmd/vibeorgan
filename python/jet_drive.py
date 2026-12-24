@@ -37,6 +37,12 @@ C_REF, P_REF, TOE = .4, 750., .5           # reference convection ratio, wind (P
 TURBULENCE_SCALE, OUTPUT_PA = .05, 500.
 MOUTH_INERTIA, MOUTH_END = 1., .6133
 TONE_LOOP, TONE_DAMPING = 1.5, 1.41421356237309505   # mouth tone: loop gain, high-pass
+# Irregular mouth tone, as in PipeCompiler.cpp and PipeModel.h: fixed spread of each mouth (loop
+# phase in rad, dB, octaves of length), share of the turbulence (open, stopped), then its bandwidth
+# and its action on phase, strength and noise, and the spread between attacks (dB, rad).
+TONE_PHASE_SPREAD, TONE_DB_SPREAD, TONE_LENGTH_SPREAD = .9, 5., .42
+TONE_FLUTTER_OPEN, TONE_FLUTTER_STOPPED = 1., .5
+TONE_WIDTH, TONE_SWAY, TONE_PUSH, TONE_HISS, TONE_HIT_DB, TONE_HIT_PHASE = .2, 1.2, .8, .8, 2.25, .3
 WALL_LOSS, RADIATION_LOSS, STOPPED_RADIATION_LOSS = 2., 3., 1.
 TOE_ROOT, SMOOTH, JET_FLOOR, FOOT_QUIET = .70710678118654752, 1e-4, .05, 2e-4
 RING, RING_FADE = .6, .15                  # longest ring-down and its fade (s)
@@ -44,12 +50,14 @@ WIND_LEVEL = .7                            # level ~ wind ** WIND_LEVEL
 MAX_SLOTS = 1 << 18
 
 # Indices of the float state, the integer state and the coefficients.
-PRESSURE, CROSSED, LOWPASS, ENTERING, VELOCITY, RADIATED, SPEED, SPEED_STEP, SPEED_TARGET, TONE_LEFT, TONE_1, TONE_2 = range(12)
-COUNT, EMITTED, FOOT_LEFT, FOOT_NEXT, BORE_POS, HOLE_POS, RNG, TONE_GATE = range(8)
+PRESSURE, CROSSED, LOWPASS, ENTERING, VELOCITY, RADIATED, SPEED, SPEED_STEP, SPEED_TARGET, TONE_LEFT, TONE_1, TONE_2, \
+    TONE_COS, TONE_SIN, TONE_HIT, TONE_SWAYED, TONE_PUSHED = range(17)
+COUNT, EMITTED, FOOT_LEFT, FOOT_NEXT, BORE_POS, HOLE_POS, RNG, TONE_GATE, TONE_RNG = range(9)
 (K_CROSSING, K_AMP, K_OFFSET, K_SOURCE, K_Z, K_MASS, K_LOSS, K_BAND, K_FOOT, K_TURBULENCE,
  K_OUTPUT, K_ATTENUATION, K_HOLE, K_RADIATION, K_POLE, K_CHEST, K_FOOT_STEP, K_RELEASE_DAMP,
  K_HOLE_K, K_HOLE_FRAC, K_CLOSED, K_NOISE, K_LEVEL, K_WA, K_WD, K_WS, K_WR, K_CA, K_CD, K_CS,
- K_CR, K_TONE_GAIN, K_TONE_LIMIT, K_TONE_LENGTH, K_TONE_A1, K_TONE_A2, K_TONE_A3) = range(37)
+ K_CR, K_TONE_GAIN, K_TONE_LIMIT, K_TONE_LENGTH, K_TONE_A1, K_TONE_A2, K_TONE_A3,
+ K_TONE_PHASE, K_TONE_FLUTTER) = range(39)
 
 
 def uses_jet(engine):
@@ -277,10 +285,25 @@ def _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag_l
     return bore, amplitude
 
 
-def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole):
+def _mouth_spread(f, diameter, draw):
+    """Fixed deviation (-1 to 1) of one mouth, as mouthSpread in PipeCompiler.cpp."""
+    semitone = math.floor(12*math.log2(f/440) + 1000.5)
+    bore = math.floor(diameter*100 + .5)
+    h = ((semitone*16777619 & 0xffffffff ^ bore) + draw*0x9e3779b9) & 0xffffffff
+    h ^= h >> 16
+    h = h*0x85ebca6b & 0xffffffff
+    h ^= h >> 13
+    h = h*0xc2b2ae35 & 0xffffffff
+    h ^= h >> 16
+    return 2*(h/4294967296) - 1
+
+
+def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole,
+                diameter, closed):
     """Feedback of the lip on the jet during the attack, as mouthTone in PipeCompiler.cpp:
-    gain, amplitude limit, length (internal samples) and high-pass coefficients."""
-    off = (0., 1., 0., 0., 0., 0.)
+    gain, amplitude limit, length (internal samples), high-pass coefficients, loop phase and share
+    of the turbulence."""
+    off = (0., 1., 0., 0., 0., 0., 0., 0.)
     if c['mouth_tone_periods'] <= 0 or held <= 0 or 2*crossing > .45:
         return off
     lp, corner = band/(1+band), math.tan(math.pi*min(.45, crossing))
@@ -307,8 +330,11 @@ def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, 
     mouth = jet*source*abs((1. - e)/(z + y))
     db = _clamp(c['mouth_tone_db'] + c['mouth_tone_slope']*math.log2(f/261.6255653), -80., 20.)
     a1 = 1/(1 + corner*(corner + TONE_DAMPING))
-    return (TONE_LOOP/(jet*abs(highpass(om))), 10**(db/20)*held/mouth,
-            c['mouth_tone_periods']*rate/f, a1, corner*a1, corner*corner*a1)
+    return (TONE_LOOP/(jet*abs(highpass(om))),
+            10**((db + TONE_DB_SPREAD*_mouth_spread(f, diameter, 1))/20)*held/mouth,
+            c['mouth_tone_periods']*rate/f*2**(TONE_LENGTH_SPREAD*_mouth_spread(f, diameter, 2)),
+            a1, corner*a1, corner*corner*a1, TONE_PHASE_SPREAD*_mouth_spread(f, diameter, 3),
+            TONE_FLUTTER_STOPPED if closed else TONE_FLUTTER_OPEN)
 
 
 class JetCoefficients:
@@ -364,7 +390,8 @@ def prepare(sr, factor, f, values, character, register, note):
     foot = 2*TOE/((1+TOE)*c['foot_pressure_rise']*.001*rate)
     bore, held = _tune(f, fr, rate, closed, tau, lb, la, amp, offset, source, z, mass, drag, band,
                        radiation, pole, attenuation)
-    tone = _mouth_tone(c, fr, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole)
+    tone = _mouth_tone(c, fr, rate, held, crossing, amp, offset, source, z, mass, band, radiation, pole,
+                       p['boreDiameter'], closed)
 
     period = 1000/f
     wind = (_clamp(period*2, 3, 30)*.001*p['windAttack'], _clamp(period*3, 5, 60)*.001*p['windDecay'],
@@ -425,10 +452,22 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
     # Mouth tone: started by the key, off after its length.
     if gate and not i[TONE_GATE]:
         s[TONE_LEFT], s[TONE_1], s[TONE_2] = k[K_TONE_LENGTH], 0., 0.
+        s[TONE_SWAYED] = s[TONE_PUSHED] = 0.
+        if s[TONE_LEFT] > 0:
+            # Its own noise source, so that the held note keeps the same noise.
+            i[TONE_RNG] = i[RNG]
+            xorshift(i, TONE_RNG)
+            i[TONE_RNG] = (i[TONE_RNG] ^ 0x9e3779b9) or 1
+            s[TONE_HIT] = 10**(TONE_HIT_DB*k[K_TONE_FLUTTER]*xorshift(i, TONE_RNG)/20)
+            phase = k[K_TONE_PHASE] + TONE_HIT_PHASE*k[K_TONE_FLUTTER]*xorshift(i, TONE_RNG)
+            s[TONE_COS], s[TONE_SIN] = math.cos(phase), math.sin(phase)
     i[TONE_GATE] = 1 if gate else 0
     tone_left, tone_1, tone_2 = s[TONE_LEFT], s[TONE_1], s[TONE_2]
     tone_limit, tone_length = k[K_TONE_LIMIT], k[K_TONE_LENGTH]
     a1, a2, a3 = k[K_TONE_A1], k[K_TONE_A2], k[K_TONE_A3]
+    tone_cos, tone_sin, swayed, pushed = s[TONE_COS], s[TONE_SIN], s[TONE_SWAYED], s[TONE_PUSHED]
+    slow = min(.5, 2*math.pi*TONE_WIDTH*crossing)   # slow noise of unit rms
+    unit, flutter = math.sqrt(3*(2 - slow)/slow), k[K_TONE_FLUTTER]
     for frame in range(len(level)):
         if not gate:
             if tail <= 0:
@@ -491,8 +530,16 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
                 x = split - tone_2
                 lows, base = a1*tone_1 + a2*x, tone_2 + a2*tone_1 + a3*x
                 tone_1, tone_2 = 2*lows - tone_1, 2*base - tone_2
-                tone = (min(1., 2*tone_left/tone_length)*min(u, 1.)*tone_limit
-                        * fast_tanh(k[K_TONE_GAIN]/tone_limit*(split - TONE_DAMPING*lows - base)))
+                # Turbulence of the jet on the loop phase and strength, and a broad-band part.
+                swayed += slow*(xorshift(i, TONE_RNG) - swayed)
+                pushed += slow*(xorshift(i, TONE_RNG) - pushed)
+                high, mid = split - TONE_DAMPING*lows - base, TONE_DAMPING*lows
+                turned = (high*tone_cos + mid*tone_sin
+                          + TONE_SWAY*flutter*unit*swayed*(mid*tone_cos - high*tone_sin))
+                push = max(0., 1 + TONE_PUSH*flutter*unit*pushed)
+                tone = (min(1., 2*tone_left/tone_length)*min(u, 1.)*tone_limit*s[TONE_HIT]
+                        * (push*fast_tanh(k[K_TONE_GAIN]/tone_limit*turned)
+                           + TONE_HISS*flutter*xorshift(i, TONE_RNG)))
                 tone_left -= 1
             source = k[K_SOURCE]*(entering - entered)
             entered = entering
@@ -526,6 +573,7 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
     s[VELOCITY], s[RADIATED] = velocity, radiated
     s[SPEED], s[SPEED_STEP], s[SPEED_TARGET] = speed, speed_step, speed_target
     s[TONE_LEFT], s[TONE_1], s[TONE_2] = tone_left, tone_1, tone_2
+    s[TONE_SWAYED], s[TONE_PUSHED] = swayed, pushed
 
 
 class JetPipe:
@@ -535,7 +583,7 @@ class JetPipe:
 
     def __init__(self, compact=False):
         self.compact = compact
-        self.s, self.i = np.zeros(12), np.zeros(8, dtype=np.int64)
+        self.s, self.i = np.zeros(17), np.zeros(9, dtype=np.int64)
         self.env, self.z = np.zeros((2, 4)), np.zeros((4, 2))
         self.b, self.a = np.zeros((4, 3)), np.zeros((4, 3))
         self.bore = self.phases = self.etas = self.hole = np.zeros(0)

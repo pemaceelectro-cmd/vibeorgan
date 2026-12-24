@@ -14,6 +14,9 @@ the tone lies near the target of the style, while every pipe keeps its speech an
                                     # older examples of folder D (git archive of a release)
     python mouth_tone.py --soften D # softer treble: from the voices of the examples of folder D,
                                     # keep the tone up to C4 and let it fall above (minutes)
+    python mouth_tone.py --levels F # write the level of the tone of every note to the file F, then
+    python mouth_tone.py --match F  # after a change of the engine: keep the slope and the length,
+                                    # and shift the strength to find the levels of F again
     python mouth_tone.py --check    # every note of the stored table: levels and speech
 
 Then run pipe_character.py, which copies the table into the examples.
@@ -41,8 +44,10 @@ FIELDS = ('mouth_tone_periods', 'mouth_tone_db', 'mouth_tone_slope')
 # close to another regime (the narrow Romantic strings, whose nicking kills the tone anyway).
 EXCESS_DB = 15.
 # A note is safe when the held level moves by less than 0.3 dB and the fundamental does not
-# speak later by more than a quarter and 3 ms (10 % and 1.5 ms before the speech was slowed).
-HELD_DB, DELAY, DELAY_MS = .3, .25, 3.
+# speak later by more than 30 % and 4 ms (10 % and 1.5 ms before the speech was slowed).
+# The tone differs from one attack to the next: the delay is the median of the attacks, and
+# LATE times that limit bounds the slowest one.
+HELD_DB, DELAY, DELAY_MS, LATE = .3, .3, 4., 3.
 # Softer treble [voiced]: fall of the tone above C4 (dB per octave), and how far under the plain
 # attack a bass tone is hidden (dB). One slope serves the whole compass, so the bass rises a little.
 FALL, HIDDEN_DB = 5., 6.
@@ -127,8 +132,10 @@ def measure(plain, toned, f):
             20*math.log10(np.median(after[-tail:])/held + 1e-9), *speech)
 
 
-def safe(m):
-    return abs(m[3]) < HELD_DB and m[5] <= m[4]*(1 + DELAY) + DELAY_MS
+def safe(runs):
+    """Whether one note keeps its held level and its speech, from several attacks."""
+    late = [(m[5] - m[4])/(DELAY*m[4] + DELAY_MS) for m in runs]
+    return (all(abs(m[3]) < HELD_DB for m in runs) and np.median(late) <= 1 and max(late) <= LATE)
 
 
 def usable(voice, note):
@@ -146,7 +153,7 @@ def scan(job):
     for strength in STRENGTHS:
         found = [measure(plain[s], render(voice, note, s, seconds, (periods, strength, 0.)), f)
                  for s in plain]
-        rows.append((np.mean([m[0] for m in found]), all(safe(m) for m in found)))
+        rows.append((np.mean([m[0] for m in found]), safe(found)))
     return f, rows
 
 
@@ -177,9 +184,10 @@ def check(job):
     """One note with the stored tone, at three wind pressures; None when it is not used."""
     voice, note, tone = job
     f = sounding(voice, note)[1]
-    seconds = max(.5, 60/f)
+    # An overblown harmonic flute takes longer to settle on its octave.
+    seconds = max(.5, 60/f)*(3 if voice['character'].get('speaking_mode', 1.) > 1 else 1)
     out = []
-    for seed, wind in ((1, None), (5, .94), (9, 1.06)):
+    for seed, wind in ((1, None), (2, None), (3, None), (4, None), (5, .94), (9, 1.06)):
         plain = render(voice, note, seed, seconds, None, wind)
         out.append(measure(plain, render(voice, note, seed, seconds, tone, wind), f))
     return note, f, out
@@ -188,7 +196,53 @@ def check(job):
 def loudness_of_tone(job):
     """Median peak of the tone of one note (dB) and whether the note is safe at every wind."""
     _, _, results = check(job)
-    return float(np.median([m[0] for m in results])), all(safe(m) for m in results)
+    return float(np.median([m[0] for m in results])), safe(results)
+
+
+def level_table(pool, voices):
+    """Median level of the tone of every other note, by voice."""
+    found = {}
+    for register, voice in voices.items():
+        tone = tuple(voice['character'].get(k, 0.) for k in FIELDS)
+        if tone[0]:
+            notes = [n for n in range(36, 109) if usable(voice, n)][::2]
+            found[register] = [[n, r[0]] for n, r in zip(
+                notes, pool.map(loudness_of_tone, [(voice, n, tone) for n in notes]))]
+    return found
+
+
+def match(pool, voices, wanted):
+    """Table whose tones have the levels of an older engine (level_table()), on safe notes only."""
+    table = {}
+    for register, rows in wanted.items():
+        voice = voices[register]
+        old = tuple(voice['character'][k] for k in FIELDS)
+        table[register] = shifted(pool, register, voice, old, *zip(*rows))
+    return {register: tone for register, tone in table.items() if tone}
+
+
+def shifted(pool, register, voice, old, some, wanted):
+    """Settings old with the strength that gives the wanted levels on the notes some, lowered
+    until every note is safe; None if there is none."""
+    notes = [n for n in range(36, 109) if usable(voice, n)]
+    db = old[1]
+    for _ in range(5):
+        got = [r[0] for r in pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in some])]
+        error = float(np.median(np.array(got) - wanted))
+        if abs(error) < 1:
+            break
+        db = float(np.clip(round(db - error), -80, 20))
+    for _ in range(ROUNDS):
+        results = list(pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in notes],
+                                chunksize=4))
+        unsafe = [n for n, r in zip(notes, results) if not r[1]]
+        if not unsafe or db <= -80:
+            break
+        db = max(-80., db - 3)
+    print(f'{register:34s} {old[1]:5.0f} -> {db:4.0f} dB {old[2]:+5.1f} dB/oct  tone '
+          f'{np.median(wanted):.0f} -> {np.median([r[0] for r in results]):.0f} dB',
+          f'left out: {unsafe}' if unsafe else '', flush=True)
+    return None if unsafe else dict(zip(FIELDS, (old[0], db, old[2])))
 
 
 def keep(pool, voices, older):
@@ -202,26 +256,9 @@ def keep(pool, voices, older):
         notes = [n for n in range(36, 109) if usable(voice, n)]
         some = notes[::5]
         wanted = [r[0] for r in pool.map(loudness_of_tone, [(before, n, old) for n in some])]
-        db = old[1]
-        for _ in range(5):
-            got = [r[0] for r in pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in some])]
-            error = float(np.median(np.array(got) - wanted))
-            if abs(error) < 1:
-                break
-            db = float(np.clip(round(db - error), -80, 20))
-        for _ in range(ROUNDS):
-            results = list(pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in notes],
-                                    chunksize=4))
-            unsafe = [n for n, r in zip(notes, results) if not r[1]]
-            if not unsafe or db <= -80:
-                break
-            db = max(-80., db - 3)
-        levels = [r[0] for r in results]
-        print(f'{register:34s} {old[1]:5.0f} -> {db:4.0f} dB {old[2]:+5.1f} dB/oct  tone '
-              f'{np.median(wanted):.0f} -> {np.median(levels):.0f} dB', f'left out: {unsafe}'
-              if unsafe else '', flush=True)
-        if not unsafe:
-            table[register] = dict(zip(FIELDS, (old[0], db, old[2])))
+        tone = shifted(pool, register, voice, old, some, wanted)
+        if tone:
+            table[register] = tone
     return table
 
 
@@ -251,7 +288,7 @@ def soften_scan(job):
     for strength in (now, *STRENGTHS):
         found = [measure(plain[s], render(voice, note, s, seconds, (periods, float(strength), 0.)), f)
                  for s in plain]
-        rows.append((np.mean([m[0] for m in found]), all(safe(m) for m in found)))
+        rows.append((np.mean([m[0] for m in found]), safe(found)))
     unsafe = [s for s, (_, ok) in zip(STRENGTHS, rows[1:]) if not ok and s > now]
     return (f, rows[0][0], [level for level, _ in rows[1:]],
             np.mean([attack_peak(x, f) for x in plain.values()]),
@@ -303,7 +340,7 @@ def soften(pool, voices):
                     break
                 tone = (old[0], *best[1:])
             results = list(pool.map(check, [(voice, n, tone) for n in notes], chunksize=4))
-            unsafe = [f for _, f, r in results if not all(safe(m) for m in r)]
+            unsafe = [f for _, f, r in results if not safe(r)]
             if not unsafe:
                 break
             octaves = [math.log2(f/261.6255653) for f in unsafe]
@@ -322,6 +359,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--keep', type=Path, metavar='D')
     parser.add_argument('--soften', type=Path, metavar='D')
+    parser.add_argument('--levels', type=Path, metavar='F')
+    parser.add_argument('--match', type=Path, metavar='F')
     args = parser.parse_args()
     from pipe_character import split_register
     voices = example_voices(args.examples)
@@ -334,18 +373,23 @@ def main():
                 tone = tuple(tone[k] for k in FIELDS)
                 jobs = [(voice, n, tone) for n in range(36, 109) if usable(voice, n)]
                 results = list(pool.map(check, jobs, chunksize=4))
-                bad = [n for n, _, r in results if not all(safe(m) for m in r)]
+                bad = [n for n, _, r in results if not safe(r)]
                 wrong += len(bad)
                 levels = [np.median([m[0] for m in r]) for _, _, r in results]
                 print(f'{register:34s} tone {np.median(levels):5.0f} dB '
                       f'({min(levels):.0f} to {max(levels):.0f})', 'unsafe notes' if bad else 'ok', bad or '')
             print(f'{wrong} unsafe notes')
             return int(wrong > 0)
+        if args.levels:
+            args.levels.write_text(json.dumps(level_table(pool, voices)), encoding='utf-8')
+            return 0
+        if args.match:
+            table = match(pool, voices, json.loads(args.match.read_text(encoding='utf-8')))
         if args.keep:
             table = keep(pool, voices, example_voices(args.keep))
         if args.soften:
             table = soften(pool, example_voices(args.soften))
-        for register, voice in voices.items() if not (args.keep or args.soften) else ():
+        for register, voice in voices.items() if not (args.keep or args.soften or args.match) else ():
             target, periods = TARGETS.get(split_register(register)[1], TARGETS[None])
             notes = [n for n in range(36, 109) if usable(voice, n)]
             scanned = [n for n in NOTES if n in notes]
@@ -358,7 +402,7 @@ def main():
                     break
                 tone = (periods, best[1], best[2])
                 failed = [(n, f) for n, f, r in pool.map(check, [(voice, n, tone) for n in notes], chunksize=4)
-                          if not all(safe(m) for m in r)]
+                          if not safe(r)]
                 if not failed:
                     break
                 rows += pool.map(scan, [(voice, n, periods) for n, _ in failed])

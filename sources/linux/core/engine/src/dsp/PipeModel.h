@@ -104,6 +104,12 @@ struct Pipe {
         double toneGain = 0, toneLimit = 0, toneLength = 0, toneA1 = 0, toneA2 = 0, toneA3 = 0;
         double toneLeft = 0, tone1 = 0, tone2 = 0;
         bool toneGate = false;
+        // Irregularity of the tone (record flags 5 and 6): the pipe's own loop phase (rad) and
+        // the share of the jet's turbulence (0 = a pure, repeatable whistle), the smoothing of
+        // its slow part; then the state: loop phase and strength of this attack, slow parts.
+        double tonePhase = 0, toneFlutter = 0, toneSlow = 0, toneUnit = 0;
+        double toneCos = 1, toneSin = 0, toneHit = 1, tonePush = 0, toneSway = 0;
+        std::uint32_t toneRng = 1;
         // Chest pressure scale: the wind envelope divided by its held level.
         double chest = 1;
         // Per internal sample: accumulated convection phase (mouth crossings) and
@@ -156,6 +162,11 @@ struct Pipe {
     static constexpr double JetToe = .5, JetToeRoot = .70710678118654752, JetSmooth = 1e-4;
     // Damping of the mouth-tone high-pass (Butterworth).
     static constexpr double ToneDamping = 1.41421356237309505;
+    // Turbulence of the mouth tone [voiced, docs/ATTACK_TRANSIENTS.md]: bandwidth of the slow part
+    // in cycles per mouth crossing, its action on the loop phase (rms) and strength (rms), the
+    // broad-band part, and the spread from one attack to the next (dB, rad).
+    static constexpr double ToneWidth = .2, ToneSway = 1.2, TonePush = .8, ToneHiss = .8,
+                            ToneHitDb = 2.25, ToneHitPhase = .3;
     // Lowest jet velocity used to convert the mouth velocity into a deflection.
     static constexpr double JetFloor = .05;
     // Largest foot pressure change per internal sample (normalised) still integrated
@@ -200,11 +211,14 @@ struct Pipe {
         }
         return std::max(0., w);
     }
+    static double uniform(std::uint32_t &state) noexcept {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return 2. * state / 4294967295. - 1.;
+    }
     double noise() noexcept {
-        rng ^= rng << 13;
-        rng ^= rng >> 17;
-        rng ^= rng << 5;
-        return 2. * rng / 4294967295. - 1.;
+        return uniform(rng);
     }
     void setPan(double angle, const PipePanTable &table, int frames) noexcept {
         if (angle == targetAngle && (frames || !panFrames))
@@ -351,10 +365,10 @@ struct Pipe {
             windPitch = reed ? 0. : .5 * cents / 2.1;
         }
         // Jet record: 0 none, 1 jet drive, 2 jet drive with the impedance coupling; 3 and 4
-        // the same with a mouth tone.
-        const int jetFlag = jetDriveRecord ? r.integer(0, 4) : 0;
+        // the same with a mouth tone, 5 and 6 with an irregular one.
+        const int jetFlag = jetDriveRecord ? r.integer(0, 6) : 0;
         const bool mouthTone = jetFlag > 2;
-        const int jetRecord = mouthTone ? jetFlag - 2 : jetFlag;
+        const int jetRecord = mouthTone ? (jetFlag - 1) % 2 + 1 : jetFlag;
         if (jetRecord) {
             if (reed)
                 r.fail();
@@ -388,6 +402,13 @@ struct Pipe {
                 jd.toneA1 = 1 / (1 + g * (g + ToneDamping));
                 jd.toneA2 = g * jd.toneA1;
                 jd.toneA3 = g * jd.toneA2;
+                if (jetFlag > 4) {
+                    jd.tonePhase = r.real(-10, 10);
+                    jd.toneFlutter = r.real(0, 4);
+                }
+                // Slow noise of unit rms: a one-pole low-pass of the uniform noise.
+                jd.toneSlow = std::min(.5, 2 * 3.14159265358979323846 * ToneWidth * jd.crossing);
+                jd.toneUnit = std::sqrt(3 * (2 - jd.toneSlow) / jd.toneSlow);
             }
             r.allocate(std::size_t(n) * sizeof(JetDrive::Slot));
             jd.slots.assign(n, JetDrive::Slot{});
@@ -590,7 +611,18 @@ struct Pipe {
             jd.toneGate = gate;
             if (gate) {
                 jd.toneLeft = jd.toneLength;
-                jd.tone1 = jd.tone2 = 0;
+                jd.tone1 = jd.tone2 = jd.tonePush = jd.toneSway = 0;
+                if (jd.toneLeft > 0) {
+                    // Its own noise source, so that the held note keeps the same noise.
+                    jd.toneRng = rng ^ 0x9e3779b9u;
+                    jd.toneRng += jd.toneRng == 0;
+                    jd.toneHit =
+                        std::pow(10., ToneHitDb * jd.toneFlutter * uniform(jd.toneRng) / 20);
+                    const double phase =
+                        jd.tonePhase + ToneHitPhase * jd.toneFlutter * uniform(jd.toneRng);
+                    jd.toneCos = std::cos(phase);
+                    jd.toneSin = std::sin(phase);
+                }
             }
         }
         double tone = 0;
@@ -599,8 +631,20 @@ struct Pipe {
                          base = jd.tone2 + jd.toneA2 * jd.tone1 + jd.toneA3 * x;
             jd.tone1 = 2 * low - jd.tone1;
             jd.tone2 = 2 * base - jd.tone2;
+            // Turbulence of the jet: the convection time of the loop (phase) and its strength
+            // wander, and a broad-band part is amplified with the tone.
+            jd.toneSway += jd.toneSlow * (uniform(jd.toneRng) - jd.toneSway);
+            jd.tonePush += jd.toneSlow * (uniform(jd.toneRng) - jd.tonePush);
+            const double high = split - ToneDamping * low - base, band = ToneDamping * low;
+            const double sway = ToneSway * jd.toneFlutter * jd.toneUnit * jd.toneSway;
+            const double turned = high * jd.toneCos + band * jd.toneSin +
+                                  sway * (band * jd.toneCos - high * jd.toneSin);
+            const double push =
+                std::max(0., 1 + TonePush * jd.toneFlutter * jd.toneUnit * jd.tonePush);
             tone = std::min(1., 2 * jd.toneLeft / jd.toneLength) * std::min(u, 1.) * jd.toneLimit *
-                   fastTanh(jd.toneGain / jd.toneLimit * (split - ToneDamping * low - base));
+                   jd.toneHit *
+                   (push * fastTanh(jd.toneGain / jd.toneLimit * turned) +
+                    ToneHiss * jd.toneFlutter * uniform(jd.toneRng));
             jd.toneLeft -= 1;
         }
         const double source = jd.source * (entering - jd.entering);

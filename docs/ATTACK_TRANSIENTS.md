@@ -34,6 +34,22 @@ eta   = v / u + tone + turbulence      (déviation à la sortie de la lumière)
 
 La fréquence du sifflement n'est pas imposée. Elle vient du jet, surtout vers 5 fois la note.
 
+### Un sifflement irrégulier
+
+Avec la boucle seule (0.7.5), presque toute l'énergie du sifflement tenait dans une fréquence, et deux attaques de la même note se ressemblaient : le chiff sonnait électronique. Trois irrégularités s'ajoutent, sans nouveau champ de voix :
+
+| Origine | Effet | Valeur |
+| --- | --- | --- |
+| turbulence du jet | la phase et la force de la boucle errent (bruit lent, 0,2 cycle par traversée), plus un souffle à large bande | 1,2 rad, 80 %, 80 % (efficaces) |
+| défaut fixe de chaque bouche | phase de la boucle, donc hauteur du sifflement ; niveau ; durée | ±0,9 rad ; ±5 dB ; ±0,42 octave |
+| chaque attaque | niveau et phase | ±2,25 dB ; ±0,3 rad |
+
+- Les tuyaux bouchés reçoivent la moitié de la turbulence et de la variation d'une attaque à l'autre.
+- Le défaut fixe est tiré du demi-ton et du diamètre du tuyau : l'éditeur de voix et l'orgue jouent donc le même tuyau.
+- Le tirage a sa propre source de bruit, copiée à l'attaque : le bruit de la note tenue ne change pas.
+- La banque compilée écrit les indicateurs 5 et 6. Les banques de la 0.7.5 (3 et 4) gardent le sifflement régulier.
+- Les valeurs sont un choix d'écoute, entre deux essais. Repère, sur un orgue enregistré (jeu de démonstration de GrandOrgue) : la raie la plus forte contient 72 % de l'énergie du sifflement pour la Montre et 91 % pour le Bourdon, mais sa hauteur va de 3,9 à 7,2 fois la note d'un tuyau à l'autre.
+
 ## Les réglages d'une voix
 
 | Champ | Plage | Défaut | Rôle |
@@ -56,7 +72,7 @@ Ces champs n'agissent que si `jet_drive` vaut 1. À 0 période, la banque compil
 | sans style | −24 dB | 20 périodes |
 | `[Romantic]` | −34 dB | 14 périodes |
 
-Ces cibles sont des choix d'écoute, à valider à l'oreille. L'ajustement est refusé si, sur une note jouable de 24 à 108, à la pression nominale ou à ±6 %, le niveau tenu bouge de plus de 0,3 dB ou si la fondamentale parle plus tard de plus de 10 % et 1,5 ms. Une voix pour laquelle aucun réglage ne convient n'a pas de son de bouche.
+Ces cibles sont des choix d'écoute, à valider à l'oreille. L'ajustement est refusé si, sur une note jouable de 24 à 108, à la pression nominale ou à ±6 %, le niveau tenu bouge de plus de 0,3 dB ou si la fondamentale parle plus tard de plus de 10 % et 1,5 ms (depuis : 30 % et 4 ms, en médiane de six attaques, et trois fois cette limite au plus). Une voix pour laquelle aucun réglage ne convient n'a pas de son de bouche.
 
 Niveau mesuré du sifflement, médiane sur les notes (force au do4, pente) :
 
@@ -94,6 +110,8 @@ Commandes, depuis `python/` :
 ```text
 python mouth_tone.py            # mesure et ajuste, écrit mouth_tone.json
 python mouth_tone.py --soften D # chiff plus discret dans l'aigu, à partir des exemples du dossier D
+python mouth_tone.py --levels F # niveaux de chaque voix avec le moteur actuel, dans le fichier F
+python mouth_tone.py --match F  # après un changement du moteur, retrouve les niveaux de F
 python mouth_tone.py --check    # contrôle toutes les notes de la table
 python pipe_character.py        # copie la table dans les exemples
 ```

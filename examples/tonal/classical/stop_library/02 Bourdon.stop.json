@@ -4944,7 +4944,7 @@
           "jet_growth": 0.15,
           "labium_offset": 0.3,
           "mouth_loss": 1.0,
-          "mouth_tone_db": -41.0,
+          "mouth_tone_db": -39.0,
           "mouth_tone_periods": 20.0,
           "mouth_tone_slope": 3.5,
           "mouth_width": 0.28,

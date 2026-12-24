@@ -175,7 +175,7 @@ def test_mouth_tone():
             voice = voices[f'{base} [{style}]']
             tone = tuple(voice['character'][k] for k in mouth_tone.FIELDS)
             found = [mouth_tone.check((voice, note, tone)) for note in (36, 48, 60, 72, 84)]
-            unsafe = [note for note, _, runs in found if not all(mouth_tone.safe(m) for m in runs)]
+            unsafe = [note for note, _, runs in found if not mouth_tone.safe(runs)]
             assert not unsafe, (base, style, unsafe)
             medians[base, style] = np.median([m[0] for _, _, runs in found for m in runs])
     assert -30 < medians['Principal', 'Classical'] < -12, medians

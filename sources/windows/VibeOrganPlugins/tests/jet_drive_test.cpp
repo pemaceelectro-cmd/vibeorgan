@@ -168,6 +168,20 @@ void pipeCase(const char *name, const std::array<double, 36> &row, double f) {
     check(!a.jd.on && render(a, .3, true) == render(b, .3, true), label + "original loop kept");
     std::cout << label << "level " << 20 * std::log10(level) << " dB, " << cents << " cents\n";
 }
+// A bank with a mouth tone as version 0.7.5 wrote it: flag 3 or 4, without the last two values.
+std::string regular(const std::string &bank) {
+    const auto line = bank.rfind('\n', bank.size() - 2) + 1;
+    std::istringstream input(bank.substr(line));
+    std::vector<std::string> values;
+    for (std::string x; input >> x;)
+        values.push_back(x);
+    values.resize(values.size() - 2);
+    values[0] = std::to_string(std::stoi(values[0]) - 2);
+    std::string out = bank.substr(0, line);
+    for (const auto &x : values)
+        out += x + ' ';
+    return out + '\n';
+}
 // Mouth tone: an open pipe with and without the whistle of the attack.
 void mouthTone(double f, double strength) {
     const std::string label = "mouth tone " + std::to_string(int(f)) + " Hz: ";
@@ -185,6 +199,18 @@ void mouthTone(double f, double strength) {
     check(a.jd.toneLength == 0 && b.jd.toneLength > 0, label + "read from the bank");
     const auto x = render(a, 1.5, true), y = render(b, 1.5, true);
     check(finite(y), label + "finite");
+    // The irregular tone has its own noise source; a bank of version 0.7.5 whistles evenly.
+    check(a.rng == b.rng, label + "noise of the note kept");
+    check(b.jd.toneFlutter > 0, label + "irregular");
+    auto even = open(regular(toned));
+    check(even.jd.toneLength == b.jd.toneLength && even.jd.toneFlutter == 0 &&
+              even.jd.tonePhase == 0,
+          label + "older banks");
+    const auto z = render(even, .1, true);
+    check(finite(z) && even.jd.toneHit == 1, label + "older banks play");
+    auto odd = open(toned);
+    check(z != render(odd, .1, true), label + "irregularity heard");
+    const double hit = b.jd.toneHit;
     // The added sound: present during the attack, gone from the held note.
     std::vector<double> added(x.size());
     for (std::size_t i = 0; i < x.size(); ++i)
@@ -200,6 +226,7 @@ void mouthTone(double f, double strength) {
     render(b, .02, false);
     const auto again = render(b, .3, true);
     check(finite(again) && rms(again, .2, .3) > .3 * held, label + "re-attack");
+    check(b.jd.toneHit != hit, label + "attacks differ");
     std::cout << label << "attack " << 20 * std::log10(during / held) << " dB\n";
 }
 } // namespace
