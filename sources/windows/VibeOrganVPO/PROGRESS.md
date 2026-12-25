@@ -1297,7 +1297,7 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - MSVC reports one new warning, C4458 at `PipeModel.h:598` (local `x` hides a member); no effect.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.5.md`.
 
-## Slower flue attack and natural chiff (2026-12-25, not released)
+## Slower flue attack and natural chiff (2026-12-25, released in 0.7.6)
 
 - User requests: a slower flue attack, a softer treble chiff, then a chiff that sounds less electronic
   and blends into the note. Work on branch `claude/attaque-ralentie`, still labelled 0.7.5.
@@ -1307,3 +1307,13 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   since the slower attack. The G3 fundamentals of the stops partly cancel for a few seconds. Other
   chords do not fail; the check was not changed.
 - Checks in `TEST_REPORT.md`. Next action: listening verdict, then a release if the user asks.
+
+## Release 0.7.6 (2026-12-25)
+
+- User request: commit, push and merge the branch, then release. `main` was fast-forwarded to
+  9c5ae16; the version commit is edc03eb.
+- Every product moved to 0.7.6: slower flue attack, natural chiff blended into the note. The file
+  format does not change; 0.7.5 opens the new files but plays its own regular chiff.
+- Known failure, stated in the release notes: "chord pitch classes" of the plug-in hosts (see the
+  previous section). Next action: a correction if the user hears the weak G3.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.6.md`.

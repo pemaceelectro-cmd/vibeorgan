@@ -552,7 +552,7 @@ The CTest suites ran one tree at a time. The project owner listened to a build o
 before the release and approved the chiff; there was no full listening test of the ten organs. The
 plug-ins were not tried in a DAW.
 
-## Slower flue attack and natural chiff (2026-12-25, not released)
+## Slower flue attack and natural chiff (2026-12-25, released in 0.7.6)
 
 Commit 450e357, still labelled 0.7.5. The next commit changes documents and one help text only.
 
@@ -569,3 +569,20 @@ The failing check depends on phase: with all Great stops, the held G3 fundamenta
 weaker than in 0.7.5 between 1 and 2 s, then rises again. Stop by stop it moves by 2 dB at most. The
 same chord on 14 other roots passes, with the fifth 0.9 dB weaker on average. The failure starts at
 1d8a5b9 (slower attack), not with the chiff. The Windows programs were not opened by hand.
+
+## Release 0.7.6 (2026-12-25)
+
+Built from edc03eb with MSVC 19.52.37029; the later commits change documents only.
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Windows CTest | `build/core`, `build/release`, `build/vpo`, `build/studio` rebuilt from clean, one after another | 15/15, 26/26, 26/26 and 20/20 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank | 23 of 24 checks passed each; the plug-in reports 0.7.6. "chord pitch classes" fails (C, E, B), as described in the previous section. |
+| Python | The 33 suites of `run_regression.py --gui`, with its arguments and environment, in parallel lanes | 33/33 suites passed. |
+| Older files | Example organs 02 and 03 of 0.7.5 compiled by `organ_compile_test.exe` 0.7.6 | Both open. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.6; `ctest` | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.6_amd64.deb` and `vibeorgan-studio_0.7.6_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.6 | Built with ISCC; not test-installed. |
+
+The project owner chose the settings from excerpts of single voices. There was no full listening test
+of the ten organs, and the plug-ins were not tried in a DAW.
