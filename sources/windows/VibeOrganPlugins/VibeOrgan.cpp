@@ -96,13 +96,17 @@ void VibeOrgan::Install(std::unique_ptr<organ::Engine> next, std::string bytes) 
     if (next) {
         if (rate > 0) next->setOutputRate(rate);
         next->enableFixedLatency(true);
-        // Opt-in per instance, to avoid oversubscribing DAW worker threads.
+        // Two render threads per instance by default (one on a dual-core processor):
+        // the host also renders other tracks. VIBEORGAN_RT_THREADS (1 to 8) overrides it.
+        int count = std::min(2, organ::Engine::defaultWorkerCount());
         if (const char *workers = std::getenv("VIBEORGAN_RT_THREADS")) {
             char *end = nullptr;
-            const long count = std::strtol(workers, &end, 10);
-            if (end != workers && *end == '\0' && count >= 2 && count <= 8)
-                next->prepareWorkers(int(count));
+            const long requested = std::strtol(workers, &end, 10);
+            if (end != workers && *end == '\0' && requested >= 1 && requested <= 8)
+                count = int(requested);
         }
+        if (count > 1)
+            next->prepareWorkers(count);
     }
     auto nextControls = next ? std::make_shared<organ::ConsoleControls>(*next) : nullptr;
     auto nextBank = std::make_shared<const std::string>(std::move(bytes));

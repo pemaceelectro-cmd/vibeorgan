@@ -1,4 +1,6 @@
 #include "Midi.h"
+#include "OrganEngine.h"
+#include <string>
 #include <fstream>
 #include <map>
 #include <set>
@@ -172,7 +174,7 @@ namespace studio {
         return s;
     }
     Json newProject(const Json& o, const Json& score) {
-        Json p={{"format", "organ-midi"}, {"version", 2}, {"organ", o}, {"score", score}, {"routes", Json::array()}, {"settings", {{"speed", "1"}, {"transpose", "0"}, {"wet_db", "auto"}, {"start", "0"}, {"tail", "auto"}, {"gain_db", "0"}, {"workers", "1"}, {"a4", "440"}, {"temperament", "Equal"}, {"normalize", true}}}};
+        Json p={{"format", "organ-midi"}, {"version", 2}, {"organ", o}, {"score", score}, {"routes", Json::array()}, {"settings", {{"speed", "1"}, {"transpose", "0"}, {"wet_db", "auto"}, {"start", "0"}, {"tail", "auto"}, {"gain_db", "0"}, {"workers", std::to_string(organ::Engine::defaultWorkerCount())}, {"a4", "440"}, {"temperament", "Equal"}, {"normalize", true}}}};
         std::set<std::pair<int, int>> routes;
         for(auto& n:score.at("notes"))routes.emplace(n[0], n[1]);
         auto& c=o.at("compasses");

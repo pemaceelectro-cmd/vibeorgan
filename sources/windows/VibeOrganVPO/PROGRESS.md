@@ -1317,3 +1317,13 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Known failure, stated in the release notes: "chord pitch classes" of the plug-in hosts (see the
   previous section). Next action: a correction if the user hears the weak G3.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.6.md`.
+
+## More render threads by default (2026-12-25)
+
+- User request: more threads by default. Work branch only, no version change.
+- `Engine::defaultWorkerCount()` in both trees: half the logical processors, 1 to 8. VPO (automatic
+  mode, previously at most 4) and Studio (Threads field and new MIDI projects, previously 1) use it;
+  the plug-ins use 2 threads (1 on a dual-core processor), and `VIBEORGAN_RT_THREADS` accepts 1 to 8.
+  Existing sessions and projects keep their saved value. Python stays on 1 thread.
+- Measurements in `PERFORMANCE_REPORT.md`, checks in `TEST_REPORT.md`. Automatic values above 4 were
+  not tested: the development computer has 8 logical processors.

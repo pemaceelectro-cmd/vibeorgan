@@ -138,6 +138,9 @@ void Engine::prepareWorkers(int total) {
     p->workers = total > 1 ? std::make_unique<RenderWorkers>(total) : nullptr;
 }
 int Engine::workerCount() const noexcept { return p->workers ? p->workers->size() : 1; }
+int Engine::defaultWorkerCount() noexcept {
+    return std::clamp(int(std::thread::hardware_concurrency()) / 2, 1, Impl::maxWorkers);
+}
 void Engine::setSafetyClip(bool enabled) noexcept { p->safetyClip = enabled; }
 void Engine::setReverbBypass(bool enabled) noexcept {
     if (p->reverbBypass == enabled) return;

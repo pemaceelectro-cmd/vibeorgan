@@ -140,7 +140,7 @@ set rankGain 1
 set rankDetune 0
 set breakNote 72
 set decay 0
-set workers 1
+set workers [expr {[info exists ::defaultWorkers] ? $::defaultWorkers : 1}]
 set wet -12
 set a4 440
 set temperament Equal
