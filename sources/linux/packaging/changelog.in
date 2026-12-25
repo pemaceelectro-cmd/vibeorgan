@@ -1,5 +1,14 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Flue pipes speak more slowly, above all the stopped flutes and strings.
+  * The jet chiff is irregular, from pipe to pipe and from one attack to the
+    next. It blends into the note and is softer, above all in the treble.
+  * The example organs are regenerated; the file format does not change.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Fri, 25 Dec 2026 17:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.5) unstable; urgency=medium
+
   * Flue pipes whistle briefly on the upper lip at the start of a note (jet
     chiff), longer in the bass, light or very light depending on the style.
     Three new voice fields; files that use them need 0.7.5.
