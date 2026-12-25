@@ -58,7 +58,7 @@ Options: `-DVIBEORGAN_BUILD_VPO=OFF`, `-DVIBEORGAN_BUILD_STUDIO=OFF`, and
 `-DVIBEORGAN_BUILD_GUI=OFF` to build only the command-line tools (no Qt needed). Build trees go
 in `build/linux-*`, never in the Windows build folders.
 
-CTest runs 33 tests: the 14 engine regressions of the Windows core suite (the acoustic
+CTest runs 36 tests: the 15 engine regressions of the Windows core suite (the acoustic
 integration takes several minutes), the VPO tests (command line, MIDI, audio model,
 registrations, sessions, console model, benchmark smoke, Qt window), and the Studio tests
 (workflows, calibration, editor operations, scope and preferences, commands, and two Qt window
@@ -113,6 +113,6 @@ through the WSLg PulseAudio server when the ALSA PulseAudio plug-in
 
 ## Status
 
-Built and tested on WSL 2, Debian 13 (g++ 14.2, Qt 6.8.2, CMake 3.31), where all 33 tests
+Built and tested on WSL 2, Debian 13 (g++ 14.2, Qt 6.8.2, CMake 3.31), where all 36 tests
 pass. The windows were checked with the offscreen platform. Real-time audio and MIDI
 hardware have not been tested on a native Linux system yet.

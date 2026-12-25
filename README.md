@@ -154,6 +154,12 @@ Since 0.4.0 the example flue pipes speak with a physical jet-drive model (Auvray
 
 Since 0.4.3 the reed stops of the example organs sit at their documented level above the Principal 8 of their division, with a compass slope (French Romantic Trompette +4 dB, Bombarde +5 dB, Voix humaine -4 dB; [docs/REED_LEVELS.md](docs/REED_LEVELS.md)). The flue pipes are voiced along the compass: softer treble, richer bass, faster principals, shorter pitch glide at attack and release, and harmonic flutes with a mid-length hole (voice setting `node_hole`, shown as **Mid-length hole** in the Air jet section of both voice editors; [docs/FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md)). Voices, stops and organs saved by 0.4.3 cannot be opened by earlier releases.
 
+## Changes since 0.7.5 (not released)
+
+- **Slower flue attack.** Principals and flutes speak a little more slowly, stopped flutes and strings clearly more slowly, closer to recorded pipes. Held notes keep their timbre and level ([docs/FLUE_ATTACK_SPEED.md](docs/FLUE_ATTACK_SPEED.md), in French).
+- **Natural chiff.** The chiff made by the jet is now irregular: it differs from pipe to pipe and from one attack to the next. It swells and fades into the note instead of preceding it, and is softer, above all in the treble ([docs/ATTACK_TRANSIENTS.md](docs/ATTACK_TRANSIENTS.md), in French).
+- **Compatibility.** The file format does not change. 0.7.5 opens the new example organs, but plays its own regular chiff.
+
 ## What's new in 0.7.5
 
 - **Chiff made by the jet.** The flue pipes of the examples whistle briefly on the upper lip at the start of a note, as real pipes do. The length is counted in periods, so a low pipe whistles longer than a high one. It is light for the Classical voices, very light for the Romantic ones, and absent from the Romantic strings. Held notes do not change. Three voice fields set it in the Air jet section of the voice editors ([docs/ATTACK_TRANSIENTS.md](docs/ATTACK_TRANSIENTS.md), in French).

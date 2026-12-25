@@ -75,7 +75,7 @@ Ces champs n'agissent que si `jet_drive` vaut 1. À 0 période, la banque compil
 
 Ces cibles sont des choix d'écoute, à valider à l'oreille. L'ajustement est refusé si, sur une note jouable de 24 à 108, à la pression nominale ou à ±6 %, le niveau tenu bouge de plus de 0,3 dB ou si la fondamentale parle plus tard de plus de 10 % et 1,5 ms (depuis : 30 % et 4 ms, en médiane de six attaques, et trois fois cette limite au plus). Une voix pour laquelle aucun réglage ne convient n'a pas de son de bouche.
 
-Niveau mesuré du sifflement, médiane sur les notes (force au do4, pente) :
+Niveau mesuré du sifflement dans la 0.7.5, médiane sur les notes (force au do4, pente) :
 
 | Voix | `[Classical]` | `[Romantic]` |
 | --- | --- | --- |
@@ -106,6 +106,25 @@ Ces deux tableaux décrivent la 0.7.5, où le sifflement garde à peu près la m
 
 Une seule pente sert à tout le clavier : le sifflement de l'octave la plus grave monte donc de 2 à 7 dB sur ces voix.
 
+### Niveaux actuels
+
+Niveau mesuré avec le sifflement irrégulier et fondu, plus doux que les cibles ci-dessus (médiane sur les notes ; force au do4, pente) :
+
+| Voix | `[Classical]` | `[Romantic]` |
+| --- | --- | --- |
+| Principal | −29 dB (−46 dB, +6,0 dB/octave) | −43 dB (−62 dB, +9,0 dB/octave) |
+| Octave | −24 dB (−47 dB, +9,0 dB/octave) | −41 dB (−60 dB, +7,5 dB/octave) |
+| Principal Bass | −29 dB (−40 dB, +5,5 dB/octave) | −38 dB (−51 dB, +6,0 dB/octave) |
+| Bourdon | −31 dB (−39 dB, +3,5 dB/octave) | −37 dB (−40 dB, +1,5 dB/octave) |
+| Subbass | −41 dB (−40 dB, +3,5 dB/octave) | −51 dB (−48 dB, +5,5 dB/octave) |
+| Open Flute | −34 dB (−33 dB, +2,5 dB/octave) | −43 dB (−46 dB, +2,5 dB/octave) |
+| Flute 4 | −38 dB (−33 dB, +1,5 dB/octave) | −44 dB (−43 dB, +4,0 dB/octave) |
+| Gambe | −35 dB (−61 dB, +9,0 dB/octave) | aucun |
+| Salicional | −28 dB (−51 dB, +6,5 dB/octave) | aucun |
+| Quintadena16 | −33 dB (−33 dB, +5,5 dB/octave) | −41 dB (−37 dB, +5,0 dB/octave) |
+
+D'une note à l'autre, l'écart est grand : environ −40 à −15 dB pour le Principal `[Classical]`.
+
 Commandes, depuis `python/` :
 
 ```text
@@ -117,11 +136,11 @@ python mouth_tone.py --check    # contrôle toutes les notes de la table
 python pipe_character.py        # copie la table dans les exemples
 ```
 
-Relancer les trois après un changement du modèle de jet ou des valeurs de `JET_FAMILIES`.
+Avant un changement du modèle de jet ou des valeurs de `JET_FAMILIES`, lancer `--levels F` ; après, `--match F`, `pipe_character.py`, puis `--check`. `--match` ne change pas `mouth_tone_periods`. Lancé sans option, `mouth_tone.py` refait l'ajustement de la 0.7.5 et efface les choix d'écoute faits depuis.
 
 ## Limites
 
-- Les documents qui contiennent ces champs ne s'ouvrent pas dans les versions 0.7.4 et antérieures.
+- Les documents qui contiennent ces champs ne s'ouvrent pas dans les versions 0.7.4 et antérieures. La 0.7.5 les ouvre, mais joue son sifflement régulier.
 - Le sifflement varie d'une attaque à l'autre et d'une note à l'autre, comme dans un vrai tuyau, mais les écarts entre tuyaux voisins restent plus petits que sur les enregistrements.
 - L'extrême aigu siffle moins que la cible, et rien du tout quand la fréquence dépasserait la plage du calcul.
 - La vitesse d'ouverture de la soupape ne change pas le sifflement : la touche n'a pas de vélocité dans le moteur.

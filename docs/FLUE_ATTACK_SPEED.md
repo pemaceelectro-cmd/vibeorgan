@@ -67,7 +67,11 @@ python mouth_tone.py --soften <copie du dossier examples ainsi obtenu>
 python pipe_character.py
 ```
 
-La dernière étape rend le chiff plus discret dans l'aigu (`ATTACK_TRANSIENTS.md`).
+Les deux dernières étapes rendent le chiff plus discret dans l'aigu. Elles donnent l'état du commit
+39168de. Le chiff irrégulier, puis fondu, a changé les forces ensuite : `python/mouth_tone.json`
+contient le résultat final. Si la vitesse d'attaque change encore, ne pas repartir de la 0.7.5 pour le
+chiff : utiliser `mouth_tone.py --levels` avant le changement et `--match` après
+(`ATTACK_TRANSIENTS.md`).
 
 Remettre ensuite les `reedOffset` des Bombardes et des Posaunes (voir `AGENTS.md`).
 
@@ -85,7 +89,7 @@ travaillent avec le jet rapide (`character_for(..., speech=False)`).
 - Avant l'étape `--soften`, le chiff du jet garde un niveau proche de la 0.7.5 (5 dB au plus en
   général, 8 dB au plus).
   `mouth_tone.py --check` : aucune note instable. Sa tolérance sur le retard de la fondamentale passe
-  de 10 % à 25 %, et il commence à do2, première note des claviers.
+  de 10 % à 25 %, puis à 30 % et 4 ms avec le chiff irrégulier, et il commence à do2, première note des claviers.
 - Tests Python : 27 suites sur 27.
 - La vitesse se rapproche de celle d'avant la 0.4.3, que les principaux avaient quittée parce qu'ils
   parlaient trop lentement (`FLUE_COMPASS_VOICING.md`).

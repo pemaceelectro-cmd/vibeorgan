@@ -61,8 +61,8 @@ FIELDS = (
      'Chiff made by the jet itself: at the start of the note the flow at the upper lip pushes '
      'the jet back at the flue, and the jet whistles near the fifth partial until the pipe '
      'takes over. The length is in periods of the note, so a low pipe whistles longer than a '
-     'high one: 20 periods are 76 ms at C4, 19 ms at C6. 0 turns it off. The held note does '
-     'not change.' + _JET_NOTE),
+     'high one: 20 periods sound for about 107 ms at C4, 27 ms at C6. 0 turns it off. The '
+     'held note does not change.' + _JET_NOTE),
     ('mouth_tone_db', 'Mouth tone strength at C4 (dB)', -80., 20., -20., True, JET, 0.,
      'Drive of the mouth tone, at C4. How loud the whistle comes out depends on the pipe; too '
      'strong a drive can delay the speech or throw the pipe into another regime. The examples '
