@@ -1296,3 +1296,14 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - 0.7.4 and earlier refuse files that contain the new fields, including the new example organs.
 - MSVC reports one new warning, C4458 at `PipeModel.h:598` (local `x` hides a member); no effect.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.5.md`.
+
+## Slower flue attack and natural chiff (2026-12-25, not released)
+
+- User requests: a slower flue attack, a softer treble chiff, then a chiff that sounds less electronic
+  and blends into the note. Work on branch `claude/attaque-ralentie`, still labelled 0.7.5.
+- Attack: voice settings only (`docs/FLUE_ATTACK_SPEED.md`). Chiff: engine change in both trees with
+  its Python port, bank jet flags 5 and 6, no new voice field (`docs/ATTACK_TRANSIENTS.md`).
+- Open: the plug-in hosts fail "chord pitch classes" on organ 02 (all Great stops, C major at MIDI 48)
+  since the slower attack. The G3 fundamentals of the stops partly cancel for a few seconds. Other
+  chords do not fail; the check was not changed.
+- Checks in `TEST_REPORT.md`. Next action: listening verdict, then a release if the user asks.

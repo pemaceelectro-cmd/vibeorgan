@@ -551,3 +551,21 @@ measurement, not in a listening test.
 The CTest suites ran one tree at a time. The project owner listened to a build of the same sources
 before the release and approved the chiff; there was no full listening test of the ten organs. The
 plug-ins were not tried in a DAW.
+
+## Slower flue attack and natural chiff (2026-12-25, not released)
+
+Commit 450e357, still labelled 0.7.5. The next commit changes documents and one help text only.
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Windows CTest | `build/core`, `build/vpo`, `build/studio`, `build/release`, one after another | 15/15, 26/26, 20/20 and 26/26 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, French Symphonic bank | 23 of 24 checks passed each. "chord pitch classes" fails: C, E, B instead of C, E, G. |
+| Python | `run_regression.py` without `--gui` | 27/27 suites passed. |
+| Mouth tone | `mouth_tone.py --check` (Linux) | 80 voices, no unsafe note. |
+| Linux | WSL Debian 13, `build/linux-release` | 36/36 passed. |
+| Debian packages | `cpack`; installed in WSL Debian | Both packages installed. |
+
+The failing check depends on phase: with all Great stops, the held G3 fundamental is about 11 to 13 dB
+weaker than in 0.7.5 between 1 and 2 s, then rises again. Stop by stop it moves by 2 dB at most. The
+same chord on 14 other roots passes, with the fifth 0.9 dB weaker on average. The failure starts at
+1d8a5b9 (slower attack), not with the chiff. The Windows programs were not opened by hand.
