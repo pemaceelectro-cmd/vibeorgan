@@ -565,7 +565,7 @@ Commit 450e357, still labelled 0.7.5. The next commit changes documents and one 
 | Linux | WSL Debian 13, `build/linux-release` | 36/36 passed. |
 | Debian packages | `cpack`; installed in WSL Debian | Both packages installed. |
 
-The failing check depends on phase: with all Great stops, the held G3 fundamental is about 11 to 13 dB
+The failing check depends on phase: with all Great stops, the held G3 fundamental is about 9 to 13 dB
 weaker than in 0.7.5 between 1 and 2 s, then rises again. Stop by stop it moves by 2 dB at most. The
 same chord on 14 other roots passes, with the fifth 0.9 dB weaker on average. The failure starts at
 1d8a5b9 (slower attack), not with the chiff. The Windows programs were not opened by hand.
