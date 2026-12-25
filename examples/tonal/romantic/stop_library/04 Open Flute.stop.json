@@ -4944,7 +4944,7 @@
           "jet_drive": 1.0,
           "jet_growth": 0.3,
           "mouth_loss": 0.9,
-          "mouth_tone_db": -38.0,
+          "mouth_tone_db": -46.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 2.5,
           "mouth_width": 0.22,

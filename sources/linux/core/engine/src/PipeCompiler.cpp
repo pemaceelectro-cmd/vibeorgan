@@ -116,6 +116,8 @@ constexpr double toneLoop = 1.5;
 // (dB) and length (octaves). Share of the turbulence for open and stopped pipes, whose recorded
 // whistles are purer.
 constexpr double tonePhaseSpread = .9, toneDbSpread = 5, toneLengthSpread = .42;
+// The tone swells and fades over mouthTonePeriods times this factor [voiced].
+constexpr double toneStretch = 1.4;
 constexpr double toneFlutterOpen = 1, toneFlutterStopped = .5;
 } // namespace jet
 // Harmonic balance of the held jet-drive regime: the round trip D (samples) that makes
@@ -375,7 +377,7 @@ void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, doubl
     j.toneGain = jet::toneLoop / (jet * std::abs(highpass(om)));
     j.toneLimit = std::pow(10., (db + jet::toneDbSpread * mouthSpread(f, diameter, 1)) / 20) *
                   held / mouth;
-    j.toneLength = c.mouthTonePeriods * rate / f *
+    j.toneLength = jet::toneStretch * c.mouthTonePeriods * rate / f *
                    std::pow(2., jet::toneLengthSpread * mouthSpread(f, diameter, 2));
     j.tonePhase = jet::tonePhaseSpread * mouthSpread(f, diameter, 3);
     j.toneFlutter = closed ? jet::toneFlutterStopped : jet::toneFlutterOpen;

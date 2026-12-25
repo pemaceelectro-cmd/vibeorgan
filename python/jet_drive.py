@@ -42,6 +42,8 @@ TONE_LOOP, TONE_DAMPING = 1.5, 1.41421356237309505   # mouth tone: loop gain, hi
 # and its action on phase, strength and noise, and the spread between attacks (dB, rad).
 TONE_PHASE_SPREAD, TONE_DB_SPREAD, TONE_LENGTH_SPREAD = .9, 5., .42
 TONE_FLUTTER_OPEN, TONE_FLUTTER_STOPPED = 1., .5
+# The tone swells over this share of its length, then fades; its length is stretched.
+TONE_SWELL, TONE_STRETCH = .5, 1.4
 TONE_WIDTH, TONE_SWAY, TONE_PUSH, TONE_HISS, TONE_HIT_DB, TONE_HIT_PHASE = .2, 1.2, .8, .8, 2.25, .3
 WALL_LOSS, RADIATION_LOSS, STOPPED_RADIATION_LOSS = 2., 3., 1.
 TOE_ROOT, SMOOTH, JET_FLOOR, FOOT_QUIET = .70710678118654752, 1e-4, .05, 2e-4
@@ -332,7 +334,7 @@ def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, 
     a1 = 1/(1 + corner*(corner + TONE_DAMPING))
     return (TONE_LOOP/(jet*abs(highpass(om))),
             10**((db + TONE_DB_SPREAD*_mouth_spread(f, diameter, 1))/20)*held/mouth,
-            c['mouth_tone_periods']*rate/f*2**(TONE_LENGTH_SPREAD*_mouth_spread(f, diameter, 2)),
+            TONE_STRETCH*c['mouth_tone_periods']*rate/f*2**(TONE_LENGTH_SPREAD*_mouth_spread(f, diameter, 2)),
             a1, corner*a1, corner*corner*a1, TONE_PHASE_SPREAD*_mouth_spread(f, diameter, 3),
             TONE_FLUTTER_STOPPED if closed else TONE_FLUTTER_OPEN)
 
@@ -537,7 +539,9 @@ def _synthesize(out, level, factor, fs, gate, k, b, a, z, env, s, i, bore, bore_
                 turned = (high*tone_cos + mid*tone_sin
                           + TONE_SWAY*flutter*unit*swayed*(mid*tone_cos - high*tone_sin))
                 push = max(0., 1 + TONE_PUSH*flutter*unit*pushed)
-                tone = (min(1., 2*tone_left/tone_length)*min(u, 1.)*tone_limit*s[TONE_HIT]
+                left = tone_left/tone_length
+                left = (1 - left)/TONE_SWELL if left > 1 - TONE_SWELL else left/(1 - TONE_SWELL)
+                tone = (left*left*(3 - 2*left)*min(u, 1.)*tone_limit*s[TONE_HIT]
                         * (push*fast_tanh(k[K_TONE_GAIN]/tone_limit*turned)
                            + TONE_HISS*flutter*xorshift(i, TONE_RNG)))
                 tone_left -= 1

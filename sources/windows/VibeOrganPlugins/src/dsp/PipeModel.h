@@ -167,6 +167,8 @@ struct Pipe {
     // broad-band part, and the spread from one attack to the next (dB, rad).
     static constexpr double ToneWidth = .2, ToneSway = 1.2, TonePush = .8, ToneHiss = .8,
                             ToneHitDb = 2.25, ToneHitPhase = .3;
+    // Share of the irregular tone's length over which it swells, then fades into the note.
+    static constexpr double ToneSwell = .5;
     // Lowest jet velocity used to convert the mouth velocity into a deflection.
     static constexpr double JetFloor = .05;
     // Largest foot pressure change per internal sample (normalised) still integrated
@@ -210,6 +212,15 @@ struct Pipe {
             w *= 1 + wanderDepth * (wanderFrom + (wanderTo - wanderFrom) * t);
         }
         return std::max(0., w);
+    }
+    // Strength of the mouth tone against the share of its length still left. The irregular tone
+    // swells and fades (smoothsteps), so that it blends with the note; the regular tone of
+    // version 0.7.5 starts at once and fades over its second half.
+    static double toneWindow(double left, bool irregular) noexcept {
+        if (!irregular)
+            return std::min(1., 2 * left);
+        const double x = left > 1 - ToneSwell ? (1 - left) / ToneSwell : left / (1 - ToneSwell);
+        return x * x * (3 - 2 * x);
     }
     static double uniform(std::uint32_t &state) noexcept {
         state ^= state << 13;
@@ -605,8 +616,8 @@ struct Pipe {
         const double split = fastTanh(jd.deflection);
         const double entering = u * (1 + split);
         // Mouth tone: while the pipe starts to speak, the flow split at the lip pushes the jet
-        // back at the flue exit (edge tone), limited in amplitude. Full during the first half
-        // of its length, then faded out: the held note is that of the pipe alone.
+        // back at the flue exit (edge tone), limited in amplitude. It is
+        // gone after its length (toneWindow): the held note is that of the pipe alone.
         if (gate != jd.toneGate) {
             jd.toneGate = gate;
             if (gate) {
@@ -641,8 +652,8 @@ struct Pipe {
                                   sway * (band * jd.toneCos - high * jd.toneSin);
             const double push =
                 std::max(0., 1 + TonePush * jd.toneFlutter * jd.toneUnit * jd.tonePush);
-            tone = std::min(1., 2 * jd.toneLeft / jd.toneLength) * std::min(u, 1.) * jd.toneLimit *
-                   jd.toneHit *
+            tone = toneWindow(jd.toneLeft / jd.toneLength, jd.toneFlutter > 0) * std::min(u, 1.) *
+                   jd.toneLimit * jd.toneHit *
                    (push * fastTanh(jd.toneGain / jd.toneLimit * turned) +
                     ToneHiss * jd.toneFlutter * uniform(jd.toneRng));
             jd.toneLeft -= 1;

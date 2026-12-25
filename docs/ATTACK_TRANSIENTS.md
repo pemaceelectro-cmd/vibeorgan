@@ -30,7 +30,7 @@ eta   = v / u + tone + turbulence      (déviation à la sortie de la lumière)
 - Le passe-haut (Butterworth d'ordre 2) est accordé sur un cycle par traversée. Il laisse la fondamentale au tuyau.
 - `gain` donne un gain de boucle de 1,5 à la fréquence où la boucle se referme : le jet siffle seul. Le facteur 1,5 est un choix d'harmonisation, pas une mesure.
 - `limite` fixe l'amplitude. Sans elle, le niveau passait de presque rien à trop fort pour une très petite variation du gain.
-- La fenêtre vaut 1 pendant la première moitié de la durée, puis descend jusqu'à 0. Après, la branche ne s'exécute plus : la note tenue, son accord et son coût de calcul restent ceux d'avant.
+- Dans la 0.7.5, la fenêtre vaut 1 pendant la première moitié de la durée, puis descend jusqu'à 0. Après, la branche ne s'exécute plus : la note tenue, son accord et son coût de calcul restent ceux d'avant.
 
 La fréquence du sifflement n'est pas imposée. Elle vient du jet, surtout vers 5 fois la note.
 
@@ -44,6 +44,7 @@ Avec la boucle seule (0.7.5), presque toute l'énergie du sifflement tenait dans
 | défaut fixe de chaque bouche | phase de la boucle, donc hauteur du sifflement ; niveau ; durée | ±0,9 rad ; ±5 dB ; ±0,42 octave |
 | chaque attaque | niveau et phase | ±2,25 dB ; ±0,3 rad |
 
+- Le sifflement monte puis s'efface en douceur, chaque fois sur la moitié de sa durée, et cette durée vaut 1,4 fois `mouth_tone_periods`. Il se mêle ainsi à la note au lieu de la précéder. Avec la fenêtre de la 0.7.5, environ 80 % de son énergie arrivait avant la note (Principal, Bourdon et Flûte ouverte `[Classical]`). Le fondu l'adoucit d'environ 5 dB, un choix d'écoute : ne pas relancer `--match` sur des niveaux mesurés avant lui. Cinq voix `[Romantic]` (Open Flute, HarmonicFlute, HarmonicFlute Overblown, Nazard, Subbass) ont perdu 6 à 8 dB de plus, pour rester nettement sous les voix `[Classical]`.
 - Les tuyaux bouchés reçoivent la moitié de la turbulence et de la variation d'une attaque à l'autre.
 - Le défaut fixe est tiré du demi-ton et du diamètre du tuyau : l'éditeur de voix et l'orgue jouent donc le même tuyau.
 - Le tirage a sa propre source de bruit, copiée à l'attaque : le bruit de la note tenue ne change pas.
@@ -60,7 +61,7 @@ Avec la boucle seule (0.7.5), presque toute l'énergie du sifflement tenait dans
 
 Ces champs n'agissent que si `jet_drive` vaut 1. À 0 période, la banque compilée est identique à celle d'une voix sans ces champs. La force est une commande : le niveau entendu dépend du tuyau, et doit être mesuré.
 
-20 périodes durent 306 ms au do2 (65 Hz), 76 ms au do4 et 19 ms au do6.
+20 périodes durent 306 ms au do2 (65 Hz), 76 ms au do4 et 19 ms au do6 (1,4 fois plus avec le sifflement irrégulier).
 
 ## Les voix des exemples
 

@@ -71,7 +71,7 @@
   },
   "HarmonicFlute Overblown [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -61.0,
+    "mouth_tone_db": -67.0,
     "mouth_tone_slope": 12.0
   },
   "HarmonicFlute [Classical]": {
@@ -81,7 +81,7 @@
   },
   "HarmonicFlute [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -39.0,
+    "mouth_tone_db": -45.0,
     "mouth_tone_slope": 2.5
   },
   "HarmonicFlute4 Overblown [Romantic]": {
@@ -121,7 +121,7 @@
   },
   "Nazard [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -47.0,
+    "mouth_tone_db": -53.0,
     "mouth_tone_slope": 5.5
   },
   "Octave": {
@@ -151,7 +151,7 @@
   },
   "Open Flute [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -38.0,
+    "mouth_tone_db": -46.0,
     "mouth_tone_slope": 2.5
   },
   "Piccolo": {
@@ -346,7 +346,7 @@
   },
   "Subbass [Romantic]": {
     "mouth_tone_periods": 14.0,
-    "mouth_tone_db": -42.0,
+    "mouth_tone_db": -48.0,
     "mouth_tone_slope": 5.5
   },
   "Super Octave": {
