@@ -1,5 +1,14 @@
 @PACKAGE_NAME@ (@PROJECT_VERSION@) unstable; urgency=medium
 
+  * Low flue pipes speak faster, close to pipes recorded one by one. One new
+    voice field; files that use it need 0.7.7.
+  * More render threads by default: half of the logical processors, 1 to 8.
+  * The example organs are regenerated.
+
+ -- @VIBEORGAN_DEB_MAINTAINER@  Tue, 29 Dec 2026 15:00:00 +0000
+
+@PACKAGE_NAME@ (0.7.6) unstable; urgency=medium
+
   * Flue pipes speak more slowly, above all the stopped flutes and strings.
   * The jet chiff is irregular, from pipe to pipe and from one attack to the
     next. It blends into the note and is softer, above all in the treble.

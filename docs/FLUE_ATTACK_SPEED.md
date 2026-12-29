@@ -119,7 +119,8 @@ travaillent avec le jet de référence (`character_for(..., speech=False)`).
 ## 6. Vérifications
 
 - Note tenue, 90 voix, une note sur onze et tout le bas du clavier : niveau de la fondamentale et partiels
-  jusqu'à −35 dB comparés à la 0.7.6 moins de 0,6 dB et 3,2 dB d'écart.
+  jusqu'à −35 dB comparés à la 0.7.6. L'écart reste sous 0,6 dB pour la fondamentale et 3,2 dB pour
+  les partiels.
 - Régime, 90 voix, huit notes de do2 à fa3, dix attaques par note, vent de −10 à +10 % : aucune note ne
   perd sa fondamentale entre −6 et +6 %. À −10 ou +10 %, trois notes le font une fois sur dix (gambe
   de 16 pieds, flûte harmonique octaviante).
@@ -130,4 +131,4 @@ travaillent avec le jet de référence (`character_for(..., speech=False)`).
   l'octave grave (tolérance du projet : 2 cents).
 - Accord de do3 avec tous les jeux du grand-orgue de l'orgue 02 : le sol est encore environ 10 dB sous le do
   (12 dB en 0.7.6, 2 dB en 0.7.5).
-- Tests : Python 27 sur 27, Linux 36 sur 36. Windows (MSVC) n'est pas encore essayé.
+- Tests : voir `sources/windows/VibeOrganVPO/TEST_REPORT.md`.
