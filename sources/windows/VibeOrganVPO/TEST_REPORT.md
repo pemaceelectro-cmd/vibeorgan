@@ -597,3 +597,21 @@ of the ten organs, and the plug-ins were not tried in a DAW.
 | Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean; `ctest` in two parts | 34/34 and 2/2 passed. |
 
 No test checked the former defaults, so none was changed. The plug-ins were not tried in a DAW.
+
+## Release 0.7.7 (2026-12-29)
+
+Built from fd02ee1 with MSVC; the later commits change documents only.
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Windows CTest | `build/core`, `build/release`, `build/vpo`, `build/studio` rebuilt from clean, one after another | 15/15, 26/26, 26/26 and 20/20 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host` rebuilt from clean, French Symphonic bank | 24 of 24 checks passed each; the plug-in reports 0.7.7. "chord pitch classes" passes again: C 0, E -2.2, G -11.1, B -15.5 dB (measured on 7be4f79, same engine), so the margin of G over B is only 4.4 dB. |
+| Python | `run_regression.py --gui` | 33/33 suites passed. |
+| Older files | Example organs 02 and 03 of 0.7.6 compiled by `organ_compile_test.exe` 0.7.7 | Both open. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean at 0.7.7; `ctest` | 36/36 passed. |
+| Debian packages | `cpack`, `lintian`, `dpkg -c` | `vibeorgan-vpo_0.7.7_amd64.deb` and `vibeorgan-studio_0.7.7_amd64.deb`; the VPO package lists the ten example organs; only the known maintainer-contact errors and missing manual pages. |
+| Installers | Plug-ins, Studio and VPO 0.7.7 | Built with ISCC; not test-installed. |
+
+Speech regime and held tones of the flue voices: `docs/FLUE_ATTACK_SPEED.md`, section 6. The project
+owner chose the setting from excerpts of single voices. There was no full listening test of the ten
+organs, and the plug-ins were not tried in a DAW.
