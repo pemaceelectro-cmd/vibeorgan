@@ -25,7 +25,8 @@ from pipe_runtime import release_limits, xorshift
 CHARACTER_DEFAULTS = dict(
     jet_height=.35, cut_up=.7, labium_offset=.1, jet_convection=.5, jet_growth=.3, foot_pressure_rise=4., mouth_loss=2.8,
     turbulence=.1, mouth_width=.25, speaking_mode=1., cut_up_slope=0., node_hole=0.,
-    mouth_tone_periods=0., mouth_tone_db=-20., mouth_tone_slope=0.)
+    mouth_tone_periods=0., mouth_tone_db=-20., mouth_tone_slope=0.,
+    jet_growth_slope=0.)
 # Engine parameters that the preparation depends on.
 PARAMETERS = ('pressure', 'jetRatio', 'jetOffset', 'lengthRatio', 'closed', 'boreDiameter',
               'boreTaper', 'noiseAttack', 'noiseSustain', 'windAttack', 'windRelease',
@@ -377,7 +378,8 @@ def prepare(sr, factor, f, values, character, register, note):
     half_width, width, d = .4*h, c['mouth_width'], 2*radius
     area = width*math.pi*d*w
     crossing = 1/(tau*rate)
-    amp = 2.5*math.exp(c['jet_growth']/c['jet_height'])
+    growth = min(1., c['jet_growth']*max(1., 261.6255653/fr)**c['jet_growth_slope'])
+    amp = 2.5*math.exp(growth/c['jet_height'])
     offset = c['labium_offset']*h/half_width
     source = 2*CD*CD*(4/math.pi*math.sqrt(2*h*w))*half_width/(w*u0)*rate
     z = 2*CD*CD*C0*4*width*w/(u0*d)

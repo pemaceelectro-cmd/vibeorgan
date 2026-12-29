@@ -45,6 +45,9 @@ inline constexpr CharacterBound character[] = {
     // mouth_tone_slope the change per octave above C4 (dB).
     {"mouth_tone_periods", 0, 100, 0, true}, {"mouth_tone_db", -80, 20, -20, true},
     {"mouth_tone_slope", -24, 24, 0, true},
+    // jet_growth_slope: the jet grows faster in the bass, jet_growth * (C4 / f)^slope below C4
+    // (at most 1), so that low pipes speak in fewer periods (docs/FLUE_ATTACK_SPEED.md).
+    {"jet_growth_slope", 0, 1, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 10},

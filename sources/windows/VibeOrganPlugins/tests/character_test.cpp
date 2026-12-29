@@ -211,11 +211,13 @@ int main(int argc, char **argv) {
             if (voice["type"] == "flue")
                 voice["character"] = {{"jet_drive", 1},      {"mouth_width", .25},
                                       {"speaking_mode", 1}, {"cut_up_slope", 0},
+                                      {"jet_growth_slope", 0},
                                       {"jet_height", .35},  {"cut_up", .7}};
         });
         assert(compile(explicitDefaults) == compile(jet));
         for (const auto &[name, value] : std::initializer_list<std::pair<const char *, double>>{
-                 {"mouth_width", .2}, {"cut_up_slope", .1}, {"speaking_mode", 2}}) {
+                 {"mouth_width", .2}, {"cut_up_slope", .1}, {"speaking_mode", 2},
+                 {"jet_growth_slope", .4}}) {
             Json changed = plain;
             forEachVoice(changed, [&](Json &voice) {
                 if (voice["type"] == "flue")
@@ -246,6 +248,7 @@ int main(int argc, char **argv) {
         expectFailure(withCharacter({{"mouth_tone_periods", 101}}), "mouth tone length");
         expectFailure(withCharacter({{"mouth_tone_db", 21}}), "mouth tone strength");
         expectFailure(withCharacter({{"cut_up_slope", .6}}), "cut-up slope");
+        expectFailure(withCharacter({{"jet_growth_slope", 1.1}}), "jet growth slope");
         expectFailure(withCharacter(Json::array()), "non-object character");
 
         fs::remove_all(scratch);

@@ -171,27 +171,29 @@ JET_FAMILIES = {
     'Salicional': _JET_STRING, 'Chamber Dulciana': _JET_STRING,
 }
 
-# Speed of the speech (docs/FLUE_ATTACK_SPEED.md): a jet whose waves grow less on their way to
-# the lip lets the note build up over more periods. Recorded pipes need 12 to 27 periods to
-# bring the fundamental within 6 dB of its held level; the values above gave 4 to 13. These
-# values replace those above. The trims and levels of the sources were compensated once
-# (attack_speed.py), so the held note keeps its partials and its level. Large pedal pipes,
-# whose periods are long, are slowed less; so are the small high flutes and the overblown
-# harmonic flutes, whose highest pipes would hardly speak otherwise.
-# The slower jet drives the mouth less hard and would lose the upper partials (15 to 20 dB on
-# H9-H12 of a Principal); a smaller vena contracta loss brings them back at the same speed.
-_SPEECH_PRINCIPAL = dict(jet_growth=.33, mouth_loss=1.)
-_SPEECH_PRINCIPAL_BASS = dict(jet_growth=.4, mouth_loss=1.6)
-_SPEECH_OPEN_FLUTE = dict(jet_growth=.3, mouth_loss=.9)
+# Speed of the speech (docs/FLUE_ATTACK_SPEED.md), set on recordings of single pipes of three
+# organs: the bass takes fewer periods than the treble, so the jet grows faster below C4
+# (jet_growth_slope). One growth for the whole compass made C2 two to four times too slow, and
+# the growths above alone make the stopped pipes and the flutes too quick from C4 up. These
+# values replace those above. The trims and levels of the sources were compensated
+# (attack_speed.py), so the held note keeps its partials and its level. Low Romantic
+# principals and pedal principals leave their fundamental on some attacks when the wind falls
+# by 10 % and the growth is above about 0.5: their slopes are small.
+# A slow jet drives the mouth less hard and loses the upper partials; a smaller vena contracta
+# loss (mouth_loss) keeps them near C4, where the trims stop at H8.
+_SPEECH_PRINCIPAL = dict(jet_growth=.38, jet_growth_slope=.18, mouth_loss=1.2)
+_SPEECH_PRINCIPAL_QUINT = dict(_SPEECH_PRINCIPAL, jet_growth_slope=0.)
+_SPEECH_PRINCIPAL_BASS = dict(jet_growth=.42, jet_growth_slope=.05, mouth_loss=1.2)
+_SPEECH_OPEN_FLUTE = dict(jet_growth=.38, jet_growth_slope=.3, mouth_loss=1.2)
 # The small wide pipes (up to 10 kHz and more) fall silent below 0.36.
-_SPEECH_HIGH_FLUTE = dict(jet_growth=.4, mouth_loss=1.6)
+_SPEECH_HIGH_FLUTE = dict(jet_growth=.4, jet_growth_slope=.25, mouth_loss=1.6)
 # The octave pipes of the harmonic flutes keep the partials of their source (_SPEECH_OPEN_FLUTE).
-_SPEECH_HARMONIC_FLUTE = dict(jet_growth=.36, mouth_loss=1.6)
-_SPEECH_STOPPED = dict(jet_growth=.15, labium_offset=.3, mouth_loss=1.)
-_SPEECH_BASS_WOOD = dict(jet_growth=.2, labium_offset=.2, mouth_loss=1.5)
+_SPEECH_HARMONIC_FLUTE = dict(jet_growth=.4, mouth_loss=1.6)
+_SPEECH_STOPPED = dict(jet_growth=.2, jet_growth_slope=.5, labium_offset=.3, mouth_loss=1.8)
+_SPEECH_BASS_WOOD = dict(jet_growth=.25, jet_growth_slope=.35, labium_offset=.2, mouth_loss=1.5)
 # The lower mouth lets the octave of a string speak with its fundamental or before it. Below
 # 0.36 the narrow Romantic strings lock on the octave when the wind rises by 10 %.
-_SPEECH_STRING = dict(jet_growth=.25, cut_up=.37, mouth_loss=.05)
+_SPEECH_STRING = dict(jet_growth=.5, jet_growth_slope=.45, cut_up=.37, mouth_loss=.5)
 JET_SPEECH = {
     **{name: speech for name, jet in JET_FAMILIES.items()
        for family, speech in ((_JET_PRINCIPAL, _SPEECH_PRINCIPAL),
@@ -205,6 +207,10 @@ JET_SPEECH = {
                               (_JET_BASS_WOOD, _SPEECH_BASS_WOOD),
                               (_JET_STRING, _SPEECH_STRING)) if jet is family},
     # A derived voice takes the values of its parent, whose trims it copies.
+    # The low quints share the rows of the Twelfth, and the lowest Romantic ones would leave their
+    # fundamental when the wind falls: no slope for the three.
+    'Twelfth': _SPEECH_PRINCIPAL_QUINT, 'Quint 5 1/3': _SPEECH_PRINCIPAL_QUINT,
+    'Gross Quint 10 2/3': _SPEECH_PRINCIPAL_QUINT,
     'Principal Bass': _SPEECH_PRINCIPAL_BASS, 'Flute 4': _SPEECH_HIGH_FLUTE,
     'Piccolo': _SPEECH_HIGH_FLUTE, 'Spitzflute4': _SPEECH_HIGH_FLUTE, 'Gemshorn2': _SPEECH_HIGH_FLUTE,
 }

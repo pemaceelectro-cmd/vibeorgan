@@ -125,6 +125,21 @@ def test_mouth_tone():
     print(f'PASS: {len(errors)} pipes with a mouth tone, worst error {max(errors):.0f} dB', flush=True)
 
 
+def test_growth_slope():
+    """Faster jet in the bass (docs/FLUE_ATTACK_SPEED.md): the cap of 1, and no change above C4."""
+    banks, ratios, _ = load_factory_catalog()
+    characters = factory_characters()
+    wind = swing(HELD+RELEASED)
+    gates = ((True, HELD), (False, RELEASED))
+    errors = [compare(f'{name} {note} growth slope', 'flue', banks['flue', name][note],
+                      sounding_freq(note, ratios['flue', name]),
+                      dict(characters['flue', name], jet_growth=growth, jet_growth_slope=.5),
+                      wind, gates)
+              for name, growth in (('Principal', .3), ('Bourdon', .2), ('Gambe', .7))
+              for note in (36, 48, 72)]
+    print(f'PASS: {len(errors)} pipes with a growth slope, worst error {max(errors):.0f} dB', flush=True)
+
+
 def test_factory_voices():
     """Every factory voice with its own character (jet drive included)."""
     banks, ratios, _ = load_factory_catalog()
@@ -367,6 +382,7 @@ if __name__ == '__main__':
     test_block_sizes()
     test_features()
     test_mouth_tone()
+    test_growth_slope()
     test_factory_voices()
     test_reopening()
     test_reservoirs()

@@ -112,16 +112,16 @@ Niveau mesuré avec le sifflement irrégulier et fondu, plus doux que les cibles
 
 | Voix | `[Classical]` | `[Romantic]` |
 | --- | --- | --- |
-| Principal | −29 dB (−46 dB, +6,0 dB/octave) | −43 dB (−62 dB, +9,0 dB/octave) |
-| Octave | −24 dB (−47 dB, +9,0 dB/octave) | −41 dB (−60 dB, +7,5 dB/octave) |
-| Principal Bass | −29 dB (−40 dB, +5,5 dB/octave) | −38 dB (−51 dB, +6,0 dB/octave) |
-| Bourdon | −31 dB (−39 dB, +3,5 dB/octave) | −37 dB (−40 dB, +1,5 dB/octave) |
-| Subbass | −41 dB (−40 dB, +3,5 dB/octave) | −51 dB (−48 dB, +5,5 dB/octave) |
-| Open Flute | −34 dB (−33 dB, +2,5 dB/octave) | −43 dB (−46 dB, +2,5 dB/octave) |
-| Flute 4 | −38 dB (−33 dB, +1,5 dB/octave) | −44 dB (−43 dB, +4,0 dB/octave) |
-| Gambe | −35 dB (−61 dB, +9,0 dB/octave) | aucun |
-| Salicional | −28 dB (−51 dB, +6,5 dB/octave) | aucun |
-| Quintadena16 | −33 dB (−33 dB, +5,5 dB/octave) | −41 dB (−37 dB, +5,0 dB/octave) |
+| Principal | −29 dB (−46 dB, +6,0 dB/octave) | −42 dB (−63 dB, +9,0 dB/octave) |
+| Octave | −25 dB (−47 dB, +9,0 dB/octave) | −41 dB (−60 dB, +7,5 dB/octave) |
+| Principal Bass | −29 dB (−40 dB, +5,5 dB/octave) | −37 dB (−53 dB, +6,0 dB/octave) |
+| Bourdon | −28 dB (−36 dB, +2,5 dB/octave) | −38 dB (−40 dB, +1,5 dB/octave) |
+| Subbass | −41 dB (−38 dB, +3,5 dB/octave) | −50 dB (−48 dB, +5,5 dB/octave) |
+| Open Flute | −34 dB (−31 dB, +2,5 dB/octave) | −45 dB (−46 dB, +2,5 dB/octave) |
+| Flute 4 | −38 dB (−33 dB, +1,5 dB/octave) | −43 dB (−43 dB, +4,0 dB/octave) |
+| Gambe | −34 dB (−66 dB, +9,0 dB/octave) | aucun |
+| Salicional | −29 dB (−44 dB, +6,5 dB/octave) | aucun |
+| Quintadena16 | −36 dB (−29 dB, +5,5 dB/octave) | −42 dB (−35 dB, +5,0 dB/octave) |
 
 D'une note à l'autre, l'écart est grand : environ −40 à −15 dB pour le Principal `[Classical]`.
 

@@ -229,6 +229,29 @@ void mouthTone(double f, double strength) {
     check(b.jd.toneHit != hit, label + "attacks differ");
     std::cout << label << "attack " << 20 * std::log10(during / held) << " dB\n";
 }
+
+// Growth slope (docs/FLUE_ATTACK_SPEED.md): the jet grows faster below C4 only, up to 1.
+void growthSlope() {
+    auto values = character(1);
+    values.insert(values.end(), {.25, 1, 0, 0, 0, -20, 0}); // mouth width to mouth tone, defaults
+    values.push_back(0);
+    const double growth = values[17], height = values[13], c4 = 261.6255653;
+    const auto bank = [&](double f, double slope, int count = 29) {
+        values[28] = slope;
+        return compile(principal, f, values, count);
+    };
+    check(bank(65.40639, 0) == bank(65.40639, .5, 28), "growth slope: 0 is the older pipe");
+    check(bank(c4, .5) == bank(c4, 0) && bank(1046.502, .5) == bank(1046.502, 0),
+          "growth slope: nothing changes from C4 up");
+    auto slow = open(bank(65.40639, 0)), fast = open(bank(65.40639, .5));
+    const double expected =
+        2.5 * std::exp(std::min(1., growth * std::sqrt(c4 / 65.40639)) / height);
+    check(std::abs(fast.jd.amp / expected - 1) < 1e-6, "growth slope: law");
+    auto capped = open(bank(65.40639, 1));
+    check(std::abs(capped.jd.amp / (2.5 * std::exp(1 / height)) - 1) < 1e-6, "growth slope: cap");
+    const auto x = render(slow, .2, true), y = render(fast, .2, true);
+    check(finite(y) && rms(y, .05, .15) > rms(x, .05, .15), "growth slope: earlier speech");
+}
 } // namespace
 
 int main() {
@@ -240,6 +263,7 @@ int main() {
             pipeCase("stopped", bourdon, f);
         for (double f : {130.8128, 261.6256, 1046.502})
             mouthTone(f, -45);
+        growthSlope();
         // The flag is 0 or 1.
         bool refused = false;
         try {

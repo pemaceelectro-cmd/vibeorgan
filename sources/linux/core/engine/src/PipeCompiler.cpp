@@ -403,7 +403,10 @@ JetDrive jetDrive(const Voice &v, int note, double f, double rate, bool closed,
     j.u0 = u0;
     const double dipole = 4 / pi * std::sqrt(2 * h * w);
     j.crossing = 1 / (tau * rate);
-    j.amp = 2.5 * std::exp(c.jetGrowth / c.jetHeight);
+    // Growth of the jet waves, larger below C4 when jet_growth_slope is set (at most 1).
+    const double growth =
+        std::min(1., c.jetGrowth * std::pow(std::max(1., 261.6255653 / fr), c.jetGrowthSlope));
+    j.amp = 2.5 * std::exp(growth / c.jetHeight);
     j.offset = y0 / b;
     j.source = 2 * cd * cd * dipole * b / (w * u0) * rate;
     // Mouth velocity per pressure wave: pipe area / mouth area = (pi d^2 / 4) / (W Lm).
@@ -812,11 +815,12 @@ J pipeDocument(const std::string &kind, const double *values, int count, double 
     // Callers built before chiff_db pass the first eight fields, before
     // chiff_periods the first nine, before fundamental_lock the first eleven,
     // before the jet drive the first twelve, before mouth_width the first 21, before
-    // node_hole the first 24, before the mouth tone the first 25.
+    // node_hole the first 24, before the mouth tone the first 25,
+    // before jet_growth_slope the first 28.
     if (characterCount != 0 &&
         (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
                         characterCount != 12 && characterCount != 21 && characterCount != 24 &&
-                        characterCount != 25 &&
+                        characterCount != 25 && characterCount != 28 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

@@ -91,6 +91,13 @@ FIELDS = (
      'Spatial growth rate of the jet\'s sinuous instability times its thickness, about 0.3 to '
      '0.5. More growth means more gain: a faster speech, and a pipe more ready to '
      'overblow.' + _JET_NOTE),
+    ('jet_growth_slope', 'Jet growth rise in the bass (per octave)', 0., 1., 0., True, JET_ADVANCED,
+     0.,
+     'Growth of the jet along the compass: below C4 it is multiplied by (261.6 Hz / f) to '
+     'the power slope, up to a growth of 1. 0 keeps the same growth, and the bass then '
+     'takes as many periods as the treble, so it is slow. 0.2 to 0.5 gives low pipes the '
+     'speed of recorded ones; low principals need the least: above a growth of about 0.5 '
+     'some leave their fundamental when the wind falls.' + _JET_NOTE),
     ('foot_pressure_rise', 'Foot pressure rise (ms)', .2, 200., 4., True, JET_ADVANCED, 0.,
      'Time constant of the pipe foot filling through the toe hole when the pallet opens: a few '
      'ms with an open toe, tens of ms with a closed-in toe (gentler, slower speech). The '

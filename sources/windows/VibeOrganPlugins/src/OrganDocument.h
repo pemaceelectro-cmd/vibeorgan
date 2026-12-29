@@ -29,7 +29,8 @@ std::string compilePipe(const std::string &kind, const double *values, int count
 // jet_height, cut_up, labium_offset, jet_convection, jet_growth, foot_pressure_rise,
 // mouth_loss and turbulence (count 21), then mouth_width, speaking_mode and
 // cut_up_slope (count 24), then node_hole (count 25), then mouth_tone_periods,
-// mouth_tone_db and mouth_tone_slope (count 28), or none (characterCount 0).
+// mouth_tone_db and mouth_tone_slope (count 28), then jet_growth_slope (count 29), or none
+// (characterCount 0).
 std::string compilePipe(const std::string &kind, const double *values, int count, double frequency,
                         const double *character, int characterCount);
 // Mouth coupling of the jet-drive flues (docs/jet_drive/06_IMPEDANCE_COUPLING.md and

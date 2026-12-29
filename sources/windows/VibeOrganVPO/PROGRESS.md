@@ -1317,3 +1317,16 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Known failure, stated in the release notes: "chord pitch classes" of the plug-in hosts (see the
   previous section). Next action: a correction if the user hears the weak G3.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.6.md`.
+
+## Faster flue attack in the bass (2026-12-29, not released)
+
+- User request: the attacks are too long, above all in the bass; compare with real recordings. The
+  user chose try B ("close to real pipes"). Work on branch `claude/attaque-graves`, still labelled 0.7.6.
+- Engine change in both trees with its Python port: voice field `jet_growth_slope` (count 29), see
+  `docs/FLUE_ATTACK_SPEED.md`. Versions up to 0.7.6 refuse files that contain it, including the
+  regenerated example organs.
+- The slopes of the principals are smaller than in the try: with larger ones the lowest Romantic
+  pipes lost their fundamental on some attacks when the wind fell by 10 %.
+- Checked on Linux: `ctest` 36/36, Python 27/27 (without `--gui`). MSVC, the installers and the plug-in
+  hosts were not run. The weak G3 of organ 02 with all Great stops is hardly better (-10 dB).
+- Next action: listening verdict, then the Windows build and tests, and a release if the user asks.

@@ -47,6 +47,7 @@ CHARACTER_BOUNDS = {
     'mouth_tone_periods': (0., 100.),  # jet whistle of the attack: length in periods; 0 = off
     'mouth_tone_db': (-80., 20.),    # its strength at C4, relative to the held fundamental
     'mouth_tone_slope': (-24., 24.),   # its change in dB per octave above C4
+    'jet_growth_slope': (0., 1.),    # jet_growth x (C4 / f)^slope below C4, at most 1
 }
 
 
