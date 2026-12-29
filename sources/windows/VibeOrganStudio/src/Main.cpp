@@ -8,6 +8,7 @@
 #include "OrganSchema.h"
 #include "reverb/LegacySpaces.h"
 #include "PitchResampler.h"
+#include "OrganEngine.h"
 #include <set>
 #include <map>
 #include <iostream>
@@ -1036,6 +1037,7 @@ int main(int argc, char** argv) {
         }
         Tcl_CreateCommand(t, "studio", dispatch, &app, nullptr);
         Tcl_SetVar(t, "examples", examples.u8string().c_str(), TCL_GLOBAL_ONLY);
+        Tcl_SetVar(t, "defaultWorkers", std::to_string(organ::Engine::defaultWorkerCount()).c_str(), TCL_GLOBAL_ONLY);
         if (smoke) Tcl_SetVar(t, "smoke", hasFolder ? "fixtures" : "blank", TCL_GLOBAL_ONLY);
         auto script=executable.parent_path()/"studio.tcl";
         // The scripts are UTF-8; Tcl_EvalFile would read them in the system code page.

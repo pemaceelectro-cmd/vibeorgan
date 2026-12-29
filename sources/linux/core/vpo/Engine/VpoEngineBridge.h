@@ -33,7 +33,7 @@ struct VpoAudioFormat {
 };
 
 // The engine's cooperative pool takes 1 to 8 threads. Automatic: one per physical core on a
-// typical two-way SMT processor, at most four, leaving room for the OS and the UI.
+// typical two-way SMT processor, at most eight, leaving room for the OS and the UI.
 int resolvedRenderThreads(int requested) noexcept;
 
 struct VpoTuning {

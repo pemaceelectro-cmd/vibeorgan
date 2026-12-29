@@ -586,3 +586,14 @@ Built from edc03eb with MSVC 19.52.37029; the later commits change documents onl
 
 The project owner chose the settings from excerpts of single voices. There was no full listening test
 of the ten organs, and the plug-ins were not tried in a DAW.
+
+## More render threads by default (2026-12-25)
+
+| Scope | Command or tree | Result |
+| --- | --- | --- |
+| Windows | `build/core`, `build/release` (plug-ins and VPO) and `build/studio` rebuilt from clean; `ctest` one after another | 15/15, 26/26 and 20/20 passed. |
+| Plugin hosts | `clap_test_host` and `vst3_test_host`, organ 02, with the default (2 threads) and with `VIBEORGAN_RT_THREADS=1` | 23 of 24 checks passed each time; "chord pitch classes" fails as in 0.7.6. The WAV files of both settings are identical. |
+| Python | The 33 suites of `run_regression.py --gui`, in parallel lanes | 33/33 suites passed. |
+| Linux | `build/linux-release` (WSL Debian 13) rebuilt from clean; `ctest` in two parts | 34/34 and 2/2 passed. |
+
+No test checked the former defaults, so none was changed. The plug-ins were not tried in a DAW.

@@ -1,6 +1,7 @@
 // Main layout, commands, shared transport, keyboard audition and live MIDI input
 // (studio.tcl and the transport procedures of editors.tcl).
 #include "StudioWindow.h"
+#include "OrganEngine.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -390,7 +391,7 @@ void StudioWindow::buildTransport(QVBoxLayout* layout) {
     connect(audioDivision_, qOverload<int>(&QComboBox::activated), this,
             [this] { guard([this] { keyboardDivisionChanged(); }); });
     audio->addWidget(new QLabel("Threads"));
-    workers_ = new Entry("1", 3);
+    workers_ = new Entry(QString::number(organ::Engine::defaultWorkerCount()), 3);
     audio->addWidget(workers_);
     audio->addWidget(new QLabel("A4 (Hz)"));
     a4_ = new Entry("440", 5);

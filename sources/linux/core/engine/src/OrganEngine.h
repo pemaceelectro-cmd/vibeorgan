@@ -48,6 +48,9 @@ public:
     void setAcousticBalanceDb(double directDb, double earlyDb, double lateDb) noexcept;
     double windPressure(int division) const noexcept;
     int workerCount() const noexcept;
+    // Render threads suggested for a standalone application, the audio thread
+    // included: half the logical processors (about one per physical core), 1 to 8.
+    static int defaultWorkerCount() noexcept;
     bool setOutputRate(int rate) noexcept;
     const std::string &name() const noexcept;
     const std::vector<Division> &divisions() const noexcept;

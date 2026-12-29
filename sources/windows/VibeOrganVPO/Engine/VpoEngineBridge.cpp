@@ -275,8 +275,7 @@ VpoEngineBridge::VpoEngineBridge(MidiBackend &backend, VpoAudioFormat format)
 int resolvedRenderThreads(int requested) noexcept {
     if (requested > 0)
         return std::min(requested, 8);
-    const auto logical = static_cast<int>(std::thread::hardware_concurrency());
-    return std::clamp(logical / 2, 1, 4);
+    return organ::Engine::defaultWorkerCount();
 }
 
 VpoEngineBridge::~VpoEngineBridge() {

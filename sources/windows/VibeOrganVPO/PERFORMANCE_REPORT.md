@@ -306,3 +306,21 @@ Autosave check with an unchanged session (control thread): median 0.073 ms, max 
 
 Peak working set after the runs: 34.5 MB.
 Autosave check with an unchanged session (control thread): median 0.108 ms, max 0.197 ms.
+
+## Default thread count (2026-12-25)
+
+`vibeorgan_vpo_benchmark --threads N --buffer 256 --seconds 1`, organ 02 French Symphonic (0.7.6
+voices), Intel Core i7-7700HQ (4 cores, 8 logical processors), Windows 10, one run per value. The
+deadline is 5.33 ms. The automatic value on this computer is 4, before and after the change to
+`Engine::defaultWorkerCount()`; more than 4 threads needs at least 10 logical processors and was not
+measured.
+
+| Scenario | Mean pipes | 1 thread, mean ms | 2 threads, mean ms | 4 threads, mean ms | 4 threads, p99 ms |
+|---|---:|---:|---:|---:|---:|
+| Several stops | 130 | 9.767 | 5.639 | 3.233 | 5.467 |
+| Several keyboards | 141 | 11.194 | 6.256 | 3.689 | 5.877 |
+| Large registration | 418 | 43.401 | 21.086 | 11.182 | 19.099 |
+| Tutti | 1147 | 96.422 | 62.218 | 29.025 | 46.968 |
+| High polyphony | 1532 | 120.535 | 70.330 | 40.555 | 71.305 |
+
+The large registrations of this benchmark stay above the deadline with every value.
