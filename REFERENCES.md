@@ -95,7 +95,8 @@ Code: `python/generic_organs.py`, `tonal_styles.py`, `style_levels.py`, `reed_le
 - **Measured recordings.** Single pipes of St. Martinus, Heers
   ([Zenodo 22707773](https://zenodo.org/records/22707773)) and St. Jakobus, Ilmenau
   ([Zenodo 19497225](https://zenodo.org/records/19497225)), MusicSphere project, CC BY-NC-SA 4.0:
-  speed of the attack ([FLUE_ATTACK_SPEED.md](docs/FLUE_ATTACK_SPEED.md)). No recording is included.
+  speed of the attack ([FLUE_ATTACK_SPEED.md](docs/FLUE_ATTACK_SPEED.md)) and level of the bass
+  chiff ([ATTACK_TRANSIENTS.md](docs/ATTACK_TRANSIENTS.md)). No recording is included.
 - Documents: [CHARACTER_RESEARCH.md](docs/CHARACTER_RESEARCH.md),
   [TONAL_RESEARCH.md](docs/TONAL_RESEARCH.md) (classical and romantic profiles),
   [FLUE_COMPASS_VOICING.md](docs/FLUE_COMPASS_VOICING.md),

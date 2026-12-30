@@ -87,16 +87,19 @@ const std::map<std::string, std::string> characterLabels = {
     {"turbulence", "Jet turbulence (0 to 1)"},
     {"mouth_tone_periods", "Mouth tone length (periods, 0 = off)"},
     {"mouth_tone_db", "Mouth tone strength at C4 (dB)"},
-    {"mouth_tone_slope", "Mouth tone slope (dB per octave)"}};
+    {"mouth_tone_slope", "Mouth tone slope (dB per octave)"},
+    {"mouth_tone_bass", "Mouth tone rise in the bass (dB)"},
+    {"chiff_bass", "Chiff rise in the bass (dB per octave)"}};
 
 const std::vector<std::pair<std::string, std::vector<std::string>>> characterSections = {
     {"Pipe character (whole voice)",
      {"formant_hz", "formant_slope", "formant_gain_db", "formant_q", "wander_depth",
       "wander_rate_hz", "wind_sensitivity", "wind_pitch_cents", "chiff_db", "chiff_periods",
-      "chiff_spread_db", "fundamental_lock"}},
+      "chiff_spread_db", "chiff_bass", "fundamental_lock"}},
     {"Air jet (jet drive, whole voice)",
      {"jet_drive", "mouth_width", "cut_up", "cut_up_slope", "jet_height", "speaking_mode",
-      "node_hole", "mouth_tone_periods", "mouth_tone_db", "mouth_tone_slope"}},
+      "node_hole", "mouth_tone_periods", "mouth_tone_db", "mouth_tone_slope",
+      "mouth_tone_bass"}},
     {"Air jet, advanced",
      {"labium_offset", "jet_convection", "jet_growth", "jet_growth_slope",
       "foot_pressure_rise", "mouth_loss", "turbulence"}}};
@@ -153,6 +156,16 @@ std::string characterTip(const std::string& name) {
         {"mouth_tone_slope",
          "Change of the mouth tone strength per octave above C4. Bass pipes whistle more easily, "
          "so the examples use positive slopes (weaker in the bass)." + jetOnly},
+        {"mouth_tone_bass",
+         "Extra strength of the mouth tone in the bass: full from C3 down, a third of "
+         "it at C4, none from C5 up. Low pipes of real organs whistle and hiss "
+         "clearly, about 20 dB below the held note. Raise it until the chiff is "
+         "heard, then try the note at a lower wind: too much delays the speech of "
+         "narrow pipes." + jetOnly},
+        {"chiff_bass",
+         "Rise of the attack noise below C4, in dB per octave. The breath of the "
+         "attack is broader than the whistle of the mouth tone and blends with it. "
+         "The steady breath noise does not change."},
         {"speaking_mode",
          "Resonance the pipe is voiced to speak on. 2 is the overblown treble of a harmonic "
          "flute: a double-length pipe sounding its octave, tuned on that regime (the note "

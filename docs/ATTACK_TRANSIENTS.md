@@ -58,6 +58,7 @@ Avec la boucle seule (0.7.5), presque toute l'énergie du sifflement tenait dans
 | `mouth_tone_periods` | 0 à 100 | 0 (désactivé) | durée en périodes de la note |
 | `mouth_tone_db` | −80 à 20 dB | −20 | force au do4 (261,6 Hz) |
 | `mouth_tone_slope` | −24 à 24 dB/octave | 0 | variation de la force par octave au-dessus du do4 |
+| `mouth_tone_bass` | 0 à 60 dB | 0 | force ajoutée dans le grave (voir plus bas) |
 
 Ces champs n'agissent que si `jet_drive` vaut 1. À 0 période, la banque compilée est identique à celle d'une voix sans ces champs. La force est une commande : le niveau entendu dépend du tuyau, et doit être mesuré.
 
@@ -104,7 +105,7 @@ Ces deux tableaux décrivent la 0.7.5, où le sifflement garde à peu près la m
 | Gambe `[Classical]` | −21 → −26 dB | −17 → −30 dB | −23 → −40 dB |
 | Principal `[Romantic]` | −39 → −40 dB | −32 → −41 dB | −54 → −55 dB |
 
-Une seule pente sert à tout le clavier : le sifflement de l'octave la plus grave monte donc de 2 à 7 dB sur ces voix.
+Une seule pente sert à tout le clavier : le sifflement de l'octave la plus grave monte donc de 2 à 7 dB sur ces voix. Depuis, `mouth_tone_bass` règle le grave à part.
 
 ### Niveaux actuels
 
@@ -132,15 +133,63 @@ python mouth_tone.py            # mesure et ajuste, écrit mouth_tone.json
 python mouth_tone.py --soften D # chiff plus discret dans l'aigu, à partir des exemples du dossier D
 python mouth_tone.py --levels F # niveaux de chaque voix avec le moteur actuel, dans le fichier F
 python mouth_tone.py --match F  # après un changement du moteur, retrouve les niveaux de F
+python mouth_tone.py --bass     # force ajoutée dans le grave (--only MOTIF : certaines voix)
 python mouth_tone.py --check    # contrôle toutes les notes de la table
 python pipe_character.py        # copie la table dans les exemples
 ```
 
 Avant un changement du modèle de jet ou des valeurs de `JET_FAMILIES`, lancer `--levels F` ; après, `--match F`, `pipe_character.py`, puis `--check`. `--match` ne change pas `mouth_tone_periods`. Lancé sans option, `mouth_tone.py` refait l'ajustement de la 0.7.5 et efface les choix d'écoute faits depuis.
 
+## Un chiff plus fort dans le grave
+
+Une seule pente sert à tout le clavier. Pour adoucir l'aigu, elle affaiblissait aussi le sifflement de 6 à 9 dB par octave vers le grave. Comparée à des tuyaux enregistrés, la 0.7.7 avait trop peu de chiff sous le do4.
+
+Mesure : puissance entre les partiels à l'attaque, de 3,4 à 20 fois la note (9 kHz au plus), pondérée A, par rapport à la note tenue. Les enregistrements ([Heers](https://zenodo.org/records/22707773), [Ilmenau](https://zenodo.org/records/19497225) et la démonstration de GrandOrgue) contiennent la salle et un peu de bruit de touche et de soupape. Une acoustique d'église a été ajoutée à nos voix `[Classical]` :
+
+| Jeu | octave du do2, enregistré | 0.7.7 | octave du do3, enregistré | 0.7.7 |
+| --- | --- | --- | --- | --- |
+| Principal | −12 à −28 dB | −39 dB | −17 à −42 dB | −42 dB |
+| Bourdon | −6 à −18 dB | −22 dB | −21 à −32 dB | −34 dB |
+| Gambe et salicional | −8 à −26 dB | −47 dB | −17 à −31 dB | −49 dB |
+
+Deux champs s'ajoutent (nombre de champs : 31) :
+
+- `mouth_tone_bass` renforce le sifflement : tout le renfort jusqu'au do3, un tiers au do4, rien à partir du do5 (hauteur réelle du tuyau). `python/mouth_tone.py --bass` le choisit pour chaque voix.
+- `chiff_bass` renforce le souffle d'attaque de tant de dB par octave sous le do4. Le souffle de la note tenue ne change pas. Valeurs dans `pipe_character.py` : 3 dB par octave, 1,5 pour les bourdons, 6 pour les cordes, 9 pour `Principal [Romantic]`.
+
+Cibles de `--bass`, au do2 puis du do3 au do4 : −18 et −21 dB pour les tuyaux ouverts, −14 et −22 dB pour les bouchés, −20 dB pour les cordes ; 4 dB de moins sans style, 8 dB de moins en `[Romantic]`. Le renfort baisse tant qu'une note perd son régime ou parle trop tard, à la pression nominale, à ±6 % ou à ±10 %. Les voix sans son de bouche en reçoivent un, inaudible au-dessus du do4.
+
+Même mesure, sans salle, de la 0.7.7 aux voix actuelles (médiane) :
+
+| Voix | octave du do2 | octave du do3 | `mouth_tone_bass` |
+| --- | --- | --- | --- |
+| Principal `[Classical]` | −37 → −19 dB | −36 → −21 dB | +24 dB |
+| Principal `[Romantic]` | −39 → −34 dB | −41 → −40 dB | +0 dB |
+| Octave `[Classical]` | −40 → −23 dB | −29 → −26 dB | +18 dB |
+| Octave `[Romantic]` | −45 → −32 dB | −38 → −36 dB | +19 dB |
+| Principal Bass `[Classical]` | −36 → −25 dB | −37 → −20 dB | +16 dB |
+| Principal Bass `[Romantic]` | −38 → −38 dB | −38 → −37 dB | +3 dB |
+| Bourdon `[Classical]` | −22 → −18 dB | −35 → −31 dB | +6 dB |
+| Bourdon `[Romantic]` | −18 → −18 dB | −31 → −31 dB | +0 dB |
+| Subbass `[Classical]` | −22 → −13 dB | −33 → −20 dB | +24 dB |
+| Subbass `[Romantic]` | −29 → −24 dB | −34 → −32 dB | +10 dB |
+| Open Flute `[Classical]` | −28 → −23 dB | −30 → −23 dB | +13 dB |
+| Open Flute `[Romantic]` | −27 → −23 dB | −32 → −29 dB | +4 dB |
+| HarmonicFlute `[Classical]` | −30 → −23 dB | −33 → −23 dB | +17 dB |
+| HarmonicFlute `[Romantic]` | −25 → −22 dB | −31 → −28 dB | +3 dB |
+| Gambe `[Classical]` | −44 → −32 dB | −43 → −36 dB | +43 dB |
+| Gambe `[Romantic]` | −46 → −38 dB | −48 → −48 dB | +30 dB |
+| Salicional `[Classical]` | −32 → −24 dB | −32 → −23 dB | +20 dB |
+| Salicional `[Romantic]` | −37 → −31 dB | −42 → −34 dB | +36 dB |
+
+- Les voix romantiques graves changent peu : leur jet est proche d'un autre régime. Un sifflement plus fort leur ferait perdre la fondamentale.
+- Les gambes restent sous les enregistrements pour la même raison.
+- Contrôle des notes 36 à 59 de toutes les voix à bouche, 5 attaques à 4 pressions : 1 attaque sur environ 10 500 perd sa fondamentale à −6 % de vent, une vingtaine à −10 %, 7 à +10 %.
+
 ## Limites
 
-- Les documents qui contiennent ces champs ne s'ouvrent pas dans les versions 0.7.4 et antérieures. La 0.7.5 les ouvre, mais joue son sifflement régulier.
+- Les documents qui contiennent `mouth_tone_bass` ou `chiff_bass` ne s'ouvrent pas dans les versions 0.7.7 et antérieures.
+- Ceux qui contiennent les autres champs du sifflement ne s'ouvrent pas dans les versions 0.7.4 et antérieures. La 0.7.5 les ouvre, mais joue son sifflement régulier.
 - Le sifflement varie d'une attaque à l'autre et d'une note à l'autre, comme dans un vrai tuyau, mais les écarts entre tuyaux voisins restent plus petits que sur les enregistrements.
 - L'extrême aigu siffle moins que la cible, et rien du tout quand la fréquence dépasserait la plage du calcul.
 - La vitesse d'ouverture de la soupape ne change pas le sifflement : la touche n'a pas de vélocité dans le moteur.

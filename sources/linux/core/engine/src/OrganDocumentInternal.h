@@ -75,6 +75,8 @@ struct PipeCharacter {
     double mouthTonePeriods = 0, mouthToneDb = -20, mouthToneSlope = 0;
     // jetGrowthSlope: below C4 the growth follows jetGrowth * (261.63 Hz / f)^jetGrowthSlope.
     double jetGrowthSlope = 0;
+    // Bass chiff: extra mouth tone from C3 down (dB) and attack noise per octave below C4 (dB).
+    double mouthToneBass = 0, chiffBass = 0;
 };
 inline PipeCharacter pipeCharacter(const J &v) {
     PipeCharacter c;
@@ -88,7 +90,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
                          [&](const auto &b) { return it.key() == b.name; }) ==
             std::end(schema::character))
             fail("unknown voice character field");
-    static_assert(std::size(schema::character) == 29, "PipeCharacter mirrors schema::character");
+    static_assert(std::size(schema::character) == 31, "PipeCharacter mirrors schema::character");
     double x[std::size(schema::character)];
     for (std::size_t i = 0; i < std::size(schema::character); ++i) {
         const auto &b = schema::character[i];
@@ -96,7 +98,7 @@ inline PipeCharacter pipeCharacter(const J &v) {
     }
     c = {x[0],  x[1],  x[2],  x[3],  x[4],  x[5],  x[6],  x[7],  x[8],  x[9],  x[10],
          x[11], x[12], x[13], x[14], x[15], x[16], x[17], x[18], x[19], x[20],
-         x[21], x[22], x[23], x[24], x[25], x[26], x[27], x[28]};
+         x[21], x[22], x[23], x[24], x[25], x[26], x[27], x[28], x[29], x[30]};
     if (c.formantHz != 0 && c.formantHz < 200)
         fail("voice formant frequency");
     if (c.jetDrive != 0 && c.jetDrive != 1)

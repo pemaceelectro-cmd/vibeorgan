@@ -229,13 +229,16 @@ array set ::voiceCharacterLabels {
     mouth_tone_periods {Mouth tone length (periods, 0 = off)}
     mouth_tone_db {Mouth tone strength at C4 (dB)}
     mouth_tone_slope {Mouth tone slope (dB per octave)}
+    mouth_tone_bass {Mouth tone rise in the bass (dB)}
+    chiff_bass {Chiff rise in the bass (dB per octave)}
 }
 set ::voiceCharacterSections {
     {Pipe character (whole voice)} {formant_hz formant_slope formant_gain_db formant_q
         wander_depth wander_rate_hz wind_sensitivity wind_pitch_cents chiff_db chiff_periods
-        chiff_spread_db fundamental_lock}
+        chiff_spread_db chiff_bass fundamental_lock}
     {Air jet (jet drive, whole voice)} {jet_drive mouth_width cut_up cut_up_slope jet_height
-        speaking_mode node_hole mouth_tone_periods mouth_tone_db mouth_tone_slope}
+        speaking_mode node_hole mouth_tone_periods mouth_tone_db mouth_tone_slope
+        mouth_tone_bass}
     {Air jet, advanced} {labium_offset jet_convection jet_growth jet_growth_slope
         foot_pressure_rise mouth_loss turbulence}
 }
@@ -261,6 +264,8 @@ array set ::voiceCharacterTips [list \
     mouth_tone_periods "Chiff made by the jet itself: at the start of the note the flow at the upper lip pushes the jet back at the flue, and the jet whistles near the fifth partial until the pipe takes over. The length is in periods of the note, so a low pipe whistles longer than a high one: 20 periods sound for about 107 ms at C4, 27 ms at C6. 0 turns it off. The held note does not change.$jetOnly" \
     mouth_tone_db "Drive of the mouth tone, at C4. How loud the whistle comes out depends on the pipe; too strong a drive can delay the speech or throw the pipe into another regime. The examples aim at 20 dB below the held fundamental for Classical voices and 34 dB for Romantic ones.$jetOnly" \
     mouth_tone_slope "Change of the mouth tone strength per octave above C4. Bass pipes whistle more easily, so the examples use positive slopes (weaker in the bass).$jetOnly" \
+    mouth_tone_bass "Extra strength of the mouth tone in the bass: full from C3 down, a third of it at C4, none from C5 up. Low pipes of real organs whistle and hiss clearly, about 20 dB below the held note. Raise it until the chiff is heard, then try the note at a lower wind: too much delays the speech of narrow pipes.$jetOnly" \
+    chiff_bass "Rise of the attack noise below C4, in dB per octave. The breath of the attack is broader than the whistle of the mouth tone and blends with it. The steady breath noise does not change." \
 ]
 unset jetOnly
 

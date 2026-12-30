@@ -17,6 +17,8 @@ the tone lies near the target of the style, while every pipe keeps its speech an
     python mouth_tone.py --levels F # write the level of the tone of every note to the file F, then
     python mouth_tone.py --match F  # after a change of the engine: keep the slope and the length,
                                     # and shift the strength to find the levels of F again
+    python mouth_tone.py --bass     # fit the extra strength in the bass (mouth_tone_bass) of every
+                                    # voice on recorded pipes, the rest of the table is kept
     python mouth_tone.py --check    # every note of the stored table: levels and speech
 
 Then run pipe_character.py, which copies the table into the examples.
@@ -24,6 +26,7 @@ Then run pipe_character.py, which copies the table into the examples.
 import argparse
 import json
 import math
+import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -39,7 +42,7 @@ TARGETS = {'classical': (-20., 20.), None: (-24., 20.), 'romantic': (-34., 14.)}
 STRENGTHS = np.arange(-78., 13., 6.)
 NOTES = range(36, 109, 4)  # the keyboards start at C2
 ROUNDS = 8  # fits of a voice: each caps the strength of the notes the full check refused
-FIELDS = ('mouth_tone_periods', 'mouth_tone_db', 'mouth_tone_slope')
+FIELDS = ('mouth_tone_periods', 'mouth_tone_db', 'mouth_tone_slope', 'mouth_tone_bass')
 # A voice whose tone would exceed the target by more than this on a note gets none: its jet is
 # close to another regime (the narrow Romantic strings, whose nicking kills the tone anyway).
 EXCESS_DB = 15.
@@ -55,6 +58,18 @@ FALL, HIDDEN_DB = 5., 6.
 HEARD = {'Principal [Classical]': (-46., 6.), 'Bourdon [Classical]': (-41., 3.5),
          'Open Flute [Classical]': (-33., 2.5), 'Gambe [Classical]': (-62., 9.),
          'Principal [Romantic]': (-62., 9.)}
+
+
+# Bass chiff [recorded pipes of three organs, then chosen by listening]: power between the partials
+# at the attack, A weighted, re the held note (dB), at C2 and from C3 to C4; other styles lower.
+BASS_TARGETS = {'open': (-18., -21.), 'stopped': (-14., -22.), 'string': (-20., -20.)}
+BASS_STYLE = {'classical': 0., None: -4., 'romantic': -8.}
+# Wished strengths (dB) nearer to the trial heard by the user: a few loud pipes (F#2, A2) hold the
+# fit of these ranks back. The safety checks still lower them.
+BASS_HEARD = {'Bourdon': 8., 'Bourdon [Classical]': 12., 'Gambe': 39., 'Principal [Romantic]': 3.}
+BASS_STEPS = np.arange(0., 55., 6.)
+# A voice without mouth tone gets one that stays inaudible above C4.
+BASS_ONLY = {'romantic': (14., -80., 9.), None: (20., -80., 9.)}
 
 
 def example_voices(examples):
@@ -216,7 +231,7 @@ def match(pool, voices, wanted):
     table = {}
     for register, rows in wanted.items():
         voice = voices[register]
-        old = tuple(voice['character'][k] for k in FIELDS)
+        old = tuple(voice['character'].get(k, 0.) for k in FIELDS)
         table[register] = shifted(pool, register, voice, old, *zip(*rows))
     return {register: tone for register, tone in table.items() if tone}
 
@@ -227,13 +242,13 @@ def shifted(pool, register, voice, old, some, wanted):
     notes = [n for n in range(36, 109) if usable(voice, n)]
     db = old[1]
     for _ in range(5):
-        got = [r[0] for r in pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in some])]
+        got = [r[0] for r in pool.map(loudness_of_tone, [(voice, n, (old[0], db, *old[2:])) for n in some])]
         error = float(np.median(np.array(got) - wanted))
         if abs(error) < 1:
             break
         db = float(np.clip(round(db - error), -80, 20))
     for _ in range(ROUNDS):
-        results = list(pool.map(loudness_of_tone, [(voice, n, (old[0], db, old[2])) for n in notes],
+        results = list(pool.map(loudness_of_tone, [(voice, n, (old[0], db, *old[2:])) for n in notes],
                                 chunksize=4))
         unsafe = [n for n, r in zip(notes, results) if not r[1]]
         if not unsafe or db <= -80:
@@ -242,7 +257,7 @@ def shifted(pool, register, voice, old, some, wanted):
     print(f'{register:34s} {old[1]:5.0f} -> {db:4.0f} dB {old[2]:+5.1f} dB/oct  tone '
           f'{np.median(wanted):.0f} -> {np.median([r[0] for r in results]):.0f} dB',
           f'left out: {unsafe}' if unsafe else '', flush=True)
-    return None if unsafe else dict(zip(FIELDS, (old[0], db, old[2])))
+    return None if unsafe else dict(zip(FIELDS, (old[0], db, *old[2:])))
 
 
 def keep(pool, voices, older):
@@ -281,7 +296,7 @@ def soften_scan(job):
     voice, note = job
     f = sounding(voice, note)[1]
     seconds = max(.35, 40/f)
-    periods, db, slope = (voice['character'][k] for k in FIELDS)
+    periods, db, slope, _ = (voice['character'].get(k, 0.) for k in FIELDS)
     now = float(np.clip(db + slope*math.log2(f/261.6255653), -80, 20))
     plain = {seed: render(voice, note, seed, seconds) for seed in (1, 2)}
     rows = []
@@ -331,14 +346,14 @@ def soften(pool, voices):
         rows, caps = None, []
         for _ in range(ROUNDS):
             if register in HEARD:
-                tone = (old[0], *HEARD[register])
+                tone = (old[0], *HEARD[register], *old[3:])
             else:
                 rows = rows or list(pool.map(soften_scan, [(voice, n) for n in notes[::4]]))
                 best = soften_fit(rows, caps)
                 if best is None:
                     tone, results = old, None
                     break
-                tone = (old[0], *best[1:])
+                tone = (old[0], *best[1:], *old[3:])
             results = list(pool.map(check, [(voice, n, tone) for n in notes], chunksize=4))
             unsafe = [f for _, f, r in results if not safe(r)]
             if not unsafe:
@@ -353,10 +368,111 @@ def soften(pool, voices):
     return table
 
 
+def bass_level(x, f, settled):
+    """Power between the partials at the attack (dB A re the held note): the whistle and the
+    breath, without the partials, which overshoot in their own way. settled: held part (s)."""
+    size = int(8*SR/f)
+    axis = np.fft.rfftfreq(max(8192, 2*size), 1/SR)
+    h = axis/f
+    band = (h > 3.4) & (axis < min(20*f, 9000)) & (np.abs(h - np.round(h)) > .32)
+    a = axis**2
+    weight = (12194.**2*a**2/((a + 20.6**2)*np.sqrt((a + 107.7**2)*(a + 737.9**2))*(a + 12194.**2)))**2
+    x = np.r_[np.zeros(size), x]
+    window = np.hanning(size)
+
+    def powers(start, stop):
+        i = np.arange(start, min(stop, len(x) - size), max(48, size//12))
+        frames = x[i[:, None] + np.arange(size)]*window
+        return np.abs(np.fft.rfft(frames, 2*(len(axis) - 1), axis=1))**2*weight
+    held = powers(size + int(settled*SR), len(x))
+    attack = powers(0, size + int((.2 + 30/f)*SR))[:, band].sum(1).max()
+    return 10*math.log10(max(attack - np.median(held[:, band].sum(1)), 0)/np.median(held.sum(1)) + 1e-9)
+
+
+def bass_scan(job):
+    """Bass chiff of one note against the extra strength."""
+    voice, note, tone = job
+    f = sounding(voice, note)[1]
+    settled = .25 + 60/f
+    return [np.mean([bass_level(render(voice, note, seed, settled + .3, (*tone[:3], step)), f, settled)
+                     for seed in (1, 2)]) for step in BASS_STEPS]
+
+
+def lost_attacks(job):
+    """Attacks that miss the fundamental, or bring it late, where the same note without the extra
+    strength does not: how many at +/-6 % of wind, then at +/-10 % (of 10 each)."""
+    voice, note, tone = job
+    f = sounding(voice, note)[1]
+    seconds = max(.7, 60/f)
+    lost = []
+    for winds in ((.94, 1.06), (.9, 1.1)):
+        count = 0
+        for wind in winds:
+            runs = []
+            for extra in (0., tone[3]):
+                envelopes = [fundamental(render(voice, note, seed, seconds, (*tone[:3], extra), wind), f)
+                             for seed in range(1, 6)]
+                held = [np.median(e[-int(.1*SR):]) for e in envelopes]
+                runs.append([(h, np.argmax(e > h/2)/SR) for h, e in zip(held, envelopes)])
+            level, speech = np.median(runs[0], axis=0)
+            bad = [sum(h < level*.63 or t > 1.5*speech + .02 for h, t in run) for run in runs]
+            count += max(0, bad[1] - bad[0])
+        lost.append(count)
+    return lost
+
+
+def bass(pool, voices, stored):
+    """The stored table with the extra strength of the bass: nearest the targets, on safe notes."""
+    from pipe_character import split_register
+    table = {}
+    for register, voice in voices.items():
+        style = split_register(register)[1]
+        old = stored.get(register)
+        tone = tuple(old[k] for k in FIELDS[:3]) if old else BASS_ONLY.get(style, BASS_ONLY[None])
+        octave = {n: math.log2(sounding(voice, n)[1]/261.6255653) for n in range(24, 109) if usable(voice, n)}
+        low = [n for n in octave if n >= 36 and octave[n] < 0]
+        if not low:  # a high rank keeps its table
+            if old:
+                table[register] = dict(zip(FIELDS, (*tone, 0.)))
+            continue
+        closed = voice['values'][60][25] > .5
+        family = 'stopped' if closed else 'string' if voice['character'].get('cut_up') == .37 else 'open'
+        first, rest = BASS_TARGETS[family]
+        some = low[::max(1, round(len(low)/8))]
+        got = np.array(list(pool.map(bass_scan, [(voice, n, tone) for n in some])))
+        want = np.array([np.interp(octave[n], (-2., -1.), (first, rest)) for n in some]) + BASS_STYLE[style]
+        want = np.maximum(want, got[:, 0])
+        steps = np.arange(0., BASS_STEPS[-1] + 1)
+        error = np.array([[np.interp(k, BASS_STEPS, row) for row in got] for k in steps]) - want
+        share = np.array([min(1., -octave[n] + .2) for n in some])  # near C4 the rise is partial
+        # Absolute errors: one pipe that is loud by nature does not hold back the others.
+        cost = (share*np.where(error > 0, 1.5*error, -error)).sum(1)
+        wished = extra = BASS_HEARD.get(register, float(steps[cost.argmin()]))
+        notes = [n for n in octave if n >= 36 and (octave[n] < 1 or not old)]
+        while extra > 0:
+            results = pool.map(check, [(voice, n, (*tone, extra)) for n in notes], chunksize=2)
+            unsafe = [n for n, _, r in results if not safe(r)]
+            if not unsafe:
+                lost = pool.map(lost_attacks, [(voice, n, (*tone, extra)) for n in low])
+                unsafe = [n for n, (near, far) in zip(low, lost) if near > 0 or far > 1]
+            if not unsafe:
+                break
+            print(f'  {register}: {extra:.0f} dB unsafe at', unsafe, flush=True)
+            extra = max(0., extra - 3)
+        if old or extra > 0:
+            table[register] = dict(zip(FIELDS, (*tone, extra)))
+        level = [np.interp(extra, BASS_STEPS, row) for row in got]
+        print(f'{register:34s} {family:8s} bass +{extra:.0f} dB (wished {wished:.0f})  chiff',
+              ' '.join(f'{b:.0f}>{a:.0f}({w:.0f})' for b, a, w in zip(got[:, 0], level, want)), flush=True)
+    return table
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--examples', type=Path, default=ROOT.parent / 'examples')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--bass', action='store_true')
+    parser.add_argument('--only', help='with --bass: voices whose name matches this pattern')
     parser.add_argument('--keep', type=Path, metavar='D')
     parser.add_argument('--soften', type=Path, metavar='D')
     parser.add_argument('--levels', type=Path, metavar='F')
@@ -370,7 +486,7 @@ def main():
             wrong = 0
             for register, tone in table.items():
                 voice = voices[register]
-                tone = tuple(tone[k] for k in FIELDS)
+                tone = tuple(tone.get(k, 0.) for k in FIELDS)
                 jobs = [(voice, n, tone) for n in range(36, 109) if usable(voice, n)]
                 results = list(pool.map(check, jobs, chunksize=4))
                 bad = [n for n, _, r in results if not safe(r)]
@@ -385,11 +501,16 @@ def main():
             return 0
         if args.match:
             table = match(pool, voices, json.loads(args.match.read_text(encoding='utf-8')))
+        if args.bass:
+            stored = json.loads(TABLE.read_text(encoding='utf-8'))
+            table = bass(pool, {k: v for k, v in voices.items() if re.search(args.only or '', k)}, stored)
+            if args.only:
+                table = dict(sorted({**stored, **table}.items()))
         if args.keep:
             table = keep(pool, voices, example_voices(args.keep))
         if args.soften:
             table = soften(pool, example_voices(args.soften))
-        for register, voice in voices.items() if not (args.keep or args.soften or args.match) else ():
+        for register, voice in voices.items() if not (args.keep or args.soften or args.match or args.bass) else ():
             target, periods = TARGETS.get(split_register(register)[1], TARGETS[None])
             notes = [n for n in range(36, 109) if usable(voice, n)]
             scanned = [n for n in NOTES if n in notes]
@@ -400,7 +521,7 @@ def main():
                 if best is None or max(best[3]) > target + EXCESS_DB:
                     best = None
                     break
-                tone = (periods, best[1], best[2])
+                tone = (periods, best[1], best[2], 0.)
                 failed = [(n, f) for n, f, r in pool.map(check, [(voice, n, tone) for n in notes], chunksize=4)
                           if not safe(r)]
                 if not failed:

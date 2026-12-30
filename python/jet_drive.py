@@ -26,7 +26,7 @@ CHARACTER_DEFAULTS = dict(
     jet_height=.35, cut_up=.7, labium_offset=.1, jet_convection=.5, jet_growth=.3, foot_pressure_rise=4., mouth_loss=2.8,
     turbulence=.1, mouth_width=.25, speaking_mode=1., cut_up_slope=0., node_hole=0.,
     mouth_tone_periods=0., mouth_tone_db=-20., mouth_tone_slope=0.,
-    jet_growth_slope=0.)
+    jet_growth_slope=0., mouth_tone_bass=0.)
 # Engine parameters that the preparation depends on.
 PARAMETERS = ('pressure', 'jetRatio', 'jetOffset', 'lengthRatio', 'closed', 'boreDiameter',
               'boreTaper', 'noiseAttack', 'noiseSustain', 'windAttack', 'windRelease',
@@ -331,7 +331,10 @@ def _mouth_tone(c, f, rate, held, crossing, amp, offset, source, z, mass, band, 
     jet = amp*(1 - math.tanh(offset)**2)*abs(low(om))
     y = mass*(1. - e) + radiation*(1. - e)/(1. - pole*e)
     mouth = jet*source*abs((1. - e)/(z + y))
-    db = _clamp(c['mouth_tone_db'] + c['mouth_tone_slope']*math.log2(f/261.6255653), -80., 20.)
+    octaves = math.log2(f/261.6255653)
+    bass = min(1., (1 - 2*octaves)/3) if octaves < 0 else max(0., (1 - octaves)/3)
+    db = _clamp(c['mouth_tone_db'] + c['mouth_tone_slope']*octaves + c['mouth_tone_bass']*bass,
+                -80., 20.)
     a1 = 1/(1 + corner*(corner + TONE_DAMPING))
     return (TONE_LOOP/(jet*abs(highpass(om))),
             10**((db + TONE_DB_SPREAD*_mouth_spread(f, diameter, 1))/20)*held/mouth,

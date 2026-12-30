@@ -51,7 +51,8 @@ def test_serialization():
     assert 'jet_drive' not in old['character']
     decode_bank(old)
     for bad in (dict(speaking_mode=1.5), dict(mouth_width=.5), dict(cut_up_slope=.6),
-                dict(jet_drive=.5), dict(speaking_mode=4.), dict(jet_growth_slope=1.1)):
+                dict(jet_drive=.5), dict(speaking_mode=4.), dict(jet_growth_slope=1.1),
+                dict(mouth_tone_bass=61.), dict(chiff_bass=-1.)):
         try:
             validate_character(bad)
         except ValueError:
@@ -63,7 +64,7 @@ def test_serialization():
         absent = render(row, f, dict(base, chiff_db=1.))
         explicit = render(row, f, dict(base, chiff_db=1., mouth_width=.25, speaking_mode=1.,
                                        cut_up_slope=0., cut_up=.7, jet_height=.35,
-                                       jet_growth_slope=0.))
+                                       jet_growth_slope=0., mouth_tone_bass=0., chiff_bass=0.))
         assert np.array_equal(absent, explicit), base
     print('PASS: air jet fields round trip, older voices, validation, explicit defaults')
 

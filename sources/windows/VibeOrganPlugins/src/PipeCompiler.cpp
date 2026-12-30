@@ -44,7 +44,8 @@ struct ChiffShape {
 // at most the voice's chiffDecay; the peak then rises by 15 log10 of the
 // shortening, which keeps the measured attack noise of the longer chiff.
 // chiff_spread_db adds a fixed per-pipe increase in [0, spread) drawn from the
-// register name and the note. The steady breath noise (attack * sustain) is kept.
+// register name and the note. chiff_bass raises the peak by that many dB per octave below
+// C4. The steady breath noise (attack * sustain) is kept.
 ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double sustain,
                       double decay) {
     const auto &c = v.character;
@@ -62,6 +63,8 @@ ChiffShape chiffShape(const Voice &v, int note, double f, double attack, double 
         h ^= h >> 16;
         db += c.chiffSpreadDb * (h / 4294967296.);
     }
+    if (c.chiffBass > 0)
+        db += c.chiffBass * std::max(0., std::log2(261.6255653 / f));
     // Capped at 2, or at the voice's own attack when the voice sets it higher.
     const double a = std::min(std::max(2., attack), attack * std::pow(10., db / 20));
     return {a, a > 0 ? std::min(1., attack * sustain / a) : sustain, d};
@@ -373,7 +376,12 @@ void mouthTone(JetDrive &j, const PipeCharacter &c, double f, double rate, doubl
                  jet = j.amp * slope * std::abs(path(om));
     const C y = j.mass * (1. - e) + j.radiation * (1. - e) / (1. - j.radiationPole * e);
     const double mouth = jet * j.source * std::abs((1. - e) / (j.z + y));
-    const double db = std::clamp(c.mouthToneDb + c.mouthToneSlope * std::log2(f / 261.6255653), -80., 20.);
+    // mouth_tone_bass: in full from C3 down, a third at C4, none from C5 up.
+    const double octaves = std::log2(f / 261.6255653),
+                 bass = octaves < 0 ? std::min(1., (1 - 2 * octaves) / 3)
+                                    : std::max(0., (1 - octaves) / 3),
+                 db = std::clamp(c.mouthToneDb + c.mouthToneSlope * octaves +
+                                     c.mouthToneBass * bass, -80., 20.);
     j.toneGain = jet::toneLoop / (jet * std::abs(highpass(om)));
     j.toneLimit = std::pow(10., (db + jet::toneDbSpread * mouthSpread(f, diameter, 1)) / 20) *
                   held / mouth;
@@ -816,11 +824,11 @@ J pipeDocument(const std::string &kind, const double *values, int count, double 
     // chiff_periods the first nine, before fundamental_lock the first eleven,
     // before the jet drive the first twelve, before mouth_width the first 21, before
     // node_hole the first 24, before the mouth tone the first 25,
-    // before jet_growth_slope the first 28.
+    // before jet_growth_slope the first 28, before the bass chiff the first 29.
     if (characterCount != 0 &&
         (!character || (characterCount != 8 && characterCount != 9 && characterCount != 11 &&
                         characterCount != 12 && characterCount != 21 && characterCount != 24 &&
-                        characterCount != 25 && characterCount != 28 &&
+                        characterCount != 25 && characterCount != 28 && characterCount != 29 &&
                         characterCount != int(std::size(schema::character)))))
         fail("invalid pipe character");
     const bool reed = kind == "reed";

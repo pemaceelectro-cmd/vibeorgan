@@ -30,6 +30,10 @@ FIELDS = (
     ('chiff_db', 'Chiff (attack noise, dB)', -12., 12., 0., True, CHARACTER, 0., ''),
     ('chiff_periods', 'Chiff length (periods, 0 = voice)', 0., 200., 0., True, CHARACTER, 0., ''),
     ('chiff_spread_db', 'Chiff spread per pipe (dB)', 0., 6., 0., True, CHARACTER, 0., ''),
+    ('chiff_bass', 'Chiff rise in the bass (dB per octave)', 0., 12., 0., True, CHARACTER, 0.,
+     'Rise of the attack noise below C4, in dB per octave. The breath of the attack is '
+     'broader than the whistle of the mouth tone and blends with it. The steady breath noise '
+     'does not change.'),
     ('fundamental_lock', 'Fundamental lock (0 = overblow)', 0., 1., 1., True, CHARACTER, 0.,
      'Original flue loop only: 1 keeps the fundamental peak of the loop filter, 0 lets the '
      'pipe overblow. The jet drive model selects its regime from the jet instead.'),
@@ -71,6 +75,11 @@ FIELDS = (
     ('mouth_tone_slope', 'Mouth tone slope (dB per octave)', -24., 24., 0., True, JET, 0.,
      'Change of the mouth tone strength per octave above C4. Bass pipes whistle more easily, '
      'so the examples use positive slopes (weaker in the bass).' + _JET_NOTE),
+    ('mouth_tone_bass', 'Mouth tone rise in the bass (dB)', 0., 60., 0., True, JET, 0.,
+     'Extra strength of the mouth tone in the bass: full from C3 down, a third of it at C4, '
+     'none from C5 up. Low pipes of real organs whistle and hiss clearly, about 20 dB below '
+     'the held note. Raise it until the chiff is heard, then try the note at a lower wind: '
+     'too much delays the speech of narrow pipes.' + _JET_NOTE),
     ('jet_height', 'Jet thickness (h / cut-up)', .05, 1., .35, True, JET, 0.,
      'Flue (windway) thickness relative to the cut-up, typically 0.15 to 0.5. A relatively '
      'thick jet follows only slow deflections, which steadies narrow pipes (strings 0.7); a '

@@ -125,6 +125,22 @@ def test_mouth_tone():
     print(f'PASS: {len(errors)} pipes with a mouth tone, worst error {max(errors):.0f} dB', flush=True)
 
 
+def test_bass_chiff():
+    """Stronger mouth tone and attack noise in the bass (docs/ATTACK_TRANSIENTS.md)."""
+    banks, ratios, _ = load_factory_catalog()
+    characters = factory_characters()
+    wind = swing(HELD+RELEASED)
+    gates = ((True, HELD), (False, RELEASED))
+    tone = dict(mouth_tone_periods=20., mouth_tone_db=-50., mouth_tone_slope=6., mouth_tone_bass=20.,
+                chiff_bass=3.)
+    errors = [compare(f'{name} {note} bass chiff', 'flue', banks['flue', name][note],
+                      sounding_freq(note, ratios['flue', name]),
+                      dict(characters['flue', name], **tone, **model), wind, gates)
+              for name in ('Principal', 'Bourdon', 'Gambe') for note in (36, 54, 66)
+              for model in ({}, {'jet_drive': 0.})]
+    print(f'PASS: {len(errors)} pipes with a bass chiff, worst error {max(errors):.0f} dB', flush=True)
+
+
 def test_growth_slope():
     """Faster jet in the bass (docs/FLUE_ATTACK_SPEED.md): the cap of 1, and no change above C4."""
     banks, ratios, _ = load_factory_catalog()
@@ -383,6 +399,7 @@ if __name__ == '__main__':
     test_features()
     test_mouth_tone()
     test_growth_slope()
+    test_bass_chiff()
     test_factory_voices()
     test_reopening()
     test_reservoirs()

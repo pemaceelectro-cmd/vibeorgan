@@ -48,22 +48,29 @@ HARMONICS = tuple(range(2, 9))
 # earlier and keep 45 periods for the same level.
 # chiff_spread_db: real pipes differ from one to the next; each pipe gets a fixed
 # extra 0 to 2 dB, so no pipe falls below the family value.
-_CHIFF = dict(chiff_periods=20., chiff_spread_db=2.)
+# chiff_bass: below C4 recorded pipes hiss more and more (docs/ATTACK_TRANSIENTS.md); the
+# attack noise of the stopped flutes is already loud there.
+_CHIFF = dict(chiff_periods=20., chiff_spread_db=2., chiff_bass=3.)
 _PRINCIPAL = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.3, wind_pitch_cents=.6, chiff_db=1.)
 _MIXTURE = dict(_CHIFF, wander_depth=.004, wander_rate_hz=1.6, wind_pitch_cents=.55, chiff_db=1.)
 _OPEN_FLUTE = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.1, wind_pitch_cents=.6, chiff_db=1.)
 # Treble of the harmonic flutes, overblown to the octave: a freer flue loop (harmonic_flute.py).
 _HARMONIC_FLUTE = dict(_OPEN_FLUTE, fundamental_lock=.5)
 _STOPPED = dict(_CHIFF, wander_depth=.005, wander_rate_hz=1.0, wind_pitch_cents=.65, chiff_db=7.,
-                chiff_periods=45.)
+                chiff_periods=45., chiff_bass=1.5)
 _BASS_WOOD = dict(_CHIFF, wander_depth=.004, wander_rate_hz=.8, wind_pitch_cents=.5, chiff_db=1.)
-_STRING = dict(_CHIFF, wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5)
+# The narrow strings leave their regime with a strong whistle: more breath instead.
+_STRING = dict(_CHIFF, wander_depth=.006, wander_rate_hz=1.5, wind_pitch_cents=.75, chiff_db=.5,
+               chiff_bass=6.)
 # Classical (Baroque) voicing has little or no nicking and a franker speech; Romantic
 # voicing nicks the languid and almost suppresses the chiff (The Diapason; Pykett).
 # The added attack noise is kept low in both, much lower in Romantic voices.
 # Unstyled voices keep the family values. See docs/CHIFF_VOICING.md.
+# Two registers leave the family value of chiff_bass: the lowest Romantic principals keep their
+# regime with more breath, not with a stronger whistle; the unstyled Gambe has more breath already.
+REGISTER_CHIFF_BASS = {'Principal [Romantic]': 9., 'Gambe': 3.}
 STYLE_CHIFF_DB = {'classical': -6., 'romantic': -12.}
-CHIFF_KEYS = ('chiff_db', 'chiff_periods', 'chiff_spread_db')
+CHIFF_KEYS = ('chiff_db', 'chiff_periods', 'chiff_spread_db', 'chiff_bass')
 _REED = dict(wander_depth=.003, wander_rate_hz=1.4)
 _SOLO_REED = dict(wander_depth=.004, wander_rate_hz=1.2)
 
@@ -255,6 +262,8 @@ def character_for(kind, register, speech=True):
             character.update(JET_SPEECH.get(base, {}))
         if style in STYLE_CHIFF_DB and 'chiff_db' in character:
             character['chiff_db'] = max(-12., character['chiff_db'] + STYLE_CHIFF_DB[style])
+        if register in REGISTER_CHIFF_BASS:
+            character['chiff_bass'] = REGISTER_CHIFF_BASS[register]
     if kind == 'flue' and character.get('jet_drive'):
         character.update(_mouth_tones().get(register, {}))
     if kind != 'flue':

@@ -48,6 +48,8 @@ CHARACTER_BOUNDS = {
     'mouth_tone_db': (-80., 20.),    # its strength at C4, relative to the held fundamental
     'mouth_tone_slope': (-24., 24.),   # its change in dB per octave above C4
     'jet_growth_slope': (0., 1.),    # jet_growth x (C4 / f)^slope below C4, at most 1
+    'mouth_tone_bass': (0., 60.),    # extra mouth tone (dB): full from C3 down, none from C5 up
+    'chiff_bass': (0., 12.),         # rise of the attack noise in dB per octave below C4
 }
 
 
@@ -110,6 +112,7 @@ def chiff_shape(attack, sustain, decay, frequency, character, register=None, not
     spread = character.get('chiff_spread_db', 0.)
     if spread > 0 and register is not None:
         db += spread * chiff_spread(register, note)
+    db += character.get('chiff_bass', 0.) * max(0., math.log2(261.6255653 / frequency))
     return (*chiff_noise(attack, sustain, db), d)
 
 

@@ -4925,6 +4925,7 @@
     127
   ],
   "character": {
+    "chiff_bass": 6.0,
     "chiff_db": -11.5,
     "chiff_periods": 20.0,
     "chiff_spread_db": 2.0,
@@ -4935,6 +4936,10 @@
     "jet_growth_slope": 0.45,
     "jet_height": 0.85,
     "mouth_loss": 0.5,
+    "mouth_tone_bass": 36.0,
+    "mouth_tone_db": -80.0,
+    "mouth_tone_periods": 14.0,
+    "mouth_tone_slope": 9.0,
     "mouth_width": 0.2,
     "wander_depth": 0.006,
     "wander_rate_hz": 1.5,

@@ -48,6 +48,10 @@ inline constexpr CharacterBound character[] = {
     // jet_growth_slope: the jet grows faster in the bass, jet_growth * (C4 / f)^slope below C4
     // (at most 1), so that low pipes speak in fewer periods (docs/FLUE_ATTACK_SPEED.md).
     {"jet_growth_slope", 0, 1, 0, true},
+    // Bass chiff (docs/ATTACK_TRANSIENTS.md). mouth_tone_bass: extra strength of the mouth tone,
+    // in full from C3 down, a third of it at C4, none from C5 up (dB). chiff_bass: rise of the
+    // attack noise per octave below C4 (dB).
+    {"mouth_tone_bass", 0, 60, 0, true}, {"chiff_bass", 0, 12, 0, true},
 };
 inline constexpr Bound flue[] = {
     {"lengthRatio", 0.01, 10},

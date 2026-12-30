@@ -16,7 +16,7 @@ JET_TILT_SCALE = 10.
 JET_STOPPED_SCALE, JET_STOPPED_Q = 15., 4.
 # Cents per 1 % of pressure given by the full jet law, delay ~ 1/sqrt(p) (PipeModel.h read).
 WIND_PITCH_CENTS = 2.1
-CHIFF_FIELDS = ('chiff_db', 'chiff_periods', 'chiff_spread_db')
+CHIFF_FIELDS = ('chiff_db', 'chiff_periods', 'chiff_spread_db', 'chiff_bass')
 from pipe_geometry import BoreRadiation, bore_effects
 from harmonic_voicing import HarmonicVoicing, VOICING_PARAMS, formant_of
 from jet_drive import JetPipe, uses_jet

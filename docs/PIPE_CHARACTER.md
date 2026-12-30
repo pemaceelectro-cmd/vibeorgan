@@ -246,7 +246,7 @@ Listening: `build/listening/attaque-jet/` (not versioned), with A before and B a
 - The voice document (`organ-studio-bank`, version 7) accepts an optional `character` object with the keys above. Every default is an exact bypass: the C++ test checks that explicit defaults and an empty object compile to the same coefficients and render the same audio as a voice without the object. Older VibeOrgan releases reject voices that carry the object.
 - The fields, bounds and defaults are defined once for C++ in `sources/windows/VibeOrganPlugins/src/OrganSchema.h` (`schema::character`), used by the compiler and Studio Native, and mirrored in `python/bank_io.py` (`CHARACTER_BOUNDS`).
 - The compiled native bank is now `ORGAN_NATIVE_5`: the wind-model flag follows the version word, and each pipe ends with four numbers (wander depth, wander rate, wind sensitivity, wind pitch). Versions 1 to 4 still load. `chiff_db` adds nothing to the bank: it changes the compiled `noiseAttack` and `noiseSustain`.
-- `vo_pipe_open_character` takes the twenty-eight character values in the order of `schema::character`, or the first eight, nine, eleven, twelve, twenty-one, twenty-four or twenty-five (missing fields take their bypass default). A preview pipe has no register, so it has no per-pipe chiff spread.
+- `vo_pipe_open_character` takes the thirty-one character values in the order of `schema::character`, or the first eight, nine, eleven, twelve, twenty-one, twenty-four, twenty-five, twenty-eight or twenty-nine (missing fields take their bypass default). A preview pipe has no register, so it has no per-pipe chiff spread.
 - `chiff_periods` and `chiff_spread_db` add nothing to the bank either: they change the compiled `noiseAttack`, `noiseSustain` and `chiffDecay` of each pipe.
 - The voicing cascade holds up to eight sections: H2–H8 plus the formant.
 
@@ -256,7 +256,9 @@ Seventeen flue-only fields select and shape the physical jet-drive model: `jet_d
 
 `mouth_tone_periods` (0 to 100, 0 = off), `mouth_tone_db` and `mouth_tone_slope` let the jet whistle on the upper lip at the start of the note, as real flue pipes do. They are fields 26 to 28 of the schema. The length is a number of periods, so it follows the pitch; the tone swells, then fades into the note, over 1.4 times that length. It also varies from pipe to pipe and from one attack to the next, without any setting. The held note does not change. Model, sources and values of the examples: `docs/ATTACK_TRANSIENTS.md`.
 
-`jet_growth_slope` (0 to 1, 0 = off), the last field of the schema (count 29), makes the jet grow faster in the bass, so that low pipes speak in fewer periods: below C4 the growth is `jet_growth` × (261.6 Hz / f)^slope, at most 1. Nothing changes from C4 up. Versions up to 0.7.6 refuse documents that carry it. Measurements and values: `docs/FLUE_ATTACK_SPEED.md`.
+`jet_growth_slope` (0 to 1, 0 = off), field 29 of the schema, makes the jet grow faster in the bass, so that low pipes speak in fewer periods: below C4 the growth is `jet_growth` × (261.6 Hz / f)^slope, at most 1. Nothing changes from C4 up. Versions up to 0.7.6 refuse documents that carry it. Measurements and values: `docs/FLUE_ATTACK_SPEED.md`.
+
+`mouth_tone_bass` (0 to 60 dB, 0 = off) and `chiff_bass` (0 to 12 dB per octave below C4, 0 = off), the last two fields (count 31), strengthen the chiff of low pipes only. The first raises the mouth tone, in full from C3 down, by a third at C4 and not at all from C5. The second raises the added attack noise and leaves the steady breath alone; it also works without `jet_drive`. Versions up to 0.7.7 refuse documents that carry them. Measurements and values: `docs/ATTACK_TRANSIENTS.md`.
 
 ## Limitations
 

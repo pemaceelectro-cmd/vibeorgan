@@ -252,6 +252,28 @@ void growthSlope() {
     const auto x = render(slow, .2, true), y = render(fast, .2, true);
     check(finite(y) && rms(y, .05, .15) > rms(x, .05, .15), "growth slope: earlier speech");
 }
+
+// Bass chiff (docs/ATTACK_TRANSIENTS.md): stronger mouth tone and attack noise in the bass only.
+void bassChiff() {
+    auto values = character(1);
+    values.insert(values.end(), {.25, 1, 0, 0, 20, -50, 0, 0, 0, 0}); // mouth width to chiff bass
+    const auto bank = [&](double f, double tone, double noise, int count = 31) {
+        values[29] = tone;
+        values[30] = noise;
+        return compile(principal, f, values, count);
+    };
+    const double c4 = 261.6255653;
+    check(bank(c4 / 4, 0, 0) == bank(c4 / 4, 24, 6, 29), "bass chiff: 0 is the older pipe");
+    check(bank(2 * c4, 24, 6) == bank(2 * c4, 0, 0), "bass chiff: nothing changes from C5 up");
+    for (const auto &[ratio, share] : {std::pair{.25, 1.}, {.5, 1.}, {1., 1. / 3}}) {
+        const auto plain = open(bank(c4 * ratio, 0, 0)), loud = open(bank(c4 * ratio, 24, 0));
+        check(std::abs(20 * std::log10(loud.jd.toneLimit / plain.jd.toneLimit) - 24 * share) < 1e-3,
+              "bass chiff: law");
+    }
+    auto plain = open(bank(c4 / 4, 0, 0)), noisy = open(bank(c4 / 4, 0, 6));
+    check(render(plain, .2, true) != render(noisy, .2, true),
+          "bass chiff: attack noise");
+}
 } // namespace
 
 int main() {
@@ -264,6 +286,7 @@ int main() {
         for (double f : {130.8128, 261.6256, 1046.502})
             mouthTone(f, -45);
         growthSlope();
+        bassChiff();
         // The flag is 0 or 1.
         bool refused = false;
         try {

@@ -4935,6 +4935,7 @@
           105
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -4942,6 +4943,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 0.0,
           "mouth_tone_db": -66.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 7.0,
@@ -9880,6 +9882,7 @@
           100
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -9887,6 +9890,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 0.0,
           "mouth_tone_db": -58.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 4.5,
@@ -14824,6 +14828,7 @@
           93
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -14831,6 +14836,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 0.0,
           "mouth_tone_db": -80.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 15.0,
@@ -19768,6 +19774,7 @@
           88
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -19775,6 +19782,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 0.0,
           "mouth_tone_db": -80.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 9.0,
@@ -24714,6 +24722,7 @@
           112
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -24721,6 +24730,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 0.0,
           "mouth_tone_db": -68.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 4.5,
@@ -29660,6 +29670,7 @@
           117
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -29667,6 +29678,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.0,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 35.0,
           "mouth_tone_db": -66.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 0.0,
@@ -34607,6 +34619,7 @@
           124
         ],
         "character": {
+          "chiff_bass": 3.0,
           "chiff_db": -11.0,
           "chiff_periods": 20.0,
           "chiff_spread_db": 2.0,
@@ -34614,6 +34627,7 @@
           "jet_growth": 0.38,
           "jet_growth_slope": 0.18,
           "mouth_loss": 1.2,
+          "mouth_tone_bass": 19.0,
           "mouth_tone_db": -60.0,
           "mouth_tone_periods": 14.0,
           "mouth_tone_slope": 7.5,
