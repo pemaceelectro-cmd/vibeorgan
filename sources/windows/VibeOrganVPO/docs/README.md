@@ -6,8 +6,8 @@ header now also has the **Record** and **On 1st note** buttons. See the
 
 ## Download
 
-The Windows x64 installer `VibeOrgan-VPO-Setup-0.7.7-Windows-x64.exe` is in the
-**[VibeOrgan 0.7.7](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.7)**
+The Windows x64 installer `VibeOrgan-VPO-Setup-0.7.8-Windows-x64.exe` is in the
+**[VibeOrgan 0.7.8](https://github.com/pemaceelectro-cmd/vibeorgan/releases/tag/v0.7.8)**
 release, with `SHA256SUMS.txt`. The
 [latest release](https://github.com/pemaceelectro-cmd/vibeorgan/releases/latest) and
 [all releases](https://github.com/pemaceelectro-cmd/vibeorgan/releases) are on GitHub.
