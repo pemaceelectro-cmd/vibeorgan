@@ -1351,7 +1351,7 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
 - Next action: a correction of the weak G3 of organ 02 only if the user hears it.
 - Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.7.md`.
 
-## Stronger chiff in the bass (2026-12-30, branch, not released)
+## Stronger chiff in the bass (2026-12-30, released in 0.7.8)
 
 - User request: the chiff of the low notes is too weak. The user chose try C ("close to the
   recordings"). Work on branch `claude/chiff-graves`.
@@ -1360,5 +1360,14 @@ ctest --test-dir build-claude-p1 -C Release --output-on-failure -j 4
   including the regenerated example organs.
 - The low Romantic principals and the string stops stay softer than the recordings: with a stronger
   tone they lose their fundamental on some attacks when the wind falls by 10 %.
-- Checked on Linux only: `ctest` 36/36, Python 27/27 (without `--gui`).
-- Next action: Windows build and tests (`--clean-first`, headers changed) once the user accepts it.
+- Checked on c845025: Linux `ctest` 36/36, Windows 87/87, plug-in hosts 24/24, Python 27/27
+  (without `--gui`).
+
+## Release 0.7.8 (2026-12-30)
+
+- User request: build under Linux and make a release, without running the Python tests again. The
+  version commit is 9ab8920.
+- Every product moved to 0.7.8. 0.7.7 and earlier refuse files with `mouth_tone_bass` or
+  `chiff_bass`, including the new example organs.
+- Next action: a correction of the weak G of organ 02 only if the user hears it.
+- Checks in `TEST_REPORT.md`; release notes in `docs/releases/0.7.8.md`.
